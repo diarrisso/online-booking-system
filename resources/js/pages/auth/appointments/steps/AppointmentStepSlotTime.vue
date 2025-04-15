@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import SelectInput from '@/components/appointment/form/SelectInput.vue';
+import { computed, ref } from 'vue';
+import SelectInput from '@/components/appointment/form/appointment/SelectInput.vue';
 import DatePicker from 'primevue/datepicker';
-import Message from 'primevue/message';
 
 const selectedDate = ref<Date | null>(null);
 
@@ -27,7 +26,7 @@ const props = withDefaults(defineProps<Props>(), {
     doctorError: '',
     dateError: '',
     noSlots: false,
-    formSubmitted: false
+    formSubmitted: false,
 });
 
 const emit = defineEmits(['update:doctor', 'update:date']);
@@ -39,16 +38,17 @@ const de = {
     dayNamesMin: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
     monthNames: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
     monthNamesShort: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
-    today: 'Aujourd\'hui',
+    today: "Aujourd'hui",
     clear: 'Effacer',
 };
 
-const doctorSelectOptions = computed(() =>
-    props.doctorOptions?.map(option => ({
-        id: option.id,
-        value: option.id,
-        name: option.name,
-    })) || []
+const doctorSelectOptions = computed(
+    () =>
+        props.doctorOptions?.map((option) => ({
+            id: option.id,
+            value: option.id,
+            name: option.name,
+        })) || [],
 );
 
 const isDateEmpty = computed(() => !selectedDate.value);
@@ -57,10 +57,7 @@ const showDateEmptyError = computed(() => props.formSubmitted && isDateEmpty.val
 
 <template>
     <form class="space-y-4">
-
-        <p class="text-lg  font-medium my-5">
-            Bitte wählen Sie Ihren Behandler und ein Datum aus:
-        </p>
+        <p class="my-5 text-lg font-medium">Bitte wählen Sie Ihren Behandler und ein Datum aus:</p>
         <SelectInput
             id="doctor-select"
             :modelValue="doctor"
@@ -70,7 +67,7 @@ const showDateEmptyError = computed(() => props.formSubmitted && isDateEmpty.val
             :message-error="doctorError"
         />
         <div class="flex flex-col gap-1">
-<!--            <label for="date">Datum</label>-->
+            <!--            <label for="date">Datum</label>-->
             <DatePicker
                 v-model="selectedDate"
                 name="date"
@@ -83,9 +80,8 @@ const showDateEmptyError = computed(() => props.formSubmitted && isDateEmpty.val
                 iconDisplay="input"
                 :locale="de"
                 dateFormat="dd.mm.yy"
-                class="w-full h-16"
+                class="h-16 w-full"
             />
-
         </div>
     </form>
 </template>
