@@ -1,0 +1,127 @@
+<?php
+
+namespace App\Models;
+
+use App\Enums\InsuranceType;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
+
+class Patient extends Model
+{
+    use softDeletes;
+
+
+    protected $fillable = [
+        'first_name',
+        'last_name',
+        'phone',
+        'gender',
+        'address',
+        'comment',
+        'city',
+        'state',
+        'country',
+        'postal_code',
+        'date_of_birth',
+        'user_id',
+        'primary_insurance_id',
+        'relation'
+    ];
+
+    protected $casts = [
+        'insurance_type' => InsuranceType::class,
+        'date_of_birth' => 'date',
+    ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+
+    public function appointments() : hasMany
+    {
+        return $this->hasMany(Appointment::class);
+    }
+
+    public function insurance(): belongsTo
+    {
+        return $this->belongsTo(Insurance::class);
+    }
+
+    public function treatments(): hasMany
+    {
+        return $this->hasMany(Treatment::class);
+    }
+
+    public function primaryDoctor() : BelongsTo
+    {
+        return $this->belongsTo(Doctor::class, 'primary_doctor_id');
+    }
+
+
+    public function secondaryDoctors(): BelongsToMany
+    {
+        return $this->belongsToMany(Doctor::class, 'doctor_patient')->withTimestamps();
+    }
+
+    public function allDoctors()
+    {
+        $primary = $this->primaryDoctor;
+        $secondaries = $this->secondaryDoctors->filter(function ($doc) {
+            return $doc->id !== $this->primary_doctor_id;
+        });
+
+        return $primary ? $secondaries->prepend($primary) : $secondaries;
+    }
+
+
+    public function insurances(): BelongsToMany
+    {
+        return $this->belongsToMany(Insurance::class, 'patient_insurance')
+            ->withPivot(['policy_number', 'start_date', 'end_date', 'is_primary'])
+            ->withTimestamps();
+    }
+
+
+    public function primaryInsurance(): ?Insurance
+    {
+        return $this->insurances()->wherePivot('is_primary', true)->first();
+    }
+
+    public function doctors(): BelongsToMany
+    {
+        return $this->belongsToMany(Doctor::class)->withTimestamps();
+    }
+
+    public function getAgeAttribute(): ?int
+    {
+        return $this->date_of_birth->age ?? null;
+    }
+
+
+
+    #[Scope]
+    public function patientWhereAgeBetween(Builder $query, ?int $minAge = null, ?int $maxAge = null): Builder
+    {
+        $today = Carbon::today();
+
+        if ($minAge !== null) {
+            $maxDate = $today->subYears($minAge);
+            $query->where('date_of_birth', '<=', $maxDate->toDateString());
+        }
+
+        if ($maxAge !== null) {
+            $minDate = $today->copy()->subYears($maxAge + 1)->addDay();
+            $query->where('date_of_birth', '>=', $minDate->toDateString());
+        }
+
+        return $query;
+    }
+
+}
