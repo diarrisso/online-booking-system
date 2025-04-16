@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch} from 'vue';
+import { computed, ref, watch } from 'vue';
 import SelectInput from '@/components/appointment/form/appointment/SelectInput.vue';
 import InputError from '@/components/InputError.vue';
 import { Input } from '@/components/ui/input';
@@ -7,23 +7,22 @@ import FormLayout from '@/layouts/appointment/FormLayout.vue';
 import AppointmentMembers from './AppointmentMembers.vue';
 import { Button } from '@/components/ui/button';
 import DatePicker from 'primevue/datepicker';
+
 const isUserSelected = ref(false);
 const processing = ref(false);
 const formattedBirthDate = ref('');
 const selectedFamilyMembers = ref<number[]>([]);
 
-
 const authData = ref({
     isAuthenticated: true,
     userProfile: {
         id: 1,
-        firstName: "Mamadi",
-        lastName: "Diarrisso",
-        email: "diarrisso49@gmail.com",
-        familyMembers: []
-    }
+        firstName: 'Mamadi',
+        lastName: 'Diarrisso',
+        email: 'diarrisso49@gmail.com',
+        familyMembers: [],
+    },
 });
-
 
 const errors = ref({
     firstName: '',
@@ -32,7 +31,7 @@ const errors = ref({
     birthDate: '',
     email: '',
     phone: '',
-    message: ''
+    message: '',
 });
 
 const props = defineProps<{
@@ -48,7 +47,6 @@ const props = defineProps<{
     title: string;
 }>();
 
-
 const emit = defineEmits<{
     (e: 'update:firstName', value: string): void;
     (e: 'update:lastname', value: string): void;
@@ -63,13 +61,11 @@ const emit = defineEmits<{
     (e: 'cancel'): void;
 }>();
 
-
 const gendreOptions = [
-    { value: 'Männlich', text: 'Männlich' },
-    { value: 'Weiblich', text: 'Weiblich' },
-    { value: 'Divers', text: 'Divers' },
+    { value: 'Männlich', name: 'Männlich' },
+    { value: 'Weiblich', name: 'Weiblich' },
+    { value: 'Divers', name: 'Divers' },
 ];
-
 
 const firstName = computed({
     get: () => props.firstName,
@@ -100,7 +96,6 @@ const message = computed({
     set: (val) => emit('update:message', val),
 });
 
-
 const formatDate = (dateObj) => {
     if (!dateObj) return '';
     if (typeof dateObj === 'string') return dateObj;
@@ -112,7 +107,6 @@ const formatDate = (dateObj) => {
     return `${year}-${month}-${day}`;
 };
 
-
 const handleSubmit = () => {
     if (validateForm()) {
         formattedBirthDate.value = formatDate(birthDate.value);
@@ -121,7 +115,6 @@ const handleSubmit = () => {
         console.log('Formular ungültig, bitte korrigieren Sie die Fehler');
     }
 };
-
 
 const validateForm = () => {
     let isValid = true;
@@ -163,16 +156,14 @@ const validateForm = () => {
     return isValid;
 };
 
-
 const handleAddMember = (newMember) => {
     console.log('Add New Member:', newMember);
-    const newId = Math.max(...authData.value.userProfile.familyMembers.map(m => m.id)) + 1;
+    const newId = Math.max(...authData.value.userProfile.familyMembers.map((m) => m.id)) + 1;
     authData.value.userProfile.familyMembers.push({
         id: newId,
-        ...newMember
+        ...newMember,
     });
 };
-
 
 const handleUserSubmission = (userId: number) => {
     console.log(`UserId is ${userId}`);
@@ -192,7 +183,6 @@ const handleSubmitForFamily = (memberIds) => {
     console.log(`Reservation for family members: ${memberIds}`);
     emit('update:showForm', true);
 };
-
 
 watch(firstName, (newValue) => {
     if (newValue.trim()) {
@@ -249,7 +239,7 @@ watch(message, (newValue) => {
     <FormLayout :description="props.title">
         <div v-if="props.showForm">
             <form @submit.prevent="handleSubmit" class="space-y-6 py-5">
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
                     <div class="grid gap-2">
                         <Input
                             id="firstname"
@@ -257,8 +247,8 @@ watch(message, (newValue) => {
                             v-model="firstName"
                             autocomplete="given-name"
                             placeholder="Vorname"
-                            class="[&::placeholder]:text-lg [&::placeholder]:opacity-100 h-16"
-                            :class="{'border-red-500': errors.firstName}"
+                            class="h-16 [&::placeholder]:text-lg [&::placeholder]:opacity-100"
+                            :class="{ 'border-red-500': errors.firstName }"
                         />
                         <InputError :message="errors.firstName" />
                     </div>
@@ -269,24 +259,23 @@ watch(message, (newValue) => {
                             v-model="lastname"
                             autocomplete="family-name"
                             placeholder="Nachname"
-                            class="[&::placeholder]:text-lg [&::placeholder]:opacity-100 h-16"
-                            :class="{'border-red-500': errors.lastname}"
+                            class="h-16 [&::placeholder]:text-lg [&::placeholder]:opacity-100"
+                            :class="{ 'border-red-500': errors.lastname }"
                         />
                         <InputError :message="errors.lastname" />
                     </div>
                 </div>
 
-
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
                     <div class="mb-2">
                         <SelectInput
                             id="gendre"
                             placeholder="Geschlecht"
                             :modelValue="gendre"
-                            @update:modelValue="value => gendre = value"
+                            @update:modelValue="(value) => (gendre = value)"
                             :options="gendreOptions"
                             class="h-16 text-lg text-gray-500"
-                            :class="{'border-red-500': errors.gendre}"
+                            :class="{ 'border-red-500': errors.gendre }"
                         />
                         <InputError :message="errors.gendre" />
                     </div>
@@ -299,13 +288,13 @@ watch(message, (newValue) => {
                             iconDisplay="input"
                             class="w-full"
                             inputClass="h-16 text-lg w-full rounded-md border border-gray-300"
-                            :class="{'border-red-500': errors.birthDate}"
+                            :class="{ 'border-red-500': errors.birthDate }"
                         />
                         <InputError :message="errors.birthDate" />
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
                     <div class="grid gap-2">
                         <Input
                             id="email"
@@ -314,7 +303,7 @@ watch(message, (newValue) => {
                             autocomplete="email"
                             placeholder="Email@example.com"
                             class="h-16 text-lg text-gray-500"
-                            :class="{'border-red-500': errors.email}"
+                            :class="{ 'border-red-500': errors.email }"
                         />
                         <InputError :message="errors.email" />
                     </div>
@@ -326,8 +315,8 @@ watch(message, (newValue) => {
                             v-model="phone"
                             autocomplete="tel"
                             placeholder="Mobiltelefonnummer"
-                            class="[&::placeholder]:text-lg [&::placeholder]:opacity-100 h-16"
-                            :class="{'border-red-500': errors.phone}"
+                            class="h-16 [&::placeholder]:text-lg [&::placeholder]:opacity-100"
+                            :class="{ 'border-red-500': errors.phone }"
                         />
                         <InputError :message="errors.phone" />
                     </div>
@@ -339,31 +328,23 @@ watch(message, (newValue) => {
                         v-model="message"
                         rows="4"
                         placeholder="Ihre Mitteilung an uns"
-                        class="w-full px-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500 text-sm [&::placeholder]:text-lg [&::placeholder]:opacity-100"
-                        :class="{'border-red-500': errors.message}"
+                        class="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 [&::placeholder]:text-lg [&::placeholder]:opacity-100"
+                        :class="{ 'border-red-500': errors.message }"
                     ></textarea>
                     <InputError :message="errors.message" />
                 </div>
 
                 <div class="flex justify-between gap-3 pt-14">
-                    <Button
-                        type="button"
-                        @click="$emit('cancel')"
-                        class="px-6 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600"
-                    >
+                    <Button type="button" @click="$emit('cancel')" class="rounded-md bg-orange-500 px-6 py-2 text-white hover:bg-orange-600">
                         Abbrechen
                     </Button>
-                    <Button
-                        type="submit"
-                        class="px-6 py-2 bg-orange-500 text-white rounded-md hover:bg-orange-600"
-                        :disabled="processing"
-                    >
+                    <Button type="submit" class="rounded-md bg-orange-500 px-6 py-2 text-white hover:bg-orange-600" :disabled="processing">
                         {{ processing ? 'Wird verarbeitet...' : 'Buchung einrichten' }}
                     </Button>
                 </div>
             </form>
 
-            <div class="bg-gray-100 p-4 my-4 rounded">
+            <div class="my-4 rounded bg-gray-100 p-4">
                 <p>Vorname: "{{ firstName }}"</p>
                 <p>Nachname: "{{ lastname }}"</p>
                 <p>Geschlecht: "{{ gendre }}"</p>
@@ -385,12 +366,13 @@ watch(message, (newValue) => {
                 @submit-for-family="handleSubmitForFamily"
             />
 
-            <Button
-                @click="$emit('update:showForm', true)"
-                class="bg-appointmentCard text-lg text-orange-500 hover:text-orange-700 mb-6"
-            >
+            <Button @click="$emit('update:showForm', true)" class="mb-6 bg-appointmentCard text-lg text-orange-500 hover:text-orange-700">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                    <path fill-rule="evenodd" d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z" clip-rule="evenodd" />
+                    <path
+                        fill-rule="evenodd"
+                        d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"
+                        clip-rule="evenodd"
+                    />
                 </svg>
                 Fügen Sie ein neues Mitglied hinzu
             </Button>
@@ -409,9 +391,8 @@ watch(message, (newValue) => {
 input::placeholder,
 textarea::placeholder,
 select::placeholder {
-    color: #6B7280;
+    color: #6b7280;
     font-size: 1.125rem;
     opacity: 1 !important;
 }
-
 </style>
