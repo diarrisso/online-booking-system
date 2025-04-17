@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue';
+import { computed, ref, watch } from 'vue';
 import { router, usePage } from '@inertiajs/vue3';
 import SidebarAppointment from '@/components/ui/sidebar/SidebarAppointment.vue';
 import Steps from '@/components/appointment/step/Steps.vue';
@@ -22,7 +22,7 @@ const formSubmitted = ref(false);
 const isSlotSelected = ref(false);
 const loadingSlots = ref(false);
 const noSlots = ref(false);
-const showForm = ref(false)
+const showForm = ref(false);
 const insurance = ref('');
 const appointmentType = ref('');
 const doctor = ref('');
@@ -43,9 +43,8 @@ const userData = ref({
     birthDate: '',
     email: '',
     phone: '',
-    message: ''
+    message: '',
 });
-
 
 const formErrors = ref({
     firstName: '',
@@ -54,7 +53,7 @@ const formErrors = ref({
     birthDate: '',
     email: '',
     phone: '',
-    message: ''
+    message: '',
 });
 interface AppointmentTypesOptions {
     id: number;
@@ -79,55 +78,52 @@ interface TimeSlotsOptions {
     doctor?: string;
 }
 
-
 const props = defineProps<{
-    timeSlots: TimeSlotsOptions[],
-    doctors: DoctorsOptions[],
-    insurances: InsurancesOptions[],
-    appointmentTypes?: AppointmentTypesOptions[],
-    title: string
+    timeSlots: TimeSlotsOptions[];
+    doctors: DoctorsOptions[];
+    insurances: InsurancesOptions[];
+    appointmentTypes?: AppointmentTypesOptions[];
+    title: string;
 }>();
 
-
-const appointmentTypeOptions = computed(() =>
-    page.appointmentTypes?.data?.map(item => ({
-        id: item.id,
-        value: item.id,
-        name: item.name,
-    })) || []
+const appointmentTypeOptions = computed(
+    () =>
+        page.appointmentTypes?.data?.map((item) => ({
+            id: item.id,
+            value: item.id,
+            name: item.name,
+        })) || [],
 );
 
-const insurancesOptions = computed(() =>
-    page.insurances?.data?.map(item => ({
-        id: item.id,
-        value: item.id,
-        name: item.name,
-    })) || []
+const insurancesOptions = computed(
+    () =>
+        page.insurances?.data?.map((item) => ({
+            id: item.id,
+            value: item.id,
+            name: item.name,
+        })) || [],
 );
 
-const doctorsOptions = computed(() =>
-    page.doctors?.data?.map(item => ({
-        id: item.id,
-        value: item.id,
-        name: item.name,
-    })) || []
+const doctorsOptions = computed(
+    () =>
+        page.doctors?.data?.map((item) => ({
+            id: item.id,
+            value: item.id,
+            name: item.name,
+        })) || [],
 );
-
 
 const bookingSteps = [
     { id: 1, label: 'Terminart Wählen', completed: true },
     { id: 2, label: 'Zeitfenster Auswählen', icon: '📅' },
-    { id: 3, label: 'Termin Bestätigen' }
+    { id: 3, label: 'Termin Bestätigen' },
 ];
 
 const dateISO = computed(() => {
     if (!date.value) return '';
     const d = new Date(date.value);
-    return d.getFullYear() + '-' +
-        String(d.getMonth() + 1).padStart(2, '0') + '-' +
-        String(d.getDate()).padStart(2, '0');
+    return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
 });
-
 
 const getDoctorSlots = async () => {
     if (!doctor.value || !dateISO.value || dateISO.value === '') {
@@ -139,8 +135,8 @@ const getDoctorSlots = async () => {
         const response = await axios.get(route('doctor-date-slots'), {
             params: {
                 doctorId: doctor.value,
-                date: dateISO.value
-            }
+                date: dateISO.value,
+            },
         });
 
         doctorSlots.value = response.data;
@@ -159,21 +155,15 @@ const filteredSlots = computed(() => {
         return doctorSlots.value;
     }
 
-    return page.timeSlots?.data?.filter(slot =>
-        slot.date === dateISO.value &&
-        (!doctor.value || doctorNames.value.includes(slot.doctor))
-    ) || [];
+    return page.timeSlots?.data?.filter((slot) => slot.date === dateISO.value && (!doctor.value || doctorNames.value.includes(slot.doctor))) || [];
 });
 
 const selecteddoctorName = computed(() => {
-    const selected = doctorsOptions.value.find(name => String(name.value) === String(doctor.value));
+    const selected = doctorsOptions.value.find((name) => String(name.value) === String(doctor.value));
     return selected ? selected.name : '';
 });
 
-const doctorNames = computed(() =>
-    page.doctors?.data?.map(doctor => doctor.name) || []
-);
-
+const doctorNames = computed(() => page.doctors?.data?.map((doctor) => doctor.name) || []);
 
 const noSlotsMessage = computed(() => {
     const name = selecteddoctorName.value;
@@ -191,7 +181,7 @@ const appointmentData = ref({
         id: '',
         time: '',
         doctor: '',
-        date: ''
+        date: '',
     },
     firstName: '',
     lastname: '',
@@ -199,9 +189,8 @@ const appointmentData = ref({
     birthDate: '',
     email: '',
     phone: '',
-    message: ''
+    message: '',
 });
-
 
 const appointmentDetails = computed(() => {
     const insuranceLabel = getLabel(insurancesOptions.value, insurance.value);
@@ -212,14 +201,13 @@ const appointmentDetails = computed(() => {
         doctor: selecteddoctorName.value,
         date: slots.value?.date || '',
         time: slots.value?.time || '',
-        fullSlot: slots.value
+        fullSlot: slots.value,
     };
 });
 
 const isAppointmentTypeDisabled = computed(() => {
     return !insurance.value;
 });
-
 
 const formatDate = (inputDate) => {
     if (!inputDate) return '';
@@ -237,7 +225,7 @@ const getLabel = (options, selectedValue) => {
         return '';
     }
 
-    const foundValue = options.find(option => String(option.value) === String(selectedValue));
+    const foundValue = options.find((option) => String(option.value) === String(selectedValue));
     if (!foundValue) {
         return '';
     }
@@ -247,7 +235,6 @@ const getLabel = (options, selectedValue) => {
 
     return '';
 };
-
 
 const formatDateTime = (dateString, timeString) => {
     if (!dateString) return '';
@@ -264,8 +251,7 @@ const formatDateTime = (dateString, timeString) => {
     return `${weekday}, ${day}-${month}-${year}${timePart}`;
 };
 
-
-const handleSlotSelect = (slot: { time: string; doctor: string, date: string }) => {
+const handleSlotSelect = (slot: { time: string; doctor: string; date: string }) => {
     slots.value = slot;
     isSlotSelected.value = true;
 };
@@ -276,12 +262,11 @@ const nextStep = () => {
             severity: 'warn',
             summary: 'Achtung',
             detail: 'Bitte wählen Sie einen Zeitslot aus',
-            life: 3000
+            life: 3000,
         });
 
         return;
     }
-
 
     errorMessage.value = null;
     formSubmitted.value = true;
@@ -293,13 +278,11 @@ const nextStep = () => {
         }
     }
 
-
     if (currentStep.value === 3) {
         showForm.value = false;
         console.log('showForm initialized to:', showForm.value);
     }
 };
-
 
 const resetStep2Data = () => {
     doctorSlots.value = [];
@@ -323,7 +306,7 @@ const resetStep3Data = () => {
         birthDate: '',
         email: '',
         phone: '',
-        message: ''
+        message: '',
     };
     isUserSelected.value = false;
     showForm.value = false;
@@ -337,7 +320,6 @@ const resetErrors = () => {
     errorMessage.value = '';
     formSubmitted.value = false;
 };
-
 
 const prevStep = () => {
     if (currentStep.value > 1) {
@@ -463,9 +445,7 @@ const updateAppointmentData = () => {
     appointmentData.value.firstName = userData.value.firstName;
     appointmentData.value.lastname = userData.value.lastname;
     appointmentData.value.gendre = userData.value.gendre;
-    appointmentData.value.birthDate = userData.value.birthDate
-        ? formatDate(userData.value.birthDate)
-        : '';
+    appointmentData.value.birthDate = userData.value.birthDate ? formatDate(userData.value.birthDate) : '';
     appointmentData.value.email = userData.value.email;
     appointmentData.value.phone = userData.value.phone;
     appointmentData.value.message = userData.value.message;
@@ -483,13 +463,14 @@ const handleSubmit = () => {
 };
 
 const submitAppointment = () => {
-    router.post(route('appointments.store'), appointmentData.value, {
+    const appointmentDataAsArray = [appointmentData.value];
+    router.post(route('appointments.store'), appointmentDataAsArray, {
         onSuccess: (response) => {
             toast.add({
                 severity: 'success',
                 summary: response.type,
                 detail: response.message,
-                life: 3000
+                life: 3000,
             });
         },
         onError: (error) => {
@@ -497,12 +478,11 @@ const submitAppointment = () => {
                 severity: 'error',
                 summary: error.type,
                 detail: error.message,
-                life: 3000
+                life: 3000,
             });
-        }
+        },
     });
 };
-
 
 const handleCancel = () => {
     resetStep3Data();
@@ -516,7 +496,6 @@ watch([doctor, dateISO], ([newDoctor, newDate]) => {
         doctorSlots.value = [];
     }
 });
-
 </script>
 
 <template>
@@ -524,10 +503,10 @@ watch([doctor, dateISO], ([newDoctor, newDate]) => {
         <title>Online Termin Management</title>
     </Head>
     <AppAppointmentLayout title="Termin Online Buchen" help="HELP">
-        <div class="container mx-auto px-4 max-w-7xl">
-            <h1 class="text-2xl font-semibold my-5">Termin online buchen</h1>
-            <div class="flex flex-col lg:flex-row justify-center items-start gap-6">
-                <div class="bg-white shadow-md rounded-lg w-full lg:w-2/3 p-4 md:p-8">
+        <div class="container mx-auto max-w-7xl px-4">
+            <h1 class="my-5 text-2xl font-semibold">Termin online buchen</h1>
+            <div class="flex flex-col items-start justify-center gap-6 lg:flex-row">
+                <div class="w-full rounded-lg bg-white p-4 shadow-md md:p-8 lg:w-2/3">
                     <Steps :steps="bookingSteps" :active-step="currentStep" />
                     <div>
                         <AppointmentTypeStepSelect
@@ -568,31 +547,25 @@ watch([doctor, dateISO], ([newDoctor, newDate]) => {
                                     @select="handleSlotSelect"
                                     :dateError="dateError"
                                     @update:selected="isSlotSelected = $event"
-                                    @valid="(isValid) => isSlotSelected = isValid"
+                                    @valid="(isValid) => (isSlotSelected = isValid)"
                                 />
-                                <Button
-                                    @click="resetSelection"
-                                    class="my-6 hover:underline text-sm bg-orange-500 text-white border-orange-600"
-                                >
+                                <Button @click="resetSelection" class="my-6 border-orange-600 bg-orange-500 text-sm text-white hover:underline">
                                     Andere Kombination wählen
                                 </Button>
 
-                                <div v-if="errorMessage" class="mt-4 p-3 bg-red-100 text-red-700 rounded-md">
+                                <div v-if="errorMessage" class="mt-4 rounded-md bg-red-100 p-3 text-red-700">
                                     {{ errorMessage }}
                                 </div>
                             </div>
 
-                            <div
-                                v-else-if="doctor && dateISO && dateISO !== 'dddd' && !loadingSlots"
-                                class="mt-4 p-4 border rounded bg-yellow-50"
-                            >
+                            <div v-else-if="doctor && dateISO && dateISO !== 'dddd' && !loadingSlots" class="mt-4 rounded border bg-yellow-50 p-4">
                                 <p class="text-amber-700">
                                     {{ noSlotsMessage }}
                                 </p>
                             </div>
                         </div>
 
-                        <div v-if="currentStep === 3 ">
+                        <div v-if="currentStep === 3">
                             <AppointmentStepConfirm
                                 v-model:firstName="userData.firstName"
                                 v-model:lastname="userData.lastname"
@@ -612,16 +585,11 @@ watch([doctor, dateISO], ([newDoctor, newDate]) => {
                             />
                         </div>
 
-                        <div
-                            v-if="currentStep === 1 || currentStep === 2"
-                            class="flex justify-between mt-10"
-                        >
+                        <div v-if="currentStep === 1 || currentStep === 2" class="mt-10 flex justify-between">
                             <Button
                                 @click="prevStep"
                                 class="px-4 py-2"
-                                :class="[
-                                    currentStep === 1 ? 'bg-gray-400' : 'bg-orange-500 text-white border-orange-600',
-                                ]"
+                                :class="[currentStep === 1 ? 'bg-gray-400' : 'border-orange-600 bg-orange-500 text-white']"
                             >
                                 Zurück
                             </Button>
@@ -629,42 +597,27 @@ watch([doctor, dateISO], ([newDoctor, newDate]) => {
                             <Button
                                 :disabled="currentStep === 2 && !isSlotSelected"
                                 @click="nextStep"
-                                class="px-4 py-2 bg-orange-500 text-white border-orange-600 rounded"
+                                class="rounded border-orange-600 bg-orange-500 px-4 py-2 text-white"
                             >
                                 Weiter
                             </Button>
                         </div>
 
                         <div v-if="currentStep === 3 && !showForm" class="flex justify-between pt-10">
-                            <Button
-                                class="bg-orange-500 text-white border-orange-600"
-                                @click="prevStep">
-                                Schritt zurück
-                            </Button>
-                            <Button
-                                v-if="!isUserSelected"
-                                class="bg-orange-500 text-white border-orange-600"
-                                @click="handleSubmit"
-                            >
+                            <Button class="border-orange-600 bg-orange-500 text-white" @click="prevStep"> Schritt zurück </Button>
+                            <Button v-if="!isUserSelected" class="border-orange-600 bg-orange-500 text-white" @click="handleSubmit">
                                 Buchung einrichten
                             </Button>
-                            <Button
-                                v-if="isUserSelected"
-                                class="bg-orange-500 text-white border-orange-600"
-                                @click="handleSubmit"
-                            >
+                            <Button v-if="isUserSelected" class="border-orange-600 bg-orange-500 text-white" @click="handleSubmit">
                                 Termin bestätigen
                             </Button>
                         </div>
                     </div>
                 </div>
 
-                <div class="w-full lg:w-1/3 mt-6 lg:mt-0">
+                <div class="mt-6 w-full lg:mt-0 lg:w-1/3">
                     <div class="lg:sticky lg:top-10">
-                        <SidebarAppointment
-                            :user="sidebarUser"
-                            :appointmentDetails="appointmentDetails"
-                        />
+                        <SidebarAppointment :user="sidebarUser" :appointmentDetails="appointmentDetails" />
                     </div>
                 </div>
             </div>
