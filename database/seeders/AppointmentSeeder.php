@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Models\Appointment;
 use App\Models\AppointmentType;
-use App\Models\Doctor;
 use App\Models\Insurance;
 use App\Models\TimeSlot;
 use App\Models\User;
@@ -23,7 +22,6 @@ class AppointmentSeeder extends Seeder
         $faker = Faker::create('de_DE');
 
         $users = User::all();
-        $doctors = Doctor::all();
         $insurances = Insurance::all();
         $types = AppointmentType::all();
         $timeSlots = TimeSlot::all();
@@ -32,16 +30,14 @@ class AppointmentSeeder extends Seeder
 
         for ($i = 0; $i < 20; $i++) {
             $user = $users->random();
-            $doctor = $doctors->random();
             $insurance = $insurances->random();
             $type = $types->random();
-            $timeSlot = $timeSlots->random();
+            $timeSlot = $timeSlots->unique()->random();
 
             Appointment::create([
                 'user_id' => $user->id,
                 'appointment_type_id' => $type->id,
                 'insurance_id' => $insurance->id,
-                'doctor_id' => $doctor->id,
                 'time_slot_id' => $timeSlot->id,
                 'appointment_date' => $timeSlot->date,
                 'is_first_visit' => $isFirstVisit,
