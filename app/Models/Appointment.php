@@ -3,8 +3,6 @@
 namespace App\Models;
 
 
-use App\Models\AppointmentStatus;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -24,6 +22,7 @@ class Appointment extends Model
         'reason',
         'status',
         'notes',
+        'patient_id'
     ];
 
     protected $casts = [

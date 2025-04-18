@@ -13,6 +13,7 @@ use App\Models\AppointmentRequest;
 use App\Models\AppointmentType;
 use App\Models\Doctor;
 use App\Models\Insurance;
+use App\Models\Patient;
 use App\Models\TimeSlot;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
@@ -22,6 +23,7 @@ use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
 use Random\RandomException;
+use Validator;
 
 class AppointmentController extends Controller
 {
@@ -54,14 +56,12 @@ class AppointmentController extends Controller
     public function store(Request $request): ?RedirectResponse
     {
         try {
-            // Extraire les données du premier élément si nécessaire
             $data = $request->has(0) ? $request->get(0) : $request->all();
 
-            // Valider avec les données extraites
             $rules = [
                 'firstName' => 'required|string|max:255',
                 'lastname' => 'required|string|max:255',
-                'gendre' => ['required', 'string', Rule::in(Gender::values())],
+                'gender' => ['required', 'string', Rule::in(Gender::values())],
                 'birthDate' => 'required|date',
                 'email' => 'required|email|max:255',
                 'phone' => 'required|string|max:20',
@@ -75,45 +75,88 @@ class AppointmentController extends Controller
                 'user_id' => 'nullable|exists:users,id',
             ];
 
-            $validator = \Illuminate\Support\Facades\Validator::make($data, $rules);
+            $validator = Validator::make($data, $rules);
 
             if ($validator->fails()) {
-                return redirect()->back()
-                    ->withErrors($validator)
-                    ->withInput();
+                return redirect()->back()->withErrors($validator)->withInput();
             }
 
-            /// il faut mettre le creneau occuper dans la tabe de crenaeau
-            /// et crere le patient aussi ety siu c'est c'est  il les donne comme lastNAME ET Autre il faut les faire un neau patient rattacher a  un user sinon crerer.
-            ///
-            ///
-            ///
-            ///
             $validated = $validator->validated();
-
             $referenceNumber = 'APT-' . random_int(100000, 999999);
+            $slotId = $validated['slot']['id'];
+            $timeSlot = TimeSlot::findOrFail($slotId);
+            if (!$timeSlot->is_available) {
 
-            Appointment::create([
-                'note' => $validated['message'] ?? null,
-                'insurance_id' => $validated['insurance'],
-                'appointment_type_id' => $validated['appointmentType'],
-                'appointment_date' => $validated['date'],
-                'time_slot_id' => $validated['slot']['id'],
-                'formatted_date' => $validated['date'] . ' ' . $data['slot']['time'], // Utiliser $data ici
-                'status' => 'ausstehend',
-                'is_first_visit' => true,
-                'patient_id' => 1,
-                'user_id' => $validated['user_id'] ?? 1,
-                'reference_number' => $referenceNumber,
-            ]);
+                return back()->withErrors([
+                    'warning' => 'This slot time is reserved .'
+                ]);
+            }
 
-            return redirect()->back()
-                ->with('toast', [
+
+            $patient = null;
+            if (!empty($validated['email'])) {
+                if ($this->checkEmailExists($validated['email'])) {
+                    return back()->withErrors([
+                        'warning' => 'This email is already in use.'
+                    ]);
+                }
+
+                $patient = Patient::create([
+                    'first_name' => $validated['firstName'],
+                    'last_name' => $validated['lastname'],
+                    'gender' => $validated['gender'],
+                    'date_of_birth' => $validated['birthDate'],
+                    'phone' => $validated['phone'],
+                    'comment' => $validated['message'],
+                    'email' => $validated['email'],
+                    'user_id' => $validated['user_id'] ?? 1,
+                    'relation' => 'fils',
+                    'primary_insurance_id' => $validated['insurance'] ?? null
+                ]);
+
+                if (!$patient) {
+                    return redirect()->back()->with('toast', [
+                        'type' => 'error',
+                        'title' => 'Error',
+                        'message' => 'Failed to create patient record'
+                    ]);
+                }
+            }
+
+            if ($this->isUserFamilyAdmin()) {
+                $patient->update([
+                    'relation' => 'family_admin'
+                ]);
+            }
+            $isFirstVisit = !Appointment::where('patient_id', $patient->id)->exists();
+
+            if ($patient !== null) {
+
+                Appointment::create([
+                    'note' => $validated['message'] ?? null,
+                    'insurance_id' => $validated['insurance'],
+                    'appointment_type_id' => $validated['appointmentType'],
+                    'appointment_date' => $validated['date'],
+                    'time_slot_id' => $validated['slot']['id'],
+                    'formatted_date' => $validated['date'] . ' ' . $data['slot']['time'],
+                    'status' => 'ausstehend',
+                    'is_first_visit' => $isFirstVisit ?? false,
+                    'patient_id' => $patient->id ?? ($validated['patient_id'] ?? null),
+                    'user_id' => $validated['user_id'] ?? 1,
+                    'reference_number' => $referenceNumber,
+                ]);
+
+                $timeSlot->is_available = false;
+                $timeSlot->updated_at = now();
+                $timeSlot->save();
+            }
+
+            return redirect()->back()->with('toast', [
                     'type' => 'success',
                     'title' => 'Success',
                     'message' => 'Your appointment has been successfully created.',
                     'data' => ['references' => $referenceNumber],
-                ]);
+            ]);
 
         } catch (\Exception $e) {
             return redirect()->back()->with('toast', [
@@ -213,4 +256,25 @@ class AppointmentController extends Controller
             'appointment_request' => $appointmentRequest
         ]);
     }
+
+    public function checkEmailExists($email): bool
+    {
+        return Patient::where('email', $email)->exists();
+    }
+
+    public function isUserFamilyAdmin(): bool
+    {
+        $user = request()->user();
+
+        if (!$user) {
+            return false;
+        }
+
+        $patient = Patient::where('user_id', $user->id)->first();
+
+        return $patient && $patient->relation === 'family_admin';
+    }
+
 }
+
+

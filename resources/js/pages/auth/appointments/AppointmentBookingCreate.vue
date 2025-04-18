@@ -39,7 +39,7 @@ const errorMessage = ref('');
 const userData = ref({
     firstName: '',
     lastname: '',
-    gendre: '',
+    gender: '',
     birthDate: '',
     email: '',
     phone: '',
@@ -49,7 +49,7 @@ const userData = ref({
 const formErrors = ref({
     firstName: '',
     lastname: '',
-    gendre: '',
+    gender: '',
     birthDate: '',
     email: '',
     phone: '',
@@ -185,7 +185,7 @@ const appointmentData = ref({
     },
     firstName: '',
     lastname: '',
-    gendre: '',
+    gender: '',
     birthDate: '',
     email: '',
     phone: '',
@@ -302,7 +302,7 @@ const resetStep3Data = () => {
     userData.value = {
         firstName: '',
         lastname: '',
-        gendre: '',
+        gender: '',
         birthDate: '',
         email: '',
         phone: '',
@@ -444,7 +444,7 @@ const updateAppointmentData = () => {
     appointmentData.value.slot = slots.value;
     appointmentData.value.firstName = userData.value.firstName;
     appointmentData.value.lastname = userData.value.lastname;
-    appointmentData.value.gendre = userData.value.gendre;
+    appointmentData.value.gender = userData.value.gender;
     appointmentData.value.birthDate = userData.value.birthDate ? formatDate(userData.value.birthDate) : '';
     appointmentData.value.email = userData.value.email;
     appointmentData.value.phone = userData.value.phone;
@@ -466,20 +466,24 @@ const submitAppointment = () => {
     const appointmentDataAsArray = [appointmentData.value];
     router.post(route('appointments.store'), appointmentDataAsArray, {
         onSuccess: (response) => {
-            /*  toast.add({
-                  severity: 'success',
-                  summary: response.type,
-                  detail: response.message,
-                  life: 10000,
-              });*/
+            console.log('response data ' + response.success);
         },
-        onError: (error) => {
-            toast.add({
-                severity: 'error',
-                summary: error.type,
-                detail: error.message,
-                life: 10000,
-            });
+        onError: (errors) => {
+            if (errors.warning) {
+                toast.add({
+                    severity: 'warn',
+                    summary: 'Attention',
+                    detail: errors.warning,
+                    life: 10000,
+                });
+            } else {
+                toast.add({
+                    severity: 'error',
+                    summary: errors.type || 'Erreur',
+                    detail: errors.message || Object.values(errors)[0],
+                    life: 10000,
+                });
+            }
         },
     });
 };
@@ -569,7 +573,7 @@ watch([doctor, dateISO], ([newDoctor, newDate]) => {
                             <AppointmentStepConfirm
                                 v-model:firstName="userData.firstName"
                                 v-model:lastname="userData.lastname"
-                                v-model:gendre="userData.gendre"
+                                v-model:gender="userData.gender"
                                 v-model:birthDate="userData.birthDate"
                                 v-model:email="userData.email"
                                 v-model:phone="userData.phone"

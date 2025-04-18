@@ -27,7 +27,7 @@ const authData = ref({
 const errors = ref({
     firstName: '',
     lastname: '',
-    gendre: '',
+    gender: '',
     birthDate: '',
     email: '',
     phone: '',
@@ -37,7 +37,7 @@ const errors = ref({
 const props = defineProps<{
     firstName: string;
     lastname: string;
-    gendre: string;
+    gender: string;
     birthDate: string;
     email: string;
     phone: string;
@@ -50,7 +50,7 @@ const props = defineProps<{
 const emit = defineEmits<{
     (e: 'update:firstName', value: string): void;
     (e: 'update:lastname', value: string): void;
-    (e: 'update:gendre', value: string): void;
+    (e: 'update:gender', value: string): void;
     (e: 'update:birthDate', value: string): void;
     (e: 'update:email', value: string): void;
     (e: 'update:phone', value: string): void;
@@ -61,7 +61,7 @@ const emit = defineEmits<{
     (e: 'cancel'): void;
 }>();
 
-const gendreOptions = [
+const genderOptions = [
     { value: 'Männlich', name: 'Männlich' },
     { value: 'Weiblich', name: 'Weiblich' },
     { value: 'Divers', name: 'Divers' },
@@ -75,9 +75,9 @@ const lastname = computed({
     get: () => props.lastname,
     set: (val) => emit('update:lastname', val),
 });
-const gendre = computed({
-    get: () => props.gendre,
-    set: (val) => emit('update:gendre', val),
+const gender = computed({
+    get: () => props.gender,
+    set: (val) => emit('update:gender', val),
 });
 const birthDate = computed({
     get: () => props.birthDate,
@@ -130,8 +130,8 @@ const validateForm = () => {
         isValid = false;
     }
 
-    if (!gendre.value) {
-        errors.value.gendre = 'Geschlecht ist erforderlich';
+    if (!gender.value) {
+        errors.value.gender = 'Geschlecht ist erforderlich';
         isValid = false;
     }
 
@@ -196,9 +196,9 @@ watch(lastname, (newValue) => {
     }
 });
 
-watch(gendre, (newValue) => {
+watch(gender, (newValue) => {
     if (newValue) {
-        errors.value.gendre = '';
+        errors.value.gender = '';
     }
 });
 
@@ -269,15 +269,15 @@ watch(message, (newValue) => {
                 <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
                     <div class="mb-2">
                         <SelectInput
-                            id="gendre"
+                            id="gender"
                             placeholder="Geschlecht"
-                            :modelValue="gendre"
-                            @update:modelValue="(value) => (gendre = value)"
-                            :options="gendreOptions"
+                            :modelValue="gender"
+                            @update:modelValue="(value) => (gender = value)"
+                            :options="genderOptions"
                             class="h-16 text-lg text-gray-500"
-                            :class="{ 'border-red-500': errors.gendre }"
+                            :class="{ 'border-red-500': errors.gender }"
                         />
-                        <InputError :message="errors.gendre" />
+                        <InputError :message="errors.gender" />
                     </div>
 
                     <div class="grid gap-2">
@@ -347,7 +347,7 @@ watch(message, (newValue) => {
             <div class="my-4 rounded bg-gray-100 p-4">
                 <p>Vorname: "{{ firstName }}"</p>
                 <p>Nachname: "{{ lastname }}"</p>
-                <p>Geschlecht: "{{ gendre }}"</p>
+                <p>Geschlecht: "{{ gender }}"</p>
                 <p>Geburtsdatum: "{{ formattedBirthDate }}"</p>
                 <p>Email: "{{ email }}"</p>
                 <p>Telephone: "{{ phone }}"</p>

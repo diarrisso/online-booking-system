@@ -6,9 +6,8 @@ use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Patient;
 use App\Models\Treatment;
-use DateMalformedStringException;
-use Illuminate\Database\Seeder;
 use Faker\Factory as Faker;
+use Illuminate\Database\Seeder;
 use Random\RandomException;
 
 class TreatmentSeeder extends Seeder

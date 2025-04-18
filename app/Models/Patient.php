@@ -31,7 +31,8 @@ class Patient extends Model
         'date_of_birth',
         'user_id',
         'primary_insurance_id',
-        'relation'
+        'relation',
+        'email'
     ];
 
     protected $casts = [
