@@ -466,19 +466,19 @@ const submitAppointment = () => {
     const appointmentDataAsArray = [appointmentData.value];
     router.post(route('appointments.store'), appointmentDataAsArray, {
         onSuccess: (response) => {
-            toast.add({
-                severity: 'success',
-                summary: response.type,
-                detail: response.message,
-                life: 3000,
-            });
+            /*  toast.add({
+                  severity: 'success',
+                  summary: response.type,
+                  detail: response.message,
+                  life: 10000,
+              });*/
         },
         onError: (error) => {
             toast.add({
                 severity: 'error',
                 summary: error.type,
                 detail: error.message,
-                life: 3000,
+                life: 10000,
             });
         },
     });
