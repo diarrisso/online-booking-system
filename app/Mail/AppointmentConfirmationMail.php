@@ -2,9 +2,8 @@
 
 namespace App\Mail;
 
-use App\Models\AppointmentRequest;
+use App\Models\Appointment;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
@@ -14,10 +13,14 @@ class AppointmentConfirmationMail extends Mailable
 {
     use Queueable, SerializesModels;
 
+    public string $confirmationUrl;
+
     /**
      * Create a new message instance.
      */
-    public function __construct( private readonly AppointmentRequest $appointmentRequest){}
+    public function __construct(protected Appointment $appointment)
+    {
+    }
 
     /**
      * Get the message envelope.
@@ -34,12 +37,17 @@ class AppointmentConfirmationMail extends Mailable
      */
     public function content(): Content
     {
+
+        //dd($this->appointment);
+        $this->confirmationUrl = url("/appointments/confirm/{$this->appointment->confirmation_token}");
+
         return new Content(
             markdown: 'emails.appointments.confirmation',
             with: [
-                'appointment' => $this->appointmentRequest
-            ]
+                'appointment' => $this->appointment,
+                'url' => $this->confirmationUrl,
 
+            ]
         );
     }
 
