@@ -21,6 +21,8 @@ Route::controller(AppointmentController::class)->group(function () {
     Route::put('/appointment-requests/{appointmentRequest}/status', 'updateStatus')->name('appointment.status-update');
     Route::get('/appointments', 'create')->name('appointments.create')->middleware('auth');
     Route::get('/doctor-date-slots', 'getDoctorDateSlots')->name('doctor-date-slots');
+    Route::get('/appointments/cancel/{appointment}', 'appointmentCancel')->name('appointment-cancel')->middleware('auth');
+    Route::get('/appointments/confirm/{token}', 'confirmAppointment')->name('appointments.confirm');
 });
 
 Route::controller(InsuranceController::class)->group(function () {
