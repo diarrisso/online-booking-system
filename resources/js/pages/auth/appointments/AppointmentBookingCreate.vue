@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { router, usePage } from '@inertiajs/vue3';
+import { usePage } from '@inertiajs/vue3';
 import SidebarAppointment from '@/components/ui/sidebar/SidebarAppointment.vue';
 import Steps from '@/components/appointment/step/Steps.vue';
 import AppointmentTypeStepSelect from '@/pages/auth/appointments/steps/AppointmentTypeStepSelect.vue';
@@ -29,13 +29,11 @@ const doctor = ref('');
 const date = ref('');
 const slots = ref({ id: '', time: '', doctor: '' });
 const doctorSlots = ref([]);
-
 const insuranceError = ref('');
 const appointmentTypeError = ref('');
 const doctorError = ref('');
 const dateError = ref('');
 const errorMessage = ref('');
-
 const userData = ref({
     firstName: '',
     lastname: '',
@@ -45,7 +43,6 @@ const userData = ref({
     phone: '',
     message: '',
 });
-
 const formErrors = ref({
     firstName: '',
     lastname: '',
@@ -173,6 +170,8 @@ const noSlotsMessage = computed(() => {
 
 const appointmentData = ref({
     insurance: '',
+    user: '',
+    selectedUserId: null,
     appointmentType: '',
     doctor: '',
     doctorName: '',
@@ -234,21 +233,6 @@ const getLabel = (options, selectedValue) => {
     if (foundValue.name) return foundValue.name;
 
     return '';
-};
-
-const formatDateTime = (dateString, timeString) => {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    if (isNaN(date.getTime())) return '';
-
-    const weekdays = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-    const weekday = weekdays[date.getDay()];
-    const day = String(date.getDate()).padStart(2, '0');
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const year = date.getFullYear();
-    const timePart = timeString ? ` um ${timeString} ` : '';
-
-    return `${weekday}, ${day}-${month}-${year}${timePart}`;
 };
 
 const handleSlotSelect = (slot: { time: string; doctor: string; date: string }) => {
@@ -437,6 +421,7 @@ const validateStep = (step: number): boolean => {
 
 const updateAppointmentData = () => {
     appointmentData.value.insurance = insurance.value;
+    appointmentData.value.user = page.auth.user;
     appointmentData.value.appointmentType = appointmentType.value;
     appointmentData.value.doctor = doctor.value;
     appointmentData.value.doctorName = selecteddoctorName.value;
@@ -462,30 +447,57 @@ const handleSubmit = () => {
     }
 };
 
-const submitAppointment = () => {
+const handleUserSubmit = (userId: number) => {
+    appointmentData.value.insurance = insurance.value;
+    appointmentData.value.user = page.auth.user;
+    appointmentData.value.appointmentType = appointmentType.value;
+    appointmentData.value.doctor = doctor.value;
+    appointmentData.value.date = dateISO.value;
+    appointmentData.value.slot = slots.value;
+    appointmentData.value.selectedUserId = userId;
+    showForm.value = false;
+    isUserSelected.value = true;
+    console.log('user-self-appointe', +appointmentData.value.selectedUserId);
+    submitAppointment();
+};
+
+const submitAppointment = async () => {
     const appointmentDataAsArray = [appointmentData.value];
-    router.post(route('appointments.store'), appointmentDataAsArray, {
-        onSuccess: (response) => {
-            console.log('response data ' + response.success);
-        },
-        onError: (errors) => {
-            if (errors.warning) {
-                toast.add({
-                    severity: 'warn',
-                    summary: 'Attention',
-                    detail: errors.warning,
-                    life: 10000,
-                });
-            } else {
-                toast.add({
-                    severity: 'error',
-                    summary: errors.type || 'Erreur',
-                    detail: errors.message || Object.values(errors)[0],
-                    life: 10000,
-                });
-            }
-        },
-    });
+
+    console.log(appointmentData.value);
+    try {
+        const response = await axios.post(route('appointments.store'), appointmentDataAsArray);
+
+        console.log('response data ' + response.data.message);
+
+        if (response.data) {
+            toast.add({
+                severity: 'success',
+                summary: 'Success',
+                detail: response.data.message,
+                life: 10000,
+                closable: true,
+            });
+        }
+    } catch (error) {
+        if (error.response?.status === 500) {
+            toast.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: error.response?.data?.error + ': ' + error.response?.data?.error,
+                life: 10000,
+                closable: true,
+            });
+        } else {
+            toast.add({
+                severity: 'error',
+                summary: 'Error',
+                detail: 'An unexpected error occurred',
+                life: 10000,
+                closable: true,
+            });
+        }
+    }
 };
 
 const handleCancel = () => {
@@ -499,6 +511,10 @@ watch([doctor, dateISO], ([newDoctor, newDate]) => {
     } else {
         doctorSlots.value = [];
     }
+});
+
+watch(isUserSelected, (isUserSelected) => {
+    console.log('isUserSelected Booking Create', +isUserSelected);
 });
 </script>
 
@@ -582,8 +598,10 @@ watch([doctor, dateISO], ([newDoctor, newDate]) => {
                                 :show-form="showForm"
                                 @update:show-form="showForm = $event"
                                 @submit="handleSubmit"
+                                @submit-user="handleUserSubmit"
                                 :is-user-selected="isUserSelected"
-                                @update:isUserSelected="isUserSelected = $event"
+                                v-model:isUserSelected="isUserSelected"
+                                @update:isUserSelected="(value) => (isUserSelected = value)"
                                 @cancel="handleCancel"
                                 :title="!showForm ? '' : ''"
                             />
@@ -607,13 +625,9 @@ watch([doctor, dateISO], ([newDoctor, newDate]) => {
                             </Button>
                         </div>
 
-                        <div v-if="currentStep === 3 && !showForm" class="flex justify-between pt-10">
-                            <Button class="border-orange-600 bg-orange-500 text-white" @click="prevStep"> Schritt zurück </Button>
-                            <Button v-if="!isUserSelected" class="border-orange-600 bg-orange-500 text-white" @click="handleSubmit">
-                                Buchung einrichten
-                            </Button>
-                            <Button v-if="isUserSelected" class="border-orange-600 bg-orange-500 text-white" @click="handleSubmit">
-                                Termin bestätigen
+                        <div v-if="currentStep === 3 && !showForm && !isUserSelected" class="flex justify-between pt-10">
+                            <Button v-if="!isUserSelected" class="border-orange-600 bg-orange-500 text-white" @click="prevStep">
+                                Schritt zurück
                             </Button>
                         </div>
                     </div>
