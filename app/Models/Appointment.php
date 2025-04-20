@@ -6,6 +6,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 
 class Appointment extends Model
@@ -22,12 +23,37 @@ class Appointment extends Model
         'reason',
         'status',
         'notes',
-        'patient_id'
+        'patient_id',
+        'confirmation_token',
+        'token_expires_at',
+        'confirmed_at'
+
+    ];
+
+    protected $dates = [
+        'date',
+        'token_expires_at',
+        'confirmed_at',
     ];
 
     protected $casts = [
-        'is_first_visite' => 'boolean'
+        'is_first_visite' => 'boolean',
+        'token_expires_at' => 'datetime',
+        'confirmed_at' => 'datetime',
+        'date' => 'datetime'
+
     ];
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        static::creating(function ($appointment) {
+            $appointment->reference = 'TERMIN-' . mt_rand(1000, 9999) . '-' . strtoupper(Str::random(4));
+        });
+    }
+
+
 
     public function user(): BelongsTo
     {
@@ -60,6 +86,35 @@ class Appointment extends Model
         return $this->belongsTo(Insurance::class);
     }
 
+
+    public function generateConfirmAppointmentToken()
+    {
+        $this->confirmation_token = Str::random(64);
+        $this->token_expires_at = now()->addHours(24);
+        $this->save();
+
+        return $this->confirmation_token;
+    }
+
+
+    public function isConfirmAppointmentValid(): bool
+    {
+        return $this->token_expires_at > now() && $this->confirmed_at;
+    }
+
+
+    public function appointmentConfirm(): bool
+    {
+        if ($this->isConfirmAppointmentValid()) {
+
+            $this->confirmed = now();
+            $this->save();
+            return true;
+
+        }
+
+        return false;
+    }
 
 
 
