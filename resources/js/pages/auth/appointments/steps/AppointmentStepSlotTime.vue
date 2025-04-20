@@ -31,17 +31,6 @@ const props = withDefaults(defineProps<Props>(), {
 
 const emit = defineEmits(['update:doctor', 'update:date']);
 
-const de = {
-    firstDayOfWeek: 1,
-    dayNames: ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'],
-    dayNamesShort: ['dim', 'lun', 'mar', 'mer', 'jeu', 'ven', 'sam'],
-    dayNamesMin: ['D', 'L', 'M', 'M', 'J', 'V', 'S'],
-    monthNames: ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'],
-    monthNamesShort: ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'],
-    today: "Aujourd'hui",
-    clear: 'Effacer',
-};
-
 const doctorSelectOptions = computed(
     () =>
         props.doctorOptions?.map((option) => ({
@@ -52,7 +41,6 @@ const doctorSelectOptions = computed(
 );
 
 const isDateEmpty = computed(() => !selectedDate.value);
-const showDateEmptyError = computed(() => props.formSubmitted && isDateEmpty.value);
 </script>
 
 <template>
@@ -67,7 +55,6 @@ const showDateEmptyError = computed(() => props.formSubmitted && isDateEmpty.val
             :message-error="doctorError"
         />
         <div class="flex flex-col gap-1">
-            <!--            <label for="date">Datum</label>-->
             <DatePicker
                 v-model="selectedDate"
                 name="date"
@@ -78,7 +65,6 @@ const showDateEmptyError = computed(() => props.formSubmitted && isDateEmpty.val
                 :showTime="false"
                 showIcon
                 iconDisplay="input"
-                :locale="de"
                 dateFormat="dd.mm.yy"
                 class="h-16 w-full"
             />

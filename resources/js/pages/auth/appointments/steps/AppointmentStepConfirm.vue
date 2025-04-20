@@ -8,7 +8,6 @@ import AppointmentMembers from './AppointmentMembers.vue';
 import { Button } from '@/components/ui/button';
 import DatePicker from 'primevue/datepicker';
 
-const isUserSelected = ref(false);
 const processing = ref(false);
 const formattedBirthDate = ref('');
 const selectedFamilyMembers = ref<number[]>([]);
@@ -45,6 +44,7 @@ const props = defineProps<{
     showForm: boolean;
     errors: Record<string, string>;
     title: string;
+    isUserSelected: boolean;
 }>();
 
 const emit = defineEmits<{
@@ -56,9 +56,11 @@ const emit = defineEmits<{
     (e: 'update:phone', value: string): void;
     (e: 'update:message', value: string): void;
     (e: 'update:showForm', value: boolean): void;
+    (e: 'submit-user', userId: number): void;
     (e: 'submit'): void;
     (e: 'user-selection-change', value: boolean): void;
     (e: 'cancel'): void;
+    (e: 'update:isUserSelected', value: boolean): void;
 }>();
 
 const genderOptions = [
@@ -94,6 +96,11 @@ const phone = computed({
 const message = computed({
     get: () => props.message,
     set: (val) => emit('update:message', val),
+});
+
+const isUserSelected = computed({
+    get: () => props.isUserSelected,
+    set: (val) => emit('update:isUserSelected', val),
 });
 
 const formatDate = (dateObj) => {
@@ -166,17 +173,13 @@ const handleAddMember = (newMember) => {
 };
 
 const handleUserSubmission = (userId: number) => {
-    console.log(`UserId is ${userId}`);
-};
-
-const handleSubmitForSelf = (userId) => {
-    console.log(`Reservation for me ${userId}`);
     firstName.value = authData.value.userProfile.firstName;
     lastname.value = authData.value.userProfile.lastName;
     email.value = authData.value.userProfile.email;
 
-    isUserSelected.value = true;
+    emit('submit-user', userId);
     emit('user-selection-change', true);
+    console.log(`UserId is ${userId}`);
 };
 
 const handleSubmitForFamily = (memberIds) => {
@@ -366,7 +369,11 @@ watch(message, (newValue) => {
                 @submit-for-family="handleSubmitForFamily"
             />
 
-            <Button @click="$emit('update:showForm', true)" class="mb-6 bg-appointmentCard text-lg text-orange-500 hover:text-orange-700">
+            <Button
+                v-if="!isUserSelected"
+                @click="$emit('update:showForm', true)"
+                class="mb-6 bg-appointmentCard text-lg text-orange-500 hover:text-orange-700"
+            >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                     <path
                         fill-rule="evenodd"
