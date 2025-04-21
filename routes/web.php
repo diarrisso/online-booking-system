@@ -19,5 +19,10 @@ Route::get('/insurances/{insurance}/appointment-types', [InsuranceController::cl
 Route::get('/insurances/{insurance}/covered-appointment-types', [InsuranceController::class, 'getCoveredAppointmentTypes']);
 
 
+Route::controller(AppointmentController::class)->group(function () {
+    Route::get('/doctor-date-slots', 'getDoctorDateSlots')->name('doctor-date-slots');
+});
+
+
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
