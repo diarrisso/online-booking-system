@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 class PatientProfileController extends Controller
 {
     public function index()
+    {
 
 
         // resrource patient
