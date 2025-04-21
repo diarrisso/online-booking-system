@@ -463,40 +463,36 @@ const handleUserSubmit = (userId: number) => {
 
 const submitAppointment = async () => {
     const appointmentDataAsArray = [appointmentData.value];
+    const REDIRECT_URL = route('patient-profile.index');
+    const REDIRECT_DELAY = 10000;
 
-    console.log(appointmentData.value);
     try {
         const response = await axios.post(route('appointments.store'), appointmentDataAsArray);
 
-        console.log('response data ' + response.data.message);
+        toast.add({
+            severity: response.data ? 'success' : 'warn',
+            summary: response.data ? 'Success' : 'Warning',
+            detail: response.data.message,
+            life: 9900,
+            closable: true,
+        });
 
-        if (response.data) {
-            toast.add({
-                severity: 'success',
-                summary: 'Success',
-                detail: response.data.message,
-                life: 10000,
-                closable: true,
-            });
-        }
+        setTimeout(() => {
+            window.location.href = REDIRECT_URL;
+        }, REDIRECT_DELAY);
     } catch (error) {
-        if (error.response?.status === 500) {
-            toast.add({
-                severity: 'error',
-                summary: 'Error',
-                detail: error.response?.data?.error + ': ' + error.response?.data?.error,
-                life: 10000,
-                closable: true,
-            });
-        } else {
-            toast.add({
-                severity: 'error',
-                summary: 'Error',
-                detail: 'An unexpected error occurred',
-                life: 10000,
-                closable: true,
-            });
-        }
+        const errorMessage =
+            error.response?.status === 500
+                ? `${error.response?.data?.error || 'Server Error'}: ${error.response?.data?.message || ''}`
+                : 'An unexpected error occurred';
+
+        toast.add({
+            severity: 'error',
+            summary: 'Error',
+            detail: errorMessage,
+            life: 9900,
+            closable: true,
+        });
     }
 };
 
