@@ -38,15 +38,19 @@ class AppointmentConfirmationMail extends Mailable
     public function content(): Content
     {
 
-        //dd($this->appointment);
+        $this->appointment->load(['patient', 'insurance', 'appointmentType', 'timeSlot', 'user']);
         $this->confirmationUrl = url("/appointments/confirm/{$this->appointment->confirmation_token}");
+
 
         return new Content(
             markdown: 'emails.appointments.confirmation',
             with: [
                 'appointment' => $this->appointment,
                 'url' => $this->confirmationUrl,
-
+                'patient' => $this->appointment->patient,
+                'insurance' => $this->appointment->insurance,
+                'appointmentType' => $this->appointment->appointmentType,
+                'timeSlot' => $this->appointment->timeSlot,
             ]
         );
     }
