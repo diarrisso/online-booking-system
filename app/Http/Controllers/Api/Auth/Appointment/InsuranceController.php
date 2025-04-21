@@ -9,7 +9,7 @@ use App\Models\Insurance;
 class InsuranceController extends Controller
 {
 
-    public function getAppointmentTypesByInsurance(Insurance $insurance)
+    public function getAppointmentTypesByInsurance(Insurance $insurance): \Illuminate\Http\Resources\Json\AnonymousResourceCollection
     {
 
             $appointmentType = $insurance->appointmentTypes;
