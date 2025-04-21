@@ -99,7 +99,7 @@ class Appointment extends Model
 
     public function isConfirmAppointmentValid(): bool
     {
-        return $this->token_expires_at > now() && $this->confirmed_at;
+        return $this->token_expires_at > now();
     }
 
 
@@ -107,7 +107,7 @@ class Appointment extends Model
     {
         if ($this->isConfirmAppointmentValid()) {
 
-            $this->confirmed = now();
+            $this->confirmed_at = now();
             $this->save();
             return true;
 
