@@ -56,21 +56,17 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [AuthenticatedSessionController::class, 'destroy'])
         ->name('logout');
 
-
     Route::controller(AppointmentController::class)->group(function () {
-        Route::get('/appointments/booking', 'index')->name('appointments.index')->middleware('auth');
-        Route::get('/appointments/confirmation/{reference}', 'confirmation')->name('appointment.confirmation');
+        Route::get('/appointments/booking', 'index')->name('appointments.index');
+        Route::get('/appointments', 'create')->name('appointments.create');
         Route::post('/appointments/appointment', 'store')->name('appointments.store');
-        Route::put('/appointment-requests/{appointmentRequest}/status', 'updateStatus')->name('appointment.status-update');
-        Route::get('/appointments', 'create')->name('appointments.create')->middleware('auth');
-        Route::get('/doctor-date-slots', 'getDoctorDateSlots')->name('doctor-date-slots');
-        Route::get('/appointments/cancel/{appointment}', 'appointmentCancel')->name('appointment-cancel')->middleware('auth');
-        Route::post('/appointments/{reference}/resend-confirmation', [AppointmentController::class, 'resendConfirmation'])->name('appointment.resend-confirmation');
+        Route::post('/appointments/{reference}/resend-confirmation', 'resendConfirmation')->name('appointment.resend-confirmation');
+        Route::get('/appointments/confirm/{token}', 'confirmAppointment')->name('appointments.confirm');
+        Route::get('/appointments/cancel/{appointment}', 'appointmentCancel')->name('appointment-cancel');
     });
 
     Route::controller(PatientProfileController::class)->group(function () {
         Route::get('/patient-profile', 'index')->name('patient-profile.index')->middleware('appointment.confirmed');
-
     });
 
 
