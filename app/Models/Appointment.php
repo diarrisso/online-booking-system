@@ -60,6 +60,10 @@ class Appointment extends Model
         return $this->belongsTo(User::class);
     }
 
+    public function appointmentType(): BelongsTo
+    {
+        return $this->belongsTo(AppointmentType::class);
+    }
 
     public function patient() : belongsTo
     {
