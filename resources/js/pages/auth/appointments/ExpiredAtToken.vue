@@ -17,7 +17,7 @@ defineProps<{}>();
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
                     </svg>
 
-                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Lien expiré</h2>
+                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Link is Expired</h2>
 
                     <p class="mt-2 text-center text-sm text-gray-600">
                         {{ message || 'The confirmation link of your appointment expired.' }}

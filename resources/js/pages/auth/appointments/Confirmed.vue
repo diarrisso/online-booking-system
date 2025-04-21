@@ -12,17 +12,12 @@ const props = defineProps({
 
 const formatDate = (dateString) => {
     if (!dateString) return '';
-
     const date = new Date(dateString);
-    // Tableau des jours en français
-    const days = ['Dimanche', 'Lundi', 'Mardi', 'Mercredi', 'Jeudi', 'Vendredi', 'Samedi'];
-    // Tableau des mois en français
-    const months = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-
+    const days = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+    const months = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
     return `${days[date.getDay()]} ${date.getDate()} ${months[date.getMonth()]} ${date.getFullYear()}`;
 };
 
-// Fonction pour obtenir le nom du médecin selon les données disponibles
 const getMedecin = () => {
     if (props.appointment?.doctor?.name) {
         return props.appointment.doctor.name;
@@ -32,7 +27,7 @@ const getMedecin = () => {
         return 'Dr. ' + props.appointment.slot.doctor;
     }
 
-    return 'Non spécifié';
+    return 'No';
 };
 </script>
 
@@ -53,10 +48,10 @@ const getMedecin = () => {
                         </svg>
                     </div>
 
-                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Rendez-vous confirmé !</h2>
+                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Confirmed!</h2>
 
                     <p class="mt-2 text-center text-sm text-gray-600">
-                        {{ message || 'Votre rendez-vous a été confirmé avec succès.' }}
+                        {{ message || 'Your appointment has been successfully confirmed' }}
                     </p>
 
                     <div v-if="appointment" class="mt-6">
@@ -64,14 +59,14 @@ const getMedecin = () => {
                             <div class="flex">
                                 <div class="ml-3 flex-1 md:flex md:justify-between">
                                     <div class="text-left">
-                                        <h3 class="text-sm font-medium text-blue-800">Détails du rendez-vous</h3>
+                                        <h3 class="text-sm font-medium text-blue-800">Details of the appointment</h3>
                                         <div class="mt-2 text-sm text-blue-700">
-                                            <p v-if="appointment.reference" class="font-medium">N° de référence: {{ appointment.reference }}</p>
+                                            <p v-if="appointment.reference" class="font-medium">N° reference: {{ appointment.reference }}</p>
                                             <p>Date: {{ formatDate(appointment.date) }}</p>
-                                            <p>Heure: {{ appointment.slot?.time || 'Non spécifiée' }}</p>
-                                            <p>Médecin: {{ getMedecin() }}</p>
+                                            <p>Time: {{ appointment.slot?.time || 'Unrecognized' }}</p>
+                                            <p>Doctor: {{ getMedecin() }}</p>
                                             <p v-if="appointment.appointmentType">
-                                                Type: {{ appointment.appointmentType.name || 'Consultation standard' }}
+                                                Type: {{ appointment.appointmentType.name || 'standard Consultation' }}
                                             </p>
                                         </div>
                                     </div>
@@ -81,21 +76,21 @@ const getMedecin = () => {
                     </div>
 
                     <div class="mt-8 border-t border-gray-200 pt-6">
-                        <p class="mb-4 text-sm text-gray-500">Nous vous enverrons un rappel par email 24 heures avant votre rendez-vous.</p>
+                        <p class="mb-4 text-sm text-gray-500">We will send you a reminder by email 24 hours before your appointment.</p>
 
                         <div class="flex items-center justify-center space-x-4">
                             <a
                                 href="/appointments"
                                 class="flex items-center justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                             >
-                                Mes rendez-vous
+                                Your Appointment
                             </a>
 
                             <a
                                 href="/dashboard"
                                 class="flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                             >
-                                Tableau de bord
+                                Your Dashboard
                             </a>
                         </div>
                     </div>

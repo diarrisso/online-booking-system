@@ -22,10 +22,10 @@ defineProps<{}>();
                         />
                     </svg>
 
-                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Lien invalide</h2>
+                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Link is invalid</h2>
 
                     <p class="mt-2 text-center text-sm text-gray-600">
-                        {{ message || 'Le lien de confirmation du rendez-vous est invalide.' }}
+                        {{ message || 'The confirmation link of the meeting is invalid.' }}
                     </p>
 
                     <div class="mt-8">
@@ -33,7 +33,7 @@ defineProps<{}>();
                             href="/appointments"
                             class="inline-flex w-full justify-center rounded-md border border-transparent bg-blue-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                         >
-                            Retour aux rendez-vous
+                            Back to Aappointment
                         </a>
                     </div>
 
@@ -42,7 +42,7 @@ defineProps<{}>();
                             href="/contact"
                             class="inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                         >
-                            Contacter le support
+                            Contact the support
                         </a>
                     </div>
                 </div>

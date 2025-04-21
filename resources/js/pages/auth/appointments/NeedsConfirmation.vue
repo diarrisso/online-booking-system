@@ -13,7 +13,7 @@ const toast = useToast();
 const formatDate = (dateStr) => {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return new Intl.DateTimeFormat('fr-FR', {
+    return new Intl.DateTimeFormat('de-DE', {
         day: 'numeric',
         month: 'long',
         year: 'numeric'
@@ -22,7 +22,7 @@ const formatDate = (dateStr) => {
 const formatTime = (dateStr) => {
     if (!dateStr) return '';
     const date = new Date(dateStr);
-    return new Intl.DateTimeFormat('fr-FR', {
+    return new Intl.DateTimeFormat('de-DE', {
         hour: '2-digit',
         minute: '2-digit'
     }).format(date);
@@ -79,9 +79,9 @@ const resendConfirmation = () => {
                         <div v-if="appointment" class="mt-4 bg-yellow-50 p-4 rounded-md">
                             <div class="text-sm text-yellow-700">
                                 <p class="font-medium">Details of the Appointment :</p>
-                                <p>Référence : {{ appointment.reference }}</p>
+                                <p>Reference : {{ appointment.reference }}</p>
                                 <p>Date : {{ formatDate(appointment.appointment_date) }}</p>
-                                <p>Heure : {{ formatTime(appointment.appointment_date) }}</p>
+                                <p>Time : {{ formatTime(appointment.appointment_date) }}</p>
                                 <p v-if="appointment.doctor_name">Médecin : Dr. {{ appointment.doctor_name }}</p>
                             </div>
                         </div>
