@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\Api\Auth\Appointment;
 
-use App\Events\AppointmentCompleted;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\StoreAppointmentRequest;
 use App\Http\Resources\AppointmentTypeResource;
@@ -174,28 +173,6 @@ class AppointmentController extends Controller
         return response()->json($formattedSlots);
     }
 
-
-    public function updateStatus(Request $request, AppointmentRequest $appointmentRequest): JsonResponse
-    {
-        $validated = $request->validate([
-            'status' => 'required|in:ausstehend,bestätigt,abgesagt,abgeschlossen',
-        ]);
-
-        $appointmentRequest->update([
-            'status' => $validated['status']
-        ]);
-
-        if ($validated['status'] === 'abgeschlossen') {
-
-            event(new AppointmentCompleted($appointmentRequest));
-        }
-
-        return response()->json([
-            'message' => 'Status updated successfully',
-            'appointment_request' => $appointmentRequest
-        ]);
-    }
-
     public function checkEmailExists($email): bool
     {
         return Patient::where('email', $email)->exists();
@@ -301,14 +278,14 @@ class AppointmentController extends Controller
         ]);
     }
 
-    public function resendConfirmation(Request $request, $reference)
+    public function resendConfirmation(Request $request, $reference): JsonResponse
     {
         $appointment = Appointment::where('reference', $reference)->first();
 
         if (!$appointment) {
             return response()->json([
                 'success' => false,
-                'message' => 'Rendez-vous non trouvé'
+                'message' => 'appointment not fund'
             ], 404);
         }
 
@@ -321,7 +298,7 @@ class AppointmentController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'L\'email de confirmation a été envoyé. Veuillez vérifier votre boîte de réception.'
+            'message' => 'The confirmation email was sent. Please check your reception box.'
         ]);
     }
 
