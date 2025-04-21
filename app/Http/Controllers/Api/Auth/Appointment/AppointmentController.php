@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Inertia\Inertia;
 use Inertia\Response;
+use LaravelIdea\Helper\App\Models\_IH_Patient_C;
 use Random\RandomException;
 use RuntimeException;
 use Throwable;
@@ -234,9 +235,7 @@ class AppointmentController extends Controller
     {
         $appointment = Appointment::where('appointments.confirmation_token', $token)->first();
 
-
         if (!$appointment) {
-
             return Inertia::render('auth/appointments/confirmationToken', [
                 'message' => 'your appointment link ist invalid'
             ]);
@@ -251,7 +250,8 @@ class AppointmentController extends Controller
 
         $appointment->appointmentConfirm();
 
-        return Inertia::render('auth/appointments/AppointmentBookingCreate', [
+
+        return Inertia::render('auth/appointments/Confirmed', [
             'message' => 'your appointment has been successfully confirmed',
             'appointment' => $appointment
         ]);
@@ -298,6 +298,30 @@ class AppointmentController extends Controller
             'is_first_visit' => $isFirstVisit ?? false,
             'patient_id' => $patient->id ?? ($validated['patient_id'] ?? null),
             'user_id' => $validated['user_id'] ?? 1,
+        ]);
+    }
+
+    public function resendConfirmation(Request $request, $reference)
+    {
+        $appointment = Appointment::where('reference', $reference)->first();
+
+        if (!$appointment) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Rendez-vous non trouvé'
+            ], 404);
+        }
+
+        if (!$appointment->confirmation_token) {
+            $appointment->confirmation_token = \Str::random(60);
+            $appointment->save();
+        }
+
+        $appointment->user->notify(new AppointmentConfirmation($appointment));
+
+        return response()->json([
+            'success' => true,
+            'message' => 'L\'email de confirmation a été envoyé. Veuillez vérifier votre boîte de réception.'
         ]);
     }
 
