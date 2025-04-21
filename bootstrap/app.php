@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\AppointementConfirmMiddleware;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -15,6 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->encryptCookies(except: ['appearance', 'sidebar_state']);
+
+
+        $middleware->alias([
+            'appointment.confirmed' => AppointementConfirmMiddleware::class
+        ]);
 
         $middleware->web(append: [
             HandleAppearance::class,
