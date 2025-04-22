@@ -11,7 +11,7 @@ echo "cache clear..."
 php artisan config:clear
 php artisan config:cache
 php artisan route:cache
-php artisan view:cache
+php artisan view:cac
 
 echo "starting production server..."
-php -S 0.0.0.0:${PORT:-8000} -t public
+php -S 0.0.0.0:$PORT -t public
