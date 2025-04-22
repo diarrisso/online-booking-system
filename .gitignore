@@ -1,25 +1,39 @@
-/.phpunit.cache
-/bootstrap/ssr
-/node_modules
-/public/build
-/public/hot
-/public/storage
-/storage/*.key
-/storage/pail
-/vendor
+# Node.js
+node_modules/
+public/build/
+*.log
+
+# Laravel
+/vendor/
 .env
+.env.*
 .env.backup
 .env.production
 .env.local
-.phpactor.json
-.phpunit.result.cache
-Homestead.json
-Homestead.yaml
-npm-debug.log
-yarn-error.log
-/auth.json
-/.fleet
-/.idea
+/storage/*.key
+/storage/framework/cache/data
+/storage/logs/*
+/bootstrap/cache/*.php
+
+# IDE
+.idea/
+.vscode/
 /.nova
-/.vscode
-/.zed
+
+
+# System
+.DS_Store
+Thumbs.db
+
+# Composer
+composer.lock
+
+# NPM
+package-lock.json
+pnpm-lock.yaml
+yarn.lock
+
+#others
+
+/.phpunit.cache
+/bootstrap/ssr
