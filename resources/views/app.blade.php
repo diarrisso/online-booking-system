@@ -31,6 +31,11 @@
 
     <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
+
+    <!-- Correct 1: Secure HTTPS reference -->
+    <link rel="stylesheet" href="https://online-booking-system-nkey.onrender.com/build/assets/app-BSpGZ5MG.css">
+    <!-- Correct 2: Using a root-relative path -->
+    <link rel="stylesheet" href="/build/assets/app-BSpGZ5MG.css">
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
 
