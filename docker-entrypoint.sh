@@ -8,7 +8,6 @@ echo "make migration..."
 php artisan migrate:fresh --seed
 
 echo "cache clear..."
-hp artisan config:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
