@@ -32,23 +32,15 @@
     <title inertia>{{ config('app.name', 'Laravel') }}</title>
 
     @routes
-
     @if (app()->environment('local'))
     @vite(['resources/css/app.css', 'resources/js/app.ts'])
     @else
-    @php
-    $manifest = json_decode(file_get_contents(public_path('build/manifest.json')), true);
-    $cssFile = isset($manifest['resources/css/app.css']) ? $manifest['resources/css/app.css']['file'] :
-    'assets/app.css';
-    $jsFile = isset($manifest['resources/js/app.ts']) ? $manifest['resources/js/app.ts']['file'] : 'assets/app.js';
-    @endphp
-    <link rel="stylesheet" href="{{ asset('build/'.$cssFile) }}">
-    <script src="{{ asset('build/'.$jsFile) }}" defer></script>
+    <link rel="stylesheet" href="{{ asset('build/assets/app.css', true) }}">
+    <script src="{{ asset('build/assets/app.js', true) }}" defer></script>
+    @vite(['resources/css/app.css', 'resources/js/app.ts'])
     @endif
-
     <link rel="preconnect" href="https://fonts.bunny.net">
     <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
-
     @inertiaHead
 </head>
 <body class="font-sans antialiased">
