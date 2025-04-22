@@ -1,6 +1,5 @@
 FROM php:8.3-fpm
 
-
 RUN apt-get update && apt-get install -y \
     git \
     curl \
@@ -10,21 +9,23 @@ RUN apt-get update && apt-get install -y \
     zip \
     unzip \
     nodejs \
-    npm
-
+    npm \
+    postgresql-client
 
 RUN apt-get clean && rm -rf /var/lib/apt/lists/*
 
 
-RUN docker-php-ext-install pdo_mysql mbstring exif pcntl bcmath gd
+RUN docker-php-ext-install pdo_mysql pdo_pgsql mbstring exif pcntl bcmath gd
 
 
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
+
 
 WORKDIR /var/www
 
 
 COPY . /var/www/
+
 
 RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
 
@@ -32,6 +33,11 @@ RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-d
 RUN npm ci && npm run build
 
 
+COPY docker-entrypoint.sh /usr/local/bin/
+RUN chmod +x /usr/local/bin/docker-entrypoint.sh
+
+
 EXPOSE 8000
 
-CMD ["php", "artisan", "serve", "--host=0.0.0.0", "--port=8000"]
+
+ENTRYPOINT ["docker-entrypoint.sh"]
