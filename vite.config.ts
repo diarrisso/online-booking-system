@@ -1,4 +1,3 @@
-
 import vue from '@vitejs/plugin-vue';
 import autoprefixer from 'autoprefixer';
 import laravel from 'laravel-vite-plugin';
@@ -23,12 +22,20 @@ export default defineConfig({
             },
         }),
     ],
+    build: {
+        rollupOptions: {
+            output: {
+                manualChunks: undefined,
+            },
+        },
+        chunkSizeWarningLimit: 1000,
+    },
     resolve: {
         alias: {
             '@': path.resolve(__dirname, './resources/js'),
             'ziggy-js': resolve(__dirname, 'vendor/tightenco/ziggy'),
-            "@actions/": "./resources/js/actions",
-            "@routes/": "./resources/js/routes",
+            '@actions/': './resources/js/actions',
+            '@routes/': './resources/js/routes',
         },
     },
     css: {

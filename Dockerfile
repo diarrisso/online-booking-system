@@ -31,7 +31,8 @@ COPY . /var/www/
 RUN composer install --no-interaction --prefer-dist --optimize-autoloader --no-dev
 
 
-RUN npm ci && npm run build
+RUN npm ci && NODE_ENV=production npm run build
+RUN if [ -d "public/build" ]; then echo "Build successfully"; else echo "build failed"; exit 1; fi
 
 
 COPY docker-entrypoint.sh /usr/local/bin/
