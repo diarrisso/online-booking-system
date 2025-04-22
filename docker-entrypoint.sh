@@ -8,9 +8,10 @@ echo "make migration..."
 php artisan migrate --force
 
 echo "cache clear..."
+hp artisan config:clear
 php artisan config:cache
 php artisan route:cache
 php artisan view:cache
 
 echo "serve start..."
-php artisan serve --host=0.0.0.0 --port=${PORT:-8000}
+php -S 0.0.0.0:${PORT:-8000} -t public
