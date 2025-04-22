@@ -5,8 +5,7 @@ namespace App\Providers;
 use App\Models\AppointmentRequest;
 use App\Observers\AppointmentRequestObserver;
 use Illuminate\Support\ServiceProvider;
-use Inertia\Inertia;
-use Illuminate\Support\Facades\Auth;
+
 class AppServiceProvider extends ServiceProvider
 {
     /**
@@ -30,5 +29,10 @@ class AppServiceProvider extends ServiceProvider
         ]);*/
 
         AppointmentRequest::observe(AppointmentRequestObserver::class);
+
+        if (app()->environment('production')) {
+            \URL::forceScheme('https');
+        }
+
     }
 }
