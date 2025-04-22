@@ -11,7 +11,12 @@ echo "cache clear..."
 php artisan config:clear
 php artisan config:cache
 php artisan route:cache
-php artisan view:cac
+php artisan view:cache
+
+php artisan route:list
+echo "Current directory: $(pwd)"
+echo "Files in public directory:"
+ls -la public/
 
 echo "starting production server..."
 php -S 0.0.0.0:$PORT -t public
