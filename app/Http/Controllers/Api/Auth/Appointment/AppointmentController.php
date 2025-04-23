@@ -66,6 +66,11 @@ class AppointmentController extends Controller
 
         $validated = $request->validated();
 
+        Log::info('Appointment booking request', [
+            'request' => $validated,
+            'user_id' => Auth::id(),
+        ]);
+
         try {
 
             DB::beginTransaction();
@@ -80,6 +85,13 @@ class AppointmentController extends Controller
             $isFirstVisit = !Appointment::where('patient_id', $patient->id)->exists();
             $appointment = $this->createAppointment($validated, $isFirstVisit, $patient);
 
+
+            Log::info('Appointment created', [
+                'appointment' => $appointment,
+                'patient_id' => $patient->id,
+                'time_slot_id' => $slotId,
+            ]);
+
             $timeSlot->update([
                 'is_available' => false,
                 'updated_at' => now()
@@ -87,6 +99,11 @@ class AppointmentController extends Controller
 
             $appointment->generateConfirmAppointmentToken();
             Mail::to(Auth::user())->send(new AppointmentConfirmationMail($appointment));
+
+            Log::info('Confirmation email sent', [
+                'email' => Auth::user()->email,
+                'appointment_id' => $appointment->id,
+            ]);
             DB::commit();
 
             return response()->json([
@@ -244,7 +261,7 @@ class AppointmentController extends Controller
         return Patient::create([
             'first_name' => $validated['firstName'],
             'last_name' => $validated['lastname'],
-            'gender' => $validated['gender'], v
+            'gender' => $validated['gender'],
             'date_of_birth' => $validated['birthDate'],
             'phone' => $validated['phone'],
             'comment' => $validated['message'],
@@ -274,7 +291,7 @@ class AppointmentController extends Controller
             'status' => 'ausstehend',
             'is_first_visit' => $isFirstVisit ?? false,
             'patient_id' => $patient->id ?? ($validated['patient_id'] ?? null),
-            'user_id' => Auth::id(),
+            'user_id' => Auth::id()
         ]);
     }
 
