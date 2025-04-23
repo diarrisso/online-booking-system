@@ -17,7 +17,7 @@ class UserSeeder extends Seeder
 
         DB::table('users')->insert([
             'name' => 'Admin User',
-            'email' => 'diarrisso@gmail.com',
+            'email' => 'masingacite@gmail.com',
             'password' => Hash::make('password76'),
             'email_verified_at' => now(),
             'remember_token' => Str::random(10),
