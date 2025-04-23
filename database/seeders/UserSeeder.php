@@ -23,18 +23,7 @@ class UserSeeder extends Seeder
             'remember_token' => Str::random(10),
         ]);
 
-        $usersToCreate = 10;
 
-        for ($i = 0; $i < $usersToCreate; $i++) {
-            DB::table('users')->insert([
-                'name' => 'User ' . ($i + 1),
-                'email' => 'user' . ($i + 1) . '@example.com',
-                'password' => Hash::make('password'),
-                'email_verified_at' => now(),
-                'remember_token' => Str::random(10),
-            ]);
-        }
-
-        $this->command->info($usersToCreate + 1 . ' users created successfully.');
+        $this->command->info(' users created successfully.');
     }
 }
