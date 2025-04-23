@@ -76,7 +76,7 @@ class AppointmentController extends Controller
                 throw new RuntimeException('This time slot is already reserved');
             }
 
-            $patient = !empty($validated['email']) ? $this->createPatient($validated) : Patient::findOrFail($validated['user']['id']);
+            $patient = !empty($validated['email']) ? $this->createPatient($validated) : Patient::findOrFail(Auth::id());
             $isFirstVisit = !Appointment::where('patient_id', $patient->id)->exists();
             $appointment = $this->createAppointment($validated, $isFirstVisit, $patient);
 
@@ -244,12 +244,12 @@ class AppointmentController extends Controller
         return Patient::create([
             'first_name' => $validated['firstName'],
             'last_name' => $validated['lastname'],
-            'gender' => $validated['gender'],
+            'gender' => $validated['gender'], v
             'date_of_birth' => $validated['birthDate'],
             'phone' => $validated['phone'],
             'comment' => $validated['message'],
             'email' => $validated['email'],
-            'user_id' => $validated['user']['id'] ?? null,
+            'user_id' => Auth::id() ,
             'relation' => 'fils',
             'primary_insurance_id' => $validated['insurance'] ?? null
         ]);
@@ -274,7 +274,7 @@ class AppointmentController extends Controller
             'status' => 'ausstehend',
             'is_first_visit' => $isFirstVisit ?? false,
             'patient_id' => $patient->id ?? ($validated['patient_id'] ?? null),
-            'user_id' => $validated['user_id'] ?? 1,
+            'user_id' => Auth::id(),
         ]);
     }
 
@@ -294,7 +294,7 @@ class AppointmentController extends Controller
             $appointment->save();
         }
 
-        $appointment->user->notify(new AppointmentConfirmation($appointment));
+        //$appointment->user->notify(new AppointmentConfirmation($appointment));
 
         return response()->json([
             'success' => true,
