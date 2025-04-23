@@ -20,4 +20,4 @@ echo "Files in public directory:"
 ls -la public/
 
 echo "starting production server..."
-php -S 0.0.0.0:$PORT -t public
+php -S 0.0.0.0:"$PORT" -t public
