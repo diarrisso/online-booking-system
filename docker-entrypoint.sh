@@ -5,7 +5,8 @@ echo "waite for database ..."
 sleep 10
 
 echo "make migration and seed forced..."
-php artisan migrate --seed --force
+php artisan migrate --force
+#php artisan migrate --seed --force
 
 echo "cache clear..."
 php artisan config:clear
