@@ -47,7 +47,7 @@ class AppointmentConfirmationMail extends Mailable
             with: [
                 'appointment' => $this->appointment,
                 'url' => $this->confirmationUrl,
-                'patient_name' => $this->appointment->patient->name,
+                'patient_name' => $this->appointment->patient->first_name . ' ' . $this->appointment->patient->last_name,
                 'insurance' => $this->appointment->insurance,
                 'appointmentType' => $this->appointment->appointmentType,
                 'timeSlot' => $this->appointment->timeSlot,
