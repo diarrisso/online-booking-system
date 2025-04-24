@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
-import { Button } from '@/components/ui/button.vue';
+import { Button } from '@/components/ui/button';
 
 interface FamilyMember {
     id: number;
