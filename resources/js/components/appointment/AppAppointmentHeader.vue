@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { BreadcrumbItem, NavItem } from '@/types';
+import type { BreadcrumbItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
 import { computed } from 'vue';
 import AppAppointmentLogo from '@/components/appointment/AppAppointmentLogo.vue';
@@ -16,18 +16,17 @@ const props = withDefaults(defineProps<Props>(), {
 
 const page = usePage();
 const auth = computed(() => page.props.auth);
-
 </script>
 
 <template>
     <div>
-        <header class="bg-orange-600 text-white px-6 py-4 flex justify-between items-center">
+        <header class="flex items-center justify-between bg-orange-600 px-6 py-4 text-white">
             <div class="flex items-center space-x-2">
-                <AppAppointmentLogo/>
-                <h1 class="text-xl font-semibold">{{ title}}</h1>
+                <AppAppointmentLogo />
+                <h1 class="text-xl font-semibold">{{ title }}</h1>
             </div>
 
-            <nav class=" flex space-x-4 justify-between gap-4">
+            <nav class="flex justify-between gap-4 space-x-4">
                 <Link href="/help" class="text-xl font-bold">{{ help }}</Link>
             </nav>
         </header>
