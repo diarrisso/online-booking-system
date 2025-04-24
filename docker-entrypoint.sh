@@ -11,9 +11,6 @@ echo "make migration and seed forced..."
 php artisan migrate --force
 #php artisan migrate --seed --force
 
-echo "new key generate..."
-php artisan key:generate --force
-
 echo "cache clear..."
 php artisan config:clear
 php artisan config:cache
