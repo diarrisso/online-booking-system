@@ -205,6 +205,6 @@ const closeConfirmation = () => {
             />
             <text x="40" y="115" font-family="Arial, sans-serif" font-size="18" fill="#666666">Medical Practice</text>
         </svg>
-        <p>Das Online-Termin-Management ist ein Angebot der synMedico Gruppe.</p>
+        <p>Online appointment management is an offer from the Masinga Practice.</p>
     </div>
 </template>
