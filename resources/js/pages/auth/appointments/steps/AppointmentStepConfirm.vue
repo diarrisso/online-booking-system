@@ -338,10 +338,8 @@ watch(message, (newValue) => {
                 </div>
 
                 <div class="flex justify-between gap-3 pt-14">
-                    <Button type="button" @click="$emit('cancel')" class="rounded-md bg-orange-500 px-6 py-2 text-white hover:bg-orange-600">
-                        Abbrechen
-                    </Button>
-                    <Button type="submit" class="rounded-md bg-orange-500 px-6 py-2 text-white hover:bg-orange-600" :disabled="processing">
+                    <Button type="button" @click="$emit('cancel')" class="rounded-md px-6 py-2 text-white hover:bg-primary"> Abbrechen </Button>
+                    <Button type="submit" class="rounded-md px-6 py-2 text-white hover:bg-primary" :disabled="processing">
                         {{ processing ? 'Wird verarbeitet...' : 'Buchung einrichten' }}
                     </Button>
                 </div>
@@ -369,11 +367,7 @@ watch(message, (newValue) => {
                 @submit-for-family="handleSubmitForFamily"
             />
 
-            <Button
-                v-if="!isUserSelected"
-                @click="$emit('update:showForm', true)"
-                class="mb-6 bg-appointmentCard text-lg text-orange-500 hover:text-orange-700"
-            >
+            <Button v-if="!isUserSelected" @click="$emit('update:showForm', true)" class="mb-6 bg-appointmentCard text-lg hover:bg-primary">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                     <path
                         fill-rule="evenodd"

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
+import { Button } from '@/components/ui/button.vue';
 
 interface FamilyMember {
     id: number;
@@ -125,22 +126,22 @@ const hasFamilyMembersSelected = computed(() => selectedMembers.value.some((id) 
                 </div>
 
                 <div class="mt-10 flex justify-between">
-                    <button
+                    <Button
                         @click.prevent="submitUserData"
                         :disabled="isLoading"
-                        class="mt-4 rounded bg-blue-500 px-4 py-2 text-white transition hover:bg-blue-600"
+                        class="mt-4 rounded px-4 py-2 text-white transition hover:bg-blue-600"
                         v-if="isLoggedIn && userProfile && isCurrentUserSelected"
                     >
                         {{ isLoading ? 'processing...' : 'Für mich selbst buchen' }}
-                    </button>
+                    </Button>
 
-                    <button
+                    <Button
                         @click="submitForFamily"
-                        class="mt-4 rounded bg-blue-500 px-4 py-2 text-white transition hover:bg-blue-600"
+                        class="mt-4 rounded px-4 py-2 text-white transition hover:bg-blue-600"
                         v-if="isAuthenticated && selectedMembers.some((id) => id !== userProfile?.id)"
                     >
                         Für Familienmitglied buchen
-                    </button>
+                    </Button>
                 </div>
             </form>
         </div>

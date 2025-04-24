@@ -565,7 +565,7 @@ watch(isUserSelected, (isUserSelected) => {
                                     @update:selected="isSlotSelected = $event"
                                     @valid="(isValid) => (isSlotSelected = isValid)"
                                 />
-                                <Button @click="resetSelection" class="my-6 border-orange-600 bg-orange-500 text-sm text-white hover:underline">
+                                <Button @click="resetSelection" class="border-primary-600 bg-primary-500 my-6 text-sm text-white hover:underline">
                                     Andere Kombination wählen
                                 </Button>
 
@@ -607,7 +607,7 @@ watch(isUserSelected, (isUserSelected) => {
                             <Button
                                 @click="prevStep"
                                 class="px-4 py-2"
-                                :class="[currentStep === 1 ? 'bg-gray-400' : 'border-orange-600 bg-orange-500 text-white']"
+                                :class="[currentStep === 1 ? 'bg-gray-400' : 'border-primary-600 bg-primary text-white']"
                             >
                                 Zurück
                             </Button>
@@ -615,16 +615,14 @@ watch(isUserSelected, (isUserSelected) => {
                             <Button
                                 :disabled="currentStep === 2 && !isSlotSelected"
                                 @click="nextStep"
-                                class="rounded border-orange-600 bg-orange-500 px-4 py-2 text-white"
+                                class="border-primary-600 bg-primary-500 rounded px-4 py-2 text-white"
                             >
                                 Weiter
                             </Button>
                         </div>
 
                         <div v-if="currentStep === 3 && !showForm && !isUserSelected" class="flex justify-between pt-10">
-                            <Button v-if="!isUserSelected" class="border-orange-600 bg-orange-500 text-white" @click="prevStep">
-                                Schritt zurück
-                            </Button>
+                            <Button v-if="!isUserSelected" class="border-primary-600 text-white" @click="prevStep"> Schritt zurück </Button>
                         </div>
                     </div>
                 </div>

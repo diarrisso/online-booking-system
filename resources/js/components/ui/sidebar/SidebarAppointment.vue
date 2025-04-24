@@ -122,7 +122,7 @@ const closeConfirmation = () => {
 
         <div class="space-y-4">
             <div v-if="hasAppointmentDetails" class="border rounded-lg overflow-hidden">
-                <div class="bg-orange-500 text-white p-3">
+                <div class="bg-primary text-white p-3">
                     <h3 class="font-semibold">Ihre Termininformationen:</h3>
                 </div>
 
