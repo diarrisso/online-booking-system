@@ -45,6 +45,9 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
+
+        $user->sendEmailVerificationNotification();
+
         //Mail::to($user->email)->send(new WelcomeMessage($user));
 
         /*Log::info('User registered: ', [
