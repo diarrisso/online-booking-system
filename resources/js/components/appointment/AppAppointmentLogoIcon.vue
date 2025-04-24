@@ -13,12 +13,12 @@ defineProps<Props>();
 </script>
 
 <template>
-    <svg viewBox="0 0 400 120" xmlns="http://www.w3.org/2000/svg">
-        <rect x="10" y="10" width="380" height="100" rx="20" ry="20" fill="#3498db" />
-        <rect x="15" y="15" width="380" height="100" rx="20" ry="20" fill="#2980b9" />
-        <circle cx="60" cy="60" r="30" fill="#ffffff" />
-        <path d="M60 40 L60 80 M40 60 L80 60" stroke="#3498db" stroke-width="8" stroke-linecap="round" />
-        <text x="110" y="70" font-family="Arial, sans-serif" font-size="40" font-weight="bold" fill="#ffffff">MASINGA</text>
-        <text x="110" y="90" font-family="Arial, sans-serif" font-size="16" fill="#e8f4fc">Medical Practice</text>
+    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 361 139" class="w-80">
+        <text x="40" y="90" font-family="Arial, sans-serif" font-size="60" font-weight="bold">
+            <tspan fill="#000000">MA</tspan>
+            <tspan fill="#000000">SINGA</tspan>
+        </text>
+        <path d="M30 100 a70 70 0 0 1 135 -40" stroke="#000000" stroke-width="6" fill="none" stroke-linecap="round" />
+        <text x="40" y="115" font-family="Arial, sans-serif" font-size="18" fill="#333333">Medical Practice</text>
     </svg>
 </template>

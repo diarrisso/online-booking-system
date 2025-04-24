@@ -31,7 +31,7 @@ const submit = () => {
     <AuthBase title="Log in to your account" description="Enter your email and password below to log in">
         <Head title="Log in" />
 
-        <div v-if="status" class="mb-4 text-center text-sm font-medium text-green-600">
+        <div v-if="status" class="mb-4 text-center text-sm font-medium text-green-600 dark:text-green-400">
             {{ status }}
         </div>
 
@@ -48,6 +48,7 @@ const submit = () => {
                         autocomplete="email"
                         v-model="form.email"
                         placeholder="email@example.com"
+                        class="w-full dark:bg-background dark:text-foreground"
                     />
                     <InputError :message="form.errors.email" />
                 </div>
@@ -67,6 +68,7 @@ const submit = () => {
                         autocomplete="current-password"
                         v-model="form.password"
                         placeholder="Password"
+                        class="w-full dark:bg-background dark:text-foreground"
                     />
                     <InputError :message="form.errors.password" />
                 </div>
