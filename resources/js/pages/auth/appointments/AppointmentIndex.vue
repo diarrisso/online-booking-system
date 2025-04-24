@@ -13,7 +13,7 @@ const page = usePage();
         <div class="container mx-auto px-4 py-8">
             <div class="mb-6 flex items-center justify-between">
                 <h1 class="text-2xl font-bold">Terminübersicht</h1>
-                <Link :href="route('appointments.create')" class="bg-primary-500 hover:bg-primary-600 rounded-md px-4 py-2 text-white transition">
+                <Link :href="route('appointments.create')" class="hover:bg-primary-600 rounded-md bg-primary px-4 py-2 text-white transition">
                     Neuen Termin erstellen
                 </Link>
             </div>
@@ -55,7 +55,7 @@ const page = usePage();
 
                 <div class="mt-4 flex justify-end space-x-2">
                     <button class="rounded-md border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50">Zurücksetzen</button>
-                    <button class="bg-primary-500 hover:bg-primary-600 rounded-md px-4 py-2 text-white">Filter anwenden</button>
+                    <button class="hover:bg-primary-600 rounded-md bg-primary px-4 py-2 text-white">Filter anwenden</button>
                 </div>
             </div>
 

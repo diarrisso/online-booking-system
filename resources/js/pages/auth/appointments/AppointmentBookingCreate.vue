@@ -615,7 +615,7 @@ watch(isUserSelected, (isUserSelected) => {
                             <Button
                                 :disabled="currentStep === 2 && !isSlotSelected"
                                 @click="nextStep"
-                                class="bg-primary-500 rounded border-primary px-4 py-2 text-white"
+                                class="rounded border-primary bg-primary px-4 py-2 text-white"
                             >
                                 Weiter
                             </Button>
