@@ -367,7 +367,8 @@ watch(message, (newValue) => {
                 @submit-for-family="handleSubmitForFamily"
             />
 
-            <Button v-if="!isUserSelected" @click="$emit('update:showForm', true)" class="mb-6 bg-appointmentCard text-lg hover:bg-primary">
+            <Button v-if="!isUserSelected" @click="$emit('update:showForm', true)"
+                    class="mb-6 bg-appointmentCard text-black-50 dark:text-cyan-900 text-lg hover:bg-primary">
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                     <path
                         fill-rule="evenodd"
