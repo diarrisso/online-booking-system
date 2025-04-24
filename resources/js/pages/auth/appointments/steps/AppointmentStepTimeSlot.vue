@@ -50,7 +50,7 @@ const formatDate = (dateStr: string) => {
                 @click="selectSlot(slot)"
                 :class="[
                     'rounded-md border p-2 text-left',
-                    selectedSlot?.time === slot.time ? 'border-primary bg-primary text-white' : 'bg-red-100 text-gray-900 hover:bg-red-200',
+                    selectedSlot?.time === slot.time ? 'border-orange-600 bg-orange-500 text-white' : 'bg-red-100 text-gray-900 hover:bg-red-200',
                 ]"
             >
                 <div class="font-semibold">{{ slot.time }}</div>
