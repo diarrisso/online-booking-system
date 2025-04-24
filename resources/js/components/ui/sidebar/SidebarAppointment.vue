@@ -194,14 +194,16 @@ const closeConfirmation = () => {
     <div class="mt-4 flex items-center gap-2 text-sm text-gray-700 ">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 361 139" class="w-80">
             <text x="40" y="90" font-family="Arial, sans-serif" font-size="60" font-weight="bold">
-                <tspan fill="#f75010">syn</tspan><tspan fill="#1a1a1a">Medico</tspan>
+                <tspan fill="#3498db">MA</tspan>
+                <tspan fill="#1a1a1a">SINGA</tspan>
             </text>
             <path d="M30 100 a70 70 0 0 1 135 -40"
-                  stroke="#f75010"
+                  stroke="#3498db"
                   stroke-width="8"
                   fill="none"
                   stroke-linecap="round"
             />
+            <text x="40" y="115" font-family="Arial, sans-serif" font-size="18" fill="#666666">Medical Practice</text>
         </svg>
         <p>Das Online-Termin-Management ist ein Angebot der synMedico Gruppe.</p>
     </div>

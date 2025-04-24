@@ -20,7 +20,7 @@ const auth = computed(() => page.props.auth);
 
 <template>
     <div>
-        <header class="flex items-center justify-between bg-orange-600 px-6 py-4 text-white">
+        <header class="flex items-center justify-between bg-[#3498db] px-6 py-4 text-white">
             <div class="flex items-center space-x-2">
                 <AppAppointmentLogo />
                 <h1 class="text-xl font-semibold">{{ title }}</h1>
