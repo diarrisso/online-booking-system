@@ -57,7 +57,7 @@ Route::middleware('auth')->group(function () {
         ->name('logout');
 
     Route::controller(AppointmentController::class)->group(function () {
-        Route::get('/appointments/booking', 'index')->name('appointments.index');
+        Route::get('/appointments/booking', 'index')->name('appointments.index')->middleware('verified');
         Route::get('/appointments', 'create')->name('appointments.create');
         Route::post('/appointments/appointment', 'store')->name('appointments.store');
         Route::post('/appointments/{reference}/resend-confirmation', 'resendConfirmation')->name('appointment.resend-confirmation');
