@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { ref } from 'vue';
-import { Button } from '@/components/ui/button';
 
 interface Slot {
     id: string;
@@ -44,7 +43,7 @@ const formatDate = (dateStr: string) => {
         </p>
 
         <div class="grid grid-cols-2 gap-2 md:grid-cols-4">
-            <Button
+            <button
                 v-for="slot in slots"
                 :key="slot.id"
                 @click="selectSlot(slot)"
@@ -56,7 +55,7 @@ const formatDate = (dateStr: string) => {
                 <div class="font-semibold">{{ slot.time }}</div>
                 <div class="text-xs">{{ slot.doctor }}</div>
                 <div class="hidden text-sm">{{ slot.id }}</div>
-            </Button>
+            </button>
         </div>
     </div>
 </template>
