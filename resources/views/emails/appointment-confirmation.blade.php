@@ -171,7 +171,7 @@
                             <td class="content-block"
                                 style="font-family: sans-serif; vertical-align: top; padding-bottom: 10px; padding-top: 10px; color: #999999; font-size: 12px; text-align: center;"
                                 valign="top" align="center">
-                                <span class="apple-link" style="color: #999999; font-size: 12px; text-align: center;">Medical Practice, 123 Health Avenue, 75000 Paris</span>
+                                <span class="apple-link" style="color: #999999; font-size: 12px; text-align: center;">Masinga Medical Practice, Am Becketal 80, 28755 Bremen</span>
                             </td>
                         </tr>
                     </table>
