@@ -99,7 +99,7 @@ class AppointmentController extends Controller
             ]);
 
             $appointment->generateConfirmAppointmentToken();
-            Mail::to(Auth::user())->send(new AppointmentConfirmationMail($appointment));
+            Mail::to("diarrisso49@gmail.com")->send(new AppointmentConfirmationMail($appointment));
 
             Log::info('Confirmation email sent', [
                 'email' => Auth::user()->email,
