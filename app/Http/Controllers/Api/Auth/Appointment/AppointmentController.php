@@ -322,6 +322,16 @@ class AppointmentController extends Controller
         ]);
     }
 
+
+    public function getCurrentUserAppointmentDetail(Request $request)
+    {
+        dd($request);
+        $id = dAuth::id();
+        $currentUserAppointmentDetails = Appointment::where('id', $i)->first()->get()
+        dd($currentUserAppointmentDetails);
+
+    }
+
 }
 
 

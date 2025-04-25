@@ -1,16 +1,16 @@
 #!/bin/bash
 set -e
 
-echo "waite for database ..."
+##echo "waite for database ..."
 sleep 10
 
-echo "make migration forced..."
-php artisan migrate:fresh --force
+#echo "make migration forced..."
+#php artisan migrate:fresh --force
 #php artisan migrate --seed --force
 
 
-echo "make seed forced..."
-php artisan db:seed --force
+#echo "make seed forced..."
+#php artisan db:seed --force
 
 echo "cache clear..."
 php artisan config:clear

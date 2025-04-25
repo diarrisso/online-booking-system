@@ -32,6 +32,15 @@ const hasAppointmentDetails = computed(() => {
 });
 
 
+const hasAppointmentDetails = () => {
+
+};
+
+
+
+
+
+
 
 const formatDateTime = (dateString, timeString) => {
     if (!dateString) return '';
@@ -95,6 +104,8 @@ const cancelAppointment = () => {
 const closeConfirmation = () => {
     showConfirmation.value = false;
 };
+
+
 </script>
 
 <template>

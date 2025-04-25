@@ -501,12 +501,35 @@ const handleCancel = () => {
     currentStep.value = 2;
 };
 
+const appointmentCurrentUserDetails = ref([]);
+const getCurrentUserAppointmentDetail = async () => {
+    loadingSlots.value = true;
+    try {
+        const response = await axios.get(route('detail-appointment-user-current'), {
+            params: {
+                userId: page.auth.user.id,
+            },
+        });
+
+        appointmentCurrentUserDetails.value = response.data;
+    } catch (error) {
+        console.error('Error:', error);
+    } finally {
+        loadingSlots.value = false;
+    }
+};
+
 watch([doctor, dateISO], ([newDoctor, newDate]) => {
     if (newDoctor && newDate && newDate !== 'null') {
         getDoctorSlots();
     } else {
         doctorSlots.value = [];
     }
+});
+
+watch([appointmentCurrentUserDetails], ([newappointmentCurrentUserDetails]) => {
+    getCurrentUserAppointmentDetail();
+    console.log('appo'appointmentCurrentUserDetails'pointmentCurrentUserDetails);
 });
 
 watch(isUserSelected, (isUserSelected) => {
@@ -629,7 +652,7 @@ watch(isUserSelected, (isUserSelected) => {
 
                 <div class="mt-6 w-full lg:mt-0 lg:w-1/3">
                     <div class="lg:sticky lg:top-10">
-                        <SidebarAppointment :user="sidebarUser" :appointmentDetails="appointmentDetails" />
+                        <SidebarAppointment :user="sidebarUser" :appointmentDetails="appointmentDetails" :cancel="" />
                     </div>
                 </div>
             </div>
