@@ -21,7 +21,7 @@ Route::get('/insurances/{insurance}/covered-appointment-types', [InsuranceContro
 
 Route::controller(AppointmentController::class)->group(function () {
     Route::get('/doctor-date-slots', 'getDoctorDateSlots')->name('doctor-date-slots');
-    Route::get('/getCurrentUserAppointemnt', 'getCurrentUserAppointmentDetail')->name('detail-appointment-user-current')
+    Route::get('/getCurrentUserAppointemnt', 'getCurrentUserAppointmentDetail')->name('detail-appointment-user-current');
 });
 
 

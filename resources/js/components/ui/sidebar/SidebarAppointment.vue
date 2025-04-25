@@ -31,17 +31,6 @@ const hasAppointmentDetails = computed(() => {
     return props.appointmentDetails && Object.keys(props.appointmentDetails).length > 0;
 });
 
-
-const hasAppointmentDetails = () => {
-
-};
-
-
-
-
-
-
-
 const formatDateTime = (dateString, timeString) => {
     if (!dateString) return '';
     const date = new Date(dateString);

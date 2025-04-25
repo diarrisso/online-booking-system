@@ -529,7 +529,7 @@ watch([doctor, dateISO], ([newDoctor, newDate]) => {
 
 watch([appointmentCurrentUserDetails], ([newappointmentCurrentUserDetails]) => {
     getCurrentUserAppointmentDetail();
-    console.log('appo'appointmentCurrentUserDetails'pointmentCurrentUserDetails);
+    console.log('appointmentCurrentUserDetails' + appointmentCurrentUserDetails);
 });
 
 watch(isUserSelected, (isUserSelected) => {
