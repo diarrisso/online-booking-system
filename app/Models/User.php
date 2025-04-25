@@ -65,4 +65,15 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         return $this->hasMany(Patient::class);
     }
+
+
+    public function appointments(): HasMany
+    {
+        return $this->hasMany(Appointment::class);
+    }
+
+    public function currentAppointment()
+    {
+        return $this->hasOne(Appointment::class)->latestOfMany();
+    }
 }

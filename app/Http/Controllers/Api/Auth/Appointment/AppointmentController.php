@@ -7,6 +7,7 @@ use App\Http\Requests\StoreAppointmentRequest;
 use App\Http\Resources\AppointmentTypeResource;
 use App\Http\Resources\DoctorResource;
 use App\Http\Resources\InsuranceResource;
+use App\Http\Resources\UserCurrentAppointmentDetailsResource;
 use App\Mail\AppointmentConfirmationMail;
 use App\Models\Appointment;
 use App\Models\AppointmentType;
@@ -50,7 +51,8 @@ class AppointmentController extends Controller
         return Inertia::render('auth/appointments/AppointmentBookingCreate', [
             'doctors' => DoctorResource::collection(Doctor::all()),
             'insurances' => InsuranceResource::collection(Insurance::all()),
-            'appointmentTypes' => AppointmentTypeResource::collection(AppointmentType::all())
+            'appointmentTypes' => AppointmentTypeResource::collection(AppointmentType::all()),
+            'currentappointmentDetails' => new UserCurrentAppointmentDetailsResource(Auth::user()->currentAppointment),
         ]);
     }
 
@@ -326,7 +328,7 @@ class AppointmentController extends Controller
     public function getCurrentUserAppointmentDetail(Request $request)
     {
         var_dump($request);
-        $id = dAuth::id();
+        $id = Auth::id();
         $currentUserAppointmentDetails = Appointment::where('id', $i)->first();
         var_dump($currentUserAppointmentDetails);
 

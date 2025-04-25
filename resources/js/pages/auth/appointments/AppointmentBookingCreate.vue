@@ -75,12 +75,21 @@ interface TimeSlotsOptions {
     doctor?: string;
 }
 
+interface currentappointmentDetails {
+    id?: number;
+    doctor?: string;
+    appointmentType: ?string;
+    insurance: ?string;
+    date: ?String;
+}
+
 const props = defineProps<{
     timeSlots: TimeSlotsOptions[];
     doctors: DoctorsOptions[];
     insurances: InsurancesOptions[];
     appointmentTypes?: AppointmentTypesOptions[];
     title: string;
+    currentappointmentDetails?: currentappointmentDetails[];
 }>();
 
 const appointmentTypeOptions = computed(
@@ -204,6 +213,19 @@ const appointmentDetails = computed(() => {
     };
 });
 
+const currentappointmentDetails = computed(() => {
+    const data = page.currentappointmentDetails?.data;
+    console.log('currentappointmentDetails' + data);
+
+    /*return {
+        insurance: insuranceLabel,
+        appointementType: appointementType,
+        doctor: selecteddoctorName.value,
+        date: slots.value?.date || '',
+        time: slots.value?.time || '',
+        fullSlot: slots.value,
+    };*/
+});
 const isAppointmentTypeDisabled = computed(() => {
     return !insurance.value;
 });
@@ -519,17 +541,19 @@ const getCurrentUserAppointmentDetail = async () => {
     }
 };
 
+const hasAppointmentDetails = computed(() => {
+    return appointmentCurrentUserDetails.value.length > 0;
+});
+
+console.log('hasAppointmentDetails', +hasAppointmentDetails);
+
 watch([doctor, dateISO], ([newDoctor, newDate]) => {
     if (newDoctor && newDate && newDate !== 'null') {
         getDoctorSlots();
+        getCurrentUserAppointmentDetail();
     } else {
         doctorSlots.value = [];
     }
-});
-
-watch([appointmentCurrentUserDetails], ([newappointmentCurrentUserDetails]) => {
-    getCurrentUserAppointmentDetail();
-    console.log('appointmentCurrentUserDetails' + appointmentCurrentUserDetails);
 });
 
 watch(isUserSelected, (isUserSelected) => {
