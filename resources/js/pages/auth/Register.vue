@@ -10,7 +10,7 @@ import { LoaderCircle } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
 
 const passwordRules = ref({
-    min: number,
+    min: '',
     mixedCase: false,
     numbers: false,
     symbols: false,
