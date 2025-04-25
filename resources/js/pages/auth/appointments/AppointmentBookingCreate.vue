@@ -652,7 +652,7 @@ watch(isUserSelected, (isUserSelected) => {
 
                 <div class="mt-6 w-full lg:mt-0 lg:w-1/3">
                     <div class="lg:sticky lg:top-10">
-                        <SidebarAppointment :user="sidebarUser" :appointmentDetails="appointmentDetails" :cancel="" />
+                        <SidebarAppointment :user="sidebarUser" :appointmentDetails="appointmentDetails" />
                     </div>
                 </div>
             </div>
