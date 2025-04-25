@@ -27,7 +27,7 @@ class WelcomeMessage extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Welcome to Masinga-Tech',
+            subject: 'Welcome to Masinga Practice',
         );
     }
 
@@ -37,7 +37,9 @@ class WelcomeMessage extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'view.name',
+            view: 'emails.appointments.welcome', with: [
+            'name' => $this->user->name,
+        ],
         );
     }
 
