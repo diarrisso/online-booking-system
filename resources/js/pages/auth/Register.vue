@@ -19,7 +19,7 @@ const passwordRules = ref({
 
 const props = defineProps<{
     appliedRules: {
-        type: Object;
+        type: object;
         required: true;
     };
 }>();
