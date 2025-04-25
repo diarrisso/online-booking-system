@@ -7,6 +7,15 @@ import { Label } from '@/components/ui/label';
 import AuthBase from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
+import { ref, watch } from 'vue';
+
+const passwordRules = ref({
+    min: number,
+    mixedCase: false,
+    numbers: false,
+    symbols: false,
+    uncompromised: false,
+});
 
 const props = defineProps<{
     appliedRules: {
@@ -30,6 +39,16 @@ const submit = () => {
         onFinish: () => form.reset('password', 'password_confirmation'),
     });
 };
+
+watch(
+    () => form.password,
+    (newPassword) => {
+        passwordRules.value.min = newPassword.length >= (props.appliedRules.min || 8);
+        passwordRules.value.mixedCase = /[a-z]/.test(newPassword) && /[A-Z]/.test(newPassword);
+        passwordRules.value.numbers = /[0-9]/.test(newPassword);
+        passwordRules.value.symbols = /[^A-Za-z0-9]/.test(newPassword);
+    },
+);
 </script>
 
 <template>
@@ -37,12 +56,26 @@ const submit = () => {
         <Head title="Register" />
 
         <form @submit.prevent="submit" class="flex flex-col gap-6">
-            <ul class="text-sm text-muted-foreground">
-                <li :class="appliedRules.min ? 'text-gray-900' : 'text-gray-400'">Be at least {{ appliedRules.min }} characters long</li>
-                <li :class="appliedRules.mixedCase ? 'text-gray-900' : 'text-gray-400'">Include both uppercase and lowercase letters</li>
-                <li :class="appliedRules.numbers ? 'text-gray-900' : 'text-gray-400'">Include at least one number</li>
-                <li :class="appliedRules.symbols ? 'text-gray-900' : 'text-gray-400'">Include at least one symbol</li>
-                <li :class="appliedRules.uncompromised ? 'text-gray-900' : 'text-gray-400'">Not be found in any known data breaches</li>
+            <ul class="text-sm">
+                <li v-if="props.appliedRules.min" :class="passwordRules.min ? 'text-gray-900' : 'text-gray-400'">
+                    Be at least {{ props.appliedRules.min }} characters long
+                </li>
+
+                <li v-if="props.appliedRules.mixedCase" :class="passwordRules.mixedCase ? 'text-gray-900' : 'text-gray-400'">
+                    Include both uppercase and lowercase letters
+                </li>
+
+                <li v-if="props.appliedRules.numbers" :class="passwordRules.numbers ? 'text-gray-900' : 'text-gray-400'">
+                    Include at least one number
+                </li>
+
+                <li v-if="props.appliedRules.symbols" :class="passwordRules.symbols ? 'text-gray-900' : 'text-gray-400'">
+                    Include at least one symbol
+                </li>
+
+                <li v-if="props.appliedRules.uncompromised" :class="passwordRules.uncompromised ? 'text-gray-900' : 'text-gray-400'">
+                    Not be found in any known data breaches
+                </li>
             </ul>
             <div class="grid gap-6">
                 <div class="grid gap-2">
