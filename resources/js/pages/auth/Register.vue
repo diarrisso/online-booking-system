@@ -19,11 +19,8 @@ const passwordRules = ref({
 
 const props = defineProps<{
     appliedRules: {
-        min: number;
-        mixedCase: boolean;
-        numbers: boolean;
-        symbols: boolean;
-        uncompromised: boolean;
+        type: Object;
+        required: true;
     };
 }>();
 
