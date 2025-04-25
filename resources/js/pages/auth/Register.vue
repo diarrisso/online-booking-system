@@ -8,6 +8,16 @@ import AuthBase from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
 
+const props = defineProps<{
+    appliedRules: {
+        min: number;
+        mixedCase: boolean;
+        numbers: boolean;
+        symbols: boolean;
+        uncompromised: boolean;
+    };
+}>();
+
 const form = useForm({
     name: '',
     email: '',
@@ -27,6 +37,13 @@ const submit = () => {
         <Head title="Register" />
 
         <form @submit.prevent="submit" class="flex flex-col gap-6">
+            <ul class="text-sm text-muted-foreground">
+                <li :class="appliedRules.min ? 'text-gray-900' : 'text-gray-400'">Be at least {{ appliedRules.min }} characters long</li>
+                <li :class="appliedRules.mixedCase ? 'text-gray-900' : 'text-gray-400'">Include both uppercase and lowercase letters</li>
+                <li :class="appliedRules.numbers ? 'text-gray-900' : 'text-gray-400'">Include at least one number</li>
+                <li :class="appliedRules.symbols ? 'text-gray-900' : 'text-gray-400'">Include at least one symbol</li>
+                <li :class="appliedRules.uncompromised ? 'text-gray-900' : 'text-gray-400'">Not be found in any known data breaches</li>
+            </ul>
             <div class="grid gap-6">
                 <div class="grid gap-2">
                     <Label for="name">Name</Label>

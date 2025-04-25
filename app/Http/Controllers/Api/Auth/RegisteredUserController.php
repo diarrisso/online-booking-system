@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rules;
+use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -23,7 +24,9 @@ class RegisteredUserController extends Controller
      */
     public function create(): Response
     {
-        return Inertia::render('auth/Register');
+        return Inertia::render('auth/Register', [
+            'appliedRules' => Password::default()->appliedRules(),
+        ]);
     }
 
     /**
@@ -46,7 +49,6 @@ class RegisteredUserController extends Controller
         ]);
 
         event(new Registered($user));
-
 
         //$user->sendEmailVerificationNotification();
 

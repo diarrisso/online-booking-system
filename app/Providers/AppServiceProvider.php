@@ -5,6 +5,7 @@ namespace App\Providers;
 use App\Models\AppointmentRequest;
 use App\Observers\AppointmentRequestObserver;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -33,6 +34,13 @@ class AppServiceProvider extends ServiceProvider
         if (app()->environment('production')) {
             \URL::forceScheme('https');
         }
+
+        Password::defaults(static function () {
+            return Password::min(8)
+                ->mixedCase()
+                ->numbers()
+                ->uncompromised();
+        });
 
     }
 }
