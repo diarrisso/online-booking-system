@@ -74,6 +74,9 @@ class User extends Authenticatable implements MustVerifyEmail
 
     public function currentAppointment()
     {
-        return $this->hasOne(Appointment::class)->latestOfMany();
+        return $this->hasOne(Appointment::class)
+        ->where('appointment_date', '>=', now())
+        ->where('status', '!=', 'cancelled')
+        ->orderBy('appointment_date', 'asc')->with('doctor', 'insurance', 'appointmentType');
     }
 }

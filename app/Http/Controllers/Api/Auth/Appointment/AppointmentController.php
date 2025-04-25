@@ -53,8 +53,10 @@ class AppointmentController extends Controller
             'doctors' => DoctorResource::collection(Doctor::all()),
             'insurances' => InsuranceResource::collection(Insurance::all()),
             'appointmentTypes' => AppointmentTypeResource::collection(AppointmentType::all()),
-            'currentappointmentDetails' => new UserCurrentAppointmentDetailsResource(Auth::user()->currentAppointment),
-        ]);
+            'currentAppointmentDetails' => Auth::user()->currentAppointment
+                ? new UserCurrentAppointmentDetailsResource(Auth::user()->currentAppointment)
+                : null,
+            ]);
     }
 
     /**

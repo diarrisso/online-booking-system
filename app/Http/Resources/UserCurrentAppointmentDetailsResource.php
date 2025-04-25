@@ -17,10 +17,14 @@ class UserCurrentAppointmentDetailsResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'doctor' => "Dr. masinaga " ,
-            'appointmentType' => $this->appointmentType->name,
-            'insurance' => $this->insurance->name,
-            'date' => Carbon::parse($this->appointment_date)->format('Y-m-d') . '' . $this->timeSlot->time . ' Uhr',
+            'date' => $this->date,
+            'time' => $this->time,
+            'status' => $this->status,
+            'formatted_date' => Carbon::parse($this->appointment_date)->translatedFormat('l, d. F Y'),
+            'doctor' => new DoctorResource($this->whenLoaded('doctor')),
+            'insurance' => new InsuranceResource($this->whenLoaded('insurance')),
+            'appointmentType' => new AppointmentTypeResource($this->whenLoaded('appointmentType')),
+
         ];
     }
 }

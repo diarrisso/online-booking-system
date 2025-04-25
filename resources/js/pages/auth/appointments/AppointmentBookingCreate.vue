@@ -75,13 +75,6 @@ interface TimeSlotsOptions {
     doctor?: string;
 }
 
-interface currentappointmentDetails {
-    id?: number;
-    doctor?: string;
-    appointmentType?: string;
-    insurance?: string;
-    date?: string;
-}
 
 const props = defineProps<{
     timeSlots: TimeSlotsOptions[];
@@ -89,7 +82,7 @@ const props = defineProps<{
     insurances: InsurancesOptions[];
     appointmentTypes?: AppointmentTypesOptions[];
     title: string;
-    currentappointmentDetails?: currentappointmentDetails[];
+    currentAppointmentDetails: object
 }>();
 
 const appointmentTypeOptions = computed(
@@ -213,19 +206,7 @@ const appointmentDetails = computed(() => {
     };
 });
 
-const currentappointmentDetails = computed(() => {
-    const data = page.currentappointmentDetails?.data;
-    console.log('currentappointmentDetails' + data);
 
-    /*return {
-        insurance: insuranceLabel,
-        appointementType: appointementType,
-        doctor: selecteddoctorName.value,
-        date: slots.value?.date || '',
-        time: slots.value?.time || '',
-        fullSlot: slots.value,
-    };*/
-});
 const isAppointmentTypeDisabled = computed(() => {
     return !insurance.value;
 });
