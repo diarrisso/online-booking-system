@@ -11,8 +11,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 class AppointmentDetailsFactory extends Factory
 {
 
-
-    protected $model = AppointmentDetails::class;    /**
+    /**
      * Define the model's default state.
      *
      * @return array<string, mixed>
@@ -36,6 +35,6 @@ class AppointmentDetailsFactory extends Factory
             'formatted_date' => $this->faker->date('l, d. F Y'),
             'status' => $this->faker->randomElement(['pending', 'confirmed', 'cancelled']),
         ];
-        ];
+
     }
 }

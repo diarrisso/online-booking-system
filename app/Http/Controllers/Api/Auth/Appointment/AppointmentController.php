@@ -2,33 +2,34 @@
 
 namespace App\Http\Controllers\Api\Auth\Appointment;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreAppointmentRequest;
-use App\Http\Resources\AppointmentTypeResource;
-use App\Http\Resources\DoctorResource;
-use App\Http\Resources\InsuranceResource;
-use App\Http\Resources\UserCurrentAppointmentDetailsResource;
-use App\Mail\AppointmentConfirmationMail;
-use App\Models\Appointment;
-use App\Models\AppointmentType;
-use App\Models\Doctor;
-use App\Models\Insurance;
-use App\Models\Patient;
-use App\Models\TimeSlot;
-use Carbon\Carbon;
 use Exception;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
+use Throwable;
+use Carbon\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
-use LaravelIdea\Helper\App\Models\_IH_Patient_C;
-use Random\RandomException;
 use RuntimeException;
-use Throwable;
+use App\Models\Doctor;
+use App\Models\Patient;
+use App\Models\TimeSlot;
+use App\Models\Insurance;
+use App\Models\Appointment;
+use Illuminate\Support\Str;
+use Random\RandomException;
+use Illuminate\Http\Request;
+use App\Models\AppointmentType;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use App\Http\Resources\DoctorResource;
+use App\Http\Resources\InsuranceResource;
+use App\Mail\AppointmentConfirmationMail;
+use App\Http\Requests\StoreAppointmentRequest;
+use App\Http\Resources\AppointmentTypeResource;
+use LaravelIdea\Helper\App\Models\_IH_Patient_C;
+use App\Http\Resources\UserCurrentAppointmentDetailsResource;
 
 
 class AppointmentController extends Controller
@@ -312,7 +313,7 @@ class AppointmentController extends Controller
         }
 
         if (!$appointment->confirmation_token) {
-            $appointment->confirmation_token = \Str::random(60);
+            $appointment->confirmation_token = Str::random(60);
             $appointment->save();
         }
 
@@ -329,12 +330,10 @@ class AppointmentController extends Controller
     {
         var_dump($request);
         $id = Auth::id();
-        $currentUserAppointmentDetails = Appointment::where('id', $i)->first();
+        $currentUserAppointmentDetails = Appointment::where('id', $id)->first();
         var_dump($currentUserAppointmentDetails);
 
         return $currentUserAppointmentDetails;
     }
 
 }
-
-
