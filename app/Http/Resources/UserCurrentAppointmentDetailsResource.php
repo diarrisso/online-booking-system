@@ -2,6 +2,7 @@
 
 namespace App\Http\Resources;
 
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -16,10 +17,10 @@ class UserCurrentAppointmentDetailsResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'doctor' => $this->doctor->name,
+            'doctor' => $this->doctor->full_name,
             'appointmentType' => $this->appointmentType->name,
             'insurance' => $this->insurance->name,
-            'date' => $this->date . '' . $this->timeSlot->time . ' Uhr',
+            'date' => Carbon::parse($this->appointment_date)->format('Y-m-d') . '' . $this->timeSlot->time . ' Uhr',
         ];
     }
 }

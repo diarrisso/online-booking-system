@@ -80,7 +80,7 @@ interface currentappointmentDetails {
     doctor?: string;
     appointmentType?: string;
     insurance?: string;
-    date?: String;
+    date?: string;
 }
 
 const props = defineProps<{
