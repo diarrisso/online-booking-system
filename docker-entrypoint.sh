@@ -10,7 +10,7 @@ php artisan migrate:fresh --force
 
 
 echo "make seed forced..."
-  php artisan db:seed --force
+php artisan db:seed --force
 
 echo "cache clear..."
 php artisan config:clear
