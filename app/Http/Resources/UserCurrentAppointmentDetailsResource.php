@@ -17,7 +17,7 @@ class UserCurrentAppointmentDetailsResource extends JsonResource
     {
         return [
             'id' => $this->id,
-            'doctor' => $this->doctor->full_name,
+            'doctor' => "Dr. masinaga " ,
             'appointmentType' => $this->appointmentType->name,
             'insurance' => $this->insurance->name,
             'date' => Carbon::parse($this->appointment_date)->format('Y-m-d') . '' . $this->timeSlot->time . ' Uhr',
