@@ -7,7 +7,9 @@ import FormLayout from '@/layouts/appointment/FormLayout.vue';
 import AppointmentMembers from './AppointmentMembers.vue';
 import { Button } from '@/components/ui/button';
 import DatePicker from 'primevue/datepicker';
+import { usePage } from '@inertiajs/vue3';
 
+const page = usePage().props;
 const processing = ref(false);
 const formattedBirthDate = ref('');
 const selectedFamilyMembers = ref<number[]>([]);
@@ -15,13 +17,14 @@ const selectedFamilyMembers = ref<number[]>([]);
 const authData = ref({
     isAuthenticated: true,
     userProfile: {
-        id: 1,
-        firstName: 'Mamadi',
-        lastName: 'Diarrisso',
-        email: 'diarrisso49@gmail.com',
+        id: '',
+        name: '',
+        email: '',
         familyMembers: [],
     },
 });
+
+authData.value = page.auth.user;
 
 const errors = ref({
     firstName: '',
@@ -367,8 +370,11 @@ watch(message, (newValue) => {
                 @submit-for-family="handleSubmitForFamily"
             />
 
-            <Button v-if="!isUserSelected" @click="$emit('update:showForm', true)"
-                    class="mb-6 bg-appointmentCard text-black-50 dark:text-cyan-900 text-lg hover:bg-primary">
+            <Button
+                v-if="!isUserSelected"
+                @click="$emit('update:showForm', true)"
+                class="text-black-50 mb-6 bg-appointmentCard text-lg hover:bg-primary dark:text-cyan-900"
+            >
                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                     <path
                         fill-rule="evenodd"

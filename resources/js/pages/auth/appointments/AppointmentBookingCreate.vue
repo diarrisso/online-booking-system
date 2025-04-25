@@ -78,9 +78,9 @@ interface TimeSlotsOptions {
 interface currentappointmentDetails {
     id?: number;
     doctor?: string;
-    appointmentType: ?string;
-    insurance: ?string;
-    date: ?String;
+    appointmentType?: string;
+    insurance?: string;
+    date?: String;
 }
 
 const props = defineProps<{
