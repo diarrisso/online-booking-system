@@ -77,6 +77,6 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasOne(Appointment::class)
         ->where('appointment_date', '>=', now())
         ->where('status', '!=', 'cancelled')
-        ->orderBy('appointment_date', 'asc')->with('doctor', 'insurance', 'appointmentType');
+            ->orderBy('appointment_date', 'asc')->with('doctor', 'insurance', 'appointmentType', 'timeSlot');
     }
 }

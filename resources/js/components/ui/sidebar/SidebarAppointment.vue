@@ -7,28 +7,26 @@ const props = defineProps({
         type: Object,
         default: () => ({})
     },
-    appointmentDetails: {
-        type: Object,
-        default: () => ({})
-    },
+
     loading: {
         type: Boolean,
         default: false
-    }
+    },
+    appointmentId: [Number, String],
+    appointmentType: String,
+    insurance: String,
+    date: String,
+    doctor: String,
+    time: String,
+    hasAppointment: Boolean
 });
 
 const emit = defineEmits(['cancel']);
-
-
 const showConfirmation = ref(false);
 const imageError = ref(false);
 
 const hasUser = computed(() => {
     return props.user && Object.keys(props.user).length > 0;
-});
-
-const hasAppointmentDetails = computed(() => {
-    return props.appointmentDetails && Object.keys(props.appointmentDetails).length > 0;
 });
 
 const formatDateTime = (dateString, timeString) => {
@@ -44,12 +42,6 @@ const formatDateTime = (dateString, timeString) => {
     return `${weekday}, ${day}-${month}-${year}${timePart}`;
 };
 
-
-
-
-
-
-console.log("hasAppointmentDetails", +  hasAppointmentDetails);
 const avatarUrl = computed(() => {
     if (hasUser.value && props.user.avatar) {
         return props.user.avatar;
@@ -86,7 +78,7 @@ const confirmCancel = () => {
 };
 
 const cancelAppointment = () => {
-    emit('cancel', props.appointmentDetails?.id);
+    emit('cancel', props.appointmentId);
     showConfirmation.value = false;
 };
 
@@ -121,37 +113,38 @@ const closeConfirmation = () => {
         </div>
 
         <div class="space-y-4">
-            <div v-if="hasAppointmentDetails" class="border rounded-lg overflow-hidden">
+            <div v-if="hasAppointment" class="border rounded-lg overflow-hidden">
                 <div class="bg-primary text-white p-3">
                     <h3 class="font-semibold">Ihre Termininformationen:</h3>
                 </div>
 
 
                 <div class="p-4 space-y-3 text-xs text-gray-600 font-medium">
-                    <div v-if="appointmentDetails.appointementType" class="flex flex-col sm:flex-row sm:justify-between">
+                    <div v-if="appointmentType" class="flex flex-col sm:flex-row sm:justify-between">
                         <span class="font-bold text-black">Terminart:</span>
-                        <span>{{ appointmentDetails.appointementType }}</span>
+                        <span>{{ appointmentType }}</span>
                     </div>
 
 
-                    <div v-if="appointmentDetails.doctor" class="flex flex-col sm:flex-row sm:justify-between">
+                    <div v-if="doctor" class="flex flex-col sm:flex-row sm:justify-between">
                         <span class="font-bold text-black" >Arzt:</span>
-                        <span >{{ appointmentDetails.doctor }}</span>
+                        <span>{{ doctor }}</span>
                     </div>
 
 
-                    <div v-if="appointmentDetails.date" class="flex flex-col sm:flex-row sm:justify-between" >
+                    <div v-if="date && time" class="flex flex-col sm:flex-row sm:justify-between">
                         <span class="font-bold text-black">Datum:</span>
-                        <span>{{ formatDateTime(appointmentDetails.date, appointmentDetails.time) }}</span>
+                        <span>{{ formatDateTime(date, time) }}</span>
                     </div>
 
-                    <div v-if="appointmentDetails.insurance" class="flex flex-col sm:flex-row sm:justify-between">
+                    <div v-if="insurance" class="flex flex-col sm:flex-row sm:justify-between">
                         <span class="font-bold text-black">Versicherung:</span>
-                        <span>{{ appointmentDetails.insurance }}</span>
+                        <span>{{ insurance }}</span>
                     </div>
                 </div>
 
-                <div v-if="appointmentDetails.date && appointmentDetails.time" class="p-4 bg-gray-50 flex flex-col sm:flex-row justify-center sm:justify-end gap-3">
+                <div v-if="date && time"
+                     class="p-4 bg-gray-50 flex flex-col sm:flex-row justify-center sm:justify-end gap-3">
                     <Button
                         @click="confirmCancel"
                         class="bg-white border border-red-500 text-red-500 hover:bg-red-50"

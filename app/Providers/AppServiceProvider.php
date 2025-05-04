@@ -31,9 +31,9 @@ class AppServiceProvider extends ServiceProvider
 
         AppointmentRequest::observe(AppointmentRequestObserver::class);
 
-        if (app()->environment('production')) {
+        /*if (app()->environment('production')) {
             \URL::forceScheme('https');
-        }
+        }*/
 
         Password::defaults(static function () {
             return Password::min(8)

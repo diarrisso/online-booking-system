@@ -75,14 +75,13 @@ interface TimeSlotsOptions {
     doctor?: string;
 }
 
-
 const props = defineProps<{
     timeSlots: TimeSlotsOptions[];
     doctors: DoctorsOptions[];
     insurances: InsurancesOptions[];
     appointmentTypes?: AppointmentTypesOptions[];
     title: string;
-    currentAppointmentDetails: object
+    currentAppointmentDetails: object;
 }>();
 
 const appointmentTypeOptions = computed(
@@ -170,6 +169,16 @@ const noSlotsMessage = computed(() => {
     return `Keine Slots für diesen Tag verfügbar für ${name} am ${formattedDate}`;
 });
 
+// Accès sécurisé à l'utilisateur
+const user = usePage().props.auth?.user;
+// Le ? assure que si auth est undefined, il ne tentera pas d'accéder à user
+
+// Vérifiez si l'utilisateur existe avant d'utiliser ses propriétés
+console.log('User exists:', usePage().props?.currentAppointmentDetails);
+if (user) {
+    console.log('User ID:', user.id);
+}
+
 const appointmentData = ref({
     insurance: '',
     user: '',
@@ -193,19 +202,14 @@ const appointmentData = ref({
     message: '',
 });
 
-const appointmentDetails = computed(() => {
-    const insuranceLabel = getLabel(insurancesOptions.value, insurance.value);
-    const appointementType = getLabel(appointmentTypeOptions.value, appointmentType.value);
-    return {
-        insurance: insuranceLabel,
-        appointementType: appointementType,
-        doctor: selecteddoctorName.value,
-        date: slots.value?.date || '',
-        time: slots.value?.time || '',
-        fullSlot: slots.value,
-    };
-});
-
+const appointmentDetails = computed(() => usePage().props.currentAppointmentDetails?.data);
+const hasAppointment = computed(() => Boolean(appointmentDetails.value));
+const appointment_Type = computed(() => appointmentDetails.value?.appointmentType?.name);
+const appointment_insurance = computed(() => appointmentDetails.value?.insurance?.name);
+const appointment_date = computed(() => appointmentDetails.value?.time?.date); // Ajustez selon votre structure
+const appointment_doctor = computed(() => appointmentDetails.value?.time?.doctor); // Ajustez selon votre structure
+const appointment_time = computed(() => appointmentDetails.value?.time?.time); // Ajustez selon votre structure
+const appointmentId = computed(() => appointmentDetails.value?.id);
 
 const isAppointmentTypeDisabled = computed(() => {
     return !insurance.value;
@@ -427,7 +431,6 @@ const updateAppointmentData = () => {
     appointmentData.value.user = page.auth.user;
     appointmentData.value.appointmentType = appointmentType.value;
     appointmentData.value.doctor = doctor.value;
-    appointmentData.value.doctorName = selecteddoctorName.value;
     appointmentData.value.date = dateISO.value;
     appointmentData.value.slot = slots.value;
     appointmentData.value.firstName = userData.value.firstName;
@@ -472,6 +475,7 @@ const submitAppointment = async () => {
     try {
         const response = await axios.post(route('appointments.store'), appointmentDataAsArray);
 
+        alert('Appointment created successfully!');
         toast.add({
             severity: response.data ? 'success' : 'warn',
             summary: response.data ? 'Success' : 'Warning',
@@ -526,12 +530,11 @@ const hasAppointmentDetails = computed(() => {
     return appointmentCurrentUserDetails.value.length > 0;
 });
 
-console.log('hasAppointmentDetails', +hasAppointmentDetails);
+console.log('hasAppointmentDetails', +hasAppointmentDetails.value);
 
 watch([doctor, dateISO], ([newDoctor, newDate]) => {
     if (newDoctor && newDate && newDate !== 'null') {
         getDoctorSlots();
-        getCurrentUserAppointmentDetail();
     } else {
         doctorSlots.value = [];
     }
@@ -628,6 +631,8 @@ watch(isUserSelected, (isUserSelected) => {
                                 @update:isUserSelected="(value) => (isUserSelected = value)"
                                 @cancel="handleCancel"
                                 :title="!showForm ? '' : ''"
+                                :isAuthenticated="true"
+                                :user-profile="sidebarUser"
                             />
                         </div>
 
@@ -657,7 +662,17 @@ watch(isUserSelected, (isUserSelected) => {
 
                 <div class="mt-6 w-full lg:mt-0 lg:w-1/3">
                     <div class="lg:sticky lg:top-10">
-                        <SidebarAppointment :user="sidebarUser" :appointmentDetails="appointmentDetails" />
+                        <sidebar-appointment
+                            :user="sidebarUser"
+                            :appointment-id="appointmentId"
+                            :appointment-type="appointment_Type"
+                            :insurance="appointment_insurance"
+                            :date="appointment_date"
+                            :doctor="appointment_doctor"
+                            :time="appointment_time"
+                            :has-appointment="hasAppointment"
+                            @cancel="handleCancelAppointment"
+                        />
                     </div>
                 </div>
             </div>

@@ -22,9 +22,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'appointment.confirmed' => AppointementConfirmMiddleware::class
         ]);
 
-        $middleware->trustProxies(
+        /*$middleware->trustProxies(
             at: '*',
-        );
+        );*/
 
         $middleware->web(append: [
             HandleAppearance::class,

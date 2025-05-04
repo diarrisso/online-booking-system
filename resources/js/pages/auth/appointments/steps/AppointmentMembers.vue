@@ -14,8 +14,7 @@ const props = defineProps<{
     isAuthenticated: boolean;
     userProfile?: {
         id: number;
-        firstName: string;
-        lastName: string;
+        name: string;
         email: string;
         familyMembers: FamilyMember[];
     };
@@ -63,7 +62,7 @@ const submitUserData = () => {
     if (props.userProfile && props.userProfile.id) {
         isLoading.value = true;
         try {
-            emit('submit-for-self', props.userProfile.id);
+            emit('submit-for-self', props?.userProfile.id);
             emit('user-selection-change', true);
             isCurrentUserSelected.value = true;
         } catch (error) {
@@ -120,7 +119,7 @@ const hasFamilyMembersSelected = computed(() => selectedMembers.value.some((id) 
                         class="mr-3 h-5 w-5 rounded border-gray-300 text-orange-500 focus:ring-orange-500"
                     />
                     <label :for="'user-' + userProfile.id" class="flex-grow">
-                        <span class="block font-medium">{{ userProfile.firstName }} {{ userProfile.lastName }}</span>
+                        <span class="block font-medium">{{ userProfile.name }}</span>
                         <span class="block text-sm text-gray-500">{{ userProfile.email }}</span>
                     </label>
                 </div>

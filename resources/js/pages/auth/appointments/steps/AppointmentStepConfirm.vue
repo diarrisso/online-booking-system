@@ -24,8 +24,6 @@ const authData = ref({
     },
 });
 
-authData.value = page.auth.user;
-
 const errors = ref({
     firstName: '',
     lastname: '',
@@ -48,6 +46,18 @@ const props = defineProps<{
     errors: Record<string, string>;
     title: string;
     isUserSelected: boolean;
+    isAuthenticated: boolean;
+    userProfile?: {
+        id: number;
+        name: string;
+        email: string;
+        familyMembers: Array<{
+            id: number;
+            name: string;
+            relation: string;
+            email?: string;
+        }>;
+    };
 }>();
 
 const emit = defineEmits<{
@@ -168,18 +178,14 @@ const validateForm = () => {
 
 const handleAddMember = (newMember) => {
     console.log('Add New Member:', newMember);
-    const newId = Math.max(...authData.value.userProfile.familyMembers.map((m) => m.id)) + 1;
-    authData.value.userProfile.familyMembers.push({
+    const newId = Math.max(...userProfile.familyMembers.map((m) => m.id)) + 1;
+    userProfile.familyMembers.push({
         id: newId,
         ...newMember,
     });
 };
 
 const handleUserSubmission = (userId: number) => {
-    firstName.value = authData.value.userProfile.firstName;
-    lastname.value = authData.value.userProfile.lastName;
-    email.value = authData.value.userProfile.email;
-
     emit('submit-user', userId);
     emit('user-selection-change', true);
     console.log(`UserId is ${userId}`);
@@ -231,12 +237,6 @@ watch(phone, (newValue) => {
         } else {
             errors.value.phone = '';
         }
-    }
-});
-
-watch(message, (newValue) => {
-    if (errors.value.message) {
-        errors.value.message = '';
     }
 });
 </script>
@@ -360,14 +360,14 @@ watch(message, (newValue) => {
 
         <div v-else>
             <AppointmentMembers
-                :is-authenticated="authData.isAuthenticated"
-                :user-profile="authData.userProfile"
+                :is-authenticated="isAuthenticated"
                 @update:selected-members="selectedFamilyMembers = $event"
                 @add-member="handleAddMember"
                 @submit-user="handleUserSubmission"
                 @user-selection-change="isUserSelected = $event"
                 @submit-for-self="handleUserSubmission"
                 @submit-for-family="handleSubmitForFamily"
+                :user-profile="props.userProfile"
             />
 
             <Button
