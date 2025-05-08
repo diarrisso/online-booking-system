@@ -101,6 +101,8 @@ watch(isCurrentUserSelected, (newValue) => {
 });
 
 const hasFamilyMembersSelected = computed(() => selectedMembers.value.some((id) => id !== props.userProfile.value?.id));
+
+const userProfile = computed(() => props.userProfile || authData.value.userProfile);
 </script>
 
 <template>

@@ -13,17 +13,22 @@ const page = usePage().props;
 const processing = ref(false);
 const formattedBirthDate = ref('');
 const selectedFamilyMembers = ref<number[]>([]);
+const userAuth = computed(() => page.auth?.user);
 
-const authData = ref({
-    isAuthenticated: true,
-    userProfile: {
-        id: '',
-        name: '',
-        email: '',
-        familyMembers: [],
-    },
+const userProfile = computed(() => {
+    if (userAuth.value) {
+        return {
+            id: userAuth.value.id,
+            name: userAuth.value.name,
+            email: userAuth.value.email,
+            familyMembers: userAuth.value.family_members || [] // Adapté à votre structure de données
+        };
+    }
+    return null;
 });
 
+
+// eslint-disable-next-line vue/no-dupe-keys
 const errors = ref({
     firstName: '',
     lastname: '',
@@ -178,11 +183,13 @@ const validateForm = () => {
 
 const handleAddMember = (newMember) => {
     console.log('Add New Member:', newMember);
-    const newId = Math.max(...userProfile.familyMembers.map((m) => m.id)) + 1;
-    userProfile.familyMembers.push({
-        id: newId,
-        ...newMember,
-    });
+    if (userProfile.value && userProfile.value.familyMembers) {
+        const ids = userProfile.value.familyMembers.map(m => m.id);
+        const newId = ids.length > 0 ? Math.max(...ids) + 1 : 1;
+        userProfile.value.familyMembers.push({
+            id: newId,
+            ...newMember
+        });
 };
 
 const handleUserSubmission = (userId: number) => {
@@ -239,6 +246,8 @@ watch(phone, (newValue) => {
         }
     }
 });
+
+    const isAuthenticated = computed(() => !!userAuth.value);
 </script>
 
 <template>
@@ -367,7 +376,7 @@ watch(phone, (newValue) => {
                 @user-selection-change="isUserSelected = $event"
                 @submit-for-self="handleUserSubmission"
                 @submit-for-family="handleSubmitForFamily"
-                :user-profile="props.userProfile"
+                :user-profile="userProfile"
             />
 
             <Button
