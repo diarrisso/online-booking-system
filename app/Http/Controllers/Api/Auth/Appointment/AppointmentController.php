@@ -70,6 +70,8 @@ class AppointmentController extends Controller
     public function store(StoreAppointmentRequest $request): JsonResponse
     {
 
+
+        Log::info("sssssss");
         $validated = $request->validated();
 
 
@@ -91,8 +93,19 @@ class AppointmentController extends Controller
                 throw new RuntimeException('This time slot is already reserved');
             }
 
-            $patient = !empty($validated['email']) ? $this->createPatient($validated) : Patient::where('user_id', Auth::user()->id)->where('patients.relation', 'self')
-                ->first();
+            $patient = !empty($validated['email']) ? $this->createPatient($validated) : Patient::where('user_id', Auth::id())->where('patients.relation', 'self')->first();
+
+
+
+
+
+
+            if (!$patient) {
+                throw new RuntimeException('Impossible de trouver ou de créer un patient');
+            }
+            //dd($patient);
+
+            Log::info("patient",["data" => $patient]);
 
             /* if (empty($patient)) {
                  $user = User::findOrFail($validated['user']['id']);
@@ -147,7 +160,7 @@ class AppointmentController extends Controller
             DB::rollBack();
 
             return response()->json([
-                'message' => 'Error creating appointment',
+                'message' => 'Error creating appointment backend',
                 'error' => $e->getMessage()
             ], 500);
         }
@@ -290,6 +303,9 @@ class AppointmentController extends Controller
      */
     public function createPatient(array $validated): Patient
     {
+
+       Log::info("create albums");
+
         return Patient::create([
             'first_name' => $validated['firstName'],
             'last_name' => $validated['lastname'],

@@ -47,23 +47,23 @@ class StoreAppointmentRequest extends FormRequest
                 'user.email' => 'required|email'
             ];
 
-        } else {
-            return [
-                'firstName' => 'required|string|max:255',
-                'lastname' => 'required|string|max:255',
-                'gender' => ['required', 'string', Rule::in(Gender::values())],
-                'birthDate' => 'required|date',
-                'email' => 'required|email|max:255',
-                'phone' => 'required|string|max:20',
-                'message' => 'nullable|string',
-                'insurance' => 'required|exists:insurances,id',
-                'appointmentType' => 'required|exists:appointment_types,id',
-                'doctor' => 'required|exists:doctors,id',
-                'date' => 'required|date|after_or_equal:today',
-                'slot.id' => 'required|exists:time_slots,id'
-
-            ];
         }
+
+        return [
+            'firstName' => 'required|string|max:255',
+            'lastname' => 'required|string|max:255',
+            'gender' => ['required', 'string', Rule::in(Gender::values())],
+            'birthDate' => 'required|date',
+            'email' => 'required|email|max:255',
+            'phone' => 'required|string|max:20',
+            'message' => 'nullable|string',
+            'insurance' => 'required|exists:insurances,id',
+            'appointmentType' => 'required|exists:appointment_types,id',
+            'doctor' => 'required|exists:doctors,id',
+            'date' => 'required|date|after_or_equal:today',
+            'slot.id' => 'required|exists:time_slots,id'
+
+        ];
 
     }
 

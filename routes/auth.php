@@ -66,7 +66,9 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::controller(PatientProfileController::class)->group(function () {
-        Route::get('/patient-profile', 'index')->name('patient-profile.index')->middleware('appointment.confirmed');
+        //Route::get('/patient-profile', 'index')->name('patient-profile.index')->middleware('appointment.confirmed');
+        Route::get('/patient-profile', 'index')->name('patient-profile.index');
+        Route::post('/patient-profile/create', 'store')->name('patient-profile.create');
     });
 
 
