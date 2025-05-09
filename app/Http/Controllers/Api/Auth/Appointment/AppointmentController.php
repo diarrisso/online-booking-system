@@ -2,34 +2,35 @@
 
 namespace App\Http\Controllers\Api\Auth\Appointment;
 
-use App\Http\Controllers\Controller;
-use App\Http\Requests\StoreAppointmentRequest;
-use App\Http\Resources\AppointmentTypeResource;
-use App\Http\Resources\DoctorResource;
-use App\Http\Resources\InsuranceResource;
-use App\Http\Resources\UserCurrentAppointmentDetailsResource;
-use App\Mail\AppointmentConfirmationMail;
-use App\Models\Appointment;
-use App\Models\AppointmentType;
-use App\Models\Doctor;
-use App\Models\Insurance;
-use App\Models\Patient;
-use App\Models\TimeSlot;
-use Carbon\Carbon;
 use Exception;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
+use Throwable;
+use Carbon\Carbon;
+use App\Models\User;
 use Inertia\Inertia;
 use Inertia\Response;
-use LaravelIdea\Helper\App\Models\_IH_Patient_C;
-use Random\RandomException;
 use RuntimeException;
-use Throwable;
+use App\Models\Doctor;
+use App\Models\Patient;
+use App\Models\TimeSlot;
+use App\Models\Insurance;
+use App\Models\Appointment;
+use Illuminate\Support\Str;
+use Random\RandomException;
+use Illuminate\Http\Request;
+use App\Models\AppointmentType;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\Controller;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Mail;
+use App\Http\Resources\DoctorResource;
+use App\Http\Resources\InsuranceResource;
+use App\Mail\AppointmentConfirmationMail;
+use App\Http\Requests\StoreAppointmentRequest;
+use App\Http\Resources\AppointmentTypeResource;
+use LaravelIdea\Helper\App\Models\_IH_Patient_C;
+use App\Http\Resources\UserCurrentAppointmentDetailsResource;
 
 
 class AppointmentController extends Controller
@@ -93,37 +94,34 @@ class AppointmentController extends Controller
                 throw new RuntimeException('This time slot is already reserved');
             }
 
-            $patient = !empty($validated['email']) ? $this->createPatient($validated) : Patient::where('user_id', Auth::id())->where('patients.relation', 'self')->first();
+
+        $patient = !empty($validated['email']) ? $this->createPatient($validated) : Patient::where('user_id', Auth::id())->where('patients.relation', 'self')->first();
 
 
 
-
-
-
-            if (!$patient) {
-                throw new RuntimeException('Impossible de trouver ou de créer un patient');
-            }
+            // if (!$patient) {
+            //     throw new RuntimeException('Impossible de trouver ou de créer un patient');
+            // }
             //dd($patient);
 
-            Log::info("patient",["data" => $patient]);
+            //Log::info("patient",["data" => $patient]);
 
-            /* if (empty($patient)) {
-                 $user = User::findOrFail($validated['user']['id']);
+        if (empty($patient)) {
+            $user = User::findOrFail($validated['user']['id']);
 
                 $patient =  Patient::create([
-                     'first_name' => 'John',
-                     'last_name' => 'Doe',
-                     'gender' => 'weiblich',
-                     'date_of_birth' => '1990-01-01',
-                     'phone' => '1234567890',
-                     'comment' => 'No specific comments',
-                     'email' => 'johndoe@example.com',
-                     'user_id' => Auth::id(),
-                     'relation' => 'self',
-                     'primary_insurance_id' => 1
-                 ]);
-             }*/
-
+                    'first_name' => 'mamadi',
+                    'last_name' => 'Diarrisso',
+                    'gender' => 'weiblich',
+                    'date_of_birth' => '1990-01-01',
+                    'phone' => '1234567890',
+                    'comment' => 'No specific comments',
+                    'email' => 'diarrisso49@gmail.com',
+                    'user_id' => Auth::id(),
+                    'relation' => 'self',
+                    'primary_insurance_id' => 1
+                ]);
+            }
 
             $isFirstVisit = !Appointment::where('patient_id', $patient->id)->exists();
             $appointment = $this->createAppointment($validated, $isFirstVisit, $patient);

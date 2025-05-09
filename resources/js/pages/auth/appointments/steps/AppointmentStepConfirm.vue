@@ -21,7 +21,7 @@ const userProfile = computed(() => {
             id: userAuth.value.id,
             name: userAuth.value.name,
             email: userAuth.value.email,
-            familyMembers: userAuth.value.family_members || [] // Adapté à votre structure de données
+            familyMembers: userAuth.value.family_members || [] 
         };
     }
     return null;
@@ -190,6 +190,7 @@ const handleAddMember = (newMember) => {
             id: newId,
             ...newMember
         });
+    }
 };
 
 const handleUserSubmission = (userId: number) => {
@@ -247,7 +248,8 @@ watch(phone, (newValue) => {
     }
 });
 
-    const isAuthenticated = computed(() => !!userAuth.value);
+    // Removed duplicate declaration of isAuthenticated
+
 </script>
 
 <template>
