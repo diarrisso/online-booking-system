@@ -5,7 +5,7 @@ set -e
 sleep 10
 
 #echo "make migration forced..."
-#php artisan migrate:fresh --force
+php artisan migrate:fresh --force
 #php artisan migrate --seed --force
 
 
