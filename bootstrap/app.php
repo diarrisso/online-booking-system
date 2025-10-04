@@ -1,6 +1,8 @@
 <?php
 
 use App\Http\Middleware\AppointementConfirmMiddleware;
+use App\Http\Middleware\CheckPermission;
+use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
 use Illuminate\Foundation\Application;
@@ -19,7 +21,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
 
         $middleware->alias([
-            'appointment.confirmed' => AppointementConfirmMiddleware::class
+            'appointment.confirmed' => AppointementConfirmMiddleware::class,
+            'role' => CheckRole::class,
+            'permission' => CheckPermission::class,
         ]);
 
         /*$middleware->trustProxies(

@@ -1,0 +1,332 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Mail\DocumentUploadedNotification;
+use App\Models\Patient;
+use App\Models\PatientDocument;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class PatientDocumentController extends Controller
+{
+    /**
+     * Display a listing of documents for a specific patient
+     *
+     * @param int $patientId
+     * @return Response
+     */
+    public function index(int $patientId): Response
+    {
+        $patient = Patient::with('user')->findOrFail($patientId);
+
+        $documents = PatientDocument::where('patient_id', $patientId)
+            ->with('uploadedBy')
+            ->orderBy('document_date', 'desc')
+            ->paginate(15);
+
+        return Inertia::render('Admin/Patients/Documents', [
+            'patient' => $patient,
+            'documents' => $documents,
+            'fileTypes' => PatientDocument::getFileTypes()
+        ]);
+    }
+
+    /**
+     * Store a document uploaded by admin for a patient
+     *
+     * @param Request $request
+     * @param int $patientId
+     * @return JsonResponse
+     */
+    public function store(Request $request, int $patientId): JsonResponse
+    {
+        $request->validate([
+            'file' => 'required|file|max:20480|mimes:pdf,jpg,jpeg,png,doc,docx', // 20MB max for admin
+            'title' => 'required|string|max:255',
+            'description' => 'nullable|string',
+            'file_type' => 'required|in:' . implode(',', array_keys(PatientDocument::getFileTypes())),
+            'document_date' => 'nullable|date',
+            'is_shared_with_patient' => 'boolean'
+        ]);
+
+        $patient = Patient::findOrFail($patientId);
+
+        DB::beginTransaction();
+
+        try {
+            $file = $request->file('file');
+
+            // Generate unique filename
+            $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
+            $filePath = $file->storeAs(
+                "patient_documents/{$patient->id}",
+                $fileName,
+                'private'
+            );
+
+            $document = PatientDocument::create([
+                'patient_id' => $patient->id,
+                'uploaded_by' => Auth::id(),
+                'title' => $request->title,
+                'description' => $request->description,
+                'file_name' => $file->getClientOriginalName(),
+                'file_path' => $filePath,
+                'file_type' => $request->file_type,
+                'mime_type' => $file->getMimeType(),
+                'file_size' => $file->getSize(),
+                'document_date' => $request->document_date ?? now(),
+                'is_shared_with_patient' => $request->boolean('is_shared_with_patient', true),
+            ]);
+
+            DB::commit();
+
+            Log::info('Document uploaded by admin for patient', [
+                'document_id' => $document->id,
+                'patient_id' => $patient->id,
+                'admin_id' => Auth::id()
+            ]);
+
+            // Send notification email to patient if document is shared
+            if ($document->is_shared_with_patient) {
+                try {
+                    $patientEmail = $patient->email ?? $patient->user->email;
+                    if ($patientEmail) {
+                        Mail::to($patientEmail)->send(new DocumentUploadedNotification($document, $patient));
+
+                        Log::info('Document upload notification sent', [
+                            'document_id' => $document->id,
+                            'patient_email' => $patientEmail
+                        ]);
+                    }
+                } catch (\Exception $e) {
+                    Log::error('Failed to send document upload notification', [
+                        'document_id' => $document->id,
+                        'error' => $e->getMessage()
+                    ]);
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Document uploaded successfully',
+                'document' => $document->load('uploadedBy')
+            ], 201);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            // Delete uploaded file if database insert failed
+            if (isset($filePath) && Storage::disk('private')->exists($filePath)) {
+                Storage::disk('private')->delete($filePath);
+            }
+
+            Log::error('Failed to upload document (admin)', [
+                'error' => $e->getMessage(),
+                'patient_id' => $patientId,
+                'admin_id' => Auth::id()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to upload document: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+
+    /**
+     * Update document visibility
+     *
+     * @param Request $request
+     * @param int $id
+     * @return JsonResponse
+     */
+    public function updateVisibility(Request $request, int $id): JsonResponse
+    {
+        $request->validate([
+            'is_shared_with_patient' => 'required|boolean'
+        ]);
+
+        try {
+            $document = PatientDocument::findOrFail($id);
+            $document->update([
+                'is_shared_with_patient' => $request->is_shared_with_patient
+            ]);
+
+            Log::info('Document visibility updated', [
+                'document_id' => $id,
+                'is_shared' => $request->is_shared_with_patient,
+                'admin_id' => Auth::id()
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Document visibility updated',
+                'document' => $document
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to update document visibility', [
+                'document_id' => $id,
+                'error' => $e->getMessage()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to update visibility'
+            ], 500);
+        }
+    }
+
+    /**
+     * Delete a document (admin can force delete)
+     *
+     * @param int $id
+     * @return JsonResponse
+     */
+    public function destroy(int $id): JsonResponse
+    {
+        try {
+            $document = PatientDocument::findOrFail($id);
+
+            // Soft delete
+            $document->delete();
+
+            Log::info('Document deleted by admin', [
+                'document_id' => $id,
+                'admin_id' => Auth::id()
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Document deleted successfully'
+            ]);
+
+        } catch (\Exception $e) {
+            Log::error('Failed to delete document (admin)', [
+                'document_id' => $id,
+                'error' => $e->getMessage()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to delete document'
+            ], 500);
+        }
+    }
+
+    /**
+     * Bulk upload documents
+     *
+     * @param Request $request
+     * @param int $patientId
+     * @return JsonResponse
+     */
+    public function bulkUpload(Request $request, int $patientId): JsonResponse
+    {
+        $request->validate([
+            'files.*' => 'required|file|max:20480|mimes:pdf,jpg,jpeg,png,doc,docx',
+            'file_type' => 'required|in:' . implode(',', array_keys(PatientDocument::getFileTypes())),
+            'is_shared_with_patient' => 'boolean'
+        ]);
+
+        $patient = Patient::findOrFail($patientId);
+        $files = $request->file('files');
+
+        if (!$files || count($files) === 0) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No files provided'
+            ], 422);
+        }
+
+        DB::beginTransaction();
+
+        try {
+            $uploaded = [];
+
+            foreach ($files as $file) {
+                $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
+                $filePath = $file->storeAs(
+                    "patient_documents/{$patient->id}",
+                    $fileName,
+                    'private'
+                );
+
+                $document = PatientDocument::create([
+                    'patient_id' => $patient->id,
+                    'uploaded_by' => Auth::id(),
+                    'title' => $file->getClientOriginalName(),
+                    'description' => "Uploaded by " . Auth::user()->name,
+                    'file_name' => $file->getClientOriginalName(),
+                    'file_path' => $filePath,
+                    'file_type' => $request->file_type,
+                    'mime_type' => $file->getMimeType(),
+                    'file_size' => $file->getSize(),
+                    'document_date' => now(),
+                    'is_shared_with_patient' => $request->boolean('is_shared_with_patient', true),
+                ]);
+
+                $uploaded[] = $document;
+            }
+
+            DB::commit();
+
+            Log::info('Bulk documents uploaded', [
+                'count' => count($uploaded),
+                'patient_id' => $patientId,
+                'admin_id' => Auth::id()
+            ]);
+
+            // Send notification email to patient if at least one document is shared
+            $sharedDocumentsCount = collect($uploaded)->where('is_shared_with_patient', true)->count();
+            if ($sharedDocumentsCount > 0) {
+                try {
+                    $patientEmail = $patient->email ?? $patient->user->email;
+                    if ($patientEmail) {
+                        // Send notification for the first document (representative)
+                        Mail::to($patientEmail)->send(new DocumentUploadedNotification($uploaded[0], $patient));
+
+                        Log::info('Bulk document upload notification sent', [
+                            'documents_count' => $sharedDocumentsCount,
+                            'patient_email' => $patientEmail
+                        ]);
+                    }
+                } catch (\Exception $e) {
+                    Log::error('Failed to send bulk document upload notification', [
+                        'patient_id' => $patientId,
+                        'error' => $e->getMessage()
+                    ]);
+                }
+            }
+
+            return response()->json([
+                'success' => true,
+                'message' => count($uploaded) . ' documents uploaded successfully',
+                'documents' => $uploaded
+            ], 201);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to bulk upload documents', [
+                'error' => $e->getMessage(),
+                'patient_id' => $patientId
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to upload documents: ' . $e->getMessage()
+            ], 500);
+        }
+    }
+}

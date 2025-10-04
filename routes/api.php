@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Api\PatientDocumentController;
+use App\Http\Controllers\Api\PatientProfileController;
+use App\Http\Controllers\Api\UserAppointmentController;
+use App\Http\Controllers\Api\SearchController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -9,7 +12,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-// Document routes (requires authentication)
+// Routes requiring authentication
 Route::middleware(['auth'])->group(function () {
 
     // Patient Documents
@@ -21,4 +24,23 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/{id}/download', [PatientDocumentController::class, 'download'])->name('download');
         Route::delete('/{id}', [PatientDocumentController::class, 'destroy'])->name('destroy');
     });
+
+    // User Appointments Management
+    Route::prefix('my-appointments')->name('api.my-appointments.')->group(function () {
+        Route::get('/', [UserAppointmentController::class, 'index'])->name('index');
+        Route::get('/statistics', [UserAppointmentController::class, 'statistics'])->name('statistics');
+        Route::get('/available-slots', [UserAppointmentController::class, 'availableSlots'])->name('available-slots');
+        Route::get('/{id}', [UserAppointmentController::class, 'show'])->name('show');
+        Route::put('/{id}', [UserAppointmentController::class, 'update'])->name('update');
+        Route::post('/{id}/cancel', [UserAppointmentController::class, 'cancel'])->name('cancel');
+    });
+
+    // Patient Profile
+    Route::prefix('profile')->name('api.profile.')->group(function () {
+        Route::get('/', [PatientProfileController::class, 'show'])->name('show');
+        Route::put('/{id}', [PatientProfileController::class, 'update'])->name('update');
+    });
+
+    // Quick Search
+    Route::get('/patients/search', [SearchController::class, 'searchPatients'])->name('api.patients.search');
 });

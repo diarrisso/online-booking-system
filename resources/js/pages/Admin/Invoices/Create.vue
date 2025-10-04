@@ -1,0 +1,107 @@
+<script setup lang="ts">
+import { Head, router, useForm } from '@inertiajs/vue3';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { ArrowLeft, Save } from 'lucide-vue-next';
+
+interface Props {
+    patients?: any[];
+    doctors?: any[];
+}
+
+const props = defineProps<Props>();
+
+const form = useForm({
+    patient_id: '',
+    doctor_id: '',
+    issue_date: new Date().toISOString().split('T')[0],
+    due_date: '',
+    items: [{
+        description: '',
+        quantity: 1,
+        unit_price: 0,
+        amount: 0
+    }],
+    subtotal: 0,
+    tax_rate: 0,
+    tax_amount: 0,
+    total: 0,
+    notes: ''
+});
+
+const submit = () => {
+    form.post(route('admin.invoices.store'));
+};
+</script>
+
+<template>
+    <Head title="Nouvelle Facture" />
+
+    <AppLayout>
+        <div class="flex h-full flex-1 flex-col gap-6 p-6">
+            <div class="flex items-center gap-4">
+                <Button variant="outline" size="sm" @click="router.visit(route('admin.invoices.index'))">
+                    <ArrowLeft class="h-4 w-4" />
+                </Button>
+                <h1 class="text-3xl font-bold tracking-tight">Nouvelle Facture</h1>
+            </div>
+
+            <form @submit.prevent="submit" class="space-y-6">
+                <Card>
+                    <CardHeader><CardTitle>Informations</CardTitle></CardHeader>
+                    <CardContent class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <Label>Patient *</Label>
+                                <select v-model="form.patient_id" class="w-full rounded-md border px-3 py-2" required>
+                                    <option value="">Sélectionner</option>
+                                    <option v-for="p in patients" :key="p.id" :value="p.id">{{ p.user.name }}</option>
+                                </select>
+                            </div>
+                            <div class="space-y-2">
+                                <Label>Médecin *</Label>
+                                <select v-model="form.doctor_id" class="w-full rounded-md border px-3 py-2" required>
+                                    <option value="">Sélectionner</option>
+                                    <option v-for="d in doctors" :key="d.id" :value="d.id">Dr. {{ d.user.name }}</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <Label>Date d'émission *</Label>
+                                <Input v-model="form.issue_date" type="date" required />
+                            </div>
+                            <div class="space-y-2">
+                                <Label>Date d'échéance</Label>
+                                <Input v-model="form.due_date" type="date" />
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <Label>Montant Total</Label>
+                            <Input v-model="form.total" type="number" step="0.01" />
+                        </div>
+
+                        <div class="space-y-2">
+                            <Label>Notes</Label>
+                            <Textarea v-model="form.notes" rows="3" />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <div class="flex justify-end gap-4">
+                    <Button type="button" variant="outline" @click="router.visit(route('admin.invoices.index'))">Annuler</Button>
+                    <Button type="submit" :disabled="form.processing">
+                        <Save class="mr-2 h-4 w-4" />
+                        {{ form.processing ? 'Enregistrement...' : 'Enregistrer' }}
+                    </Button>
+                </div>
+            </form>
+        </div>
+    </AppLayout>
+</template>

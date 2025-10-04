@@ -10,32 +10,29 @@ return new class extends Migration {
      */
     public function up(): void
     {
-
-        /*if (app()) {
-
+        // Remove duplicates - Different syntax for SQLite and MySQL
+        if (DB::getDriverName() === 'sqlite') {
             DB::statement('
-            DELETE a FROM appointments a
-            INNER JOIN (
-                SELECT time_slot_id, MAX(id) as max_id
-                FROM appointments
-                GROUP BY time_slot_id
-                HAVING COUNT(*) > 1
-            ) b ON a.time_slot_id = b.time_slot_id
-            WHERE a.id < b.max_id
-        ');
+                DELETE FROM appointments
+                WHERE id NOT IN (
+                    SELECT MAX(id)
+                    FROM appointments
+                    GROUP BY time_slot_id
+                )
+            ');
+        } else {
+            DB::statement('
+                DELETE a FROM appointments a
+                INNER JOIN (
+                    SELECT time_slot_id, MAX(id) as max_id
+                    FROM appointments
+                    GROUP BY time_slot_id
+                    HAVING COUNT(*) > 1
+                ) b ON a.time_slot_id = b.time_slot_id
+                WHERE a.id < b.max_id
+            ');
+        }
 
-        }*/
-
-        DB::statement('
-            DELETE a FROM appointments a
-            INNER JOIN (
-                SELECT time_slot_id, MAX(id) as max_id
-                FROM appointments
-                GROUP BY time_slot_id
-                HAVING COUNT(*) > 1
-            ) b ON a.time_slot_id = b.time_slot_id
-            WHERE a.id < b.max_id
-        ');
         Schema::table('appointments', function (Blueprint $table) {
             $table->unique('time_slot_id');
         });

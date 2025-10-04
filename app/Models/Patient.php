@@ -6,6 +6,7 @@ use App\Enums\InsuranceType;
 use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
@@ -14,7 +15,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Patient extends Model
 {
-    use softDeletes;
+    use HasFactory, softDeletes;
 
 
     protected $fillable = [
@@ -115,6 +116,54 @@ class Patient extends Model
     public function documents(): HasMany
     {
         return $this->hasMany(PatientDocument::class);
+    }
+
+    /**
+     * Get all medical records
+     */
+    public function medicalRecords(): HasMany
+    {
+        return $this->hasMany(MedicalRecord::class);
+    }
+
+    /**
+     * Get all prescriptions
+     */
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class);
+    }
+
+    /**
+     * Get all medical certificates
+     */
+    public function medicalCertificates(): HasMany
+    {
+        return $this->hasMany(MedicalCertificate::class);
+    }
+
+    /**
+     * Get all invoices
+     */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(Invoice::class);
+    }
+
+    /**
+     * Get all medical documents (scans, images, etc.)
+     */
+    public function medicalDocuments(): HasMany
+    {
+        return $this->hasMany(MedicalDocument::class);
+    }
+
+    /**
+     * Get emergency contact relationship
+     */
+    public function emergencyContact(): BelongsTo
+    {
+        return $this->belongsTo(EmergencyContact::class, 'emergency_contact_id');
     }
 
     /**

@@ -1,0 +1,286 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\MedicalCertificate;
+use App\Models\Patient;
+use App\Models\Doctor;
+use App\Models\MedicalRecord;
+use App\Services\PdfGeneratorService;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
+
+class MedicalCertificateController extends Controller
+{
+    protected $pdfService;
+
+    public function __construct(PdfGeneratorService $pdfService)
+    {
+        $this->pdfService = $pdfService;
+    }
+
+    public function index(Request $request)
+    {
+        $query = MedicalCertificate::with(['patient.user', 'doctor.user', 'medicalRecord'])
+            ->latest();
+
+        // Filter by type
+        if ($request->type) {
+            $query->where('certificate_type', $request->type);
+        }
+
+        // Filter by status
+        if ($request->status) {
+            $query->where('status', $request->status);
+        }
+
+        // Filter by patient
+        if ($request->patient_id) {
+            $query->where('patient_id', $request->patient_id);
+        }
+
+        // Filter by doctor
+        if ($request->doctor_id) {
+            $query->where('doctor_id', $request->doctor_id);
+        }
+
+        // Search by certificate number
+        if ($request->search) {
+            $query->where('certificate_number', 'like', "%{$request->search}%");
+        }
+
+        $certificates = $query->paginate(15);
+
+        return Inertia::render('Admin/MedicalCertificates/Index', [
+            'certificates' => $certificates,
+            'filters' => $request->only(['type', 'status', 'patient_id', 'doctor_id', 'search']),
+            'patients' => Patient::with('user')->get(),
+            'doctors' => Doctor::with('user')->get(),
+        ]);
+    }
+
+    public function create(Request $request)
+    {
+        return Inertia::render('Admin/MedicalCertificates/Create', [
+            'patients' => Patient::with('user')->get(),
+            'doctors' => Doctor::with('user')->get(),
+            'medicalRecords' => MedicalRecord::with(['patient.user'])->get(),
+            'patientId' => $request->patient_id,
+            'medicalRecordId' => $request->medical_record_id,
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'patient_id' => 'required|exists:patients,id',
+            'doctor_id' => 'required|exists:doctors,id',
+            'medical_record_id' => 'nullable|exists:medical_records,id',
+            'appointment_id' => 'nullable|exists:appointments,id',
+            'certificate_type' => 'required|in:sick_leave,fitness_to_work,sports,school,disability,death,birth,vaccination,general,driving,travel',
+            'issue_date' => 'required|date',
+            'valid_from' => 'nullable|date',
+            'valid_until' => 'nullable|date|after:valid_from',
+            'duration_days' => 'nullable|integer|min:1',
+            'diagnosis_summary' => 'nullable|string',
+            'medical_findings' => 'nullable|string',
+            'recommendations' => 'nullable|string',
+            'restrictions' => 'nullable|string',
+            'additional_notes' => 'nullable|string',
+            'with_hospital_stay' => 'boolean',
+            'work_accident' => 'boolean',
+            'allows_outings' => 'boolean',
+            'workplace_restrictions' => 'nullable|string',
+            'sports_level' => 'nullable|string',
+            'sports_restrictions' => 'nullable|string',
+            'is_confidential' => 'boolean',
+            'patient_consent' => 'boolean',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $validated['created_by'] = auth()->id();
+            $validated['status'] = 'active';
+
+            if ($validated['patient_consent']) {
+                $validated['consent_given_at'] = now();
+            }
+
+            $certificate = MedicalCertificate::create($validated);
+
+            // Generate PDF
+            $this->pdfService->generateCertificatePdf($certificate);
+
+            DB::commit();
+
+            return redirect()->route('admin.medical-certificates.show', $certificate)
+                ->with('success', 'Certificat médical créé avec succès');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => 'Erreur lors de la création: ' . $e->getMessage()]);
+        }
+    }
+
+    public function show(MedicalCertificate $medicalCertificate)
+    {
+        $medicalCertificate->load([
+            'patient.user',
+            'doctor.user',
+            'medicalRecord',
+            'appointment',
+            'createdBy',
+            'amendedBy'
+        ]);
+
+        return Inertia::render('Admin/MedicalCertificates/Show', [
+            'certificate' => $medicalCertificate,
+        ]);
+    }
+
+    public function edit(MedicalCertificate $medicalCertificate)
+    {
+        $medicalCertificate->load(['patient.user', 'doctor.user']);
+
+        return Inertia::render('Admin/MedicalCertificates/Edit', [
+            'certificate' => $medicalCertificate,
+            'patients' => Patient::with('user')->get(),
+            'doctors' => Doctor::with('user')->get(),
+            'medicalRecords' => MedicalRecord::with(['patient.user'])->get(),
+        ]);
+    }
+
+    public function update(Request $request, MedicalCertificate $medicalCertificate)
+    {
+        $validated = $request->validate([
+            'patient_id' => 'required|exists:patients,id',
+            'doctor_id' => 'required|exists:doctors,id',
+            'medical_record_id' => 'nullable|exists:medical_records,id',
+            'certificate_type' => 'required|in:sick_leave,fitness_to_work,sports,school,disability,death,birth,vaccination,general,driving,travel',
+            'issue_date' => 'required|date',
+            'valid_from' => 'nullable|date',
+            'valid_until' => 'nullable|date',
+            'duration_days' => 'nullable|integer|min:1',
+            'diagnosis_summary' => 'nullable|string',
+            'medical_findings' => 'nullable|string',
+            'recommendations' => 'nullable|string',
+            'restrictions' => 'nullable|string',
+            'additional_notes' => 'nullable|string',
+            'with_hospital_stay' => 'boolean',
+            'work_accident' => 'boolean',
+            'allows_outings' => 'boolean',
+            'workplace_restrictions' => 'nullable|string',
+            'sports_level' => 'nullable|string',
+            'sports_restrictions' => 'nullable|string',
+            'status' => 'required|in:active,expired,amended,cancelled',
+        ]);
+
+        DB::beginTransaction();
+        try {
+            $validated['updated_by'] = auth()->id();
+
+            $medicalCertificate->update($validated);
+
+            // Regenerate PDF
+            $this->pdfService->generateCertificatePdf($medicalCertificate);
+
+            DB::commit();
+
+            return redirect()->route('admin.medical-certificates.show', $medicalCertificate)
+                ->with('success', 'Certificat médical mis à jour avec succès');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => 'Erreur lors de la mise à jour: ' . $e->getMessage()]);
+        }
+    }
+
+    public function destroy(MedicalCertificate $medicalCertificate)
+    {
+        try {
+            $medicalCertificate->delete();
+            return redirect()->route('admin.medical-certificates.index')
+                ->with('success', 'Certificat médical supprimé avec succès');
+        } catch (\Exception $e) {
+            return back()->withErrors(['error' => 'Erreur lors de la suppression: ' . $e->getMessage()]);
+        }
+    }
+
+    public function downloadPdf(MedicalCertificate $medicalCertificate)
+    {
+        if (!$medicalCertificate->pdf_path || !Storage::disk('public')->exists($medicalCertificate->pdf_path)) {
+            $this->pdfService->generateCertificatePdf($medicalCertificate);
+        }
+
+        return Storage::disk('public')->download($medicalCertificate->pdf_path, $medicalCertificate->certificate_number . '.pdf');
+    }
+
+    public function sendToEmployer(MedicalCertificate $medicalCertificate)
+    {
+        DB::beginTransaction();
+        try {
+            $medicalCertificate->update([
+                'sent_to_employer' => true,
+                'employer_sent_at' => now(),
+            ]);
+
+            DB::commit();
+
+            // TODO: Implement actual employer transmission logic (email, API, etc.)
+            return back()->with('success', 'Certificat envoyé à l\'employeur');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => 'Erreur lors de l\'envoi: ' . $e->getMessage()]);
+        }
+    }
+
+    public function sendToInsurance(MedicalCertificate $medicalCertificate)
+    {
+        DB::beginTransaction();
+        try {
+            $medicalCertificate->update([
+                'sent_to_insurance' => true,
+                'insurance_sent_at' => now(),
+            ]);
+
+            DB::commit();
+
+            // TODO: Implement actual insurance transmission logic
+            return back()->with('success', 'Certificat envoyé à l\'assurance');
+        } catch (\Exception $e) {
+            DB::rollBack();
+            return back()->withErrors(['error' => 'Erreur lors de l\'envoi: ' . $e->getMessage()]);
+        }
+    }
+
+    public function verify(Request $request)
+    {
+        $request->validate([
+            'certificate_number' => 'required|string',
+            'verification_code' => 'required|string',
+        ]);
+
+        $certificate = MedicalCertificate::where('certificate_number', $request->certificate_number)
+            ->where('verification_code', $request->verification_code)
+            ->first();
+
+        if (!$certificate) {
+            return response()->json([
+                'valid' => false,
+                'message' => 'Certificat non trouvé ou code de vérification invalide'
+            ], 404);
+        }
+
+        return response()->json([
+            'valid' => $certificate->isValid(),
+            'certificate' => [
+                'certificate_number' => $certificate->certificate_number,
+                'issue_date' => $certificate->issue_date,
+                'valid_until' => $certificate->valid_until,
+                'type' => $certificate->certificate_type,
+                'doctor_name' => $certificate->doctor->user->first_name . ' ' . $certificate->doctor->user->last_name,
+            ]
+        ]);
+    }
+}
