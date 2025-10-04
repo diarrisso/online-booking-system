@@ -72,17 +72,12 @@ class AppointmentController extends Controller
     {
 
 
-        Log::info("sssssss");
         $validated = $request->validated();
-
 
         Log::info('Appointment booking request', [
             'request' => $validated,
             'user_id' => Auth::id(),
         ]);
-
-        //dd(Auth::user()->id);
-        //dd(Auth::id());
 
         try {
 
@@ -95,33 +90,35 @@ class AppointmentController extends Controller
             }
 
 
-        $patient = !empty($validated['email']) ? $this->createPatient($validated) : Patient::where('user_id', Auth::id())->where('patients.relation', 'self')->first();
+        // Try to find or create patient
+        $patient = !empty($validated['email'])
+            ? $this->createPatient($validated)
+            : Patient::where('user_id', Auth::id())
+                     ->where('patients.relation', 'self')
+                     ->first();
 
-
-
-            // if (!$patient) {
-            //     throw new RuntimeException('Impossible de trouver ou de créer un patient');
-            // }
-            //dd($patient);
-
-            //Log::info("patient",["data" => $patient]);
-
+        // If no patient found, create one from authenticated user data
         if (empty($patient)) {
-            $user = User::findOrFail($validated['user']['id']);
+            $user = Auth::user();
 
-                $patient =  Patient::create([
-                    'first_name' => 'mamadi',
-                    'last_name' => 'Diarrisso',
-                    'gender' => 'weiblich',
-                    'date_of_birth' => '1990-01-01',
-                    'phone' => '1234567890',
-                    'comment' => 'No specific comments',
-                    'email' => 'diarrisso49@gmail.com',
-                    'user_id' => Auth::id(),
-                    'relation' => 'self',
-                    'primary_insurance_id' => 1
-                ]);
-            }
+            $patient = Patient::create([
+                'first_name' => $user->name ?? 'Unknown',
+                'last_name' => $user->last_name ?? '',
+                'gender' => $validated['gender'] ?? 'other',
+                'date_of_birth' => $validated['date_of_birth'] ?? null,
+                'phone' => $validated['phone'] ?? '',
+                'comment' => $validated['comment'] ?? null,
+                'email' => $user->email,
+                'user_id' => $user->id,
+                'relation' => 'self',
+                'primary_insurance_id' => $validated['insurance']['id'] ?? null
+            ]);
+
+            Log::info('Patient created from user data', [
+                'patient_id' => $patient->id,
+                'user_id' => $user->id
+            ]);
+        }
 
             $isFirstVisit = !Appointment::where('patient_id', $patient->id)->exists();
             $appointment = $this->createAppointment($validated, $isFirstVisit, $patient);
@@ -139,12 +136,18 @@ class AppointmentController extends Controller
             ]);
 
             $appointment->generateConfirmAppointmentToken();
-            Log::info('Tentative d\'envoi d\'email à: diarrisso49@gmail.com');
-            Mail::to('diarrisso49@gmail.com')->send(new AppointmentConfirmationMail($appointment));
-            Log::info('Email envoyé avec succès');
 
-            Log::info('Confirmation email sent', [
-                'email' => Auth::user()->email,
+            // Send confirmation email to patient
+            $patientEmail = $patient->email ?? Auth::user()->email;
+            Log::info('Sending appointment confirmation email', [
+                'patient_email' => $patientEmail,
+                'appointment_id' => $appointment->id,
+            ]);
+
+            Mail::to($patientEmail)->send(new AppointmentConfirmationMail($appointment));
+
+            Log::info('Appointment confirmation email sent successfully', [
+                'patient_email' => $patientEmail,
                 'appointment_id' => $appointment->id,
             ]);
             DB::commit();
@@ -252,19 +255,60 @@ class AppointmentController extends Controller
     }
 
 
+    /**
+     * Cancel an appointment and free up the time slot
+     *
+     * @param int $id Appointment ID
+     * @return bool
+     */
     public function appointmentCancel($id): bool
     {
+        DB::beginTransaction();
 
-        $currentAppointment = Appointment::findOrFail($id);
+        try {
+            $currentAppointment = Appointment::findOrFail($id);
 
-        $timeSlot = TimeSlot::findOrFail($currentAppointment->time_slot_id);
+            // Verify user owns this appointment
+            if ($currentAppointment->user_id !== Auth::id()) {
+                throw new \RuntimeException('Unauthorized to cancel this appointment');
+            }
 
-        if (count($timeSlot) > 0) {
-            $timeSlot->is_available = true;
+            // Free up the time slot
+            $timeSlot = TimeSlot::find($currentAppointment->time_slot_id);
+            if ($timeSlot) {
+                $timeSlot->is_available = true;
+                $timeSlot->save();
+
+                Log::info('Time slot freed after appointment cancellation', [
+                    'time_slot_id' => $timeSlot->id,
+                    'appointment_id' => $currentAppointment->id
+                ]);
+            }
+
+            // Mark appointment as cancelled before soft delete
+            $currentAppointment->status = 'cancelled';
+            $currentAppointment->save();
+
+            // Soft delete the appointment
+            $deleted = $currentAppointment->delete();
+
+            DB::commit();
+
+            Log::info('Appointment cancelled successfully', [
+                'appointment_id' => $currentAppointment->id,
+                'user_id' => Auth::id()
+            ]);
+
+            return $deleted;
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+            Log::error('Failed to cancel appointment', [
+                'appointment_id' => $id,
+                'error' => $e->getMessage()
+            ]);
+            throw $e;
         }
-
-        return $currentAppointment->delete();
-
     }
 
 
@@ -357,7 +401,11 @@ class AppointmentController extends Controller
             $appointment->save();
         }
 
-        Mail::to('diarrisso49@gmail.com')->send(new AppointmentConfirmationMail($appointment));
+        // Send confirmation email to patient
+        $patient = $appointment->patient;
+        $patientEmail = $patient->email ?? $appointment->user->email;
+
+        Mail::to($patientEmail)->send(new AppointmentConfirmationMail($appointment));
 
         return response()->json([
             'success' => true,
@@ -367,14 +415,25 @@ class AppointmentController extends Controller
     }
 
 
+    /**
+     * Get current user's appointment details
+     *
+     * @param Request $request
+     * @return \Illuminate\Http\JsonResponse
+     */
     public function getCurrentUserAppointmentDetail(Request $request)
     {
-        var_dump($request);
-        $id = Auth::id();
-        $currentUserAppointmentDetails = Appointment::where('id', $id)->first();
-        var_dump($currentUserAppointmentDetails);
+        $userId = Auth::id();
 
-        return $currentUserAppointmentDetails;
+        $appointments = Appointment::with(['patient', 'timeSlot', 'appointmentType', 'insurance'])
+            ->where('user_id', $userId)
+            ->orderBy('appointment_date', 'desc')
+            ->get();
+
+        return response()->json([
+            'success' => true,
+            'appointments' => $appointments
+        ]);
     }
 
 }

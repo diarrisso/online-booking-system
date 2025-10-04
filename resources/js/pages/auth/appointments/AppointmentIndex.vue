@@ -18,7 +18,7 @@ const page = usePage();
                 </Link>
             </div>
 
-            <div class="mb-6 rounded-lg bg-white p-4 shadow-md">
+            <div class="mb-6 rounded-lg bg-white p-4 shadow-md">s
                 <h2 class="mb-4 text-lg font-semibold">Filter</h2>
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
                     <div class="form-group">

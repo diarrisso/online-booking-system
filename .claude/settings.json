@@ -1,0 +1,15 @@
+{
+  "project": {
+    "type": "laravel-vue",
+    "name": "online-booking-system"
+  },
+  "commands": {
+    "lint": "npm run lint",
+    "test": "php artisan test",
+    "dev": "php artisan serve & npm run dev"
+  },
+  "preferences": {
+    "autoLint": true,
+    "autoTypecheck": false
+  }
+}

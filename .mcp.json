@@ -1,0 +1,16 @@
+{
+  "mcp": {
+    "servers": {
+      "laravel-appointments": {
+        "type": "stdio",
+        "command": "php",
+        "args": [
+          "artisan",
+          "mcp:serve",
+          "AppointmentServer"
+        ],
+        "cwd": "/home/masin/phpStormProjects/online-booking-system"
+      }
+    }
+  }
+}
