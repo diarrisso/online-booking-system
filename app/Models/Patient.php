@@ -107,7 +107,25 @@ class Patient extends Model
         return $this->date_of_birth->age ?? null;
     }
 
+    /**
+     * Get all documents for this patient
+     *
+     * @return HasMany
+     */
+    public function documents(): HasMany
+    {
+        return $this->hasMany(PatientDocument::class);
+    }
 
+    /**
+     * Get full name
+     *
+     * @return string
+     */
+    public function getFullNameAttribute(): string
+    {
+        return "{$this->first_name} {$this->last_name}";
+    }
 
     #[Scope]
     public function patientWhereAgeBetween(Builder $query, ?int $minAge = null, ?int $maxAge = null): Builder
