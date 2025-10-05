@@ -17,6 +17,10 @@ use App\Http\Controllers\Admin\AccessLogsController;
 use App\Http\Controllers\Admin\PatientConsentsController;
 use App\Http\Controllers\Admin\DataRetentionController;
 use App\Http\Controllers\Admin\WaitingRoomController;
+use App\Http\Controllers\Admin\MedicalInventoryController;
+use App\Http\Controllers\Admin\SupplierController;
+use App\Http\Controllers\Admin\PaymentController;
+use App\Http\Controllers\Admin\NotificationPreferenceController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -125,6 +129,25 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/update-queue', [WaitingRoomController::class, 'updateQueue'])->name('update-queue');
         Route::get('/stats', [WaitingRoomController::class, 'stats'])->name('stats');
     });
+
+    // Medical Inventory Management
+    Route::resource('inventory', MedicalInventoryController::class);
+    Route::post('inventory/{inventory}/adjust', [MedicalInventoryController::class, 'adjust'])->name('inventory.adjust');
+    Route::get('inventory-alerts', [MedicalInventoryController::class, 'alerts'])->name('inventory.alerts');
+    Route::get('inventory-reports', [MedicalInventoryController::class, 'reports'])->name('inventory.reports');
+
+    // Suppliers Management
+    Route::resource('suppliers', SupplierController::class);
+    Route::post('suppliers/{supplier}/toggle', [SupplierController::class, 'toggle'])->name('suppliers.toggle');
+
+    // Payments Management
+    Route::resource('payments', PaymentController::class)->except(['edit', 'update']);
+    Route::post('payments/process-online', [PaymentController::class, 'processOnlinePayment'])->name('payments.process-online');
+    Route::post('payments/{payment}/generate-receipt', [PaymentController::class, 'generateReceipt'])->name('payments.generate-receipt');
+
+    // Notification Preferences
+    Route::get('notification-preferences', [NotificationPreferenceController::class, 'index'])->name('notification-preferences.index');
+    Route::put('notification-preferences', [NotificationPreferenceController::class, 'update'])->name('notification-preferences.update');
 });
 
 // Public Waiting Room Display (no auth required)

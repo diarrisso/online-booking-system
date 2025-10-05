@@ -53,22 +53,22 @@
 - [x] Rappels RDV par email/SMS (24h avant)
 - [x] Notifications nouveaux documents
 - [x] Alertes admin (stock faible, paiements en retard)
-- [ ] Configuration préférences utilisateur
+- [x] Configuration préférences utilisateur
 - [x] Templates personnalisables
 - [x] Queue system pour envois en masse
 
 ### 8. Module Inventaire Médical
-- [ ] Gestion stock médicaments/matériel
-- [ ] Alertes stock minimum
-- [ ] Historique entrées/sorties
-- [ ] Bon de commande fournisseurs
-- [ ] Suivi péremption
-- [ ] Rapports d'inventaire
+- [x] Gestion stock médicaments/matériel
+- [x] Alertes stock minimum
+- [x] Historique entrées/sorties
+- [x] Bon de commande fournisseurs
+- [x] Suivi péremption
+- [x] Rapports d'inventaire
 
 ### 9. Système de paiements
-- [ ] Intégration Stripe/PayPal
-- [ ] Génération reçus automatiques
-- [ ] Gestion acomptes/échéanciers
+- [x] Intégration Stripe/PayPal (structure prête)
+- [x] Génération reçus automatiques
+- [x] Gestion acomptes/échéanciers
 - [ ] Rapprochement bancaire
 - [ ] Export comptable
 - [ ] Factures récurrentes
@@ -133,8 +133,8 @@
 - [x] Notifications email/SMS
 
 ### Semaine 5-6: Modules avancés
-- [ ] Inventaire médical complet
-- [ ] Système de paiements
+- [x] Inventaire médical complet
+- [x] Système de paiements
 - [x] Salle d'attente fonctionnelle
 
 ### Semaine 7-8: Qualité & Sécurité
@@ -151,7 +151,7 @@
 
 ## 📊 Progression globale
 
-**Fonctionnalités complétées:** 72%
+**Fonctionnalités complétées:** 80%
 - ✅ Authentification & Rôles
 - ✅ CRUD de base (Patients, Médecins, RDV)
 - ✅ Structure frontend complète
@@ -164,14 +164,17 @@
 - ✅ Génération PDF professionnelle (certificats, ordonnances, factures)
 - ✅ Système de notifications email/SMS (rappels RDV, documents, jobs automatiques)
 - ✅ Graphiques interactifs dashboard (LineChart, BarChart, DoughnutChart)
+- ✅ Module inventaire médical (stock, fournisseurs, alertes, rapports)
+- ✅ Système de paiements (cash, carte, virement, Stripe/PayPal prêt)
+- ✅ Préférences notifications utilisateur (email, SMS, heures calmes)
 
-**En cours de développement:** 8%
+**En cours de développement:** 5%
 
-**À développer:** 20%
-- ⏳ Inventaire médical
-- ⏳ Paiements & facturation avancée
+**À développer:** 15%
 - ⏳ API mobile
 - ⏳ Tests & optimisations
+- ⏳ Export comptable
+- ⏳ Factures récurrentes
 
 ---
 
@@ -219,6 +222,6 @@ QUEUE_CONNECTION=redis
 
 ---
 
-**Dernière mise à jour:** 2025-10-05 16:45
-**Progression:** 72% complété
+**Dernière mise à jour:** 2025-10-05 18:25
+**Progression:** 80% complété
 **Généré avec Claude Code**
