@@ -3,16 +3,16 @@
 ## 🔴 PRIORITÉ HAUTE (Fonctionnalités essentielles)
 
 ### 1. Compléter les contrôleurs Laravel manquants
-- [ ] AccessLogsController (traçabilité RGPD)
-- [ ] PatientConsentsController (gestion consentements)
-- [ ] DataRetentionController (politiques de conservation)
-- [ ] WaitingRoomController (gestion salle d'attente)
+- [x] AccessLogsController (traçabilité RGPD)
+- [x] PatientConsentsController (gestion consentements)
+- [x] DataRetentionController (politiques de conservation)
+- [x] WaitingRoomController (gestion salle d'attente)
 
 ### 2. Créer les pages Show/Edit manquantes
-- [ ] Certificats Médicaux (Show, Edit)
-- [ ] Ordonnances (Show, Edit)
-- [ ] Factures (Show, Edit)
-- [ ] Templates Ordonnances (Create, Show, Edit)
+- [x] Certificats Médicaux (Show, Edit)
+- [x] Ordonnances (Show, Edit)
+- [x] Factures (Show, Edit)
+- [x] Templates Ordonnances (Create, Show, Edit)
 
 ### 3. Implémenter Documents Patients
 - [ ] Upload de fichiers (PDF, images, scans)
@@ -122,9 +122,9 @@
 ## 🎯 Roadmap recommandée
 
 ### Semaine 1-2: Core Features
-- ✅ Compléter tous les contrôleurs manquants
-- ✅ Finir les pages CRUD (Show/Edit)
-- ✅ Système de documents patients fonctionnel
+- [x] Compléter tous les contrôleurs manquants
+- [x] Finir les pages CRUD (Show/Edit)
+- [ ] Système de documents patients fonctionnel
 
 ### Semaine 3-4: Dashboard & PDF
 - ✅ Dashboard avec vraies statistiques
@@ -150,16 +150,19 @@
 
 ## 📊 Progression globale
 
-**Fonctionnalités complétées:** 40%
+**Fonctionnalités complétées:** 50%
 - ✅ Authentification & Rôles
 - ✅ CRUD de base (Patients, Médecins, RDV)
 - ✅ Structure frontend complète
 - ✅ Navigation et permissions
+- ✅ Modules médicaux (certificats, ordonnances, factures)
+- ✅ Contrôleurs GDPR (logs, consentements, rétention)
+- ✅ Salle d'attente (backend complet)
 
-**En cours de développement:** 30%
-- 🔄 Modules médicaux (certificats, ordonnances)
-- 🔄 Dashboard admin
-- 🔄 Documents patients
+**En cours de développement:** 25%
+- 🔄 Dashboard admin avec statistiques
+- 🔄 Documents patients (upload/download)
+- 🔄 Génération PDF professionnelle
 
 **À développer:** 30%
 - ⏳ Paiements & facturation avancée

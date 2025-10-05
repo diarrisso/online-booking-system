@@ -13,6 +13,10 @@ use App\Http\Controllers\Admin\PrescriptionController;
 use App\Http\Controllers\Admin\MedicalCertificateController;
 use App\Http\Controllers\Admin\PatientHistoryController;
 use App\Http\Controllers\Admin\PrescriptionTemplateController;
+use App\Http\Controllers\Admin\AccessLogsController;
+use App\Http\Controllers\Admin\PatientConsentsController;
+use App\Http\Controllers\Admin\DataRetentionController;
+use App\Http\Controllers\Admin\WaitingRoomController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -42,6 +46,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     });
 
     Route::prefix('documents')->name('documents.')->group(function () {
+        Route::get('/{id}/download', [PatientDocumentController::class, 'download'])->name('download');
+        Route::get('/{id}/view', [PatientDocumentController::class, 'view'])->name('view');
         Route::patch('/{id}/visibility', [PatientDocumentController::class, 'updateVisibility'])->name('update-visibility');
         Route::delete('/{id}', [PatientDocumentController::class, 'destroy'])->name('destroy');
     });
@@ -87,7 +93,42 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('prescription-templates', PrescriptionTemplateController::class);
     Route::get('doctors/{doctor}/templates', [PrescriptionTemplateController::class, 'getForDoctor'])->name('doctors.templates');
     Route::post('prescription-templates/{prescriptionTemplate}/use', [PrescriptionTemplateController::class, 'use'])->name('prescription-templates.use');
+
+    // GDPR & Security - Access Logs
+    Route::prefix('access-logs')->name('access-logs.')->group(function () {
+        Route::get('/', [AccessLogsController::class, 'index'])->name('index');
+        Route::get('/{accessLog}', [AccessLogsController::class, 'show'])->name('show');
+        Route::get('/export', [AccessLogsController::class, 'export'])->name('export');
+        Route::delete('/{accessLog}', [AccessLogsController::class, 'destroy'])->name('destroy');
+        Route::post('/bulk-delete', [AccessLogsController::class, 'bulkDelete'])->name('bulk-delete');
+    });
+
+    // GDPR & Security - Patient Consents
+    Route::resource('patient-consents', PatientConsentsController::class);
+    Route::post('patient-consents/{patientConsent}/grant', [PatientConsentsController::class, 'grant'])->name('patient-consents.grant');
+    Route::post('patient-consents/{patientConsent}/deny', [PatientConsentsController::class, 'deny'])->name('patient-consents.deny');
+    Route::post('patient-consents/{patientConsent}/withdraw', [PatientConsentsController::class, 'withdraw'])->name('patient-consents.withdraw');
+    Route::get('/patient-consents-export', [PatientConsentsController::class, 'export'])->name('patient-consents.export');
+
+    // GDPR & Security - Data Retention Policies
+    Route::resource('data-retention', DataRetentionController::class);
+    Route::post('data-retention/{dataRetention}/toggle', [DataRetentionController::class, 'toggle'])->name('data-retention.toggle');
+    Route::post('data-retention/{dataRetention}/execute', [DataRetentionController::class, 'execute'])->name('data-retention.execute');
+
+    // Waiting Room Management
+    Route::prefix('waiting-room')->name('waiting-room.')->group(function () {
+        Route::get('/', [WaitingRoomController::class, 'index'])->name('index');
+        Route::post('/appointments/{appointment}/check-in', [WaitingRoomController::class, 'checkIn'])->name('check-in');
+        Route::post('/appointments/{appointment}/call', [WaitingRoomController::class, 'callPatient'])->name('call');
+        Route::post('/appointments/{appointment}/complete', [WaitingRoomController::class, 'completeConsultation'])->name('complete');
+        Route::post('/appointments/{appointment}/no-show', [WaitingRoomController::class, 'noShow'])->name('no-show');
+        Route::post('/update-queue', [WaitingRoomController::class, 'updateQueue'])->name('update-queue');
+        Route::get('/stats', [WaitingRoomController::class, 'stats'])->name('stats');
+    });
 });
+
+// Public Waiting Room Display (no auth required)
+Route::get('/waiting-room/display', [WaitingRoomController::class, 'display'])->name('waiting-room.display');
 
 // Public certificate verification route (no auth needed)
 Route::post('/api/certificates/verify', [MedicalCertificateController::class, 'verify'])->name('certificates.verify');

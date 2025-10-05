@@ -188,6 +188,91 @@ class PatientDocumentController extends Controller
     }
 
     /**
+     * Download a document
+     *
+     * @param int $id
+     * @return \Symfony\Component\HttpFoundation\StreamedResponse|JsonResponse
+     */
+    public function download(int $id)
+    {
+        try {
+            $document = PatientDocument::findOrFail($id);
+
+            // Check if file exists
+            if (!Storage::disk('private')->exists($document->file_path)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'File not found'
+                ], 404);
+            }
+
+            Log::info('Document downloaded', [
+                'document_id' => $id,
+                'user_id' => Auth::id()
+            ]);
+
+            return Storage::disk('private')->download(
+                $document->file_path,
+                $document->file_name
+            );
+
+        } catch (\Exception $e) {
+            Log::error('Failed to download document', [
+                'document_id' => $id,
+                'error' => $e->getMessage()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to download document'
+            ], 500);
+        }
+    }
+
+    /**
+     * View/preview a document (inline display)
+     *
+     * @param int $id
+     * @return \Symfony\Component\HttpFoundation\StreamedResponse|JsonResponse
+     */
+    public function view(int $id)
+    {
+        try {
+            $document = PatientDocument::findOrFail($id);
+
+            // Check if file exists
+            if (!Storage::disk('private')->exists($document->file_path)) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'File not found'
+                ], 404);
+            }
+
+            Log::info('Document viewed', [
+                'document_id' => $id,
+                'user_id' => Auth::id()
+            ]);
+
+            return Storage::disk('private')->response(
+                $document->file_path,
+                $document->file_name,
+                ['Content-Type' => $document->mime_type]
+            );
+
+        } catch (\Exception $e) {
+            Log::error('Failed to view document', [
+                'document_id' => $id,
+                'error' => $e->getMessage()
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Failed to view document'
+            ], 500);
+        }
+    }
+
+    /**
      * Delete a document (admin can force delete)
      *
      * @param int $id
@@ -198,7 +283,12 @@ class PatientDocumentController extends Controller
         try {
             $document = PatientDocument::findOrFail($id);
 
-            // Soft delete
+            // Delete physical file
+            if (Storage::disk('private')->exists($document->file_path)) {
+                Storage::disk('private')->delete($document->file_path);
+            }
+
+            // Soft delete from database
             $document->delete();
 
             Log::info('Document deleted by admin', [
