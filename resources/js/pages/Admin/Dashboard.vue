@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
-import { onMounted } from 'vue';
+import { onMounted, computed } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import LineChart from '@/components/charts/LineChart.vue';
+import BarChart from '@/components/charts/BarChart.vue';
+import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 import {
     Users,
     Calendar,
@@ -40,17 +43,60 @@ interface Props {
     todayAppointments: any[];
     recentPatients: any[];
     waitingRoom: any[];
-    flaggedAccess: any[];
-    lowStockItems: any[];
+    recentAccessLogs?: any[];
+    recentDocuments?: any[];
     appointmentsByDay: any[];
     revenueByMonth: any[];
+    appointmentsByStatus?: Record<string, number>;
 }
 
 const props = defineProps<Props>();
 
+// Prepare chart data
+const appointmentChartData = computed(() => {
+    const labels = props.appointmentsByDay?.map((item: any) => {
+        const date = new Date(item.date);
+        return date.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' });
+    }) || [];
+
+    const data = props.appointmentsByDay?.map((item: any) => item.count) || [];
+
+    return { labels, data };
+});
+
+const revenueChartData = computed(() => {
+    const labels = props.revenueByMonth?.map((item: any) => {
+        const [year, month] = item.month.split('-');
+        return new Date(parseInt(year), parseInt(month) - 1).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
+    }) || [];
+
+    const revenue = props.revenueByMonth?.map((item: any) => parseFloat(item.revenue) || 0) || [];
+    const pending = props.revenueByMonth?.map((item: any) => parseFloat(item.pending) || 0) || [];
+
+    return { labels, revenue, pending };
+});
+
+const statusChartData = computed(() => {
+    if (!props.appointmentsByStatus) {
+        return { labels: [], data: [] };
+    }
+
+    const statusLabels: Record<string, string> = {
+        'pending': 'En attente',
+        'confirmed': 'Confirmés',
+        'completed': 'Terminés',
+        'cancelled': 'Annulés',
+        'no_show': 'Absents',
+    };
+
+    const labels = Object.keys(props.appointmentsByStatus).map(key => statusLabels[key] || key);
+    const data = Object.values(props.appointmentsByStatus);
+
+    return { labels, data };
+});
+
 onMounted(() => {
     console.log('Dashboard mounted');
-    console.log('Props:', props);
 });
 
 const formatCurrency = (amount: number) => {
@@ -176,6 +222,126 @@ const formatDate = (date: string) => {
                     <CardContent>
                         <div class="text-2xl font-bold text-red-600">{{ flaggedAccess.length }}</div>
                         <p class="text-xs text-muted-foreground">Accès signalés</p>
+                    </CardContent>
+                </Card>
+            </div>
+
+            <!-- Charts Section -->
+            <div class="grid gap-4 md:grid-cols-2">
+                <!-- Appointments by Day Chart -->
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Rendez-vous (30 derniers jours)</CardTitle>
+                        <CardDescription>Évolution des rendez-vous par jour</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <LineChart
+                            v-if="appointmentChartData.labels.length > 0"
+                            :labels="appointmentChartData.labels"
+                            :datasets="[
+                                {
+                                    label: 'Rendez-vous',
+                                    data: appointmentChartData.data,
+                                    borderColor: 'rgb(59, 130, 246)',
+                                    backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                                }
+                            ]"
+                            :height="300"
+                        />
+                        <div v-else class="flex h-[300px] items-center justify-center text-muted-foreground">
+                            Aucune donnée disponible
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <!-- Revenue by Month Chart -->
+                <Card>
+                    <CardHeader>
+                        <CardTitle>Chiffre d'affaires (12 derniers mois)</CardTitle>
+                        <CardDescription>Revenus et paiements en attente</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <BarChart
+                            v-if="revenueChartData.labels.length > 0"
+                            :labels="revenueChartData.labels"
+                            :datasets="[
+                                {
+                                    label: 'Revenus',
+                                    data: revenueChartData.revenue,
+                                    backgroundColor: 'rgba(16, 185, 129, 0.8)',
+                                },
+                                {
+                                    label: 'En attente',
+                                    data: revenueChartData.pending,
+                                    backgroundColor: 'rgba(245, 158, 11, 0.8)',
+                                }
+                            ]"
+                            :height="300"
+                        />
+                        <div v-else class="flex h-[300px] items-center justify-center text-muted-foreground">
+                            Aucune donnée disponible
+                        </div>
+                    </CardContent>
+                </Card>
+            </div>
+
+            <!-- Status Distribution Chart -->
+            <div class="grid gap-4 md:grid-cols-3">
+                <Card class="md:col-span-1">
+                    <CardHeader>
+                        <CardTitle>Répartition des RDV</CardTitle>
+                        <CardDescription>Par statut</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <DoughnutChart
+                            v-if="statusChartData.labels.length > 0"
+                            :labels="statusChartData.labels"
+                            :data="statusChartData.data"
+                            :height="250"
+                        />
+                        <div v-else class="flex h-[250px] items-center justify-center text-muted-foreground">
+                            Aucune donnée disponible
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <!-- Recent Activity Summary -->
+                <Card class="md:col-span-2">
+                    <CardHeader>
+                        <CardTitle>Activité récente</CardTitle>
+                        <CardDescription>Dernières actions dans le système</CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between border-b pb-2">
+                                <div class="flex items-center gap-2">
+                                    <Calendar class="h-4 w-4 text-blue-500" />
+                                    <span class="text-sm font-medium">RDV aujourd'hui</span>
+                                </div>
+                                <span class="text-sm font-bold">{{ stats.today_appointments }}</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b pb-2">
+                                <div class="flex items-center gap-2">
+                                    <FileText class="h-4 w-4 text-green-500" />
+                                    <span class="text-sm font-medium">Dossiers médicaux</span>
+                                </div>
+                                <span class="text-sm font-bold">{{ stats.total_medical_records }}</span>
+                            </div>
+                            <div class="flex items-center justify-between border-b pb-2">
+                                <div class="flex items-center gap-2">
+                                    <FileText class="h-4 w-4 text-purple-500" />
+                                    <span class="text-sm font-medium">Ordonnances ce mois</span>
+                                </div>
+                                <span class="text-sm font-bold">{{ stats.prescriptions_this_month }}</span>
+                            </div>
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center gap-2">
+                                    <DollarSign class="h-4 w-4 text-amber-500" />
+                                    <span class="text-sm font-medium">Paiements en attente</span>
+                                </div>
+                                <span class="text-sm font-bold text-amber-600">{{ formatCurrency(stats.pending_payments) }}</span>
+                            </div>
+                        </div>
                     </CardContent>
                 </Card>
             </div>
