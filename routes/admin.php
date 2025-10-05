@@ -21,6 +21,7 @@ use App\Http\Controllers\Admin\MedicalInventoryController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\NotificationPreferenceController;
+use App\Http\Controllers\Admin\AccountingExportController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -148,10 +149,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Notification Preferences
     Route::get('notification-preferences', [NotificationPreferenceController::class, 'index'])->name('notification-preferences.index');
     Route::put('notification-preferences', [NotificationPreferenceController::class, 'update'])->name('notification-preferences.update');
+
+    // Accounting Exports
+    Route::prefix('accounting')->name('accounting.')->group(function () {
+        Route::post('export-invoices', [AccountingExportController::class, 'exportInvoices'])->name('export-invoices');
+        Route::post('export-payments', [AccountingExportController::class, 'exportPayments'])->name('export-payments');
+        Route::post('journal-entries', [AccountingExportController::class, 'journalEntries'])->name('journal-entries');
+        Route::get('reconciliation', [AccountingExportController::class, 'reconciliation'])->name('reconciliation');
+    });
 });
 
 // Public Waiting Room Display (no auth required)
 Route::get('/waiting-room/display', [WaitingRoomController::class, 'display'])->name('waiting-room.display');
-
-// Public certificate verification route (no auth needed)
-Route::post('/api/certificates/verify', [MedicalCertificateController::class, 'verify'])->name('certificates.verify');

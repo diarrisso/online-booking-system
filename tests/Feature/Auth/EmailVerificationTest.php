@@ -55,4 +55,64 @@ class EmailVerificationTest extends TestCase
 
         $this->assertFalse($user->fresh()->hasVerifiedEmail());
     }
+
+    public function test_api_email_can_be_verified()
+    {
+        $user = User::factory()->unverified()->create();
+
+        Event::fake();
+
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1($user->email)]
+        );
+
+        $response = $this->actingAs($user)->getJson($verificationUrl);
+
+        Event::assertDispatched(Verified::class);
+        $this->assertTrue($user->fresh()->hasVerifiedEmail());
+        $response->assertOk()
+                 ->assertJson([
+                     'success' => true,
+                     'status' => 'verified',
+                     'message' => 'Email verified successfully.',
+                 ]);
+    }
+
+    public function test_api_email_already_verified_returns_appropriate_response()
+    {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+
+        $verificationUrl = URL::temporarySignedRoute(
+            'verification.verify',
+            now()->addMinutes(60),
+            ['id' => $user->id, 'hash' => sha1($user->email)]
+        );
+
+        $response = $this->actingAs($user)->getJson($verificationUrl);
+
+        $response->assertOk()
+                 ->assertJson([
+                     'success' => true,
+                     'status' => 'already_verified',
+                     'message' => 'Email already verified.',
+                 ]);
+    }
+
+    public function test_api_email_verification_fails_with_invalid_signature()
+    {
+        $user = User::factory()->unverified()->create();
+
+        // Create URL without proper signature
+        $verificationUrl = route('verification.verify', [
+            'id' => $user->id,
+            'hash' => sha1($user->email),
+        ]);
+
+        $response = $this->actingAs($user)->getJson($verificationUrl);
+
+        $response->assertForbidden();
+        $this->assertFalse($user->fresh()->hasVerifiedEmail());
+    }
 }

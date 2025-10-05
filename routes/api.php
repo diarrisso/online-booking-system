@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Admin\MedicalCertificateController;
 use App\Http\Controllers\Api\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\PatientDocumentController;
 use App\Http\Controllers\Api\PatientProfileController;
@@ -17,6 +18,11 @@ use Illuminate\Support\Facades\Route;
 Route::get('/verify-email/{id}/{hash}', VerifyEmailController::class)
     ->middleware(['auth', 'signed', 'throttle:6,1'])
     ->name('verification.verify');
+
+// Public Certificate Verification (no auth required)
+Route::match(['GET', 'POST'], '/certificates/verify', [MedicalCertificateController::class, 'verify'])
+    ->middleware(['throttle:20,1'])
+    ->name('certificates.verify');
 
 // Routes requiring authentication
 Route::middleware(['auth'])->group(function () {

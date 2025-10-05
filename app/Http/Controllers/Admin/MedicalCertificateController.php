@@ -256,31 +256,77 @@ class MedicalCertificateController extends Controller
 
     public function verify(Request $request)
     {
-        $request->validate([
-            'certificate_number' => 'required|string',
-            'verification_code' => 'required|string',
+        $validated = $request->validate([
+            'certificate_number' => 'required_without:token|string',
+            'verification_code' => 'required_without:token|string',
+            'token' => 'required_without_all:certificate_number,verification_code|string',
         ]);
 
-        $certificate = MedicalCertificate::where('certificate_number', $request->certificate_number)
-            ->where('verification_code', $request->verification_code)
-            ->first();
+        // Support both parameter styles: (certificate_number + verification_code) OR token
+        $query = MedicalCertificate::query();
+
+        if (isset($validated['token'])) {
+            // Token mode: treat token as verification_code
+            $query->where('verification_code', $validated['token']);
+        } else {
+            // Standard mode: require both certificate_number and verification_code
+            $query->where('certificate_number', $validated['certificate_number'])
+                  ->where('verification_code', $validated['verification_code']);
+        }
+
+        $certificate = $query->with(['doctor.user'])->first();
 
         if (!$certificate) {
             return response()->json([
-                'valid' => false,
+                'success' => true,
+                'status' => 'invalid',
+                'reason' => 'not_found',
                 'message' => 'Certificat non trouvé ou code de vérification invalide'
-            ], 404);
+            ], 200);
         }
 
+        // Check if certificate is cancelled
+        if ($certificate->status === 'cancelled') {
+            return response()->json([
+                'success' => true,
+                'status' => 'invalid',
+                'reason' => 'cancelled',
+                'message' => 'Ce certificat a été annulé',
+                'data' => [
+                    'certificate_number' => $certificate->certificate_number,
+                    'issue_date' => $certificate->issue_date->format('Y-m-d'),
+                ]
+            ], 200);
+        }
+
+        // Check if certificate is expired
+        if ($certificate->isExpired()) {
+            return response()->json([
+                'success' => true,
+                'status' => 'invalid',
+                'reason' => 'expired',
+                'message' => 'Ce certificat a expiré',
+                'data' => [
+                    'certificate_number' => $certificate->certificate_number,
+                    'issue_date' => $certificate->issue_date->format('Y-m-d'),
+                    'valid_until' => $certificate->valid_until?->format('Y-m-d'),
+                ]
+            ], 200);
+        }
+
+        // Certificate is valid
         return response()->json([
-            'valid' => $certificate->isValid(),
-            'certificate' => [
+            'success' => true,
+            'status' => 'valid',
+            'message' => 'Certificat valide',
+            'data' => [
                 'certificate_number' => $certificate->certificate_number,
-                'issue_date' => $certificate->issue_date,
-                'valid_until' => $certificate->valid_until,
+                'issue_date' => $certificate->issue_date->format('Y-m-d'),
+                'valid_until' => $certificate->valid_until?->format('Y-m-d'),
                 'type' => $certificate->certificate_type,
                 'doctor_name' => $certificate->doctor->user->first_name . ' ' . $certificate->doctor->user->last_name,
+                'status' => $certificate->status,
             ]
-        ]);
+        ], 200);
     }
 }
