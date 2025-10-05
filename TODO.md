@@ -50,12 +50,12 @@
 - [x] QR code pour vérification
 
 ### 7. Système de notifications
-- [ ] Rappels RDV par email/SMS (24h avant)
-- [ ] Notifications nouveaux documents
-- [ ] Alertes admin (stock faible, paiements en retard)
+- [x] Rappels RDV par email/SMS (24h avant)
+- [x] Notifications nouveaux documents
+- [x] Alertes admin (stock faible, paiements en retard)
 - [ ] Configuration préférences utilisateur
-- [ ] Templates personnalisables
-- [ ] Queue system pour envois en masse
+- [x] Templates personnalisables
+- [x] Queue system pour envois en masse
 
 ### 8. Module Inventaire Médical
 - [ ] Gestion stock médicaments/matériel
@@ -130,7 +130,7 @@
 ### Semaine 3-4: Dashboard & PDF
 - [x] Dashboard avec vraies statistiques
 - [x] Génération PDF professionnelle
-- [ ] Notifications email/SMS
+- [x] Notifications email/SMS
 
 ### Semaine 5-6: Modules avancés
 - [ ] Inventaire médical complet
@@ -151,7 +151,7 @@
 
 ## 📊 Progression globale
 
-**Fonctionnalités complétées:** 65%
+**Fonctionnalités complétées:** 70%
 - ✅ Authentification & Rôles
 - ✅ CRUD de base (Patients, Médecins, RDV)
 - ✅ Structure frontend complète
@@ -162,9 +162,9 @@
 - ✅ Dashboard admin avec statistiques réelles
 - ✅ Documents patients (upload/download/view)
 - ✅ Génération PDF professionnelle (certificats, ordonnances, factures)
+- ✅ Système de notifications email/SMS (rappels RDV, documents, jobs automatiques)
 
-**En cours de développement:** 15%
-- 🔄 Notifications automatiques
+**En cours de développement:** 10%
 - 🔄 Graphiques interactifs dashboard
 
 **À développer:** 20%
@@ -219,6 +219,6 @@ QUEUE_CONNECTION=redis
 
 ---
 
-**Dernière mise à jour:** 2025-10-05 15:00
-**Progression:** 65% complété
+**Dernière mise à jour:** 2025-10-05 15:30
+**Progression:** 70% complété
 **Généré avec Claude Code**
