@@ -42,12 +42,12 @@
 - [x] Affichage TV/écran salle d'attente
 
 ### 6. Génération PDF complète
-- [ ] Mise en page professionnelle des certificats
-- [ ] Ordonnances avec en-tête cabinet
-- [ ] Factures conformes (mentions légales)
-- [ ] Historique patient exportable
-- [ ] Watermark sécurité
-- [ ] QR code pour vérification
+- [x] Mise en page professionnelle des certificats
+- [x] Ordonnances avec en-tête cabinet
+- [x] Factures conformes (mentions légales)
+- [x] Historique patient exportable
+- [x] Watermark sécurité
+- [x] QR code pour vérification
 
 ### 7. Système de notifications
 - [ ] Rappels RDV par email/SMS (24h avant)
@@ -129,7 +129,7 @@
 
 ### Semaine 3-4: Dashboard & PDF
 - [x] Dashboard avec vraies statistiques
-- [ ] Génération PDF professionnelle
+- [x] Génération PDF professionnelle
 - [ ] Notifications email/SMS
 
 ### Semaine 5-6: Modules avancés
@@ -151,7 +151,7 @@
 
 ## 📊 Progression globale
 
-**Fonctionnalités complétées:** 60%
+**Fonctionnalités complétées:** 65%
 - ✅ Authentification & Rôles
 - ✅ CRUD de base (Patients, Médecins, RDV)
 - ✅ Structure frontend complète
@@ -161,9 +161,9 @@
 - ✅ Salle d'attente (backend complet)
 - ✅ Dashboard admin avec statistiques réelles
 - ✅ Documents patients (upload/download/view)
+- ✅ Génération PDF professionnelle (certificats, ordonnances, factures)
 
-**En cours de développement:** 20%
-- 🔄 Génération PDF professionnelle
+**En cours de développement:** 15%
 - 🔄 Notifications automatiques
 - 🔄 Graphiques interactifs dashboard
 
@@ -219,6 +219,6 @@ QUEUE_CONNECTION=redis
 
 ---
 
-**Dernière mise à jour:** 2025-10-05 14:30
-**Progression:** 60% complété
+**Dernière mise à jour:** 2025-10-05 15:00
+**Progression:** 65% complété
 **Généré avec Claude Code**
