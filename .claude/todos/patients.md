@@ -1,0 +1,4 @@
+
+All data must be encrypted as is done for medical certificates, so that only the doctor and patient can view it clearly on their accounts, but not others.
+The secretary and nurse do not have access to the medical file; they can only add information to the patient's profile and send it by email. These files must be kept in accordance with the law and can be deleted with the patient's consent, so a system must be put in place for automatic deletion if the law allows it.
+Laboratory results must be entered automatically. The file is uploaded, read, and saved, and the patient can view it in a dedicated table via their account. It cannot be modified, but it can be archived or deleted as needed. For the design, the task should be given to the UXUI agent to create a good preclinical example with a background or something very modern for the laboratory results, and also to detail the reference values for danger, etc. I'll leave you to find inspiration.
