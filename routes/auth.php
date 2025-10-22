@@ -12,11 +12,12 @@ use App\Http\Controllers\Api\PatientProfileController;
 use App\Http\Resources\PasswordResetLinkController;
 use Illuminate\Support\Facades\Route;
 
+// Registration POST route outside guest middleware to allow auto-login
+Route::post('register', [RegisteredUserController::class, 'store']);
+
 Route::middleware('guest')->group(function () {
     Route::get('register', [RegisteredUserController::class, 'create'])
         ->name('register');
-
-    Route::post('register', [RegisteredUserController::class, 'store']);
 
     Route::get('login', [AuthenticatedSessionController::class, 'create'])
         ->name('login');
@@ -66,10 +67,10 @@ Route::middleware('auth')->group(function () {
     });
 
     Route::controller(PatientProfileController::class)->group(function () {
-        //Route::get('/patient-profile', 'index')->name('patient-profile.index')->middleware('appointment.confirmed');
+        // Route::get('/patient-profile', 'index')->name('patient-profile.index')->middleware('appointment.confirmed');
         Route::get('/patient-profile', 'index')->name('patient-profile.index');
         Route::post('/patient-profile/create', 'store')->name('patient-profile.store');
-        Route::put('/patients/{id}',  'update')->name('patient-profile.update');
+        Route::put('/patients/{id}', 'update')->name('patient-profile.update');
         Route::get('/patients/patient/{id}', 'edit')->name('patient-profile.edit');
     });
 

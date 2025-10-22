@@ -3,7 +3,7 @@ import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Edit, Download, Trash2 } from 'lucide-vue-next';
+import { ArrowLeft, Edit, Trash2 } from 'lucide-vue-next';
 
 interface Props {
     medicalRecord: any;
@@ -100,7 +100,7 @@ const deleteRecord = () => {
 
                     <div v-if="medicalRecord.symptoms">
                         <p class="text-sm font-medium text-muted-foreground">Symptômes</p>
-                        <p class="mt-1 whitespace-pre-line">{{ medicalRecord.symptoms }}</p>
+                        <p class="mt-1 whitespace-pre-wrap break-words">{{ medicalRecord.symptoms }}</p>
                     </div>
 
                     <div v-if="medicalRecord.diagnosis">

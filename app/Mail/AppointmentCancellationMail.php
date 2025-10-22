@@ -15,6 +15,7 @@ class AppointmentCancellationMail extends Mailable implements ShouldQueue
     use Queueable, SerializesModels;
 
     public $appointment;
+
     public $reason;
 
     /**

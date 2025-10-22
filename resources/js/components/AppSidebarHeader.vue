@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import Breadcrumbs from '@/components/Breadcrumbs.vue';
 import QuickPatientSearch from '@/components/QuickPatientSearch.vue';
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import { SidebarTrigger } from '@/components/ui/sidebar';
 import type { BreadcrumbItemType } from '@/types';
-import { usePermissions } from '@/composables/usePermissions';
+import { usePermissions } from '@/composables/features/usePermissions';
 
 const { hasAnyPermission, isAdmin } = usePermissions();
 
@@ -24,9 +25,12 @@ defineProps<{
                 </template>
             </div>
 
-            <!-- Quick Patient Search - Only for admins and authorized users -->
-            <div v-if="isAdmin || hasAnyPermission(['view_patients', 'manage_patients'])" class="flex-shrink-0">
-                <QuickPatientSearch />
+            <!-- Quick Patient Search & Language Switcher -->
+            <div class="flex items-center gap-2">
+                <div v-if="isAdmin || hasAnyPermission(['view_patients', 'manage_patients'])" class="flex-shrink-0">
+                    <QuickPatientSearch />
+                </div>
+                <LanguageSwitcher />
             </div>
         </div>
     </header>

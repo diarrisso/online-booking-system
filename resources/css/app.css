@@ -52,6 +52,9 @@ html {
         --foreground: 0 0% 98%;
         --card: 0 0% 3.9%;
         --card-foreground: 0 0% 98%;
+        --appointment-card: 0 0% 10%;
+        --appointment-card-foreground: 0 0% 98%;
+        --step-icon-bg: 0deg 0% 20%;
         --popover: 0 0% 3.9%;
         --popover-foreground: 0 0% 98%;
         --primary: 204 70% 57%;
@@ -90,5 +93,48 @@ html {
 
     body {
         @apply bg-background bg-appointmentCard;
+    }
+
+    /* Performance optimizations for faster rendering */
+    html {
+        /* Enable GPU acceleration */
+        transform: translateZ(0);
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* Optimize rendering for critical content */
+    h1, h2, h3, h4, h5, h6 {
+        /* Hint browser that text content will change */
+        contain: layout style paint;
+        /* Optimize text rendering */
+        text-rendering: optimizeLegibility;
+    }
+
+    /* Prevent layout shifts from images */
+    img {
+        /* Reserve space before image loads */
+        content-visibility: auto;
+    }
+
+    /* Optimize scrolling performance */
+    * {
+        /* Use native scroll behavior */
+        scroll-behavior: smooth;
+        /* Enable GPU compositing for better performance */
+        will-change: auto;
+    }
+}
+
+@layer components {
+    /* Ensure Dialog overlay is always visible and properly styled */
+    [data-reka-dialog-overlay] {
+        background-color: rgba(0, 0, 0, 0.8) !important;
+        backdrop-filter: blur(4px);
+    }
+
+    /* Ensure Dialog content is above overlay */
+    [data-reka-dialog-content] {
+        z-index: 100 !important;
     }
 }

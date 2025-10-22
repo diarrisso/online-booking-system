@@ -1,41 +1,34 @@
-import { queryParams, type QueryParams } from './../../../../../../wayfinder'
-
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../../wayfinder'
 /**
- * @see \App\Http\Controllers\Api\Auth\EmailVerificationNotificationController::store
- * @see app/Http/Controllers/Api/Auth/EmailVerificationNotificationController.php:14
- * @route /email/verification-notification
- */
-export const store = (options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'post',
-} => ({
+* @see \App\Http\Controllers\Api\Auth\EmailVerificationNotificationController::store
+* @see app/Http/Controllers/Api/Auth/EmailVerificationNotificationController.php:14
+* @route '/email/verification-notification'
+*/
+export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
 })
 
 store.definition = {
-    methods: ['post'],
-    url: '\/email\/verification-notification',
-}
+    methods: ["post"],
+    url: '/email/verification-notification',
+} satisfies RouteDefinition<["post"]>
 
 /**
- * @see \App\Http\Controllers\Api\Auth\EmailVerificationNotificationController::store
- * @see app/Http/Controllers/Api/Auth/EmailVerificationNotificationController.php:14
- * @route /email/verification-notification
- */
-store.url = (options?: { query?: QueryParams, mergeQuery?: QueryParams }) => {
+* @see \App\Http\Controllers\Api\Auth\EmailVerificationNotificationController::store
+* @see app/Http/Controllers/Api/Auth/EmailVerificationNotificationController.php:14
+* @route '/email/verification-notification'
+*/
+store.url = (options?: RouteQueryOptions) => {
     return store.definition.url + queryParams(options)
 }
 
 /**
- * @see \App\Http\Controllers\Api\Auth\EmailVerificationNotificationController::store
- * @see app/Http/Controllers/Api/Auth/EmailVerificationNotificationController.php:14
- * @route /email/verification-notification
- */
-store.post = (options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'post',
-} => ({
+* @see \App\Http\Controllers\Api\Auth\EmailVerificationNotificationController::store
+* @see app/Http/Controllers/Api/Auth/EmailVerificationNotificationController.php:14
+* @route '/email/verification-notification'
+*/
+store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
 })

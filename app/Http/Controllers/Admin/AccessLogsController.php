@@ -23,8 +23,8 @@ class AccessLogsController extends Controller
                     $userQuery->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%");
                 })
-                ->orWhere('ip_address', 'like', "%{$search}%")
-                ->orWhere('action', 'like', "%{$search}%");
+                    ->orWhere('ip_address', 'like', "%{$search}%")
+                    ->orWhere('action', 'like', "%{$search}%");
             });
         }
 
@@ -54,7 +54,7 @@ class AccessLogsController extends Controller
 
         $logs = $query->paginate(15)->withQueryString();
 
-        return Inertia::render('Admin/Security/AccessLogs', [
+        return Inertia::render('Admin/AccessLogs/Index', [
             'logs' => $logs,
             'filters' => $request->only(['search', 'user_id', 'patient_id', 'action', 'from_date', 'to_date']),
         ]);
@@ -83,8 +83,8 @@ class AccessLogsController extends Controller
                     $userQuery->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%");
                 })
-                ->orWhere('ip_address', 'like', "%{$search}%")
-                ->orWhere('action', 'like', "%{$search}%");
+                    ->orWhere('ip_address', 'like', "%{$search}%")
+                    ->orWhere('action', 'like', "%{$search}%");
             });
         }
 
@@ -111,7 +111,7 @@ class AccessLogsController extends Controller
         $logs = $query->get();
 
         // Generate CSV
-        $filename = 'access_logs_' . now()->format('Y-m-d_His') . '.csv';
+        $filename = 'access_logs_'.now()->format('Y-m-d_His').'.csv';
         $headers = [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",
@@ -174,6 +174,6 @@ class AccessLogsController extends Controller
 
         return redirect()
             ->route('admin.access-logs.index')
-            ->with('success', count($request->ids) . ' journaux supprimés avec succès.');
+            ->with('success', count($request->ids).' journaux supprimés avec succès.');
     }
 }

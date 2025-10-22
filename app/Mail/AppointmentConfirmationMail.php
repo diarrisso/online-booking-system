@@ -18,9 +18,7 @@ class AppointmentConfirmationMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(protected Appointment $appointment)
-    {
-    }
+    public function __construct(protected Appointment $appointment) {}
 
     /**
      * Get the message envelope.
@@ -41,13 +39,12 @@ class AppointmentConfirmationMail extends Mailable
         $this->appointment->load(['patient', 'insurance', 'appointmentType', 'timeSlot', 'user']);
         $this->confirmationUrl = url("/appointments/confirm/{$this->appointment->confirmation_token}");
 
-
         return new Content(
             markdown: 'emails.appointments.confirmation',
             with: [
                 'appointment' => $this->appointment,
                 'url' => $this->confirmationUrl,
-                'patient_name' => $this->appointment->patient->first_name . ' ' . $this->appointment->patient->last_name,
+                'patient_name' => $this->appointment->patient->first_name.' '.$this->appointment->patient->last_name,
                 'insurance' => $this->appointment->insurance,
                 'appointmentType' => $this->appointment->appointmentType,
                 'timeSlot' => $this->appointment->timeSlot,

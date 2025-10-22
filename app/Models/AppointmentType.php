@@ -2,14 +2,14 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class AppointmentType extends Model
 {
-    use SoftDeletes;
-
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -24,10 +24,9 @@ class AppointmentType extends Model
 
     public function insurances(): \Illuminate\Database\Eloquent\Relations\BelongsToMany
     {
-        return $this->belongsToMany(Insurance::class. 'insurance_appointment_type')->withPivot('is_covered', 'coverage_percentage', 'patient_cost', 'notes')
+        return $this->belongsToMany(Insurance::class.'insurance_appointment_type')->withPivot('is_covered', 'coverage_percentage', 'patient_cost', 'notes')
             ->withTimestamps();
     }
-
 
     public function isCoveredBy(Insurance $insurance)
     {
@@ -35,9 +34,8 @@ class AppointmentType extends Model
             ->where('insurance_id', $insurance->id)
             ->first()?->pivot;
 
-        return $pivot && (bool)$pivot->is_covered;
+        return $pivot && (bool) $pivot->is_covered;
     }
-
 
     public function getPatientCost(Insurance $insurance)
     {

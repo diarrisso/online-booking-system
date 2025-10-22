@@ -1,16 +1,23 @@
 {
-  "mcp": {
-    "servers": {
-      "laravel-appointments": {
-        "type": "stdio",
-        "command": "php",
-        "args": [
-          "artisan",
-          "mcp:serve",
-          "AppointmentServer"
-        ],
-        "cwd": "/home/masin/phpStormProjects/online-booking-system"
-      }
+    "mcpServers": {
+        "laravel-appointments": {
+            "type": "stdio",
+            "command": "php",
+            "args": [
+                "artisan",
+                "mcp:serve",
+                "AppointmentServer"
+            ],
+            "cwd": "/home/masin/phpStormProjects/online-booking-system"
+        },
+        "laravel-boost": {
+            "type": "stdio",
+            "command": "php",
+            "args": [
+                "artisan",
+                "boost:mcp"
+            ],
+            "cwd": "/home/masin/phpStormProjects/online-booking-system"
+        }
     }
-  }
 }

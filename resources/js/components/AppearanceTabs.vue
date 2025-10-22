@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useAppearance } from '@/composables/useAppearance';
+import { useTheme } from '@/composables/features/useTheme';
 import { Monitor, Moon, Sun } from 'lucide-vue-next';
 
 interface Props {
@@ -8,7 +8,7 @@ interface Props {
 
 const { class: containerClass = '' } = defineProps<Props>();
 
-const { appearance, updateAppearance } = useAppearance();
+const { appearance, updateAppearance } = useTheme();
 
 const tabs = [
     { value: 'light', Icon: Sun, label: 'Light' },

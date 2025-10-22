@@ -9,6 +9,7 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 // Schedule appointment reminders using Jobs
+use App\Jobs\GenerateRecurringInvoices;
 use App\Jobs\SendAppointmentReminders;
 
 // Send reminders 24 hours before
@@ -21,6 +22,11 @@ Schedule::job(new SendAppointmentReminders(2))
     ->everyFifteenMinutes()
     ->between('8:00', '18:00')
     ->description('Send appointment reminders 2 hours before');
+
+// Generate recurring invoices daily at 1:00 AM
+Schedule::job(new GenerateRecurringInvoices)
+    ->dailyAt('01:00')
+    ->description('Generate recurring invoices');
 
 // Backup old scheduled commands (can be removed later)
 // Schedule::command('appointments:send-reminders --days=1')

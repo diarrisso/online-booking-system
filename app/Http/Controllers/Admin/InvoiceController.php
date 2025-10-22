@@ -3,11 +3,11 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Appointment;
+use App\Models\Doctor;
+use App\Models\Insurance;
 use App\Models\Invoice;
 use App\Models\Patient;
-use App\Models\Doctor;
-use App\Models\Appointment;
-use App\Models\Insurance;
 use App\Services\PdfGeneratorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -50,8 +50,20 @@ class InvoiceController extends Controller
 
         $invoices = $query->paginate(15);
 
+        // Calculate statistics
+        $stats = [
+            'total_revenue' => Invoice::sum('total') ?? 0,
+            'pending_amount' => Invoice::whereIn('payment_status', ['pending', 'partial'])->sum('balance') ?? 0,
+            'overdue_amount' => Invoice::where('payment_status', 'overdue')->sum('balance') ?? 0,
+            'paid_this_month' => Invoice::where('payment_status', 'paid')
+                ->whereMonth('paid_date', now()->month)
+                ->whereYear('paid_date', now()->year)
+                ->sum('paid_amount') ?? 0,
+        ];
+
         return Inertia::render('Admin/Invoices/Index', [
             'invoices' => $invoices,
+            'stats' => $stats,
             'filters' => $request->only(['status', 'patient_id', 'doctor_id', 'search']),
             'patients' => Patient::with('user')->get(),
             'doctors' => Doctor::with('user')->get(),
@@ -102,7 +114,8 @@ class InvoiceController extends Controller
                 ->with('success', 'Facture créée avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de la création: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de la création: '.$e->getMessage()]);
         }
     }
 
@@ -115,7 +128,7 @@ class InvoiceController extends Controller
             'insurance',
             'payments.processedBy',
             'createdBy',
-            'updatedBy'
+            'updatedBy',
         ]);
 
         return Inertia::render('Admin/Invoices/Show', [
@@ -168,7 +181,8 @@ class InvoiceController extends Controller
                 ->with('success', 'Facture mise à jour avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de la mise à jour: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de la mise à jour: '.$e->getMessage()]);
         }
     }
 
@@ -176,10 +190,11 @@ class InvoiceController extends Controller
     {
         try {
             $invoice->delete();
+
             return redirect()->route('admin.invoices.index')
                 ->with('success', 'Facture supprimée avec succès');
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Erreur lors de la suppression: ' . $e->getMessage()]);
+            return back()->withErrors(['error' => 'Erreur lors de la suppression: '.$e->getMessage()]);
         }
     }
 
@@ -208,17 +223,18 @@ class InvoiceController extends Controller
             return back()->with('success', 'Paiement enregistré avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de l\'enregistrement: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de l\'enregistrement: '.$e->getMessage()]);
         }
     }
 
     public function downloadPdf(Invoice $invoice)
     {
-        if (!$invoice->pdf_path || !Storage::disk('public')->exists($invoice->pdf_path)) {
+        if (! $invoice->pdf_path || ! Storage::disk('public')->exists($invoice->pdf_path)) {
             $this->pdfService->generateInvoicePdf($invoice);
         }
 
-        return Storage::disk('public')->download($invoice->pdf_path, $invoice->invoice_number . '.pdf');
+        return Storage::disk('public')->download($invoice->pdf_path, $invoice->invoice_number.'.pdf');
     }
 
     public function sendToInsurance(Invoice $invoice)
@@ -236,7 +252,8 @@ class InvoiceController extends Controller
             return back()->with('success', 'Facture transmise à l\'assurance');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de la transmission: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de la transmission: '.$e->getMessage()]);
         }
     }
 }

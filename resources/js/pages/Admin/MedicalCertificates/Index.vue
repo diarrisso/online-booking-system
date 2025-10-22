@@ -18,14 +18,14 @@ import {
 interface MedicalCertificate {
     id: number;
     certificate_number: string;
-    patient: {
+    patient?: {
         id: number;
-        user: {
+        user?: {
             name: string;
         };
     };
-    doctor: {
-        user: {
+    doctor?: {
+        user?: {
             name: string;
         };
     };
@@ -102,12 +102,12 @@ const getCertificateTypeLabel = (type: string) => {
 
 const getStatusBadge = (status: string) => {
     const badges: Record<string, string> = {
-        active: 'bg-green-100 text-green-800',
-        expired: 'bg-gray-100 text-gray-800',
-        amended: 'bg-blue-100 text-blue-800',
-        cancelled: 'bg-red-100 text-red-800'
+        active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
+        expired: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300',
+        amended: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
+        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
     };
-    return badges[status] || 'bg-gray-100 text-gray-800';
+    return badges[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300';
 };
 
 const getStatusLabel = (status: string) => {
@@ -151,7 +151,7 @@ const getStatusLabel = (status: string) => {
                                 <Input
                                     v-model="searchQuery"
                                     placeholder="Rechercher par numéro de certificat..."
-                                    class="pl-8"
+                                    class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
                             </div>
@@ -187,7 +187,7 @@ const getStatusLabel = (status: string) => {
                                 <div class="flex items-center gap-2">
                                     <FileText class="h-5 w-5 text-blue-500" />
                                     <p class="text-sm font-medium leading-none">
-                                        {{ certificate.certificate_number }} - {{ certificate.patient.user.name }}
+                                        {{ certificate.certificate_number }} - {{ certificate.patient?.user?.name || 'Patient inconnu' }}
                                     </p>
                                     <span
                                         class="px-2 py-1 text-xs rounded-full"
@@ -200,7 +200,7 @@ const getStatusLabel = (status: string) => {
                                     <span class="font-medium">Type:</span> {{ getCertificateTypeLabel(certificate.certificate_type) }}
                                 </p>
                                 <p class="text-sm text-muted-foreground">
-                                    <span class="font-medium">Médecin:</span> Dr. {{ certificate.doctor.user.name }} - {{ formatDate(certificate.issue_date) }}
+                                    <span class="font-medium">Médecin:</span> Dr. {{ certificate.doctor?.user?.name || 'Médecin inconnu' }} - {{ formatDate(certificate.issue_date) }}
                                 </p>
                                 <p v-if="certificate.valid_until" class="text-sm text-muted-foreground">
                                     <span class="font-medium">Valide jusqu'au:</span> {{ formatDate(certificate.valid_until) }}

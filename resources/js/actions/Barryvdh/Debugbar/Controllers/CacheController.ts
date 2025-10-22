@@ -1,29 +1,25 @@
-import { queryParams, type QueryParams, validateParameters } from './../../../../wayfinder'
-
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults, validateParameters } from './../../../../wayfinder'
 /**
- * @see \Barryvdh\Debugbar\Controllers\CacheController::deleteMethod
- * @see vendor/barryvdh/laravel-debugbar/src/Controllers/CacheController.php:13
- * @route /_debugbar/cache/{key}/{tags?}
- */
-export const deleteMethod = (args: { key: string | number, tags?: string | number } | [key: string | number, tags: string | number], options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'delete',
-} => ({
+* @see \Barryvdh\Debugbar\Controllers\CacheController::deleteMethod
+* @see vendor/barryvdh/laravel-debugbar/src/Controllers/CacheController.php:13
+* @route '/_debugbar/cache/{key}/{tags?}'
+*/
+export const deleteMethod = (args: { key: string | number, tags?: string | number } | [key: string | number, tags: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: deleteMethod.url(args, options),
     method: 'delete',
 })
 
 deleteMethod.definition = {
-    methods: ['delete'],
-    url: '\/_debugbar\/cache\/{key}\/{tags?}',
-}
+    methods: ["delete"],
+    url: '/_debugbar/cache/{key}/{tags?}',
+} satisfies RouteDefinition<["delete"]>
 
 /**
- * @see \Barryvdh\Debugbar\Controllers\CacheController::deleteMethod
- * @see vendor/barryvdh/laravel-debugbar/src/Controllers/CacheController.php:13
- * @route /_debugbar/cache/{key}/{tags?}
- */
-deleteMethod.url = (args: { key: string | number, tags?: string | number } | [key: string | number, tags: string | number], options?: { query?: QueryParams, mergeQuery?: QueryParams }) => {
+* @see \Barryvdh\Debugbar\Controllers\CacheController::deleteMethod
+* @see vendor/barryvdh/laravel-debugbar/src/Controllers/CacheController.php:13
+* @route '/_debugbar/cache/{key}/{tags?}'
+*/
+deleteMethod.url = (args: { key: string | number, tags?: string | number } | [key: string | number, tags: string | number ], options?: RouteQueryOptions) => {
     if (Array.isArray(args)) {
         args = {
             key: args[0],
@@ -31,9 +27,11 @@ deleteMethod.url = (args: { key: string | number, tags?: string | number } | [ke
         }
     }
 
+    args = applyUrlDefaults(args)
+
     validateParameters(args, [
         "tags",
-   ])
+    ])
 
     const parsedArgs = {
         key: args.key,
@@ -47,14 +45,11 @@ deleteMethod.url = (args: { key: string | number, tags?: string | number } | [ke
 }
 
 /**
- * @see \Barryvdh\Debugbar\Controllers\CacheController::deleteMethod
- * @see vendor/barryvdh/laravel-debugbar/src/Controllers/CacheController.php:13
- * @route /_debugbar/cache/{key}/{tags?}
- */
-deleteMethod.delete = (args: { key: string | number, tags?: string | number } | [key: string | number, tags: string | number], options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'delete',
-} => ({
+* @see \Barryvdh\Debugbar\Controllers\CacheController::deleteMethod
+* @see vendor/barryvdh/laravel-debugbar/src/Controllers/CacheController.php:13
+* @route '/_debugbar/cache/{key}/{tags?}'
+*/
+deleteMethod.delete = (args: { key: string | number, tags?: string | number } | [key: string | number, tags: string | number ], options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: deleteMethod.url(args, options),
     method: 'delete',
 })

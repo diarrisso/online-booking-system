@@ -42,9 +42,10 @@ const appointmentTypeOptions = computed(
 
 <template>
     <div class="space-y-4">
-        <p class="my-5 text-lg font-medium">Bitte wählen Sie ihre Versicherungs- und Terminart aus:</p>
+        <p class="my-5 text-lg font-medium text-foreground dark:text-foreground">Bitte wählen Sie ihre Versicherungs- und Terminart aus:</p>
         <SelectInput
             id=" insurances-select"
+            label="Versicherungsart"
             :modelValue="insurance"
             @update:modelValue="(value) => emit('update:insurance', value)"
             :options="insurancesOptions"
@@ -54,6 +55,7 @@ const appointmentTypeOptions = computed(
 
         <SelectInput
             id="appointmentType-select"
+            label="Terminart"
             :modelValue="appointmentType"
             @update:modelValue="(value) => emit('update:appointmentType', value)"
             :options="appointmentTypeOptions"

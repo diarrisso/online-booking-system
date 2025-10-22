@@ -42,6 +42,7 @@ class AdminUserSeeder extends Seeder
                 'name' => 'Dr. Martin',
                 'password' => Hash::make('Docteur@123'),
                 'is_admin' => false,
+                'role' => 'doctor',
                 'email_verified_at' => now(),
             ]
         );
@@ -62,6 +63,7 @@ class AdminUserSeeder extends Seeder
                 'name' => 'Marie Dupont',
                 'password' => Hash::make('Secretaire@123'),
                 'is_admin' => false,
+                'role' => 'secretary',
                 'email_verified_at' => now(),
             ]
         );

@@ -4,10 +4,10 @@ namespace App\Jobs;
 
 use App\Models\Appointment;
 use App\Services\NotificationService;
+use Carbon\Carbon;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Support\Facades\Log;
-use Carbon\Carbon;
 
 class SendAppointmentReminders implements ShouldQueue
 {
@@ -31,11 +31,13 @@ class SendAppointmentReminders implements ShouldQueue
         // Get appointments that need reminders
         $targetTime = Carbon::now()->addHours($this->hoursBefore);
 
-        $appointments = Appointment::with(['patient.user', 'doctor.user'])
+        $appointments = Appointment::with(['patient.user', 'doctor.user', 'timeSlot'])
             ->where('status', 'confirmed')
             ->whereDate('appointment_date', $targetTime->toDateString())
-            ->whereTime('appointment_time', '>=', $targetTime->subHour()->toTimeString())
-            ->whereTime('appointment_time', '<=', $targetTime->addHour()->toTimeString())
+            ->whereHas('timeSlot', function ($query) use ($targetTime) {
+                $query->whereTime('start_time', '>=', $targetTime->subHour()->toTimeString())
+                    ->whereTime('start_time', '<=', $targetTime->addHour()->toTimeString());
+            })
             ->whereNull('reminder_sent_at') // Only send once
             ->get();
 
@@ -56,7 +58,7 @@ class SendAppointmentReminders implements ShouldQueue
             } catch (\Exception $e) {
                 Log::error('Failed to send appointment reminder in job', [
                     'appointment_id' => $appointment->id,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ]);
                 $failedCount++;
             }
@@ -66,7 +68,7 @@ class SendAppointmentReminders implements ShouldQueue
             'hours_before' => $this->hoursBefore,
             'sent' => $sentCount,
             'failed' => $failedCount,
-            'total' => $appointments->count()
+            'total' => $appointments->count(),
         ]);
     }
 

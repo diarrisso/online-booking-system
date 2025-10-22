@@ -1,4 +1,5 @@
 <script setup>
+import axios from 'axios'
 import { ref, computed } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import AppLayout from '@/layouts/AppLayout.vue'
@@ -240,7 +241,7 @@ const getInitials = (doctor) => {
                                 <Input
                                     v-model="filterForm.search"
                                     placeholder="Nom, email, téléphone..."
-                                    class="pl-10"
+                                    class="pl-10 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                                 />
                             </div>
                         </div>

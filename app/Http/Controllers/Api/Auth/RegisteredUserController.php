@@ -16,7 +16,6 @@ use Illuminate\Validation\Rules\Password;
 use Inertia\Inertia;
 use Inertia\Response;
 
-
 class RegisteredUserController extends Controller
 {
     /**
@@ -50,7 +49,7 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
-        //$user->sendEmailVerificationNotification();
+        // $user->sendEmailVerificationNotification();
 
         Mail::to($user->email)->send(new WelcomeMessage($user));
         $user->notify(new WelcomeNotification($user));
@@ -59,8 +58,11 @@ class RegisteredUserController extends Controller
             'user_id' => $user->id,
             'email' => $user->email,
         ]);*/
-        // Log the registration event
-        //Auth::login($user);
+
+        // Auto-login the newly registered user
+        \Illuminate\Support\Facades\Auth::guard('web')->login($user);
+
+        $request->session()->regenerate();
 
         return to_route('dashboard');
     }

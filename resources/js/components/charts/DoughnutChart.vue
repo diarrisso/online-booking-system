@@ -9,6 +9,14 @@ import {
 } from 'chart.js';
 import { Doughnut } from 'vue-chartjs';
 
+// Detect dark mode
+const isDarkMode = computed(() => {
+    if (typeof window !== 'undefined') {
+        return document.documentElement.classList.contains('dark');
+    }
+    return false;
+});
+
 ChartJS.register(ArcElement, Tooltip, Legend);
 
 interface Props {
@@ -30,7 +38,7 @@ const chartData = computed(() => ({
             data: props.data,
             backgroundColor: props.colors || getDefaultColors(props.data.length),
             borderWidth: 2,
-            borderColor: '#ffffff',
+            borderColor: isDarkMode.value ? '#0a0a0a' : '#ffffff',
             hoverOffset: 8,
         },
     ],
@@ -49,6 +57,7 @@ const chartOptions = computed<ChartOptions<'doughnut'>>(() => ({
                 font: {
                     size: 12,
                 },
+                color: isDarkMode.value ? 'rgb(249, 250, 251)' : 'rgb(17, 24, 39)',
             },
         },
         title: {
@@ -61,6 +70,7 @@ const chartOptions = computed<ChartOptions<'doughnut'>>(() => ({
             padding: {
                 bottom: 20,
             },
+            color: isDarkMode.value ? 'rgb(249, 250, 251)' : 'rgb(17, 24, 39)',
         },
         tooltip: {
             callbacks: {

@@ -6,9 +6,9 @@ use App\Models\Prescription;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
-use Illuminate\Mail\Mailables\Attachment;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Storage;
 
@@ -59,7 +59,7 @@ class PrescriptionReadyMail extends Mailable implements ShouldQueue
         // Attach PDF if generated
         if ($this->prescription->pdf_path && Storage::disk('public')->exists($this->prescription->pdf_path)) {
             $attachments[] = Attachment::fromPath(Storage::disk('public')->path($this->prescription->pdf_path))
-                ->as('ordonnance_' . $this->prescription->prescription_number . '.pdf')
+                ->as('ordonnance_'.$this->prescription->prescription_number.'.pdf')
                 ->withMime('application/pdf');
         }
 

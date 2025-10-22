@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { useInitials } from '@/composables/useInitials';
+import { useInitials } from '@/composables/utils/useInitials';
 import type { User } from '@/types';
 import { computed } from 'vue';
 
@@ -15,11 +15,18 @@ const props = withDefaults(defineProps<Props>(), {
 
 const { getInitials } = useInitials();
 
-const showAvatar = computed(() => props.user.avatar && props.user.avatar !== '');
+const avatarUrl = computed(() => {
+    // Check if user has avatar_url (from backend accessor)
+    if ((props.user as any).avatar_url) {
+        return (props.user as any).avatar_url;
+    }
+    // Fallback to generated avatar
+    return `https://ui-avatars.com/api/?name=${encodeURIComponent(props.user.name)}&color=7F9CF5&background=EBF4FF`;
+});
 </script>
 <template>
     <Avatar class="h-8 w-8 overflow-hidden rounded-lg">
-        <AvatarImage v-if="showAvatar" :src="user.avatar" :alt="user.name" />
+        <AvatarImage :src="avatarUrl" :alt="user.name" />
         <AvatarFallback class="rounded-lg text-black dark:text-white">
             {{ getInitials(user.name) }}
         </AvatarFallback>

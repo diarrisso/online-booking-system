@@ -3,7 +3,8 @@ import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { type NavItem } from '@/types';
-import { Link, usePage } from '@inertiajs/vue3';
+import { Link } from '@inertiajs/vue3';
+import { useActiveRoute } from '@/composables/useActiveRoute';
 
 const sidebarNavItems: NavItem[] = [
     {
@@ -15,14 +16,24 @@ const sidebarNavItems: NavItem[] = [
         href: '/settings/password',
     },
     {
+        title: 'Two-Factor Auth',
+        href: '/settings/two-factor',
+    },
+    {
+        title: 'Messages',
+        href: '/settings/messages',
+    },
+    {
+        title: 'Video Conferences',
+        href: '/settings/video-conferences',
+    },
+    {
         title: 'Appearance',
         href: '/settings/appearance',
     },
 ];
 
-const page = usePage();
-
-const currentPath = page.props.ziggy?.location ? new URL(page.props.ziggy.location).pathname : '';
+const { isActive } = useActiveRoute();
 </script>
 
 <template>
@@ -36,7 +47,7 @@ const currentPath = page.props.ziggy?.location ? new URL(page.props.ziggy.locati
                         v-for="item in sidebarNavItems"
                         :key="item.href"
                         variant="ghost"
-                        :class="['w-full justify-start', { 'bg-muted': currentPath === item.href }]"
+                        :class="['w-full justify-start', { 'bg-muted': isActive(item.href, true) }]"
                         as-child
                     >
                         <Link :href="item.href">

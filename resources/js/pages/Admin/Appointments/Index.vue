@@ -1,4 +1,5 @@
 <script setup>
+import axios from 'axios'
 import { ref, computed } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import AppLayout from '@/layouts/AppLayout.vue'
@@ -44,10 +45,10 @@ const filterForm = ref({
 })
 
 const statusOptions = [
-    { value: 'ausstehend', label: 'En Attente', color: 'bg-yellow-100 text-yellow-800', icon: AlertCircle },
-    { value: 'bestätigt', label: 'Confirmé', color: 'bg-blue-100 text-blue-800', icon: CheckCircle },
-    { value: 'abgeschlossen', label: 'Terminé', color: 'bg-green-100 text-green-800', icon: CalendarCheck },
-    { value: 'cancelled', label: 'Annulé', color: 'bg-red-100 text-red-800', icon: XCircle },
+    { value: 'ausstehend', label: 'En Attente', color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200', icon: AlertCircle },
+    { value: 'bestätigt', label: 'Confirmé', color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200', icon: CheckCircle },
+    { value: 'abgeschlossen', label: 'Terminé', color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200', icon: CalendarCheck },
+    { value: 'cancelled', label: 'Annulé', color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200', icon: XCircle },
 ]
 
 // View appointment details
@@ -151,7 +152,7 @@ const formatTime = (time) => {
                                 <Input
                                     v-model="filterForm.search"
                                     placeholder="Patient, médecin..."
-                                    class="pl-10"
+                                    class="pl-10 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                                 />
                             </div>
                         </div>

@@ -53,7 +53,6 @@ const props = defineProps<{
     doctors: Doctor[]
     appointmentTypes: AppointmentType[]
     insurances: Insurance[]
-    timeSlots: TimeSlot[]
 }>()
 
 const form = useForm({
@@ -68,10 +67,10 @@ const form = useForm({
 
 const selectedDoctor = ref<number | null>(null)
 const loadingSlots = ref(false)
-const availableSlots = ref<TimeSlot[]>([])
+const availableSlots = ref<any[]>([])
 
-// Filter time slots by doctor and date
-const filterTimeSlots = async () => {
+// Fetch time slots by doctor and date via API
+const fetchTimeSlots = async () => {
     if (!selectedDoctor.value || !form.appointment_date) {
         availableSlots.value = []
         return
@@ -79,14 +78,16 @@ const filterTimeSlots = async () => {
 
     loadingSlots.value = true
     try {
-        // Filter existing time slots by doctor and date
-        availableSlots.value = props.timeSlots.filter(slot =>
-            slot.doctor_id === selectedDoctor.value &&
-            slot.is_available &&
-            slot.date === form.appointment_date
-        )
+        const response = await axios.get('/doctor-date-slots', {
+            params: {
+                doctorId: selectedDoctor.value,
+                date: form.appointment_date
+            }
+        })
+
+        availableSlots.value = response.data || []
     } catch (error) {
-        console.error('Error filtering slots:', error)
+        console.error('Error fetching time slots:', error)
         availableSlots.value = []
     } finally {
         loadingSlots.value = false
@@ -96,11 +97,15 @@ const filterTimeSlots = async () => {
 // Watch for doctor and date changes
 watch([selectedDoctor, () => form.appointment_date], () => {
     form.time_slot_id = ''
-    filterTimeSlots()
+    fetchTimeSlots()
 })
 
-const formatTime = (time: string) => {
-    return time?.substring(0, 5) || ''
+const formatSlotTime = (slot: any) => {
+    // The API returns time in format "HH:mm Uhr"
+    if (slot.time) {
+        return slot.time
+    }
+    return ''
 }
 
 const submit = () => {
@@ -258,10 +263,10 @@ const getPatientDisplay = (patient: Patient) => {
                                     type="button"
                                     @click="form.time_slot_id = slot.id"
                                     :variant="form.time_slot_id === slot.id ? 'default' : 'outline'"
-                                    class="h-auto py-3"
+                                    class="h-auto py-3 flex flex-col items-center"
                                 >
-                                    <Clock class="w-4 h-4 mr-2" />
-                                    {{ formatTime(slot.start_time) }} - {{ formatTime(slot.end_time) }}
+                                    <Clock class="w-4 h-4 mb-1" />
+                                    <span class="text-sm font-medium">{{ formatSlotTime(slot) }}</span>
                                 </Button>
                             </div>
 

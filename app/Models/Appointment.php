@@ -2,16 +2,16 @@
 
 namespace App\Models;
 
-
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
 
-
 class Appointment extends Model
 {
-    use softDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'user_id',
@@ -26,7 +26,7 @@ class Appointment extends Model
         'patient_id',
         'confirmation_token',
         'token_expires_at',
-        'confirmed_at'
+        'confirmed_at',
 
     ];
 
@@ -40,7 +40,7 @@ class Appointment extends Model
         'is_first_visite' => 'boolean',
         'token_expires_at' => 'datetime',
         'confirmed_at' => 'datetime',
-        'date' => 'datetime'
+        'date' => 'datetime',
 
     ];
 
@@ -49,11 +49,9 @@ class Appointment extends Model
         parent::boot();
 
         static::creating(function ($appointment) {
-            $appointment->reference = 'TERMIN-' . mt_rand(1000, 9999) . '-' . strtoupper(Str::random(4));
+            $appointment->reference = 'TERMIN-'.mt_rand(1000, 9999).'-'.strtoupper(Str::random(4));
         });
     }
-
-
 
     public function user(): BelongsTo
     {
@@ -65,12 +63,12 @@ class Appointment extends Model
         return $this->belongsTo(AppointmentType::class);
     }
 
-    public function patient() : belongsTo
+    public function patient(): belongsTo
     {
         return $this->belongsTo(Patient::class);
     }
 
-    public function doctor() : belongsTo
+    public function doctor(): belongsTo
     {
         return $this->belongsTo(Doctor::class);
     }
@@ -90,6 +88,10 @@ class Appointment extends Model
         return $this->belongsTo(Insurance::class);
     }
 
+    public function waitingRoom(): HasOne
+    {
+        return $this->hasOne(WaitingRoom::class);
+    }
 
     public function generateConfirmAppointmentToken()
     {
@@ -100,12 +102,10 @@ class Appointment extends Model
         return $this->confirmation_token;
     }
 
-
     public function isConfirmAppointmentValid(): bool
     {
         return $this->token_expires_at > now();
     }
-
 
     public function appointmentConfirm(): bool
     {
@@ -113,13 +113,11 @@ class Appointment extends Model
 
             $this->confirmed_at = now();
             $this->save();
+
             return true;
 
         }
 
         return false;
     }
-
-
-
 }

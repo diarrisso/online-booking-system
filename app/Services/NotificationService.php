@@ -4,19 +4,14 @@ namespace App\Services;
 
 use App\Models\Appointment;
 use App\Models\Patient;
-use App\Models\User;
 use App\Models\PatientDocument;
-use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 
 class NotificationService
 {
     /**
      * Send appointment reminder notification
-     *
-     * @param Appointment $appointment
-     * @param int $hoursBefore
-     * @return bool
      */
     public function sendAppointmentReminder(Appointment $appointment, int $hoursBefore = 24): bool
     {
@@ -42,14 +37,14 @@ class NotificationService
             Log::info('Appointment reminder sent', [
                 'appointment_id' => $appointment->id,
                 'patient_id' => $patient->id,
-                'hours_before' => $hoursBefore
+                'hours_before' => $hoursBefore,
             ]);
 
             return true;
         } catch (\Exception $e) {
             Log::error('Failed to send appointment reminder', [
                 'appointment_id' => $appointment->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return false;
@@ -58,9 +53,6 @@ class NotificationService
 
     /**
      * Send appointment confirmation notification
-     *
-     * @param Appointment $appointment
-     * @return bool
      */
     public function sendAppointmentConfirmation(Appointment $appointment): bool
     {
@@ -85,7 +77,7 @@ class NotificationService
         } catch (\Exception $e) {
             Log::error('Failed to send appointment confirmation', [
                 'appointment_id' => $appointment->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return false;
@@ -94,10 +86,6 @@ class NotificationService
 
     /**
      * Send appointment cancellation notification
-     *
-     * @param Appointment $appointment
-     * @param string $reason
-     * @return bool
      */
     public function sendAppointmentCancellation(Appointment $appointment, string $reason = ''): bool
     {
@@ -122,7 +110,7 @@ class NotificationService
         } catch (\Exception $e) {
             Log::error('Failed to send appointment cancellation', [
                 'appointment_id' => $appointment->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return false;
@@ -131,9 +119,6 @@ class NotificationService
 
     /**
      * Send new document notification
-     *
-     * @param PatientDocument $document
-     * @return bool
      */
     public function sendNewDocumentNotification(PatientDocument $document): bool
     {
@@ -151,7 +136,7 @@ class NotificationService
         } catch (\Exception $e) {
             Log::error('Failed to send new document notification', [
                 'document_id' => $document->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return false;
@@ -161,8 +146,7 @@ class NotificationService
     /**
      * Send prescription ready notification
      *
-     * @param \App\Models\Prescription $prescription
-     * @return bool
+     * @param  \App\Models\Prescription  $prescription
      */
     public function sendPrescriptionReadyNotification($prescription): bool
     {
@@ -185,7 +169,7 @@ class NotificationService
         } catch (\Exception $e) {
             Log::error('Failed to send prescription ready notification', [
                 'prescription_id' => $prescription->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return false;
@@ -194,10 +178,6 @@ class NotificationService
 
     /**
      * Send test results notification
-     *
-     * @param Patient $patient
-     * @param string $testName
-     * @return bool
      */
     public function sendTestResultsNotification(Patient $patient, string $testName): bool
     {
@@ -214,7 +194,7 @@ class NotificationService
         } catch (\Exception $e) {
             Log::error('Failed to send test results notification', [
                 'patient_id' => $patient->id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return false;
@@ -223,10 +203,6 @@ class NotificationService
 
     /**
      * Send SMS notification
-     *
-     * @param string $phoneNumber
-     * @param string $message
-     * @return bool
      */
     protected function sendSms(string $phoneNumber, string $message): bool
     {
@@ -235,7 +211,7 @@ class NotificationService
 
         Log::info('SMS notification', [
             'phone' => $phoneNumber,
-            'message' => $message
+            'message' => $message,
         ]);
 
         // Example Twilio integration (commented out):
@@ -267,7 +243,7 @@ class NotificationService
     protected function getAppointmentReminderSmsText(Appointment $appointment, int $hoursBefore): string
     {
         $date = $appointment->appointment_date->format('d/m/Y');
-        $time = $appointment->appointment_time;
+        $time = $appointment->timeSlot?->start_time ?? 'à confirmer';
         $doctor = $appointment->doctor->user->name;
 
         return "Rappel: RDV avec Dr. {$doctor} le {$date} à {$time}. Cabinet MedCare - 01 23 45 67 89";
@@ -279,7 +255,7 @@ class NotificationService
     protected function getAppointmentConfirmationSmsText(Appointment $appointment): string
     {
         $date = $appointment->appointment_date->format('d/m/Y');
-        $time = $appointment->appointment_time;
+        $time = $appointment->timeSlot?->start_time ?? 'à confirmer';
 
         return "RDV confirmé le {$date} à {$time}. Cabinet MedCare - 123 Ave de la Santé, Paris";
     }
@@ -290,7 +266,7 @@ class NotificationService
     protected function getAppointmentCancellationSmsText(Appointment $appointment, string $reason): string
     {
         $date = $appointment->appointment_date->format('d/m/Y');
-        $time = $appointment->appointment_time;
+        $time = $appointment->timeSlot?->start_time ?? 'à confirmer';
 
         $text = "Votre RDV du {$date} à {$time} a été annulé.";
 
@@ -298,25 +274,20 @@ class NotificationService
             $text .= " Raison: {$reason}";
         }
 
-        $text .= " Contactez-nous pour reprogrammer: 01 23 45 67 89";
+        $text .= ' Contactez-nous pour reprogrammer: 01 23 45 67 89';
 
         return $text;
     }
 
     /**
      * Send bulk notifications to multiple users
-     *
-     * @param array $users
-     * @param string $subject
-     * @param string $message
-     * @return array
      */
     public function sendBulkNotification(array $users, string $subject, string $message): array
     {
         $results = [
             'success' => 0,
             'failed' => 0,
-            'errors' => []
+            'errors' => [],
         ];
 
         foreach ($users as $user) {
@@ -331,7 +302,7 @@ class NotificationService
                 $results['failed']++;
                 $results['errors'][] = [
                     'user_id' => $user->id,
-                    'error' => $e->getMessage()
+                    'error' => $e->getMessage(),
                 ];
             }
         }

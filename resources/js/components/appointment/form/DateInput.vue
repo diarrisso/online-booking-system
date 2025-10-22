@@ -2,11 +2,11 @@
     <div class="relative w-full">
         <label v-if="label" class="block text-sm font-medium mb-1">{{ label }}</label>
         <div
-            class="w-full border rounded-md p-4 h-16 cursor-pointer bg-white hover:bg-gray-50 transition-colors"
+            class="w-full border border-gray-300 dark:border-gray-600 rounded-md p-4 h-16 cursor-pointer bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors"
             @click="triggerInputClick"
         >
-            <span v-if="formattedDate">{{ formattedDate }}</span>
-            <span v-else class="text-gray-400">{{ placeholder }}</span>
+            <span v-if="formattedDate" class="text-gray-900 dark:text-white">{{ formattedDate }}</span>
+            <span v-else class="text-gray-400 dark:text-gray-500">{{ placeholder }}</span>
         </div>
 
         <input

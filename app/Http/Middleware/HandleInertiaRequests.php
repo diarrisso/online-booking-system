@@ -4,6 +4,8 @@ namespace App\Http\Middleware;
 
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\File;
 use Inertia\Middleware;
 use Tighten\Ziggy\Ziggy;
 
@@ -39,13 +41,12 @@ class HandleInertiaRequests extends Middleware
     {
         [$message, $author] = str(Inspiring::quotes()->random())->explode('-');
 
-
-        //dd($request->session()->all());
+        // dd($request->session()->all());
         return [
             ...parent::share($request),
 
             'flash' => [
-                'toast' => $request->session()->get('toast')
+                'toast' => $request->session()->get('toast'),
             ],
 
             'appUrl' => config('app.url'),
@@ -63,7 +64,35 @@ class HandleInertiaRequests extends Middleware
                 'location' => $request->url(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
+            'locale' => App::getLocale(),
+            'translations' => $this->getTranslations(App::getLocale()),
+            'availableLocales' => [
+                ['code' => 'en', 'name' => 'English', 'flag' => '🇬🇧'],
+                ['code' => 'fr', 'name' => 'Français', 'flag' => '🇫🇷'],
+                ['code' => 'de', 'name' => 'Deutsch', 'flag' => '🇩🇪'],
+            ],
+            'appearance' => $request->cookie('appearance', 'system'),
         ];
 
+    }
+
+    /**
+     * Load translations for the given locale
+     */
+    protected function getTranslations(string $locale): array
+    {
+        $translations = [];
+        $langPath = lang_path($locale);
+
+        if (File::exists($langPath)) {
+            $files = File::files($langPath);
+
+            foreach ($files as $file) {
+                $key = $file->getFilenameWithoutExtension();
+                $translations[$key] = require $file->getPathname();
+            }
+        }
+
+        return $translations;
     }
 }

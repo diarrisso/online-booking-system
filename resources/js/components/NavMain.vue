@@ -10,15 +10,16 @@ import {
     SidebarMenuSubItem
 } from '@/components/ui/sidebar';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { type NavItem, type SharedData } from '@/types';
-import { Link, usePage } from '@inertiajs/vue3';
+import { type NavItem } from '@/types';
+import { Link } from '@inertiajs/vue3';
 import { ChevronRight } from 'lucide-vue-next';
+import { useActiveRoute } from '@/composables/useActiveRoute';
 
 defineProps<{
     items: NavItem[];
 }>();
 
-const page = usePage<SharedData>();
+const { isActive } = useActiveRoute();
 </script>
 
 <template>
@@ -39,7 +40,7 @@ const page = usePage<SharedData>();
                         <CollapsibleContent>
                             <SidebarMenuSub>
                                 <SidebarMenuSubItem v-for="subItem in item.items" :key="subItem.title">
-                                    <SidebarMenuSubButton as-child :is-active="subItem.href === page.url">
+                                    <SidebarMenuSubButton as-child :is-active="isActive(subItem.href)">
                                         <Link :href="subItem.href">
                                             <component :is="subItem.icon" />
                                             <span>{{ subItem.title }}</span>
@@ -53,7 +54,7 @@ const page = usePage<SharedData>();
 
                 <!-- Simple menu item (no sub-items) -->
                 <SidebarMenuItem v-else>
-                    <SidebarMenuButton as-child :is-active="item.href === page.url" :tooltip="item.title">
+                    <SidebarMenuButton as-child :is-active="isActive(item.href)" :tooltip="item.title">
                         <Link :href="item.href">
                             <component :is="item.icon" />
                             <span>{{ item.title }}</span>

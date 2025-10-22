@@ -70,10 +70,10 @@ const confirmDelete = () => {
 
 const getStatusBadge = (status: string) => {
     const variants: Record<string, { class: string; label: string }> = {
-        in_stock: { class: 'bg-green-100 text-green-800', label: 'En stock' },
-        low_stock: { class: 'bg-amber-100 text-amber-800', label: 'Stock faible' },
-        out_of_stock: { class: 'bg-red-100 text-red-800', label: 'Rupture' },
-        expired: { class: 'bg-gray-100 text-gray-800', label: 'Expiré' },
+        in_stock: { class: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200', label: 'En stock' },
+        low_stock: { class: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200', label: 'Stock faible' },
+        out_of_stock: { class: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200', label: 'Rupture' },
+        expired: { class: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200', label: 'Expiré' },
     };
     return variants[status] || variants.in_stock;
 };
@@ -85,9 +85,9 @@ const getTransactionIcon = (type: string) => {
 };
 
 const getTransactionClass = (type: string) => {
-    if (type === 'in') return 'text-green-600';
-    if (type === 'out') return 'text-red-600';
-    return 'text-blue-600';
+    if (type === 'in') return 'text-green-600 dark:text-green-400';
+    if (type === 'out') return 'text-red-600 dark:text-red-400';
+    return 'text-blue-600 dark:text-blue-400';
 };
 
 const formatCurrency = (amount: number) => {
@@ -236,7 +236,7 @@ const totalValue = ref(props.item.quantity * props.item.unit_price);
                         <div v-if="item.supplier" class="grid gap-3">
                             <div>
                                 <p class="text-sm font-medium text-muted-foreground">Nom</p>
-                                <Link :href="`/admin/suppliers/${item.supplier.id}`" class="text-sm font-semibold text-blue-600 hover:underline">
+                                <Link :href="`/admin/suppliers/${item.supplier.id}`" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
                                     {{ item.supplier.name }}
                                 </Link>
                             </div>

@@ -2,26 +2,26 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Treatment extends Model
 {
-    use SoftDeletes;
+    use HasFactory, SoftDeletes;
 
-
-       protected $fillable = [
-           'patient_id',
-           'appointment_id',
-           'doctor_id',
-           'name',
-           'description',
-           'start_date',
-           'end_date',
-           'status',
-           'notes',
-       ];
+    protected $fillable = [
+        'patient_id',
+        'appointment_id',
+        'doctor_id',
+        'name',
+        'description',
+        'start_date',
+        'end_date',
+        'status',
+        'notes',
+    ];
 
     protected $casts = [
         'start_date' => 'date',

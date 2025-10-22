@@ -1,94 +1,78 @@
-import { queryParams, type QueryParams } from './../../../../../../wayfinder'
-
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../../wayfinder'
 /**
- * @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::show
- * @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:18
- * @route /confirm-password
- */
-export const show = (options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'get',
-} => ({
+* @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::show
+* @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:18
+* @route '/confirm-password'
+*/
+export const show = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(options),
     method: 'get',
 })
 
 show.definition = {
-    methods: ['get','head'],
-    url: '\/confirm-password',
-}
+    methods: ["get","head"],
+    url: '/confirm-password',
+} satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::show
- * @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:18
- * @route /confirm-password
- */
-show.url = (options?: { query?: QueryParams, mergeQuery?: QueryParams }) => {
+* @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::show
+* @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:18
+* @route '/confirm-password'
+*/
+show.url = (options?: RouteQueryOptions) => {
     return show.definition.url + queryParams(options)
 }
 
 /**
- * @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::show
- * @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:18
- * @route /confirm-password
- */
-show.get = (options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'get',
-} => ({
+* @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::show
+* @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:18
+* @route '/confirm-password'
+*/
+show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: show.url(options),
     method: 'get',
 })
 
 /**
- * @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::show
- * @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:18
- * @route /confirm-password
- */
-show.head = (options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'head',
-} => ({
+* @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::show
+* @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:18
+* @route '/confirm-password'
+*/
+show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: show.url(options),
     method: 'head',
 })
 
 /**
- * @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::store
- * @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:26
- * @route /confirm-password
- */
-export const store = (options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'post',
-} => ({
+* @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::store
+* @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:26
+* @route '/confirm-password'
+*/
+export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
 })
 
 store.definition = {
-    methods: ['post'],
-    url: '\/confirm-password',
-}
+    methods: ["post"],
+    url: '/confirm-password',
+} satisfies RouteDefinition<["post"]>
 
 /**
- * @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::store
- * @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:26
- * @route /confirm-password
- */
-store.url = (options?: { query?: QueryParams, mergeQuery?: QueryParams }) => {
+* @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::store
+* @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:26
+* @route '/confirm-password'
+*/
+store.url = (options?: RouteQueryOptions) => {
     return store.definition.url + queryParams(options)
 }
 
 /**
- * @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::store
- * @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:26
- * @route /confirm-password
- */
-store.post = (options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'post',
-} => ({
+* @see \App\Http\Controllers\Api\Auth\ConfirmablePasswordController::store
+* @see app/Http/Controllers/Api/Auth/ConfirmablePasswordController.php:26
+* @route '/confirm-password'
+*/
+store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
 })

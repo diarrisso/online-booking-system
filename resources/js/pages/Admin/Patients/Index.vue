@@ -1,8 +1,10 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { router, usePage } from '@inertiajs/vue3'
+import { router, usePage, useForm } from '@inertiajs/vue3'
 import AppLayout from '@/layouts/AppLayout.vue'
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import DialogScrollContent from '@/components/ui/dialog/DialogScrollContent.vue'
+import FormSteps from '@/components/ui/FormSteps.vue'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
@@ -10,6 +12,8 @@ import { Textarea } from '@/components/ui/textarea'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
+import { useFormSteps } from '@/composables/utils/useFormSteps'
 import {
     Users,
     Plus,
@@ -25,11 +29,14 @@ import {
     Droplet,
     AlertCircle,
     UserPlus,
-    Heart
+    Heart,
+    ChevronLeft,
+    ChevronRight
 } from 'lucide-vue-next'
 
 const props = defineProps({
     patients: Object,
+    doctors: Array,
     filters: Object,
 })
 
@@ -38,8 +45,18 @@ const showEditModal = ref(false)
 const showViewModal = ref(false)
 const selectedPatient = ref(null)
 
-// Form data
-const createForm = ref({
+// Form steps for create/edit modals
+const createSteps = useFormSteps(3)
+const editSteps = useFormSteps(3)
+
+const formSteps = [
+    { label: 'Informations', description: 'Données personnelles' },
+    { label: 'Contact', description: 'Urgence' },
+    { label: 'Médical', description: 'Santé' }
+]
+
+// Form data using Inertia useForm
+const createForm = useForm({
     email: '',
     password: '',
     first_name: '',
@@ -54,9 +71,10 @@ const createForm = ref({
     emergency_contact_phone: '',
     allergies: '',
     chronic_diseases: '',
+    primary_doctor_id: '',
 })
 
-const editForm = ref({
+const editForm = useForm({
     email: '',
     first_name: '',
     last_name: '',
@@ -70,6 +88,7 @@ const editForm = ref({
     emergency_contact_phone: '',
     allergies: '',
     chronic_diseases: '',
+    primary_doctor_id: '',
 })
 
 const filterForm = ref({
@@ -81,58 +100,55 @@ const filterForm = ref({
 const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
 
 // Create patient
-const createPatient = async () => {
-    try {
-        await axios.post(route('admin.patients.store'), createForm.value)
-        showCreateModal.value = false
-        router.reload()
-        resetCreateForm()
-    } catch (error) {
-        console.error('Error creating patient:', error)
-    }
+const createPatient = () => {
+    createForm.post(route('admin.patients.store'), {
+        preserveScroll: true,
+        onSuccess: () => {
+            showCreateModal.value = false
+            createForm.reset()
+            createSteps.reset()
+        },
+    })
 }
 
 // Update patient
 const openEditModal = (patient) => {
     selectedPatient.value = patient
-    editForm.value = {
-        email: patient.user?.email || '',
-        first_name: patient.first_name,
-        last_name: patient.last_name,
-        phone: patient.phone,
-        date_of_birth: patient.date_of_birth,
-        gender: patient.gender,
-        national_id: patient.national_id || '',
-        blood_type: patient.blood_type || '',
-        address: patient.address || '',
-        emergency_contact_name: patient.emergency_contact_name || '',
-        emergency_contact_phone: patient.emergency_contact_phone || '',
-        allergies: patient.allergies || '',
-        chronic_diseases: patient.chronic_diseases || '',
-    }
+    editForm.clearErrors()
+    editForm.email = patient.user?.email || ''
+    editForm.first_name = patient.first_name
+    editForm.last_name = patient.last_name
+    editForm.phone = patient.phone
+    editForm.date_of_birth = patient.date_of_birth
+    editForm.gender = patient.gender
+    editForm.national_id = patient.national_id || ''
+    editForm.blood_type = patient.blood_type || ''
+    editForm.address = patient.address || ''
+    editForm.emergency_contact_name = patient.emergency_contact_name || ''
+    editForm.emergency_contact_phone = patient.emergency_contact_phone || ''
+    editForm.allergies = patient.allergies || ''
+    editForm.chronic_diseases = patient.chronic_diseases || ''
+    editForm.primary_doctor_id = patient.primary_doctor_id ? String(patient.primary_doctor_id) : ''
     showEditModal.value = true
 }
 
-const updatePatient = async () => {
-    try {
-        await axios.put(route('admin.patients.update', selectedPatient.value.id), editForm.value)
-        showEditModal.value = false
-        router.reload()
-    } catch (error) {
-        console.error('Error updating patient:', error)
-    }
+const updatePatient = () => {
+    editForm.put(route('admin.patients.update', selectedPatient.value.id), {
+        preserveScroll: true,
+        onSuccess: () => {
+            showEditModal.value = false
+            editSteps.reset()
+        },
+    })
 }
 
 // Delete patient
-const deletePatient = async (id) => {
+const deletePatient = (id) => {
     if (!confirm('Êtes-vous sûr de vouloir supprimer ce patient ?')) return
 
-    try {
-        await axios.delete(route('admin.patients.destroy', id))
-        router.reload()
-    } catch (error) {
-        console.error('Error deleting patient:', error)
-    }
+    router.delete(route('admin.patients.destroy', id), {
+        preserveScroll: true,
+    })
 }
 
 // View patient details
@@ -157,25 +173,6 @@ const resetFilters = () => {
     router.get(route('admin.patients.index'))
 }
 
-const resetCreateForm = () => {
-    createForm.value = {
-        email: '',
-        password: '',
-        first_name: '',
-        last_name: '',
-        phone: '',
-        date_of_birth: '',
-        gender: '',
-        national_id: '',
-        blood_type: '',
-        address: '',
-        emergency_contact_name: '',
-        emergency_contact_phone: '',
-        allergies: '',
-        chronic_diseases: '',
-    }
-}
-
 const getInitials = (patient) => {
     return `${patient.first_name?.[0] || ''}${patient.last_name?.[0] || ''}`.toUpperCase()
 }
@@ -191,11 +188,11 @@ const getGenderLabel = (gender) => {
 
 const getGenderColor = (gender) => {
     const colors = {
-        'male': 'bg-blue-100 text-blue-800',
-        'female': 'bg-pink-100 text-pink-800',
-        'other': 'bg-purple-100 text-purple-800'
+        'male': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        'female': 'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200',
+        'other': 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200'
     }
-    return colors[gender] || 'bg-gray-100 text-gray-800'
+    return colors[gender] || 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200'
 }
 
 const calculateAge = (dob) => {
@@ -239,27 +236,35 @@ const calculateAge = (dob) => {
                                 <Input
                                     v-model="filterForm.search"
                                     placeholder="Nom, email, téléphone, ID national..."
-                                    class="pl-10"
+                                    class="pl-10 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                                 />
                             </div>
                         </div>
                         <div class="flex-1">
                             <Label>Genre</Label>
-                            <select v-model="filterForm.gender" class="w-full border rounded-md px-3 py-2">
-                                <option value="">Tous</option>
-                                <option value="male">Homme</option>
-                                <option value="female">Femme</option>
-                                <option value="other">Autre</option>
-                            </select>
+                            <Select v-model:modelValue="filterForm.gender">
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Tous" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="male">Homme</SelectItem>
+                                    <SelectItem value="female">Femme</SelectItem>
+                                    <SelectItem value="other">Autre</SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
                         <div class="flex-1">
                             <Label>Groupe Sanguin</Label>
-                            <select v-model="filterForm.blood_type" class="w-full border rounded-md px-3 py-2">
-                                <option value="">Tous</option>
-                                <option v-for="type in bloodTypes" :key="type" :value="type">
-                                    {{ type }}
-                                </option>
-                            </select>
+                            <Select v-model:modelValue="filterForm.blood_type">
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Tous" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem v-for="type in bloodTypes" :key="type" :value="type">
+                                        {{ type }}
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
                         <div class="flex gap-2">
                             <Button @click="applyFilters">
@@ -310,14 +315,14 @@ const calculateAge = (dob) => {
                             <span>{{ patient.phone }}</span>
                         </div>
                         <div v-if="patient.blood_type" class="flex items-center gap-2">
-                            <Droplet class="w-4 h-4 text-red-500" />
-                            <Badge variant="outline" class="text-red-600 border-red-300">
+                            <Droplet class="w-4 h-4 text-red-500 dark:text-red-400" />
+                            <Badge variant="outline" class="text-red-600 border-red-300 dark:text-red-400 dark:border-red-700">
                                 {{ patient.blood_type }}
                             </Badge>
                         </div>
                         <div v-if="patient.allergies || patient.chronic_diseases" class="flex items-center gap-2">
-                            <AlertCircle class="w-4 h-4 text-orange-500" />
-                            <span class="text-xs text-orange-600">Informations médicales</span>
+                            <AlertCircle class="w-4 h-4 text-orange-500 dark:text-orange-400" />
+                            <span class="text-xs text-orange-600 dark:text-orange-400">Informations médicales</span>
                         </div>
 
                         <div class="flex gap-2 pt-3">
@@ -368,15 +373,19 @@ const calculateAge = (dob) => {
             </Card>
 
             <!-- Create Modal -->
-            <Dialog v-model:open="showCreateModal">
-                <DialogContent class="max-w-3xl max-h-[90vh] overflow-y-auto">
+            <Dialog v-model:open="showCreateModal" @update:open="(open) => !open && createSteps.reset()">
+                <DialogScrollContent class="max-w-3xl">
                     <DialogHeader>
                         <DialogTitle>Créer un Nouveau Patient</DialogTitle>
-                        <DialogDescription>Ajoutez un nouveau patient au système</DialogDescription>
+                        <DialogDescription>Étape {{ createSteps.currentStep.value }} sur {{ createSteps.totalSteps }}</DialogDescription>
                     </DialogHeader>
+
+                    <!-- Steps Indicator -->
+                    <FormSteps :steps="formSteps" :current-step="createSteps.currentStep.value" class="mb-6" />
+
                     <div class="space-y-6 py-4">
-                        <!-- Personal Information -->
-                        <div class="space-y-4">
+                        <!-- Step 1: Personal Information -->
+                        <div v-if="createSteps.currentStep.value === 1" class="space-y-4">
                             <h3 class="font-semibold text-lg flex items-center gap-2">
                                 <Users class="w-5 h-5" />
                                 Informations Personnelles
@@ -386,10 +395,12 @@ const calculateAge = (dob) => {
                                 <div>
                                     <Label>Prénom *</Label>
                                     <Input v-model="createForm.first_name" required />
+                                    <p v-if="createForm.errors.first_name" class="text-sm text-destructive mt-1">{{ createForm.errors.first_name }}</p>
                                 </div>
                                 <div>
                                     <Label>Nom *</Label>
                                     <Input v-model="createForm.last_name" required />
+                                    <p v-if="createForm.errors.last_name" class="text-sm text-destructive mt-1">{{ createForm.errors.last_name }}</p>
                                 </div>
                             </div>
 
@@ -397,10 +408,12 @@ const calculateAge = (dob) => {
                                 <div>
                                     <Label>Email *</Label>
                                     <Input v-model="createForm.email" type="email" required />
+                                    <p v-if="createForm.errors.email" class="text-sm text-destructive mt-1">{{ createForm.errors.email }}</p>
                                 </div>
                                 <div>
                                     <Label>Mot de Passe *</Label>
                                     <Input v-model="createForm.password" type="password" required />
+                                    <p v-if="createForm.errors.password" class="text-sm text-destructive mt-1">{{ createForm.errors.password }}</p>
                                 </div>
                             </div>
 
@@ -408,19 +421,26 @@ const calculateAge = (dob) => {
                                 <div>
                                     <Label>Téléphone *</Label>
                                     <Input v-model="createForm.phone" required />
+                                    <p v-if="createForm.errors.phone" class="text-sm text-destructive mt-1">{{ createForm.errors.phone }}</p>
                                 </div>
                                 <div>
                                     <Label>Date de Naissance *</Label>
                                     <Input v-model="createForm.date_of_birth" type="date" required />
+                                    <p v-if="createForm.errors.date_of_birth" class="text-sm text-destructive mt-1">{{ createForm.errors.date_of_birth }}</p>
                                 </div>
                                 <div>
                                     <Label>Genre *</Label>
-                                    <select v-model="createForm.gender" required class="w-full border rounded-md px-3 py-2">
-                                        <option value="">Sélectionner</option>
-                                        <option value="male">Homme</option>
-                                        <option value="female">Femme</option>
-                                        <option value="other">Autre</option>
-                                    </select>
+                                    <Select v-model:modelValue="createForm.gender">
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Sélectionner" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="male">Homme</SelectItem>
+                                            <SelectItem value="female">Femme</SelectItem>
+                                            <SelectItem value="other">Autre</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <p v-if="createForm.errors.gender" class="text-sm text-destructive mt-1">{{ createForm.errors.gender }}</p>
                                 </div>
                             </div>
 
@@ -428,15 +448,21 @@ const calculateAge = (dob) => {
                                 <div>
                                     <Label>ID National</Label>
                                     <Input v-model="createForm.national_id" />
+                                    <p v-if="createForm.errors.national_id" class="text-sm text-destructive mt-1">{{ createForm.errors.national_id }}</p>
                                 </div>
                                 <div>
                                     <Label>Groupe Sanguin</Label>
-                                    <select v-model="createForm.blood_type" class="w-full border rounded-md px-3 py-2">
-                                        <option value="">Sélectionner</option>
-                                        <option v-for="type in bloodTypes" :key="type" :value="type">
-                                            {{ type }}
-                                        </option>
-                                    </select>
+                                    <Select v-model:modelValue="createForm.blood_type">
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Aucun" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem v-for="type in bloodTypes" :key="type" :value="type">
+                                                {{ type }}
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <p v-if="createForm.errors.blood_type" class="text-sm text-destructive mt-1">{{ createForm.errors.blood_type }}</p>
                                 </div>
                             </div>
 
@@ -444,10 +470,25 @@ const calculateAge = (dob) => {
                                 <Label>Adresse</Label>
                                 <Textarea v-model="createForm.address" rows="2" />
                             </div>
+
+                            <div>
+                                <Label>Médecin Traitant</Label>
+                                <Select v-model:modelValue="createForm.primary_doctor_id">
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Aucun médecin assigné" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem v-for="doctor in doctors" :key="doctor.id" :value="String(doctor.id)">
+                                            Dr. {{ doctor.name }} - {{ doctor.specialization }}
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <p v-if="createForm.errors.primary_doctor_id" class="text-sm text-destructive mt-1">{{ createForm.errors.primary_doctor_id }}</p>
+                            </div>
                         </div>
 
-                        <!-- Emergency Contact -->
-                        <div class="space-y-4">
+                        <!-- Step 2: Emergency Contact -->
+                        <div v-if="createSteps.currentStep.value === 2" class="space-y-4">
                             <h3 class="font-semibold text-lg flex items-center gap-2">
                                 <Phone class="w-5 h-5" />
                                 Contact d'Urgence
@@ -465,8 +506,8 @@ const calculateAge = (dob) => {
                             </div>
                         </div>
 
-                        <!-- Medical Information -->
-                        <div class="space-y-4">
+                        <!-- Step 3: Medical Information -->
+                        <div v-if="createSteps.currentStep.value === 3" class="space-y-4">
                             <h3 class="font-semibold text-lg flex items-center gap-2">
                                 <Heart class="w-5 h-5" />
                                 Informations Médicales
@@ -483,32 +524,73 @@ const calculateAge = (dob) => {
                             </div>
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2">
-                        <Button @click="showCreateModal = false" variant="outline">Annuler</Button>
-                        <Button @click="createPatient">Créer</Button>
+
+                    <!-- Navigation Buttons -->
+                    <div class="flex justify-between gap-2 pt-4 border-t">
+                        <Button
+                            v-if="!createSteps.isFirstStep.value"
+                            @click="createSteps.previousStep"
+                            variant="outline"
+                            :disabled="createForm.processing"
+                        >
+                            <ChevronLeft class="w-4 h-4 mr-2" />
+                            Précédent
+                        </Button>
+                        <Button
+                            v-else
+                            @click="showCreateModal = false"
+                            variant="outline"
+                            :disabled="createForm.processing"
+                        >
+                            Annuler
+                        </Button>
+
+                        <Button
+                            v-if="!createSteps.isLastStep.value"
+                            @click="createSteps.nextStep"
+                            :disabled="createForm.processing"
+                        >
+                            Suivant
+                            <ChevronRight class="w-4 h-4 ml-2" />
+                        </Button>
+                        <Button
+                            v-else
+                            @click="createPatient"
+                            :disabled="createForm.processing"
+                        >
+                            <span v-if="createForm.processing">Création en cours...</span>
+                            <span v-else>Créer le Patient</span>
+                        </Button>
                     </div>
-                </DialogContent>
+                </DialogScrollContent>
             </Dialog>
 
             <!-- Edit Modal -->
-            <Dialog v-model:open="showEditModal">
-                <DialogContent class="max-w-3xl max-h-[90vh] overflow-y-auto">
+            <Dialog v-model:open="showEditModal" @update:open="(open) => !open && editSteps.reset()">
+                <DialogScrollContent class="max-w-3xl">
                     <DialogHeader>
                         <DialogTitle>Modifier le Patient</DialogTitle>
+                        <DialogDescription>Étape {{ editSteps.currentStep.value }} sur {{ editSteps.totalSteps }}</DialogDescription>
                     </DialogHeader>
+
+                    <!-- Steps Indicator -->
+                    <FormSteps :steps="formSteps" :current-step="editSteps.currentStep.value" class="mb-6" />
+
                     <div v-if="selectedPatient" class="space-y-6 py-4">
-                        <!-- Personal Information -->
-                        <div class="space-y-4">
+                        <!-- Step 1: Personal Information -->
+                        <div v-if="editSteps.currentStep.value === 1" class="space-y-4">
                             <h3 class="font-semibold text-lg">Informations Personnelles</h3>
 
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
                                     <Label>Prénom</Label>
                                     <Input v-model="editForm.first_name" />
+                                    <p v-if="editForm.errors.first_name" class="text-sm text-destructive mt-1">{{ editForm.errors.first_name }}</p>
                                 </div>
                                 <div>
                                     <Label>Nom</Label>
                                     <Input v-model="editForm.last_name" />
+                                    <p v-if="editForm.errors.last_name" class="text-sm text-destructive mt-1">{{ editForm.errors.last_name }}</p>
                                 </div>
                             </div>
 
@@ -516,10 +598,12 @@ const calculateAge = (dob) => {
                                 <div>
                                     <Label>Email</Label>
                                     <Input v-model="editForm.email" type="email" />
+                                    <p v-if="editForm.errors.email" class="text-sm text-destructive mt-1">{{ editForm.errors.email }}</p>
                                 </div>
                                 <div>
                                     <Label>Téléphone</Label>
                                     <Input v-model="editForm.phone" />
+                                    <p v-if="editForm.errors.phone" class="text-sm text-destructive mt-1">{{ editForm.errors.phone }}</p>
                                 </div>
                             </div>
 
@@ -527,39 +611,67 @@ const calculateAge = (dob) => {
                                 <div>
                                     <Label>Date de Naissance</Label>
                                     <Input v-model="editForm.date_of_birth" type="date" />
+                                    <p v-if="editForm.errors.date_of_birth" class="text-sm text-destructive mt-1">{{ editForm.errors.date_of_birth }}</p>
                                 </div>
                                 <div>
                                     <Label>Genre</Label>
-                                    <select v-model="editForm.gender" class="w-full border rounded-md px-3 py-2">
-                                        <option value="male">Homme</option>
-                                        <option value="female">Femme</option>
-                                        <option value="other">Autre</option>
-                                    </select>
+                                    <Select v-model:modelValue="editForm.gender">
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Sélectionner" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="male">Homme</SelectItem>
+                                            <SelectItem value="female">Femme</SelectItem>
+                                            <SelectItem value="other">Autre</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <p v-if="editForm.errors.gender" class="text-sm text-destructive mt-1">{{ editForm.errors.gender }}</p>
                                 </div>
                                 <div>
                                     <Label>Groupe Sanguin</Label>
-                                    <select v-model="editForm.blood_type" class="w-full border rounded-md px-3 py-2">
-                                        <option value="">Sélectionner</option>
-                                        <option v-for="type in bloodTypes" :key="type" :value="type">
-                                            {{ type }}
-                                        </option>
-                                    </select>
+                                    <Select v-model:modelValue="editForm.blood_type">
+                                        <SelectTrigger>
+                                            <SelectValue placeholder="Aucun" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem v-for="type in bloodTypes" :key="type" :value="type">
+                                                {{ type }}
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <p v-if="editForm.errors.blood_type" class="text-sm text-destructive mt-1">{{ editForm.errors.blood_type }}</p>
                                 </div>
                             </div>
 
                             <div>
                                 <Label>ID National</Label>
                                 <Input v-model="editForm.national_id" />
+                                <p v-if="editForm.errors.national_id" class="text-sm text-destructive mt-1">{{ editForm.errors.national_id }}</p>
                             </div>
 
                             <div>
                                 <Label>Adresse</Label>
                                 <Textarea v-model="editForm.address" rows="2" />
                             </div>
+
+                            <div>
+                                <Label>Médecin Traitant</Label>
+                                <Select v-model:modelValue="editForm.primary_doctor_id">
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Aucun médecin assigné" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem v-for="doctor in doctors" :key="doctor.id" :value="String(doctor.id)">
+                                            Dr. {{ doctor.name }} - {{ doctor.specialization }}
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
+                                <p v-if="editForm.errors.primary_doctor_id" class="text-sm text-destructive mt-1">{{ editForm.errors.primary_doctor_id }}</p>
+                            </div>
                         </div>
 
-                        <!-- Emergency Contact -->
-                        <div class="space-y-4">
+                        <!-- Step 2: Emergency Contact -->
+                        <div v-if="editSteps.currentStep.value === 2" class="space-y-4">
                             <h3 class="font-semibold text-lg">Contact d'Urgence</h3>
 
                             <div class="grid grid-cols-2 gap-4">
@@ -574,8 +686,8 @@ const calculateAge = (dob) => {
                             </div>
                         </div>
 
-                        <!-- Medical Information -->
-                        <div class="space-y-4">
+                        <!-- Step 3: Medical Information -->
+                        <div v-if="editSteps.currentStep.value === 3" class="space-y-4">
                             <h3 class="font-semibold text-lg">Informations Médicales</h3>
 
                             <div>
@@ -589,16 +701,50 @@ const calculateAge = (dob) => {
                             </div>
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2">
-                        <Button @click="showEditModal = false" variant="outline">Annuler</Button>
-                        <Button @click="updatePatient">Enregistrer</Button>
+
+                    <!-- Navigation Buttons -->
+                    <div class="flex justify-between gap-2 pt-4 border-t">
+                        <Button
+                            v-if="!editSteps.isFirstStep.value"
+                            @click="editSteps.previousStep"
+                            variant="outline"
+                            :disabled="editForm.processing"
+                        >
+                            <ChevronLeft class="w-4 h-4 mr-2" />
+                            Précédent
+                        </Button>
+                        <Button
+                            v-else
+                            @click="showEditModal = false"
+                            variant="outline"
+                            :disabled="editForm.processing"
+                        >
+                            Annuler
+                        </Button>
+
+                        <Button
+                            v-if="!editSteps.isLastStep.value"
+                            @click="editSteps.nextStep"
+                            :disabled="editForm.processing"
+                        >
+                            Suivant
+                            <ChevronRight class="w-4 h-4 ml-2" />
+                        </Button>
+                        <Button
+                            v-else
+                            @click="updatePatient"
+                            :disabled="editForm.processing"
+                        >
+                            <span v-if="editForm.processing">Enregistrement en cours...</span>
+                            <span v-else>Enregistrer</span>
+                        </Button>
                     </div>
-                </DialogContent>
+                </DialogScrollContent>
             </Dialog>
 
             <!-- View Modal -->
             <Dialog v-model:open="showViewModal">
-                <DialogContent class="max-w-3xl max-h-[90vh] overflow-y-auto">
+                <DialogScrollContent class="max-w-3xl">
                     <DialogHeader>
                         <DialogTitle>Dossier Patient</DialogTitle>
                     </DialogHeader>
@@ -677,18 +823,18 @@ const calculateAge = (dob) => {
                                 Informations Médicales
                             </h4>
 
-                            <div v-if="selectedPatient.allergies" class="p-4 bg-orange-50 border border-orange-200 rounded-lg">
-                                <Label class="text-orange-800 font-semibold">Allergies</Label>
+                            <div v-if="selectedPatient.allergies" class="p-4 bg-orange-50 border border-orange-200 rounded-lg dark:bg-orange-950 dark:border-orange-800">
+                                <Label class="text-orange-800 font-semibold dark:text-orange-200">Allergies</Label>
                                 <p class="mt-2 text-sm">{{ selectedPatient.allergies }}</p>
                             </div>
 
-                            <div v-if="selectedPatient.chronic_diseases" class="p-4 bg-red-50 border border-red-200 rounded-lg">
-                                <Label class="text-red-800 font-semibold">Maladies Chroniques</Label>
+                            <div v-if="selectedPatient.chronic_diseases" class="p-4 bg-red-50 border border-red-200 rounded-lg dark:bg-red-950 dark:border-red-800">
+                                <Label class="text-red-800 font-semibold dark:text-red-200">Maladies Chroniques</Label>
                                 <p class="mt-2 text-sm">{{ selectedPatient.chronic_diseases }}</p>
                             </div>
                         </div>
                     </div>
-                </DialogContent>
+                </DialogScrollContent>
             </Dialog>
         </div>
     </AppLayout>

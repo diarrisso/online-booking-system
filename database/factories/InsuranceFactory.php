@@ -17,7 +17,8 @@ class InsuranceFactory extends Factory
     public function definition(): array
     {
         return [
-            //
+            'name' => $this->faker->company().' Insurance',
+            'types' => $this->faker->randomElement(['gesetzlich', 'selbstzahler', 'private']),
         ];
     }
 }

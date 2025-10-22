@@ -36,11 +36,18 @@ beforeEach(function () {
     $this->patient = Patient::factory()->create();
     $this->doctor = Doctor::factory()->create();
 
-    // Create appointment
+    // Create appointment with all required fields
+    $appointmentType = \App\Models\AppointmentType::factory()->create();
+    $insurance = \App\Models\Insurance::factory()->create();
+    $timeSlot = \App\Models\TimeSlot::factory()->create(['doctor_id' => $this->doctor->id]);
+
     $this->appointment = Appointment::create([
         'user_id' => $this->patient->user_id,
         'patient_id' => $this->patient->id,
         'doctor_id' => $this->doctor->id,
+        'appointment_type_id' => $appointmentType->id,
+        'insurance_id' => $insurance->id,
+        'time_slot_id' => $timeSlot->id,
         'appointment_date' => now()->addDays(7),
         'status' => 'scheduled',
     ]);

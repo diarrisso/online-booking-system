@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
@@ -93,6 +94,13 @@ class Invoice extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 
+    public function recurringInvoices(): BelongsToMany
+    {
+        return $this->belongsToMany(RecurringInvoice::class, 'recurring_invoice_generated')
+            ->withPivot('generation_date')
+            ->withTimestamps();
+    }
+
     // Boot
     protected static function boot()
     {
@@ -101,7 +109,7 @@ class Invoice extends Model
         static::creating(function ($invoice) {
             // Générer numéro de facture unique
             if (empty($invoice->invoice_number)) {
-                $invoice->invoice_number = 'INV-' . date('Y') . '-' . str_pad(static::count() + 1, 6, '0', STR_PAD_LEFT);
+                $invoice->invoice_number = 'INV-'.date('Y').'-'.str_pad(static::count() + 1, 6, '0', STR_PAD_LEFT);
             }
 
             // Calculer les montants
@@ -145,7 +153,7 @@ class Invoice extends Model
             $this->payment_status = 'partial';
         } elseif ($this->paid_amount >= $this->total) {
             $this->payment_status = 'paid';
-            if (!$this->paid_date) {
+            if (! $this->paid_date) {
                 $this->paid_date = now();
             }
         }
@@ -166,20 +174,20 @@ class Invoice extends Model
     public function isOverdue(): bool
     {
         return $this->payment_status === 'overdue' ||
-               (!$this->isPaid() && $this->due_date < now());
+               (! $this->isPaid() && $this->due_date < now());
     }
 
     // Enregistrer un paiement
     public function recordPayment(float $amount, string $method, array $details = [])
     {
         $payment = $this->payments()->create([
-            'payment_reference' => 'PAY-' . strtoupper(Str::random(10)),
+            'payment_reference' => 'PAY-'.strtoupper(Str::random(10)),
             'amount' => $amount,
             'payment_method' => $method,
             'payment_date' => now(),
             'status' => 'completed',
             'processed_by' => auth()->id(),
-            ...$details
+            ...$details,
         ]);
 
         $this->paid_amount += $amount;

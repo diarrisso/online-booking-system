@@ -80,8 +80,8 @@ const savePreferences = () => {
             </div>
 
             <!-- Success Message -->
-            <div v-if="successMessage" class="p-4 bg-green-50 border border-green-200 rounded-lg">
-                <p class="text-sm text-green-800 font-medium">Préférences enregistrées avec succès!</p>
+            <div v-if="successMessage" class="p-4 bg-green-50 border border-green-200 rounded-lg dark:bg-green-950 dark:border-green-800">
+                <p class="text-sm text-green-800 font-medium dark:text-green-200">Préférences enregistrées avec succès!</p>
             </div>
 
             <form @submit.prevent="savePreferences">

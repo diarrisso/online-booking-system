@@ -7,7 +7,6 @@ import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
 import {
     LayoutDashboard,
-    Calendar,
     Users,
     UserCog,
     Clock,
@@ -26,37 +25,123 @@ import {
     UserCheck,
     Shield,
     Activity,
-    Pill
+    Pill,
+    User,
+    MessageSquare,
+    Video
 } from 'lucide-vue-next';
 import AppAppointmentLogo from '@/components/appointment/AppAppointmentLogo.vue';
-import { usePermissions } from '@/composables/usePermissions';
+import { usePermissions } from '@/composables/features/usePermissions';
+import { useTranslation } from '@/composables/features/useI18n';
 import { computed } from 'vue';
 
-const { hasPermission, hasAnyPermission, isAdmin } = usePermissions();
+// ✨ Wayfinder imports - Type-safe routes
+import { index as dashboardIndex } from '@/actions/App/Http/Controllers/Admin/DashboardController';
+import { index as patientDashboardIndex } from '@/actions/App/Http/Controllers/Patient/PatientDashboardController';
+import { index as appointmentsIndex } from '@/actions/App/Http/Controllers/Admin/AppointmentController';
+import { index as patientsIndex } from '@/actions/App/Http/Controllers/Admin/PatientController';
+import { index as doctorsIndex } from '@/actions/App/Http/Controllers/Admin/DoctorController';
+import { index as timeSlotsIndex } from '@/actions/App/Http/Controllers/Admin/TimeSlotController';
+import { indexAll as documentsIndex } from '@/actions/App/Http/Controllers/Admin/PatientDocumentController';
+import { index as medicalRecordsIndex } from '@/actions/App/Http/Controllers/Admin/MedicalRecordController';
+import { index as prescriptionsIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionController';
+import { index as certificatesIndex } from '@/actions/App/Http/Controllers/Admin/MedicalCertificateController';
+import { index as prescriptionTemplatesIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionTemplateController';
+import { index as invoicesIndex } from '@/actions/App/Http/Controllers/Admin/InvoiceController';
+import { index as inventoryIndex } from '@/actions/App/Http/Controllers/Admin/MedicalInventoryController';
+import { index as waitingRoomIndex } from '@/actions/App/Http/Controllers/Admin/WaitingRoomController';
+
+const { hasPermission, hasAnyPermission, isAdmin, hasRole } = usePermissions();
+const { t } = useTranslation();
 
 const mainNavItems = computed<NavItem[]>(() => {
-    const items: NavItem[] = [
-        {
-            title: 'Tableau de Bord',
-            href: '/dashboard',
-            icon: LayoutDashboard,
-        },
-        {
-            title: 'Mes Rendez-vous',
-            href: '/appointments',
-            icon: Calendar,
-        },
-    ];
+    const items: NavItem[] = [];
 
-    // Admin section
-    if (isAdmin.value || hasAnyPermission(['view_appointments', 'manage_appointments', 'view_patients', 'manage_patients'])) {
+    // ═══════════════════════════════════════════════════════════
+    // 🩺 DOCTOR INTERFACE
+    // ═══════════════════════════════════════════════════════════
+    if (hasRole('doctor')) {
+        // Doctor Dashboard
+        items.push({
+            title: 'Tableau de Bord',
+            href: route('doctor.dashboard'),
+            icon: LayoutDashboard,
+        });
+
+        // Doctor Patients
+        items.push({
+            title: 'Mes Patients',
+            href: route('doctor.patients.index'),
+            icon: Users,
+        });
+
+        // Doctor Appointments
+        items.push({
+            title: 'Mes Rendez-vous',
+            href: route('doctor.appointments.index'),
+            icon: ClipboardList,
+        });
+
+        // Doctor Waiting Room
+        items.push({
+            title: 'Salle d\'attente',
+            href: route('doctor.waiting-room'),
+            icon: UserCheck,
+        });
+
+        // Doctor Profile & Communication Section
+        items.push({
+            title: 'Mon Espace',
+            icon: User,
+            items: [
+                {
+                    title: 'Mon Profil',
+                    href: route('doctor.profile.show'),
+                    icon: User,
+                },
+                {
+                    title: 'Messages',
+                    href: route('doctor.messages.index'),
+                    icon: MessageSquare,
+                },
+                {
+                    title: 'Vidéo Conférences',
+                    href: route('doctor.video-conferences.index'),
+                    icon: Video,
+                },
+            ],
+        });
+
+        // Early return for doctors - they don't see admin menus
+        return items;
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // 🧑‍⚕️ PATIENT INTERFACE
+    // ═══════════════════════════════════════════════════════════
+    if (hasRole('patient')) {
+        // Patient Dashboard/Profile
+        items.push({
+            title: t('ui.sidebar.dashboard'),
+            href: patientDashboardIndex.url(), // ✨ Wayfinder
+            icon: LayoutDashboard,
+        });
+
+        // Early return for patients - they don't see admin menus
+        return items;
+    }
+
+    // ═══════════════════════════════════════════════════════════
+    // 👨‍💼 ADMIN INTERFACE
+    // ═══════════════════════════════════════════════════════════
+    if (isAdmin.value) {
         const adminItems: NavItem[] = [];
 
         // Dashboard Admin
         if (isAdmin.value || hasPermission('view_statistics')) {
             adminItems.push({
-                title: 'Admin Dashboard',
-                href: '/admin/dashboard',
+                title: t('ui.sidebar.admin_dashboard'),
+                href: dashboardIndex.url(), // ✨ Wayfinder
                 icon: BarChart3,
             });
         }
@@ -64,8 +149,8 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Rendez-vous
         if (hasAnyPermission(['view_appointments', 'manage_appointments'])) {
             adminItems.push({
-                title: 'Gestion Rendez-vous',
-                href: '/admin/appointments',
+                title: t('ui.sidebar.manage_appointments'),
+                href: appointmentsIndex.url(), // ✨ Wayfinder
                 icon: ClipboardList,
             });
         }
@@ -73,8 +158,8 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Patients
         if (hasAnyPermission(['view_patients', 'manage_patients', 'create_patients'])) {
             adminItems.push({
-                title: 'Gestion Patients',
-                href: '/admin/patients',
+                title: t('ui.sidebar.manage_patients'),
+                href: patientsIndex.url(), // ✨ Wayfinder
                 icon: Users,
             });
         }
@@ -82,8 +167,8 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Médecins
         if (hasAnyPermission(['view_doctors', 'manage_doctors'])) {
             adminItems.push({
-                title: 'Gestion Médecins',
-                href: '/admin/doctors',
+                title: t('ui.sidebar.manage_doctors'),
+                href: doctorsIndex.url(), // ✨ Wayfinder
                 icon: Stethoscope,
             });
         }
@@ -91,8 +176,8 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Créneaux Horaires
         if (hasAnyPermission(['manage_appointments', 'manage_time_slots'])) {
             adminItems.push({
-                title: 'Créneaux Horaires',
-                href: '/admin/time-slots',
+                title: t('ui.sidebar.time_slots'),
+                href: timeSlotsIndex.url(), // ✨ Wayfinder
                 icon: Clock,
             });
         }
@@ -100,30 +185,30 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Documents
         if (hasAnyPermission(['view_documents', 'manage_documents', 'upload_documents'])) {
             adminItems.push({
-                title: 'Documents Patients',
-                href: '/admin/documents',
+                title: t('ui.sidebar.patient_documents'),
+                href: documentsIndex.url(), // ✨ Wayfinder
                 icon: FileText,
             });
         }
 
         if (adminItems.length > 0) {
             items.push({
-                title: 'Administration',
+                title: t('ui.sidebar.administration'),
                 icon: UserCog,
                 items: adminItems,
             });
         }
     }
 
-    // Medical Section - For doctors and admins
-    if (isAdmin.value || hasAnyPermission(['view_medical_records', 'manage_medical_records', 'create_prescriptions'])) {
+    // Medical Section - ONLY for admins (doctors have their own menu)
+    if (isAdmin.value) {
         const medicalItems: NavItem[] = [];
 
         // Dossiers Médicaux
         if (hasAnyPermission(['view_medical_records', 'manage_medical_records'])) {
             medicalItems.push({
-                title: 'Dossiers Médicaux',
-                href: '/admin/medical-records',
+                title: t('ui.sidebar.medical_records'),
+                href: medicalRecordsIndex.url(), // ✨ Wayfinder
                 icon: FileHeart,
             });
         }
@@ -131,8 +216,8 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Ordonnances
         if (hasAnyPermission(['create_prescriptions', 'view_prescriptions'])) {
             medicalItems.push({
-                title: 'Ordonnances',
-                href: '/admin/prescriptions',
+                title: t('ui.sidebar.prescriptions'),
+                href: prescriptionsIndex.url(), // ✨ Wayfinder
                 icon: Pill,
             });
         }
@@ -140,8 +225,8 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Certificats Médicaux
         if (hasAnyPermission(['create_certificates', 'view_certificates'])) {
             medicalItems.push({
-                title: 'Certificats Médicaux',
-                href: '/admin/medical-certificates',
+                title: t('ui.sidebar.medical_certificates'),
+                href: certificatesIndex.url(), // ✨ Wayfinder
                 icon: FileCheck,
             });
         }
@@ -149,24 +234,24 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Modèles d'Ordonnances
         if (hasAnyPermission(['create_prescriptions', 'view_prescriptions'])) {
             medicalItems.push({
-                title: 'Modèles d\'Ordonnances',
-                href: '/admin/prescription-templates',
+                title: t('ui.sidebar.prescription_templates'),
+                href: prescriptionTemplatesIndex.url(), // ✨ Wayfinder
                 icon: FileStack,
             });
         }
 
-        // Historique Patient
+        // Historique Patient - Redirect to patients list
         if (hasAnyPermission(['view_patients', 'view_medical_records'])) {
             medicalItems.push({
-                title: 'Historique Patient',
-                href: '/admin/patient-history',
+                title: t('ui.sidebar.patient_history'),
+                href: patientsIndex.url(), // ✨ Wayfinder (réutilisé)
                 icon: History,
             });
         }
 
         if (medicalItems.length > 0) {
             items.push({
-                title: 'Médical',
+                title: t('ui.sidebar.medical'),
                 icon: Stethoscope,
                 items: medicalItems,
             });
@@ -180,15 +265,15 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Factures
         if (hasAnyPermission(['view_invoices', 'manage_invoices'])) {
             billingItems.push({
-                title: 'Factures',
-                href: '/admin/invoices',
+                title: t('ui.sidebar.invoices'),
+                href: invoicesIndex.url(), // ✨ Wayfinder
                 icon: Receipt,
             });
         }
 
         if (billingItems.length > 0) {
             items.push({
-                title: 'Facturation',
+                title: t('ui.sidebar.billing'),
                 icon: Receipt,
                 items: billingItems,
             });
@@ -202,8 +287,8 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Inventaire Médical
         if (hasAnyPermission(['view_inventory', 'manage_inventory'])) {
             operationsItems.push({
-                title: 'Inventaire Médical',
-                href: '/admin/inventory',
+                title: t('ui.sidebar.medical_inventory'),
+                href: inventoryIndex.url(), // ✨ Wayfinder
                 icon: Package,
             });
         }
@@ -211,15 +296,15 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Salle d'Attente
         if (hasAnyPermission(['view_appointments', 'manage_appointments'])) {
             operationsItems.push({
-                title: 'Salle d\'Attente',
-                href: '/admin/waiting-room',
+                title: t('ui.sidebar.waiting_room'),
+                href: waitingRoomIndex.url(), // ✨ Wayfinder
                 icon: UserCheck,
             });
         }
 
         if (operationsItems.length > 0) {
             items.push({
-                title: 'Opérations',
+                title: t('ui.sidebar.operations'),
                 icon: Activity,
                 items: operationsItems,
             });
@@ -233,8 +318,8 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Logs d'Accès
         if (hasAnyPermission(['view_access_logs'])) {
             securityItems.push({
-                title: 'Logs d\'Accès',
-                href: '/admin/access-logs',
+                title: t('ui.sidebar.access_logs'),
+                href: '/admin/access-logs', // TODO: Migrate when controller exists
                 icon: Shield,
             });
         }
@@ -242,8 +327,8 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Consentements Patients
         if (hasAnyPermission(['view_patients', 'manage_consents'])) {
             securityItems.push({
-                title: 'Consentements',
-                href: '/admin/patient-consents',
+                title: t('ui.sidebar.consents'),
+                href: '/admin/patient-consents', // TODO: Migrate when controller exists
                 icon: FileCheck,
             });
         }
@@ -251,15 +336,15 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Politiques de Conservation
         if (isAdmin.value || hasAnyPermission(['manage_data_retention'])) {
             securityItems.push({
-                title: 'Conservation Données',
-                href: '/admin/data-retention',
+                title: t('ui.sidebar.data_retention'),
+                href: '/admin/data-retention', // TODO: Migrate when controller exists
                 icon: FileText,
             });
         }
 
         if (securityItems.length > 0) {
             items.push({
-                title: 'Sécurité & RGPD',
+                title: t('ui.sidebar.security_gdpr'),
                 icon: Shield,
                 items: securityItems,
             });
@@ -274,7 +359,7 @@ const footerNavItems = computed<NavItem[]>(() => {
 
     if (isAdmin.value || hasPermission('manage_settings')) {
         items.push({
-            title: 'Paramètres',
+            title: t('ui.sidebar.settings'),
             href: '/admin/settings',
             icon: Settings,
         });

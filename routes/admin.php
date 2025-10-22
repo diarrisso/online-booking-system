@@ -1,27 +1,29 @@
 <?php
 
+use App\Http\Controllers\Admin\AccessLogsController;
+use App\Http\Controllers\Admin\AccountingExportController;
 use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DataRetentionController;
 use App\Http\Controllers\Admin\DoctorController;
+use App\Http\Controllers\Admin\GdprController;
+use App\Http\Controllers\Admin\InvoiceController;
+use App\Http\Controllers\Admin\MedicalCertificateController;
+use App\Http\Controllers\Admin\MedicalInventoryController;
+use App\Http\Controllers\Admin\MedicalRecordController;
+use App\Http\Controllers\Admin\NotificationPreferenceController;
+use App\Http\Controllers\Admin\PatientConsentsController;
 use App\Http\Controllers\Admin\PatientController;
 use App\Http\Controllers\Admin\PatientDocumentController;
-use App\Http\Controllers\Admin\SettingsController;
-use App\Http\Controllers\Admin\TimeSlotController;
-use App\Http\Controllers\Admin\MedicalRecordController;
-use App\Http\Controllers\Admin\InvoiceController;
-use App\Http\Controllers\Admin\PrescriptionController;
-use App\Http\Controllers\Admin\MedicalCertificateController;
 use App\Http\Controllers\Admin\PatientHistoryController;
-use App\Http\Controllers\Admin\PrescriptionTemplateController;
-use App\Http\Controllers\Admin\AccessLogsController;
-use App\Http\Controllers\Admin\PatientConsentsController;
-use App\Http\Controllers\Admin\DataRetentionController;
-use App\Http\Controllers\Admin\WaitingRoomController;
-use App\Http\Controllers\Admin\MedicalInventoryController;
-use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\PaymentController;
-use App\Http\Controllers\Admin\NotificationPreferenceController;
-use App\Http\Controllers\Admin\AccountingExportController;
+use App\Http\Controllers\Admin\PrescriptionController;
+use App\Http\Controllers\Admin\PrescriptionTemplateController;
+use App\Http\Controllers\Admin\RecurringInvoiceController;
+use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\SupplierController;
+use App\Http\Controllers\Admin\TimeSlotController;
+use App\Http\Controllers\Admin\WaitingRoomController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -50,7 +52,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/bulk', [PatientDocumentController::class, 'bulkUpload'])->name('bulk');
     });
 
+    // All Documents Management (listing all documents)
     Route::prefix('documents')->name('documents.')->group(function () {
+        Route::get('/', [PatientDocumentController::class, 'indexAll'])->name('index'); // List all documents
         Route::get('/{id}/download', [PatientDocumentController::class, 'download'])->name('download');
         Route::get('/{id}/view', [PatientDocumentController::class, 'view'])->name('view');
         Route::patch('/{id}/visibility', [PatientDocumentController::class, 'updateVisibility'])->name('update-visibility');
@@ -70,12 +74,20 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
     // Medical Records Management
     Route::resource('medical-records', MedicalRecordController::class);
+    Route::get('medical-records/{medicalRecord}/download', [MedicalRecordController::class, 'downloadPdf'])->name('medical-records.download');
 
     // Invoices & Billing Management
     Route::resource('invoices', InvoiceController::class);
     Route::post('invoices/{invoice}/payments', [InvoiceController::class, 'recordPayment'])->name('invoices.record-payment');
     Route::get('invoices/{invoice}/download', [InvoiceController::class, 'downloadPdf'])->name('invoices.download');
     Route::post('invoices/{invoice}/send-insurance', [InvoiceController::class, 'sendToInsurance'])->name('invoices.send-insurance');
+
+    // Recurring Invoices Management
+    Route::resource('recurring-invoices', RecurringInvoiceController::class);
+    Route::post('recurring-invoices/{recurringInvoice}/pause', [RecurringInvoiceController::class, 'pause'])->name('recurring-invoices.pause');
+    Route::post('recurring-invoices/{recurringInvoice}/resume', [RecurringInvoiceController::class, 'resume'])->name('recurring-invoices.resume');
+    Route::post('recurring-invoices/{recurringInvoice}/cancel', [RecurringInvoiceController::class, 'cancel'])->name('recurring-invoices.cancel');
+    Route::post('recurring-invoices/{recurringInvoice}/generate', [RecurringInvoiceController::class, 'generateNow'])->name('recurring-invoices.generate');
 
     // Prescriptions Management
     Route::resource('prescriptions', PrescriptionController::class);
@@ -128,6 +140,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('/appointments/{appointment}/complete', [WaitingRoomController::class, 'completeConsultation'])->name('complete');
         Route::post('/appointments/{appointment}/no-show', [WaitingRoomController::class, 'noShow'])->name('no-show');
         Route::post('/update-queue', [WaitingRoomController::class, 'updateQueue'])->name('update-queue');
+        Route::patch('/{waitingRoom}/priority', [WaitingRoomController::class, 'updatePriority'])->name('update-priority');
+        Route::post('/call-next', [WaitingRoomController::class, 'callNextPatient'])->name('call-next');
         Route::get('/stats', [WaitingRoomController::class, 'stats'])->name('stats');
     });
 
@@ -149,6 +163,15 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Notification Preferences
     Route::get('notification-preferences', [NotificationPreferenceController::class, 'index'])->name('notification-preferences.index');
     Route::put('notification-preferences', [NotificationPreferenceController::class, 'update'])->name('notification-preferences.update');
+
+    // GDPR Management
+    Route::prefix('gdpr')->name('gdpr.')->group(function () {
+        Route::get('/', [GdprController::class, 'index'])->name('index');
+        Route::post('/patients/{patient}/export', [GdprController::class, 'exportData'])->name('export-data');
+        Route::delete('/patients/{patient}/delete-account', [GdprController::class, 'deleteAccount'])->name('delete-account');
+        Route::get('/processing-registry', [GdprController::class, 'processingRegistry'])->name('processing-registry');
+        Route::get('/privacy-policy', [GdprController::class, 'privacyPolicy'])->name('privacy-policy');
+    });
 
     // Accounting Exports
     Route::prefix('accounting')->name('accounting.')->group(function () {

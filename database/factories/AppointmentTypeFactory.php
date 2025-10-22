@@ -22,7 +22,7 @@ class AppointmentTypeFactory extends Factory
         return [
             'name' => $this->faker->randomElement(['Consultation', 'Follow-up', 'Emergency', 'Check-up']),
             'duration' => $this->faker->randomElement([15, 30, 45, 60]),
-            'price' => $this->faker->randomFloat(2, 30, 150),
+            'description' => $this->faker->optional()->sentence(),
         ];
     }
 }

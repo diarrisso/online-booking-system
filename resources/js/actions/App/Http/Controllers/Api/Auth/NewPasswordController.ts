@@ -1,29 +1,25 @@
-import { queryParams, type QueryParams } from './../../../../../../wayfinder'
-
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../../wayfinder'
 /**
- * @see \App\Http\Controllers\Api\Auth\NewPasswordController::create
- * @see app/Http/Controllers/Api/Auth/NewPasswordController.php:22
- * @route /reset-password/{token}
- */
-export const create = (args: { token: string | number } | [token: string | number] | string | number, options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'get',
-} => ({
+* @see \App\Http\Controllers\Api\Auth\NewPasswordController::create
+* @see app/Http/Controllers/Api/Auth/NewPasswordController.php:22
+* @route '/reset-password/{token}'
+*/
+export const create = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: create.url(args, options),
     method: 'get',
 })
 
 create.definition = {
-    methods: ['get','head'],
-    url: '\/reset-password\/{token}',
-}
+    methods: ["get","head"],
+    url: '/reset-password/{token}',
+} satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see \App\Http\Controllers\Api\Auth\NewPasswordController::create
- * @see app/Http/Controllers/Api/Auth/NewPasswordController.php:22
- * @route /reset-password/{token}
- */
-create.url = (args: { token: string | number } | [token: string | number] | string | number, options?: { query?: QueryParams, mergeQuery?: QueryParams }) => {
+* @see \App\Http\Controllers\Api\Auth\NewPasswordController::create
+* @see app/Http/Controllers/Api/Auth/NewPasswordController.php:22
+* @route '/reset-password/{token}'
+*/
+create.url = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
         args = { token: args }
     }
@@ -33,6 +29,8 @@ create.url = (args: { token: string | number } | [token: string | number] | stri
             token: args[0],
         }
     }
+
+    args = applyUrlDefaults(args)
 
     const parsedArgs = {
         token: args.token,
@@ -44,67 +42,55 @@ create.url = (args: { token: string | number } | [token: string | number] | stri
 }
 
 /**
- * @see \App\Http\Controllers\Api\Auth\NewPasswordController::create
- * @see app/Http/Controllers/Api/Auth/NewPasswordController.php:22
- * @route /reset-password/{token}
- */
-create.get = (args: { token: string | number } | [token: string | number] | string | number, options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'get',
-} => ({
+* @see \App\Http\Controllers\Api\Auth\NewPasswordController::create
+* @see app/Http/Controllers/Api/Auth/NewPasswordController.php:22
+* @route '/reset-password/{token}'
+*/
+create.get = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: create.url(args, options),
     method: 'get',
 })
 
 /**
- * @see \App\Http\Controllers\Api\Auth\NewPasswordController::create
- * @see app/Http/Controllers/Api/Auth/NewPasswordController.php:22
- * @route /reset-password/{token}
- */
-create.head = (args: { token: string | number } | [token: string | number] | string | number, options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'head',
-} => ({
+* @see \App\Http\Controllers\Api\Auth\NewPasswordController::create
+* @see app/Http/Controllers/Api/Auth/NewPasswordController.php:22
+* @route '/reset-password/{token}'
+*/
+create.head = (args: { token: string | number } | [token: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: create.url(args, options),
     method: 'head',
 })
 
 /**
- * @see \App\Http\Controllers\Api\Auth\NewPasswordController::store
- * @see app/Http/Controllers/Api/Auth/NewPasswordController.php:35
- * @route /reset-password
- */
-export const store = (options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'post',
-} => ({
+* @see \App\Http\Controllers\Api\Auth\NewPasswordController::store
+* @see app/Http/Controllers/Api/Auth/NewPasswordController.php:35
+* @route '/reset-password'
+*/
+export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
 })
 
 store.definition = {
-    methods: ['post'],
-    url: '\/reset-password',
-}
+    methods: ["post"],
+    url: '/reset-password',
+} satisfies RouteDefinition<["post"]>
 
 /**
- * @see \App\Http\Controllers\Api\Auth\NewPasswordController::store
- * @see app/Http/Controllers/Api/Auth/NewPasswordController.php:35
- * @route /reset-password
- */
-store.url = (options?: { query?: QueryParams, mergeQuery?: QueryParams }) => {
+* @see \App\Http\Controllers\Api\Auth\NewPasswordController::store
+* @see app/Http/Controllers/Api/Auth/NewPasswordController.php:35
+* @route '/reset-password'
+*/
+store.url = (options?: RouteQueryOptions) => {
     return store.definition.url + queryParams(options)
 }
 
 /**
- * @see \App\Http\Controllers\Api\Auth\NewPasswordController::store
- * @see app/Http/Controllers/Api/Auth/NewPasswordController.php:35
- * @route /reset-password
- */
-store.post = (options?: { query?: QueryParams, mergeQuery?: QueryParams }): {
-    url: string,
-    method: 'post',
-} => ({
+* @see \App\Http\Controllers\Api\Auth\NewPasswordController::store
+* @see app/Http/Controllers/Api/Auth/NewPasswordController.php:35
+* @route '/reset-password'
+*/
+store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
 })

@@ -15,11 +15,16 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import UserMenuContent from '@/components/UserMenuContent.vue';
-import { getInitials } from '@/composables/useInitials';
+import { getInitials } from '@/composables/utils/useInitials';
+import { useTranslation } from '@/composables/features/useI18n';
+import { useActiveRoute } from '@/composables/useActiveRoute';
 import type { BreadcrumbItem, NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { LayoutGrid, Menu, Search } from 'lucide-vue-next';
+import { LayoutGrid, Menu, Search, Calendar } from 'lucide-vue-next';
 import { computed } from 'vue';
+
+// ✨ Wayfinder imports
+import { index as patientDashboardIndex } from '@/actions/App/Http/Controllers/Patient/PatientDashboardController';
 
 interface Props {
     breadcrumbs?: BreadcrumbItem[];
@@ -31,25 +36,25 @@ const props = withDefaults(defineProps<Props>(), {
 
 const page = usePage();
 const auth = computed(() => page.props.auth);
-
-const isCurrentRoute = computed(() => (url: string) => page.url === url);
+const { t } = useTranslation();
+const { isActive } = useActiveRoute();
 
 const activeItemStyles = computed(
-    () => (url: string) => (isCurrentRoute.value(url) ? 'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100' : ''),
+    () => (url: string) => (isActive(url, true) ? 'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100' : ''),
 );
 
-const mainNavItems: NavItem[] = [
+const mainNavItems = computed<NavItem[]>(() => [
     {
-        title: 'Dashboard',
+        title: t('ui.header.dashboard'),
         href: '/dashboard',
         icon: LayoutGrid,
     },
     {
-        title: 'Appointment',
+        title: t('ui.header.appointment'),
         href: '/appointment',
-        icon: LayoutGrid,
+        icon: Calendar,
     },
-];
+]);
 
 const rightNavItems: NavItem[] = [];
 </script>
@@ -102,7 +107,7 @@ const rightNavItems: NavItem[] = [];
                     </Sheet>
                 </div>
 
-                <Link :href="route('dashboard')" class="flex items-center gap-x-2">
+                <Link :href="patientDashboardIndex.url()" class="flex items-center gap-x-2">
                     <AppLogo />
                 </Link>
 
@@ -120,7 +125,7 @@ const rightNavItems: NavItem[] = [];
                                     </NavigationMenuLink>
                                 </Link>
                                 <div
-                                    v-if="isCurrentRoute(item.href)"
+                                    v-if="isActive(item.href, true)"
                                     class="absolute bottom-0 left-0 h-0.5 w-full translate-y-px bg-black dark:bg-white"
                                 ></div>
                             </NavigationMenuItem>

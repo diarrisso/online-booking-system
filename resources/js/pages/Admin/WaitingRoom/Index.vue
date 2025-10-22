@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -45,12 +45,12 @@ const waitingPatients = ref<WaitingPatient[]>(props.waitingPatients || []);
 
 const getStatusBadge = (status: string) => {
     const badges: Record<string, string> = {
-        waiting: 'bg-yellow-100 text-yellow-800',
-        in_consultation: 'bg-blue-100 text-blue-800',
-        completed: 'bg-green-100 text-green-800',
-        cancelled: 'bg-red-100 text-red-800'
+        waiting: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+        in_consultation: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        completed: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
     };
-    return badges[status] || 'bg-gray-100 text-gray-800';
+    return badges[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
 };
 
 const getStatusLabel = (status: string) => {
@@ -65,12 +65,12 @@ const getStatusLabel = (status: string) => {
 
 const getPriorityBadge = (priority: string) => {
     const badges: Record<string, string> = {
-        urgent: 'bg-red-100 text-red-800',
-        high: 'bg-orange-100 text-orange-800',
-        normal: 'bg-blue-100 text-blue-800',
-        low: 'bg-gray-100 text-gray-800'
+        urgent: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+        high: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
+        normal: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        low: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200'
     };
-    return badges[priority] || 'bg-gray-100 text-gray-800';
+    return badges[priority] || 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
 };
 
 const callPatient = (patientId: number) => {
@@ -96,6 +96,32 @@ const getWaitingTime = (checkInTime: string) => {
     const diffMinutes = Math.floor((now.getTime() - checkIn.getTime()) / (1000 * 60));
     return diffMinutes;
 };
+
+// Real-time broadcasting
+onMounted(() => {
+    // Listen to waiting room updates
+    window.Echo.channel('waiting-room')
+        .listen('.waiting-room.updated', (data: any) => {
+            console.log('Waiting room updated:', data);
+            // Reload the page to get fresh data
+            router.reload({ only: ['waitingPatients'] });
+        })
+        .listen('.patient.checked-in', (data: any) => {
+            console.log('Patient checked in:', data);
+            // Reload the page to get fresh data
+            router.reload({ only: ['waitingPatients'] });
+        })
+        .listen('.patient.called', (data: any) => {
+            console.log('Patient called:', data);
+            // Reload the page to get fresh data
+            router.reload({ only: ['waitingPatients'] });
+        });
+});
+
+onUnmounted(() => {
+    // Leave the channel when component is destroyed
+    window.Echo.leave('waiting-room');
+});
 </script>
 
 <template>
@@ -124,7 +150,7 @@ const getWaitingTime = (checkInTime: string) => {
                         <CardTitle class="text-sm font-medium">En Attente</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-yellow-600">
+                        <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
                             {{ waitingPatients.filter(p => p.status === 'waiting').length }}
                         </div>
                     </CardContent>
@@ -135,7 +161,7 @@ const getWaitingTime = (checkInTime: string) => {
                         <CardTitle class="text-sm font-medium">En Consultation</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-blue-600">
+                        <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
                             {{ waitingPatients.filter(p => p.status === 'in_consultation').length }}
                         </div>
                     </CardContent>
@@ -146,7 +172,7 @@ const getWaitingTime = (checkInTime: string) => {
                         <CardTitle class="text-sm font-medium">Terminés Aujourd'hui</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-green-600">
+                        <div class="text-2xl font-bold text-green-600 dark:text-green-400">
                             {{ waitingPatients.filter(p => p.status === 'completed').length }}
                         </div>
                     </CardContent>
@@ -168,7 +194,7 @@ const getWaitingTime = (checkInTime: string) => {
             <Card>
                 <CardHeader>
                     <div class="flex items-center gap-2">
-                        <Users class="h-5 w-5 text-blue-500" />
+                        <Users class="h-5 w-5 text-blue-500 dark:text-blue-400" />
                         <CardTitle>Patients en Attente</CardTitle>
                     </div>
                     <CardDescription>
@@ -184,7 +210,7 @@ const getWaitingTime = (checkInTime: string) => {
                         >
                             <div class="space-y-1 flex-1">
                                 <div class="flex items-center gap-2">
-                                    <UserCheck class="h-5 w-5 text-blue-500" />
+                                    <UserCheck class="h-5 w-5 text-blue-500 dark:text-blue-400" />
                                     <p class="text-sm font-medium leading-none">
                                         {{ patient.patient.user.name }}
                                     </p>
@@ -208,7 +234,7 @@ const getWaitingTime = (checkInTime: string) => {
                                 <p class="text-sm text-muted-foreground">
                                     <Clock class="inline h-4 w-4 mr-1" />
                                     <span class="font-medium">Arrivée:</span> {{ formatTime(patient.check_in_time) }}
-                                    <span class="ml-2 text-orange-600 font-medium">
+                                    <span class="ml-2 text-orange-600 font-medium dark:text-orange-400">
                                         ({{ getWaitingTime(patient.check_in_time) }} min)
                                     </span>
                                 </p>
@@ -254,13 +280,13 @@ const getWaitingTime = (checkInTime: string) => {
                         <div
                             v-for="patient in waitingPatients.filter(p => p.status === 'in_consultation')"
                             :key="patient.id"
-                            class="flex items-center justify-between border rounded-lg p-4 bg-blue-50"
+                            class="flex items-center justify-between border rounded-lg p-4 bg-blue-50 dark:bg-blue-950"
                         >
                             <div class="space-y-1 flex-1">
                                 <div class="flex items-center gap-2">
-                                    <UserCheck class="h-5 w-5 text-blue-500" />
+                                    <UserCheck class="h-5 w-5 text-blue-500 dark:text-blue-400" />
                                     <p class="text-sm font-medium">{{ patient.patient.user.name }}</p>
-                                    <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800">
+                                    <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                                         En consultation
                                     </span>
                                 </div>

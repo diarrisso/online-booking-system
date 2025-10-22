@@ -15,114 +15,155 @@ const props = defineProps<{
 
 const currentStep = computed(() => props.activeStep || 1);
 
+const isStepCompleted = (stepNumber: number): boolean => {
+    return stepNumber < currentStep.value;
+};
+
+const isStepActive = (stepNumber: number): boolean => {
+    return stepNumber === currentStep.value;
+};
+
+const isStepPending = (stepNumber: number): boolean => {
+    return stepNumber > currentStep.value;
+};
+
 const getStepIcon = (index: number): string =>  {
     const stepNumber = index + 1;
 
-    if (stepNumber < currentStep.value) {
+    // Completed step: Show checkmark
+    if (isStepCompleted(stepNumber)) {
         return `
-      <svg class="w-3.5 h-3.5 text-green-500 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 12">
+      <svg class="w-4 h-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 12">
         <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5.917 5.724 10.5 15 1.5"/>
       </svg>
     `;
     }
 
-    if (stepNumber === currentStep.value) {
-        return `
-      <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-orange-600" viewBox="0 0 20 20" fill="currentColor">
-        <path d="M13.586 3.586a2 2 0 112.828 2.828l-.793.793-2.828-2.828.793-.793zM11.379 5.793L3 14.172V17h2.828l8.38-8.379-2.83-2.828z" />
-      </svg>
-    `;
+    // Active step: Show step number
+    if (isStepActive(stepNumber)) {
+        return `<span class="text-sm font-semibold text-white">${stepNumber}</span>`;
     }
 
-    if (stepNumber === 3) {
-        return `
-       <svg class="w-3.5 h-3.5 text-gray" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 16 12">
-        <path stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M1 5.917 5.724 10.5 15 1.5"/>
-      </svg>
-    `;
-    }
-
-    return `
-
-              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5 text-gray" fill="currentColor" viewBox="0 0 24 24">
-      <path d="M7 2v2H5a2 2 0 0 0-2 2v2h18V6a2 2 0 0 0-2-2h-2V2h-2v2H9V2H7z"/>
-      <path d="M3 10v10a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V10H3zm10 3h2v5h-5v-2h3v-3z"/>
-    </svg>
-  `;
+    // Pending step: Show step number in gray
+    return `<span class="text-sm font-medium text-gray-400 dark:text-gray-500">${stepNumber}</span>`;
 }
 </script>
 
 <template>
-    <div class="mb-6 md:mb-10">
-        <div class="flex justify-between items-center md:hidden">
-            <div
-                v-for="(step, index) in steps"
-                :key="step.id"
-                class="flex flex-col items-center"
-            >
+    <nav aria-label="Progress" class="mb-6 md:mb-10">
+        <!-- Mobile View -->
+        <div class="md:hidden">
+            <div class="flex justify-between items-start">
                 <div
-                    :class="{
-            'bg-orange-100 border-2 border-orange-600': index + 1 === currentStep,
-            'bg-green-100 border-2 border-green-600': index + 1 < currentStep,
-            'border-2 border-gray-400 bg-stepIcon': index + 1 > currentStep
-          }"
-                    class="w-8 h-8 rounded-full flex items-center justify-center"
-                    v-html="getStepIcon(index)"
-                ></div>
-
-                <span class="text-xs mt-1 text-center">{{ index + 1 }}</span>
-            </div>
-        </div>
-
-        <div class="relative h-1 bg-gray-200 mt-4 mb-2 md:hidden">
-            <div
-                :style="`width: ${(currentStep - 1) / (steps.length - 1) * 100}%`"
-                class="absolute h-1 bg-orange-500"
-            ></div>
-        </div>
-
-        <div class="hidden md:flex items-center gap-2">
-            <div
-                v-for="(step, index) in steps"
-                :key="step.id"
-                class="flex items-center"
-            >
-                <div
-                    :class="{
-            'text-orange-600': index + 1 === currentStep,
-            'text-green-600': index + 1 < currentStep,
-            'text-gray-400': index + 1 > currentStep
-          }"
-                    class="flex items-center gap-2"
+                    v-for="(step, index) in steps"
+                    :key="step.id"
+                    class="flex flex-col items-center flex-1"
                 >
-                    <div
-                        :class="{
-              'bg-orange-100 border border-orange-600': index + 1 === currentStep,
-              'bg-green-100 border border-green-600': index + 1 < currentStep,
-              'border border-gray-400 bg-stepIcon': index + 1 > currentStep
-            }"
-                        class="w-6 h-6 rounded-full flex items-center justify-center text-sm"
-                        v-html="getStepIcon(index)"
-                    ></div>
+                    <div class="relative flex items-center justify-center w-full">
+                        <!-- Step Circle -->
+                        <div
+                            :class="{
+                                'bg-primary border-2 border-primary shadow-lg scale-110': isStepActive(index + 1),
+                                'bg-green-600 border-2 border-green-600': isStepCompleted(index + 1),
+                                'bg-gray-100 dark:bg-gray-700 border-2 border-gray-300 dark:border-gray-600': isStepPending(index + 1)
+                            }"
+                            class="w-10 h-10 rounded-full flex items-center justify-center relative z-10 transition-all duration-300"
+                            :aria-current="isStepActive(index + 1) ? 'step' : undefined"
+                            :aria-label="`Schritt ${index + 1}: ${step.label} - ${isStepCompleted(index + 1) ? 'Abgeschlossen' : isStepActive(index + 1) ? 'Aktuell' : 'Ausstehend'}`"
+                            v-html="getStepIcon(index)"
+                        ></div>
+
+                        <!-- Connector Line -->
+                        <div
+                            v-if="index < steps.length - 1"
+                            :class="{
+                                'bg-green-600': isStepCompleted(index + 1),
+                                'bg-gray-300 dark:bg-gray-600': !isStepCompleted(index + 1)
+                            }"
+                            class="absolute left-1/2 top-5 h-0.5 w-full transition-colors duration-300"
+                        ></div>
+                    </div>
 
                     <span
                         :class="{
-              'text-green-600 font-medium': index + 1 < currentStep,
-              'text-orange-600 font-semibold': index + 1 === currentStep,
-              'text-gray-400 font-medium': index + 1 > currentStep
-            }"
+                            'text-primary font-bold': isStepActive(index + 1),
+                            'text-green-700 dark:text-green-400 font-medium': isStepCompleted(index + 1),
+                            'text-gray-500 dark:text-gray-400 font-normal': isStepPending(index + 1)
+                        }"
+                        class="text-xs mt-3 text-center transition-colors duration-300 px-1"
                     >
-            {{ step.label }}
-          </span>
+                        {{ step.label }}
+                    </span>
                 </div>
+            </div>
 
+            <!-- Progress Bar -->
+            <div class="relative h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full mt-6 overflow-hidden">
                 <div
-                    v-if="index < steps.length - 1"
-                    class="h-0.5 w-10 bg-gray-200 mx-2"
+                    :style="`width: ${((currentStep - 1) / (steps.length - 1)) * 100}%`"
+                    class="absolute h-full bg-gradient-to-r from-primary to-primary/80 transition-all duration-500 ease-out rounded-full"
                 ></div>
             </div>
         </div>
-    </div>
+
+        <!-- Desktop View -->
+        <div class="hidden md:flex items-center justify-between">
+            <div
+                v-for="(step, index) in steps"
+                :key="step.id"
+                class="flex items-center flex-1"
+            >
+                <div class="flex items-center gap-3 flex-1">
+                    <!-- Step Circle -->
+                    <div
+                        :class="{
+                            'bg-primary border-2 border-primary shadow-lg ring-4 ring-primary/20': isStepActive(index + 1),
+                            'bg-green-600 border-2 border-green-600': isStepCompleted(index + 1),
+                            'bg-gray-100 dark:bg-gray-700 border-2 border-gray-300 dark:border-gray-600': isStepPending(index + 1)
+                        }"
+                        class="w-12 h-12 rounded-full flex items-center justify-center text-sm flex-shrink-0 transition-all duration-300"
+                        :aria-current="isStepActive(index + 1) ? 'step' : undefined"
+                        :aria-label="`Schritt ${index + 1}: ${step.label} - ${isStepCompleted(index + 1) ? 'Abgeschlossen' : isStepActive(index + 1) ? 'Aktuell' : 'Ausstehend'}`"
+                        v-html="getStepIcon(index)"
+                    ></div>
+
+                    <!-- Step Label -->
+                    <div class="flex flex-col">
+                        <span
+                            :class="{
+                                'text-primary font-bold': isStepActive(index + 1),
+                                'text-green-700 dark:text-green-400 font-semibold': isStepCompleted(index + 1),
+                                'text-gray-500 dark:text-gray-400 font-medium': isStepPending(index + 1)
+                            }"
+                            class="text-sm transition-colors duration-300"
+                        >
+                            {{ step.label }}
+                        </span>
+                        <span
+                            :class="{
+                                'text-primary/70': isStepActive(index + 1),
+                                'text-green-600/70 dark:text-green-400/70': isStepCompleted(index + 1),
+                                'text-gray-400 dark:text-gray-500': isStepPending(index + 1)
+                            }"
+                            class="text-xs mt-0.5"
+                        >
+                            {{ isStepCompleted(index + 1) ? 'Abgeschlossen' : isStepActive(index + 1) ? 'In Bearbeitung' : 'Ausstehend' }}
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Connector Line -->
+                <div
+                    v-if="index < steps.length - 1"
+                    :class="{
+                        'bg-green-600': isStepCompleted(index + 1),
+                        'bg-gray-300 dark:bg-gray-600': !isStepCompleted(index + 1)
+                    }"
+                    class="h-0.5 flex-1 mx-4 transition-colors duration-300"
+                ></div>
+            </div>
+        </div>
+    </nav>
 </template>
 
 

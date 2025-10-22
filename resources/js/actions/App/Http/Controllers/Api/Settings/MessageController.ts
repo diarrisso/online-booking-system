@@ -1,0 +1,284 @@
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../../wayfinder'
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::index
+* @see app/Http/Controllers/Api/Settings/MessageController.php:19
+* @route '/settings/messages'
+*/
+export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
+    method: 'get',
+})
+
+index.definition = {
+    methods: ["get","head"],
+    url: '/settings/messages',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::index
+* @see app/Http/Controllers/Api/Settings/MessageController.php:19
+* @route '/settings/messages'
+*/
+index.url = (options?: RouteQueryOptions) => {
+    return index.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::index
+* @see app/Http/Controllers/Api/Settings/MessageController.php:19
+* @route '/settings/messages'
+*/
+index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::index
+* @see app/Http/Controllers/Api/Settings/MessageController.php:19
+* @route '/settings/messages'
+*/
+index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: index.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::conversation
+* @see app/Http/Controllers/Api/Settings/MessageController.php:64
+* @route '/settings/messages/conversation/{userId}'
+*/
+export const conversation = (args: { userId: string | number } | [userId: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: conversation.url(args, options),
+    method: 'get',
+})
+
+conversation.definition = {
+    methods: ["get","head"],
+    url: '/settings/messages/conversation/{userId}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::conversation
+* @see app/Http/Controllers/Api/Settings/MessageController.php:64
+* @route '/settings/messages/conversation/{userId}'
+*/
+conversation.url = (args: { userId: string | number } | [userId: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { userId: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            userId: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        userId: args.userId,
+    }
+
+    return conversation.definition.url
+            .replace('{userId}', parsedArgs.userId.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::conversation
+* @see app/Http/Controllers/Api/Settings/MessageController.php:64
+* @route '/settings/messages/conversation/{userId}'
+*/
+conversation.get = (args: { userId: string | number } | [userId: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: conversation.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::conversation
+* @see app/Http/Controllers/Api/Settings/MessageController.php:64
+* @route '/settings/messages/conversation/{userId}'
+*/
+conversation.head = (args: { userId: string | number } | [userId: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: conversation.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::store
+* @see app/Http/Controllers/Api/Settings/MessageController.php:91
+* @route '/settings/messages'
+*/
+export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: store.url(options),
+    method: 'post',
+})
+
+store.definition = {
+    methods: ["post"],
+    url: '/settings/messages',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::store
+* @see app/Http/Controllers/Api/Settings/MessageController.php:91
+* @route '/settings/messages'
+*/
+store.url = (options?: RouteQueryOptions) => {
+    return store.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::store
+* @see app/Http/Controllers/Api/Settings/MessageController.php:91
+* @route '/settings/messages'
+*/
+store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: store.url(options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::getDoctors
+* @see app/Http/Controllers/Api/Settings/MessageController.php:116
+* @route '/settings/messages/doctors'
+*/
+export const getDoctors = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: getDoctors.url(options),
+    method: 'get',
+})
+
+getDoctors.definition = {
+    methods: ["get","head"],
+    url: '/settings/messages/doctors',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::getDoctors
+* @see app/Http/Controllers/Api/Settings/MessageController.php:116
+* @route '/settings/messages/doctors'
+*/
+getDoctors.url = (options?: RouteQueryOptions) => {
+    return getDoctors.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::getDoctors
+* @see app/Http/Controllers/Api/Settings/MessageController.php:116
+* @route '/settings/messages/doctors'
+*/
+getDoctors.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: getDoctors.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::getDoctors
+* @see app/Http/Controllers/Api/Settings/MessageController.php:116
+* @route '/settings/messages/doctors'
+*/
+getDoctors.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: getDoctors.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::markAsRead
+* @see app/Http/Controllers/Api/Settings/MessageController.php:133
+* @route '/settings/messages/{id}/read'
+*/
+export const markAsRead = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: markAsRead.url(args, options),
+    method: 'post',
+})
+
+markAsRead.definition = {
+    methods: ["post"],
+    url: '/settings/messages/{id}/read',
+} satisfies RouteDefinition<["post"]>
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::markAsRead
+* @see app/Http/Controllers/Api/Settings/MessageController.php:133
+* @route '/settings/messages/{id}/read'
+*/
+markAsRead.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { id: args }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            id: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        id: args.id,
+    }
+
+    return markAsRead.definition.url
+            .replace('{id}', parsedArgs.id.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::markAsRead
+* @see app/Http/Controllers/Api/Settings/MessageController.php:133
+* @route '/settings/messages/{id}/read'
+*/
+markAsRead.post = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: markAsRead.url(args, options),
+    method: 'post',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::unreadCount
+* @see app/Http/Controllers/Api/Settings/MessageController.php:150
+* @route '/settings/messages/unread-count'
+*/
+export const unreadCount = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: unreadCount.url(options),
+    method: 'get',
+})
+
+unreadCount.definition = {
+    methods: ["get","head"],
+    url: '/settings/messages/unread-count',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::unreadCount
+* @see app/Http/Controllers/Api/Settings/MessageController.php:150
+* @route '/settings/messages/unread-count'
+*/
+unreadCount.url = (options?: RouteQueryOptions) => {
+    return unreadCount.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::unreadCount
+* @see app/Http/Controllers/Api/Settings/MessageController.php:150
+* @route '/settings/messages/unread-count'
+*/
+unreadCount.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: unreadCount.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\MessageController::unreadCount
+* @see app/Http/Controllers/Api/Settings/MessageController.php:150
+* @route '/settings/messages/unread-count'
+*/
+unreadCount.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: unreadCount.url(options),
+    method: 'head',
+})
+
+const MessageController = { index, conversation, store, getDoctors, markAsRead, unreadCount }
+
+export default MessageController

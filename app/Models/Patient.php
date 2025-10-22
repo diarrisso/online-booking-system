@@ -17,7 +17,6 @@ class Patient extends Model
 {
     use HasFactory, softDeletes;
 
-
     protected $fillable = [
         'first_name',
         'last_name',
@@ -31,6 +30,7 @@ class Patient extends Model
         'postal_code',
         'date_of_birth',
         'user_id',
+        'primary_doctor_id',
         'primary_insurance_id',
         'relation',
         'email',
@@ -48,7 +48,7 @@ class Patient extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function appointments() : hasMany
+    public function appointments(): hasMany
     {
         return $this->hasMany(Appointment::class);
     }
@@ -63,11 +63,10 @@ class Patient extends Model
         return $this->hasMany(Treatment::class);
     }
 
-    public function primaryDoctor() : BelongsTo
+    public function primaryDoctor(): BelongsTo
     {
         return $this->belongsTo(Doctor::class, 'primary_doctor_id');
     }
-
 
     public function secondaryDoctors(): BelongsToMany
     {
@@ -84,14 +83,12 @@ class Patient extends Model
         return $primary ? $secondaries->prepend($primary) : $secondaries;
     }
 
-
     public function insurances(): BelongsToMany
     {
         return $this->belongsToMany(Insurance::class, 'patient_insurance')
             ->withPivot(['policy_number', 'start_date', 'end_date', 'is_primary'])
             ->withTimestamps();
     }
-
 
     public function primaryInsurance(): ?Insurance
     {
@@ -110,8 +107,6 @@ class Patient extends Model
 
     /**
      * Get all documents for this patient
-     *
-     * @return HasMany
      */
     public function documents(): HasMany
     {
@@ -167,9 +162,15 @@ class Patient extends Model
     }
 
     /**
+     * Get family members
+     */
+    public function familyMembers(): HasMany
+    {
+        return $this->hasMany(FamilyMember::class);
+    }
+
+    /**
      * Get full name
-     *
-     * @return string
      */
     public function getFullNameAttribute(): string
     {
@@ -193,5 +194,4 @@ class Patient extends Model
 
         return $query;
     }
-
 }

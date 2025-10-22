@@ -90,9 +90,9 @@ const closeConfirmation = () => {
 </script>
 
 <template>
-    <div class="bg-white shadow-md rounded-lg p-4 md:p-6 transition-all">
-        <div class="flex flex-col sm:flex-row items-center gap-4 p-4 bg-gray-50 rounded-lg mb-6">
-            <div class="w-20 h-20 md:w-16 md:h-16 overflow-hidden rounded-full bg-gray-200 flex-shrink-0">
+    <div class="bg-white dark:bg-gray-800 shadow-md rounded-lg p-4 md:p-6 transition-all">
+        <div class="flex flex-col sm:flex-row items-center gap-4 p-4 bg-gray-50 dark:bg-gray-700 rounded-lg mb-6">
+            <div class="w-20 h-20 md:w-16 md:h-16 overflow-hidden rounded-full bg-gray-200 dark:bg-gray-600 flex-shrink-0">
                 <img
                     :src="avatarUrl"
                     :alt="`Profilbild von ${userName}`"
@@ -102,49 +102,49 @@ const closeConfirmation = () => {
             </div>
 
             <div class="text-center sm:text-left">
-                <h3 class="font-medium text-lg">{{ userName }}</h3>
-                <p v-if="hasUser && props.user.email" class="text-sm text-gray-600 mt-1">
+                <h3 class="font-medium text-lg text-foreground dark:text-foreground">{{ userName }}</h3>
+                <p v-if="hasUser && props.user.email" class="text-sm text-gray-600 dark:text-gray-400 mt-1">
                     {{ props.user.email }}
                 </p>
-                <p v-if="hasUser && props.user.phone" class="text-sm text-gray-600">
+                <p v-if="hasUser && props.user.phone" class="text-sm text-gray-600 dark:text-gray-400">
                     {{ props.user.phone }}
                 </p>
             </div>
         </div>
 
         <div class="space-y-4">
-            <div v-if="hasAppointment" class="border rounded-lg overflow-hidden">
-                <div class="bg-primary text-white p-3">
+            <div v-if="hasAppointment" class="border dark:border-gray-700 rounded-lg overflow-hidden">
+                <div class="bg-primary dark:bg-primary text-white p-3">
                     <h3 class="font-semibold">Ihre Termininformationen:</h3>
                 </div>
 
 
-                <div class="p-4 space-y-3 text-xs text-gray-600 font-medium">
+                <div class="p-4 space-y-3 text-xs text-gray-600 dark:text-gray-400 font-medium">
                     <div v-if="appointmentType" class="flex flex-col sm:flex-row sm:justify-between">
-                        <span class="font-bold text-black">Terminart:</span>
+                        <span class="font-bold text-black dark:text-white">Terminart:</span>
                         <span>{{ appointmentType }}</span>
                     </div>
 
 
                     <div v-if="doctor" class="flex flex-col sm:flex-row sm:justify-between">
-                        <span class="font-bold text-black" >Arzt:</span>
+                        <span class="font-bold text-black dark:text-white" >Arzt:</span>
                         <span>{{ doctor }}</span>
                     </div>
 
 
                     <div v-if="date && time" class="flex flex-col sm:flex-row sm:justify-between">
-                        <span class="font-bold text-black">Datum:</span>
+                        <span class="font-bold text-black dark:text-white">Datum:</span>
                         <span>{{ formatDateTime(date, time) }}</span>
                     </div>
 
                     <div v-if="insurance" class="flex flex-col sm:flex-row sm:justify-between">
-                        <span class="font-bold text-black">Versicherung:</span>
+                        <span class="font-bold text-black dark:text-white">Versicherung:</span>
                         <span>{{ insurance }}</span>
                     </div>
                 </div>
 
                 <div v-if="date && time"
-                     class="p-4 bg-gray-50 flex flex-col sm:flex-row justify-center sm:justify-end gap-3">
+                     class="p-4 bg-gray-50 dark:bg-gray-700 flex flex-col sm:flex-row justify-center sm:justify-end gap-3">
                     <Button
                         @click="confirmCancel"
                         class="bg-white border border-red-500 text-red-500 hover:bg-red-50"
@@ -159,9 +159,9 @@ const closeConfirmation = () => {
 
 
         <div v-if="showConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-            <div class="bg-white rounded-lg p-6 max-w-md w-full">
-                <h3 class="text-lg font-semibold mb-3">Termin absagen</h3>
-                <p class="text-gray-700 mb-6">
+            <div class="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full">
+                <h3 class="text-lg font-semibold mb-3 text-foreground dark:text-foreground">Termin absagen</h3>
+                <p class="text-gray-700 dark:text-gray-300 mb-6">
                     Sind Sie sicher, dass Sie diesen Termin absagen möchten? Diese Aktion kann nicht rückgängig gemacht werden.
                 </p>
                 <div class="flex flex-col sm:flex-row justify-end gap-3">
@@ -184,11 +184,11 @@ const closeConfirmation = () => {
         </div>
     </div>
 
-    <div class="mt-4 flex items-center gap-2 text-sm text-gray-700 ">
+    <div class="mt-4 flex flex-col items-start gap-2 text-sm text-gray-700 dark:text-gray-300">
         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 361 139" class="w-80">
             <text x="40" y="90" font-family="Arial, sans-serif" font-size="60" font-weight="bold">
                 <tspan fill="#3498db">MA</tspan>
-                <tspan fill="#1a1a1a">SINGA</tspan>
+                <tspan fill="#1a1a1a" class="dark-singa-text">SINGA</tspan>
             </text>
             <path d="M30 100 a70 70 0 0 1 135 -40"
                   stroke="#3498db"
@@ -196,8 +196,16 @@ const closeConfirmation = () => {
                   fill="none"
                   stroke-linecap="round"
             />
-            <text x="40" y="115" font-family="Arial, sans-serif" font-size="18" fill="#666666">Medical Practice</text>
+            <text x="40" y="115" font-family="Arial, sans-serif" font-size="18" fill="#666666" class="dark-medical-text">Medical Practice</text>
         </svg>
-        <p>Online appointment management is an offer from the Masinga Practice.</p>
+        <p class="text-gray-700 dark:text-gray-300">Online appointment management is an offer from the Masinga Practice.</p>
     </div>
+    <style scoped>
+    .dark .dark-singa-text {
+        fill: #ffffff;
+    }
+    .dark .dark-medical-text {
+        fill: #9ca3af;
+    }
+    </style>
 </template>

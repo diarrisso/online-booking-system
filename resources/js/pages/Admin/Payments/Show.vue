@@ -48,10 +48,10 @@ const props = defineProps<Props>();
 
 const getStatusBadge = (status: string) => {
     const variants: Record<string, { class: string; label: string }> = {
-        pending: { class: 'bg-amber-100 text-amber-800', label: 'En attente' },
-        completed: { class: 'bg-green-100 text-green-800', label: 'Complété' },
-        failed: { class: 'bg-red-100 text-red-800', label: 'Échoué' },
-        refunded: { class: 'bg-gray-100 text-gray-800', label: 'Remboursé' },
+        pending: { class: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200', label: 'En attente' },
+        completed: { class: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200', label: 'Complété' },
+        failed: { class: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200', label: 'Échoué' },
+        refunded: { class: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200', label: 'Remboursé' },
     };
     return variants[status] || variants.pending;
 };
@@ -258,7 +258,7 @@ const downloadInvoice = () => {
                                 <User class="h-5 w-5 text-muted-foreground" />
                                 <div>
                                     <p class="text-sm font-medium text-muted-foreground">Patient</p>
-                                    <Link :href="`/admin/patients/${payment.appointment.patient.id}`" class="text-sm font-semibold text-blue-600 hover:underline">
+                                    <Link :href="`/admin/patients/${payment.appointment.patient.id}`" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
                                         {{ payment.appointment.patient.user.name }}
                                     </Link>
                                     <p class="text-xs text-muted-foreground">{{ payment.appointment.patient.user.email }}</p>
@@ -319,14 +319,14 @@ const downloadInvoice = () => {
                 <CardContent>
                     <div class="space-y-4">
                         <div class="flex items-start gap-4">
-                            <div class="h-2 w-2 rounded-full bg-green-500 mt-2"></div>
+                            <div class="h-2 w-2 rounded-full bg-green-500 dark:bg-green-600 mt-2"></div>
                             <div>
                                 <p class="text-sm font-medium">Paiement créé</p>
                                 <p class="text-xs text-muted-foreground">{{ formatDate(payment.created_at) }}</p>
                             </div>
                         </div>
                         <div class="flex items-start gap-4">
-                            <div class="h-2 w-2 rounded-full bg-blue-500 mt-2"></div>
+                            <div class="h-2 w-2 rounded-full bg-blue-500 dark:bg-blue-600 mt-2"></div>
                             <div>
                                 <p class="text-sm font-medium">Dernière mise à jour</p>
                                 <p class="text-xs text-muted-foreground">{{ formatDate(payment.updated_at) }}</p>

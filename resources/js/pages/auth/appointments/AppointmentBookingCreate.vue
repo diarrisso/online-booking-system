@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue';
 import { usePage } from '@inertiajs/vue3';
-import SidebarAppointment from '@/components/ui/sidebar/SidebarAppointment.vue';
 import Steps from '@/components/appointment/step/Steps.vue';
 import AppointmentTypeStepSelect from '@/pages/auth/appointments/steps/AppointmentTypeStepSelect.vue';
 import AppointmentStepSlotTime from '@/pages/auth/appointments/steps/AppointmentStepSlotTime.vue';
@@ -75,13 +74,17 @@ interface TimeSlotsOptions {
     doctor?: string;
 }
 
+interface ResourceCollection<T> {
+    data: T[];
+}
+
 const props = defineProps<{
-    timeSlots: TimeSlotsOptions[];
-    doctors: DoctorsOptions[];
-    insurances: InsurancesOptions[];
-    appointmentTypes?: AppointmentTypesOptions[];
-    title: string;
-    currentAppointmentDetails: object;
+    timeSlots?: ResourceCollection<TimeSlotsOptions>;
+    doctors: ResourceCollection<DoctorsOptions>;
+    insurances: ResourceCollection<InsurancesOptions>;
+    appointmentTypes?: ResourceCollection<AppointmentTypesOptions>;
+    title?: string;
+    currentAppointmentDetails?: object;
 }>();
 
 const appointmentTypeOptions = computed(
@@ -259,7 +262,7 @@ const nextStep = () => {
         return;
     }
 
-    errorMessage.value = null;
+    errorMessage.value = '';
     formSubmitted.value = true;
 
     if (validateStep(currentStep.value)) {
@@ -467,26 +470,39 @@ const handleUserSubmit = (userId: number) => {
     submitAppointment();
 };
 
+const showSuccessMessage = ref(false);
+const appointmentReference = ref('');
+const redirectCountdown = ref(10);
+let countdownInterval: ReturnType<typeof setInterval> | null = null;
+
 const submitAppointment = async () => {
     const appointmentDataAsArray = [appointmentData.value];
     const REDIRECT_URL = route('patient-profile.index');
-    const REDIRECT_DELAY = 10000;
 
     try {
         const response = await axios.post(route('appointments.store'), appointmentDataAsArray);
 
-        alert('Appointment created successfully!');
+        // Show success state
+        showSuccessMessage.value = true;
+        appointmentReference.value = response.data.reference || `APT-${Date.now()}`;
+
+        // Success toast notification
         toast.add({
-            severity: response.data ? 'success' : 'warn',
-            summary: response.data ? 'Success' : 'Warning',
-            detail: response.data.message,
-            life: 9900,
+            severity: 'success',
+            summary: 'Termin erfolgreich gebucht!',
+            detail: response.data.message || 'Ihr Termin wurde erfolgreich erstellt.',
+            life: 9000,
             closable: true,
         });
 
-        setTimeout(() => {
-            window.location.href = REDIRECT_URL;
-        }, REDIRECT_DELAY);
+        // Start countdown for redirect
+        countdownInterval = setInterval(() => {
+            redirectCountdown.value--;
+            if (redirectCountdown.value <= 0) {
+                if (countdownInterval) clearInterval(countdownInterval);
+                window.location.href = REDIRECT_URL;
+            }
+        }, 1000);
     } catch (error) {
         const errorMessage =
             error.response?.status === 500
@@ -495,7 +511,7 @@ const submitAppointment = async () => {
 
         toast.add({
             severity: 'error',
-            summary: 'Error',
+            summary: 'Fehler bei der Terminbuchung',
             detail: errorMessage,
             life: 9900,
             closable: true,
@@ -550,14 +566,30 @@ watch(isUserSelected, (isUserSelected) => {
         <title>Online Termin Management</title>
     </Head>
     <AppAppointmentLayout title="Termin Online Buchen" help="HELP">
-        <div class="container mx-auto max-w-7xl px-4">
-            <h1 class="my-5 text-2xl font-semibold">Termin online buchen</h1>
-            <div class="flex flex-col items-start justify-center gap-6 lg:flex-row">
-                <div class="w-full rounded-lg bg-white p-4 shadow-md md:p-8 lg:w-2/3">
+        <div class="container mx-auto max-w-5xl px-4 py-6 bg-background dark:bg-background min-h-screen">
+            <!-- Page Header -->
+            <div class="mb-8">
+                <h1 class="text-3xl font-bold text-foreground dark:text-foreground mb-2">Termin online buchen</h1>
+                <p class="text-gray-600 dark:text-gray-400">Buchen Sie Ihren Termin in wenigen Schritten</p>
+            </div>
+
+            <!-- Main Content Card -->
+            <div class="w-full rounded-xl bg-white dark:bg-gray-800 shadow-lg overflow-hidden">
+                <!-- Progress Steps -->
+                <div class="bg-gradient-to-r from-primary/10 to-primary/5 dark:from-primary/20 dark:to-primary/10 px-6 py-8">
                     <Steps :steps="bookingSteps" :active-step="currentStep" />
-                    <div>
+                </div>
+
+                <!-- Form Content -->
+                <div class="p-6 md:p-10">
+                    <!-- Step 1: Insurance & Appointment Type -->
+                    <div v-if="currentStep === 1" class="space-y-6">
+                        <div class="mb-6">
+                            <h2 class="text-xl font-semibold text-foreground dark:text-foreground mb-2">Schritt 1: Terminart wählen</h2>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Wählen Sie Ihre Versicherung und die gewünschte Terminart aus</p>
+                        </div>
+
                         <AppointmentTypeStepSelect
-                            v-if="currentStep === 1"
                             v-model:insurance="insurance"
                             v-model:appointmentType="appointmentType"
                             :insurancesOptions="insurancesOptions"
@@ -566,53 +598,161 @@ watch(isUserSelected, (isUserSelected) => {
                             :appointmentType-error="appointmentTypeError"
                             :disabled="isAppointmentTypeDisabled"
                         />
+                    </div>
 
-                        <div v-if="currentStep === 2">
-                            <AppointmentStepSlotTime
-                                v-if="filteredSlots.length === 0"
-                                v-model:doctor="doctor"
-                                :doctorError="doctorError"
-                                :noSlots="noSlots"
-                                :doctor-options="doctorsOptions"
-                                v-model:date="date"
-                                :form-submitted="formSubmitted"
-                            />
+                    <!-- Step 2: Doctor & Date Selection -->
+                    <div v-if="currentStep === 2" class="space-y-6">
+                        <div class="mb-6">
+                            <h2 class="text-xl font-semibold text-foreground dark:text-foreground mb-2">Schritt 2: Zeitfenster auswählen</h2>
+                            <p class="text-sm text-gray-600 dark:text-gray-400">Wählen Sie Ihren bevorzugten Arzt und ein verfügbares Zeitfenster</p>
+                        </div>
 
-                            <div v-if="filteredSlots.length === 0" class="mt-1 text-sm text-red-600">
-                                {{ dateError }}
-                            </div>
+                        <AppointmentStepSlotTime
+                            v-model:doctor="doctor"
+                            :doctorError="doctorError"
+                            :noSlots="noSlots"
+                            :doctor-options="doctorsOptions"
+                            v-model:date="date"
+                            :form-submitted="formSubmitted"
+                            :availableSlots="filteredSlots"
+                        />
 
-                            <div v-if="loadingSlots" class="mt-4 p-4 text-center">
-                                <p class="text-gray-600">loadingTerminslots...</p>
-                            </div>
+                        <div v-if="filteredSlots.length === 0 && formSubmitted && dateError" class="rounded-lg border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20 p-4">
+                            <p class="text-sm font-medium text-red-700 dark:text-red-400">{{ dateError }}</p>
+                        </div>
 
-                            <div v-else-if="doctor && date && filteredSlots.length > 0" class="mt-4">
-                                <AppointmentStepTimeSlot
-                                    :key="date + '-' + doctor + '-' + isSlotSelected"
-                                    :date="dateISO"
-                                    :slots="filteredSlots"
-                                    @select="handleSlotSelect"
-                                    :dateError="dateError"
-                                    @update:selected="isSlotSelected = $event"
-                                    @valid="(isValid) => (isSlotSelected = isValid)"
-                                />
-                                <Button @click="resetSelection" class="my-6 border-primary bg-primary text-sm text-white hover:underline">
-                                    Andere Kombination wählen
-                                </Button>
-
-                                <div v-if="errorMessage" class="mt-4 rounded-md bg-red-100 p-3 text-red-700">
-                                    {{ errorMessage }}
-                                </div>
-                            </div>
-
-                            <div v-else-if="doctor && dateISO && dateISO !== 'dddd' && !loadingSlots" class="mt-4 rounded border bg-yellow-50 p-4">
-                                <p class="text-amber-700">
-                                    {{ noSlotsMessage }}
-                                </p>
+                        <div v-if="loadingSlots" class="flex items-center justify-center p-8">
+                            <div class="text-center">
+                                <div class="inline-block h-8 w-8 animate-spin rounded-full border-4 border-solid border-primary border-r-transparent"></div>
+                                <p class="mt-3 text-sm text-gray-600 dark:text-gray-400">Verfügbare Termine werden geladen...</p>
                             </div>
                         </div>
 
-                        <div v-if="currentStep === 3">
+                        <div v-else-if="doctor && date && filteredSlots.length > 0" class="space-y-4">
+                            <AppointmentStepTimeSlot
+                                :key="date + '-' + doctor + '-' + isSlotSelected"
+                                :date="dateISO"
+                                :slots="filteredSlots"
+                                @select="handleSlotSelect"
+                                :dateError="dateError"
+                                @update:selected="isSlotSelected = $event"
+                                @valid="(isValid) => (isSlotSelected = isValid)"
+                            />
+
+                            <Button
+                                @click="resetSelection"
+                                variant="outline"
+                                class="w-full sm:w-auto"
+                            >
+                                Andere Kombination wählen
+                            </Button>
+
+                            <div v-if="errorMessage" class="rounded-lg border-l-4 border-red-500 bg-red-50 dark:bg-red-900/20 p-4">
+                                <p class="text-sm font-medium text-red-700 dark:text-red-400">{{ errorMessage }}</p>
+                            </div>
+                        </div>
+
+                        <div v-else-if="doctor && dateISO && dateISO !== 'dddd' && !loadingSlots" class="rounded-lg border-l-4 border-yellow-500 bg-yellow-50 dark:bg-yellow-900/20 p-4">
+                            <p class="text-sm font-medium text-yellow-700 dark:text-yellow-400">{{ noSlotsMessage }}</p>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Confirmation -->
+                    <div v-if="currentStep === 3" class="space-y-6">
+                        <!-- Success Message -->
+                        <div v-if="showSuccessMessage" class="space-y-6">
+                            <div class="text-center py-12">
+                                <!-- Success Icon -->
+                                <div class="mx-auto flex items-center justify-center h-20 w-20 rounded-full bg-green-100 dark:bg-green-900/30 mb-6 animate-bounce-once">
+                                    <svg class="h-12 w-12 text-green-600 dark:text-green-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
+                                    </svg>
+                                </div>
+
+                                <!-- Success Title -->
+                                <h2 class="text-3xl font-bold text-green-600 dark:text-green-400 mb-3">
+                                    Termin erfolgreich gebucht!
+                                </h2>
+                                <p class="text-lg text-gray-700 dark:text-gray-300 mb-6">
+                                    Ihre Terminbuchung wurde erfolgreich abgeschlossen.
+                                </p>
+
+                                <!-- Reference Number -->
+                                <div class="inline-flex items-center gap-2 px-6 py-3 bg-gray-100 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 mb-8">
+                                    <span class="text-sm font-medium text-gray-600 dark:text-gray-400">Referenznummer:</span>
+                                    <span class="text-base font-bold text-gray-900 dark:text-white">{{ appointmentReference }}</span>
+                                </div>
+
+                                <!-- Appointment Summary -->
+                                <div class="max-w-md mx-auto bg-white dark:bg-gray-800 rounded-xl shadow-lg border border-gray-200 dark:border-gray-700 p-6 mb-8">
+                                    <h3 class="text-lg font-semibold text-gray-900 dark:text-white mb-4">Termindetails</h3>
+                                    <div class="space-y-3 text-left">
+                                        <div class="flex items-center gap-3 text-sm">
+                                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                                            </svg>
+                                            <span class="text-gray-600 dark:text-gray-400">Arzt:</span>
+                                            <span class="font-semibold text-gray-900 dark:text-white ml-auto">{{ selecteddoctorName }}</span>
+                                        </div>
+                                        <div class="flex items-center gap-3 text-sm">
+                                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                                            </svg>
+                                            <span class="text-gray-600 dark:text-gray-400">Datum:</span>
+                                            <span class="font-semibold text-gray-900 dark:text-white ml-auto">{{ dateISO }}</span>
+                                        </div>
+                                        <div class="flex items-center gap-3 text-sm">
+                                            <svg class="h-5 w-5 text-gray-400" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            <span class="text-gray-600 dark:text-gray-400">Uhrzeit:</span>
+                                            <span class="font-semibold text-gray-900 dark:text-white ml-auto">{{ slots.time }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Countdown Notice -->
+                                <div class="p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                                    <div class="flex items-center justify-center gap-2 text-sm text-blue-800 dark:text-blue-200">
+                                        <svg class="h-5 w-5" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                        </svg>
+                                        <span>Sie werden in <strong class="font-bold text-blue-900 dark:text-blue-100">{{ redirectCountdown }}</strong> Sekunden automatisch weitergeleitet.</span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Confirmation Form (before submission) -->
+                        <div v-else>
+                            <div class="mb-6">
+                                <h2 class="text-xl font-semibold text-foreground dark:text-foreground mb-2">Schritt 3: Termin bestätigen</h2>
+                                <p class="text-sm text-gray-600 dark:text-gray-400">Überprüfen Sie Ihre Angaben und bestätigen Sie den Termin</p>
+                            </div>
+
+                            <!-- Booking Summary Card -->
+                            <div v-if="!showForm" class="rounded-lg border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900/50 p-6 mb-6">
+                            <h3 class="font-semibold text-lg mb-4 text-foreground dark:text-foreground">Ihre Terminübersicht</h3>
+                            <div class="space-y-3 text-sm">
+                                <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                    <span class="font-medium text-gray-700 dark:text-gray-300">Versicherung:</span>
+                                    <span class="text-foreground dark:text-foreground">{{ getLabel(insurancesOptions, insurance) }}</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                    <span class="font-medium text-gray-700 dark:text-gray-300">Terminart:</span>
+                                    <span class="text-foreground dark:text-foreground">{{ getLabel(appointmentTypeOptions, appointmentType) }}</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                    <span class="font-medium text-gray-700 dark:text-gray-300">Arzt:</span>
+                                    <span class="text-foreground dark:text-foreground">{{ selecteddoctorName }}</span>
+                                </div>
+                                <div class="flex justify-between items-center py-2 border-b border-gray-200 dark:border-gray-700">
+                                    <span class="font-medium text-gray-700 dark:text-gray-300">Datum & Zeit:</span>
+                                    <span class="text-foreground dark:text-foreground">{{ dateISO }} um {{ slots.time }}</span>
+                                </div>
+                            </div>
+                        </div>
+
                             <AppointmentStepConfirm
                                 v-model:firstName="userData.firstName"
                                 v-model:lastname="userData.lastname"
@@ -635,47 +775,103 @@ watch(isUserSelected, (isUserSelected) => {
                                 :user-profile="sidebarUser"
                             />
                         </div>
+                    </div>
 
-                        <div v-if="currentStep === 1 || currentStep === 2" class="mt-10 flex justify-between">
-                            <Button
-                                @click="prevStep"
-                                class="px-4 py-2"
-                                :class="[currentStep === 1 ? 'bg-gray-400' : 'border-primary bg-primary text-white']"
-                            >
-                                Zurück
-                            </Button>
+                    <!-- Navigation Buttons -->
+                    <div v-if="currentStep === 1 || currentStep === 2" class="mt-10 flex flex-col sm:flex-row justify-between gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+                        <Button
+                            @click="prevStep"
+                            variant="outline"
+                            class="w-full sm:w-auto min-w-[140px]"
+                            :disabled="currentStep === 1"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                            Zurück
+                        </Button>
 
-                            <Button
-                                :disabled="currentStep === 2 && !isSlotSelected"
-                                @click="nextStep"
-                                class="rounded border-primary bg-primary px-4 py-2 text-white"
-                            >
-                                Weiter
-                            </Button>
-                        </div>
+                        <Button
+                            :disabled="currentStep === 2 && !isSlotSelected"
+                            @click="nextStep"
+                            class="w-full sm:w-auto min-w-[140px]"
+                        >
+                            Weiter
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 ml-2" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                            </svg>
+                        </Button>
+                    </div>
 
-                        <div v-if="currentStep === 3 && !showForm && !isUserSelected" class="flex justify-between pt-10">
-                            <Button v-if="!isUserSelected" class="border-primary text-white" @click="prevStep"> Schritt zurück </Button>
-                        </div>
+                    <div v-if="currentStep === 3 && !showForm && !isUserSelected" class="flex justify-between pt-6 border-t border-gray-200 dark:border-gray-700">
+                        <Button variant="outline" @click="prevStep" class="w-full sm:w-auto">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                                <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                            </svg>
+                            Schritt zurück
+                        </Button>
                     </div>
                 </div>
+            </div>
 
-                <div class="mt-6 w-full lg:mt-0 lg:w-1/3">
-                    <div class="lg:sticky lg:top-10">
-                        <sidebar-appointment
-                            :user="sidebarUser"
-                            :appointment-id="appointmentId"
-                            :appointment-type="appointment_Type"
-                            :insurance="appointment_insurance"
-                            :date="appointment_date"
-                            :doctor="appointment_doctor"
-                            :time="appointment_time"
-                            :has-appointment="hasAppointment"
-                            @cancel="handleCancelAppointment"
-                        />
+            <!-- Help Section - Only shown if not on success screen -->
+            <div v-if="!showSuccessMessage" class="mt-8 rounded-lg bg-blue-50 dark:bg-blue-900/20 p-6 border border-blue-200 dark:border-blue-800">
+                <div class="flex flex-col md:flex-row md:items-center gap-4">
+                    <div class="flex items-start gap-3 flex-1">
+                        <div class="flex-shrink-0 w-10 h-10 rounded-full bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-blue-600 dark:text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                            </svg>
+                        </div>
+                        <div class="flex-1">
+                            <h4 class="font-semibold text-blue-900 dark:text-blue-100 mb-1">Benötigen Sie Hilfe?</h4>
+                            <p class="text-sm text-blue-800 dark:text-blue-200">Bei Fragen zur Terminbuchung stehen wir Ihnen gerne zur Verfügung.</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-3 md:ml-auto">
+                        <a
+                            href="tel:+49123456789"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-white dark:bg-gray-800 border border-blue-300 dark:border-blue-700 rounded-lg hover:bg-blue-50 dark:hover:bg-blue-900/30 transition-colors text-sm font-medium text-blue-900 dark:text-blue-100"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M2 3a1 1 0 011-1h2.153a1 1 0 01.986.836l.74 4.435a1 1 0 01-.54 1.06l-1.548.773a11.037 11.037 0 006.105 6.105l.774-1.548a1 1 0 011.059-.54l4.435.74a1 1 0 01.836.986V17a1 1 0 01-1 1h-2C7.82 18 2 12.18 2 5V3z" />
+                            </svg>
+                            <span>+49 123 456789</span>
+                        </a>
+                        <a
+                            href="mailto:termin@praxis.de"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-blue-600 dark:bg-blue-700 border border-blue-600 dark:border-blue-700 rounded-lg hover:bg-blue-700 dark:hover:bg-blue-800 transition-colors text-sm font-medium text-white"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z" />
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z" />
+                            </svg>
+                            <span>E-Mail senden</span>
+                        </a>
                     </div>
                 </div>
             </div>
         </div>
     </AppAppointmentLayout>
 </template>
+
+<style scoped>
+@keyframes bounce-once {
+    0%, 100% {
+        transform: translateY(0);
+    }
+    25% {
+        transform: translateY(-20px);
+    }
+    50% {
+        transform: translateY(0);
+    }
+    75% {
+        transform: translateY(-10px);
+    }
+}
+
+.animate-bounce-once {
+    animation: bounce-once 0.8s ease-out;
+}
+</style>

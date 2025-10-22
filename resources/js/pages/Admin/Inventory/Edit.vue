@@ -39,7 +39,7 @@ interface InventoryItem {
 interface Props {
     item: InventoryItem;
     suppliers: Supplier[];
-    categories: string[];
+    categories: Record<string, string>;
 }
 
 const props = defineProps<Props>();
@@ -128,8 +128,8 @@ const submit = () => {
                                             <SelectValue placeholder="Sélectionner une catégorie" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem v-for="category in categories" :key="category" :value="category">
-                                                {{ category }}
+                                            <SelectItem v-for="(label, value) in categories" :key="value" :value="value">
+                                                {{ label }}
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
@@ -140,10 +140,9 @@ const submit = () => {
                                     <Label for="supplier_id">Fournisseur</Label>
                                     <Select v-model="form.supplier_id">
                                         <SelectTrigger>
-                                            <SelectValue placeholder="Sélectionner un fournisseur" />
+                                            <SelectValue placeholder="Aucun fournisseur" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem :value="null">Aucun</SelectItem>
                                             <SelectItem v-for="supplier in suppliers" :key="supplier.id" :value="supplier.id">
                                                 {{ supplier.name }}
                                             </SelectItem>

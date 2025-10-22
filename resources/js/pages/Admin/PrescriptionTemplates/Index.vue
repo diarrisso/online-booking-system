@@ -12,7 +12,8 @@ import {
     Plus,
     Eye,
     Edit,
-    Copy
+    Copy,
+    Trash2
 } from 'lucide-vue-next';
 
 interface PrescriptionTemplate {
@@ -74,6 +75,14 @@ const useTemplate = (templateId: number) => {
     router.post(route('admin.prescription-templates.use', templateId));
 };
 
+const deleteTemplate = (templateId: number, templateName: string) => {
+    if (confirm(`Êtes-vous sûr de vouloir supprimer le modèle "${templateName}" ?`)) {
+        router.delete(route('admin.prescription-templates.destroy', templateId), {
+            preserveScroll: true,
+        });
+    }
+};
+
 const getCategoryLabel = (category: string) => {
     const labels: Record<string, string> = {
         common: 'Commun',
@@ -126,7 +135,7 @@ const getTypeLabel = (type: string) => {
                                 <Input
                                     v-model="searchQuery"
                                     placeholder="Rechercher un modèle..."
-                                    class="pl-8"
+                                    class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
                             </div>
@@ -160,19 +169,19 @@ const getTypeLabel = (type: string) => {
                         >
                             <div class="space-y-1 flex-1">
                                 <div class="flex items-center gap-2">
-                                    <FileText class="h-5 w-5 text-indigo-500" />
+                                    <FileText class="h-5 w-5 text-indigo-500 dark:text-indigo-400" />
                                     <p class="text-sm font-medium leading-none">
                                         {{ template.name }}
                                     </p>
                                     <span
                                         v-if="template.is_active"
-                                        class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800"
+                                        class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
                                     >
                                         Actif
                                     </span>
                                     <span
                                         v-if="template.is_public"
-                                        class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800"
+                                        class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
                                     >
                                         Public
                                     </span>
@@ -197,6 +206,7 @@ const getTypeLabel = (type: string) => {
                                     variant="outline"
                                     size="sm"
                                     @click="viewTemplate(template.id)"
+                                    title="Voir les détails"
                                 >
                                     <Eye class="h-4 w-4" />
                                 </Button>
@@ -204,6 +214,7 @@ const getTypeLabel = (type: string) => {
                                     variant="outline"
                                     size="sm"
                                     @click="editTemplate(template.id)"
+                                    title="Modifier"
                                 >
                                     <Edit class="h-4 w-4" />
                                 </Button>
@@ -214,6 +225,15 @@ const getTypeLabel = (type: string) => {
                                     title="Utiliser ce modèle"
                                 >
                                     <Copy class="h-4 w-4" />
+                                </Button>
+                                <Button
+                                    variant="outline"
+                                    size="sm"
+                                    @click="deleteTemplate(template.id, template.name)"
+                                    title="Supprimer"
+                                    class="text-destructive hover:text-destructive"
+                                >
+                                    <Trash2 class="h-4 w-4" />
                                 </Button>
                             </div>
                         </div>

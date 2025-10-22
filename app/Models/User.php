@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
-// use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Database\Factories\UserFactory;
-use Illuminate\Contracts\Auth\MustVerifyEmail;
+// use Illuminate\Contracts\Auth\MustVerifyEmail;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -12,12 +12,13 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 
-class User extends Authenticatable implements MustVerifyEmail
+class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable, HasApiTokens;
+    use HasApiTokens, HasFactory, Notifiable;
 
     /**
      * The attributes that are mass assignable.
@@ -30,6 +31,13 @@ class User extends Authenticatable implements MustVerifyEmail
         'password',
         'is_admin',
         'role',
+        'avatar',
+        'phone',
+        'address',
+        'city',
+        'postal_code',
+        'timezone',
+        'locale',
     ];
 
     /**
@@ -56,6 +64,32 @@ class User extends Authenticatable implements MustVerifyEmail
         ];
     }
 
+    /**
+     * Get the user's avatar URL.
+     */
+    protected function avatarUrl(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->avatar
+                ? Storage::url($this->avatar)
+                : 'https://ui-avatars.com/api/?name='.urlencode($this->name).'&color=7F9CF5&background=EBF4FF'
+        );
+    }
+
+    /**
+     * Get the user's initials.
+     */
+    public function getInitialsAttribute(): string
+    {
+        $names = explode(' ', $this->name);
+        $initials = '';
+
+        foreach ($names as $name) {
+            $initials .= mb_substr($name, 0, 1);
+        }
+
+        return mb_strtoupper(mb_substr($initials, 0, 2));
+    }
 
     public function patient(): HasOne
     {
@@ -72,7 +106,6 @@ class User extends Authenticatable implements MustVerifyEmail
         return $this->hasMany(Patient::class);
     }
 
-
     public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
@@ -81,8 +114,8 @@ class User extends Authenticatable implements MustVerifyEmail
     public function currentAppointment()
     {
         return $this->hasOne(Appointment::class)
-        ->where('appointment_date', '>=', now())
-        ->where('status', '!=', 'cancelled')
+            ->where('appointment_date', '>=', now())
+            ->where('status', '!=', 'cancelled')
             ->orderBy('appointment_date', 'asc')->with('doctor', 'insurance', 'appointmentType', 'timeSlot');
     }
 
@@ -138,7 +171,9 @@ class User extends Authenticatable implements MustVerifyEmail
     {
         if (is_string($role)) {
             $role = Role::where('name', $role)->first();
-            if (!$role) return;
+            if (! $role) {
+                return;
+            }
         }
 
         $this->roles()->detach($role);

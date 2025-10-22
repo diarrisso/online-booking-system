@@ -25,10 +25,48 @@ export default defineConfig({
     build: {
         rollupOptions: {
             output: {
-                manualChunks: undefined,
+                manualChunks: {
+                    'vendor': [
+                        'vue',
+                        '@inertiajs/vue3',
+                    ],
+                    'charts': [
+                        'chart.js',
+                    ],
+                    'primevue': [
+                        'primevue/calendar',
+                        'primevue/inputtext',
+                        'primevue/button',
+                        'primevue/toastservice',
+                    ],
+                },
             },
         },
         chunkSizeWarningLimit: 1000,
+        minify: 'terser',
+        terserOptions: {
+            compress: {
+                drop_console: true,
+                drop_debugger: true,
+                passes: 2,
+                pure_getters: true,
+                unsafe: true,
+                unsafe_comps: true,
+            },
+            mangle: {
+                safari10: true,
+            },
+            format: {
+                comments: false,
+            },
+        },
+        cssCodeSplit: true,
+        cssMinify: true,
+        assetsInlineLimit: 4096,
+        reportCompressedSize: false,
+        modulePreload: {
+            polyfill: true,
+        },
     },
     resolve: {
         alias: {

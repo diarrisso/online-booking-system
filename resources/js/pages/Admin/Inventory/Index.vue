@@ -89,10 +89,10 @@ const getCategoryLabel = (category: string) => {
 
 const getStockLevel = (item: InventoryItem) => {
     const percentage = (item.quantity / item.max_quantity) * 100;
-    if (percentage <= 20) return { label: 'Critique', color: 'bg-red-500' };
-    if (percentage <= 40) return { label: 'Faible', color: 'bg-amber-500' };
-    if (percentage <= 70) return { label: 'Moyen', color: 'bg-yellow-500' };
-    return { label: 'Bon', color: 'bg-green-500' };
+    if (percentage <= 20) return { label: 'Critique', color: 'bg-red-500 dark:bg-red-600' };
+    if (percentage <= 40) return { label: 'Faible', color: 'bg-amber-500 dark:bg-amber-600' };
+    if (percentage <= 70) return { label: 'Moyen', color: 'bg-yellow-500 dark:bg-yellow-600' };
+    return { label: 'Bon', color: 'bg-green-500 dark:bg-green-600' };
 };
 
 const search = () => {
@@ -146,26 +146,26 @@ const editItem = (itemId: number) => {
                     </CardContent>
                 </Card>
 
-                <Card class="border-amber-500">
+                <Card class="border-amber-500 dark:border-amber-600">
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">Stock Faible</CardTitle>
-                        <TrendingDown class="h-4 w-4 text-amber-500" />
+                        <TrendingDown class="h-4 w-4 text-amber-500 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-amber-600">{{ stats.low_stock_count }}</div>
+                        <div class="text-2xl font-bold text-amber-600 dark:text-amber-400">{{ stats.low_stock_count }}</div>
                         <p class="text-xs text-muted-foreground">
                             À réapprovisionner
                         </p>
                     </CardContent>
                 </Card>
 
-                <Card class="border-red-500">
+                <Card class="border-red-500 dark:border-red-600">
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">Articles Expirés</CardTitle>
-                        <AlertTriangle class="h-4 w-4 text-red-500" />
+                        <AlertTriangle class="h-4 w-4 text-red-500 dark:text-red-400" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-red-600">{{ stats.expired_count }}</div>
+                        <div class="text-2xl font-bold text-red-600 dark:text-red-400">{{ stats.expired_count }}</div>
                         <p class="text-xs text-muted-foreground">
                             À retirer immédiatement
                         </p>
@@ -199,7 +199,7 @@ const editItem = (itemId: number) => {
                                 <Input
                                     v-model="searchQuery"
                                     placeholder="Rechercher un article..."
-                                    class="pl-8"
+                                    class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
                             </div>
@@ -238,39 +238,39 @@ const editItem = (itemId: number) => {
                             :key="item.id"
                             :class="[
                                 'flex items-center justify-between border rounded-lg p-4 transition-colors',
-                                item.is_expired ? 'border-red-500 bg-red-50' :
-                                item.is_low_stock ? 'border-amber-500 bg-amber-50' :
+                                item.is_expired ? 'border-red-500 bg-red-50 dark:border-red-600 dark:bg-red-950' :
+                                item.is_low_stock ? 'border-amber-500 bg-amber-50 dark:border-amber-600 dark:bg-amber-950' :
                                 'hover:bg-accent'
                             ]"
                         >
                             <div class="space-y-1 flex-1">
                                 <div class="flex items-center gap-2">
-                                    <Package class="h-5 w-5 text-blue-500" />
+                                    <Package class="h-5 w-5 text-blue-500 dark:text-blue-400" />
                                     <p class="text-sm font-medium leading-none">
                                         {{ item.name }}
                                     </p>
-                                    <span class="text-xs px-2 py-1 rounded bg-gray-100">
+                                    <span class="text-xs px-2 py-1 rounded bg-gray-100 dark:bg-gray-800">
                                         {{ getCategoryLabel(item.category) }}
                                     </span>
-                                    <AlertTriangle v-if="item.is_expired" class="h-4 w-4 text-red-500" />
-                                    <TrendingDown v-else-if="item.is_low_stock" class="h-4 w-4 text-amber-500" />
+                                    <AlertTriangle v-if="item.is_expired" class="h-4 w-4 text-red-500 dark:text-red-400" />
+                                    <TrendingDown v-else-if="item.is_low_stock" class="h-4 w-4 text-amber-500 dark:text-amber-400" />
                                 </div>
                                 <div class="flex gap-4 text-sm text-muted-foreground">
                                     <span>
                                         <span class="font-medium">Quantité:</span>
-                                        <span :class="item.is_low_stock ? 'text-amber-600 font-bold' : ''">
+                                        <span :class="item.is_low_stock ? 'text-amber-600 dark:text-amber-400 font-bold' : ''">
                                             {{ item.quantity }}
                                         </span> / {{ item.max_quantity }}
                                     </span>
                                     <span><span class="font-medium">Min:</span> {{ item.min_quantity }}</span>
                                     <span><span class="font-medium">Seuil:</span> {{ item.reorder_point }}</span>
                                     <span><span class="font-medium">Prix unitaire:</span> {{ formatCurrency(item.unit_cost) }}</span>
-                                    <span :class="item.is_expired ? 'text-red-600 font-bold' : ''">
+                                    <span :class="item.is_expired ? 'text-red-600 dark:text-red-400 font-bold' : ''">
                                         <span class="font-medium">Expiration:</span> {{ formatDate(item.expiry_date) }}
                                     </span>
                                 </div>
                                 <div class="flex items-center gap-2 mt-2">
-                                    <div class="flex-1 bg-gray-200 rounded-full h-2">
+                                    <div class="flex-1 bg-gray-200 dark:bg-gray-700 rounded-full h-2">
                                         <div
                                             :class="[
                                                 'h-2 rounded-full transition-all',

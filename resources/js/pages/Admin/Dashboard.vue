@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head } from '@inertiajs/vue3';
 import { onMounted, computed } from 'vue';
+import { useI18n } from 'vue-i18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -19,22 +20,30 @@ import {
     Package
 } from 'lucide-vue-next';
 
+const { t } = useI18n();
+
 interface Stats {
     total_patients: number;
     new_patients_this_month: number;
+    patients_trend: number;
     total_appointments: number;
+    appointments_this_month: number;
+    appointments_trend: number;
+    attendance_rate: number;
     total_doctors: number;
     total_medical_records: number;
     total_prescriptions: number;
     prescriptions_this_month: number;
     total_revenue: number;
     revenue_this_month: number;
+    revenue_trend: number;
     pending_payments: number;
     today_appointments: number;
     today_consultations: number;
     waiting_patients: number;
     low_stock_items: number;
     expired_items: number;
+    overdue_invoices: number;
 }
 
 interface Props {
@@ -48,9 +57,33 @@ interface Props {
     appointmentsByDay: any[];
     revenueByMonth: any[];
     appointmentsByStatus?: Record<string, number>;
+    topAppointmentTypes?: any[];
+    lowStockItemsList?: any[];
 }
 
 const props = defineProps<Props>();
+
+// Computed properties for undefined arrays
+const flaggedAccess = computed(() => {
+    return props.recentAccessLogs?.filter((log: any) => log.is_flagged) || [];
+});
+
+const lowStockItems = computed(() => {
+    return props.lowStockItemsList || [];
+});
+
+// Trend indicator helper
+const getTrendColor = (trend: number) => {
+    if (trend > 0) return 'text-green-600 dark:text-green-400';
+    if (trend < 0) return 'text-red-600 dark:text-red-400';
+    return 'text-muted-foreground';
+};
+
+const getTrendIcon = (trend: number) => {
+    if (trend > 0) return '↗';
+    if (trend < 0) return '↘';
+    return '→';
+};
 
 // Prepare chart data
 const appointmentChartData = computed(() => {
@@ -66,9 +99,10 @@ const appointmentChartData = computed(() => {
 
 const revenueChartData = computed(() => {
     const labels = props.revenueByMonth?.map((item: any) => {
+        if (!item.month) return '';
         const [year, month] = item.month.split('-');
         return new Date(parseInt(year), parseInt(month) - 1).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
-    }) || [];
+    }).filter(label => label !== '') || [];
 
     const revenue = props.revenueByMonth?.map((item: any) => parseFloat(item.revenue) || 0) || [];
     const pending = props.revenueByMonth?.map((item: any) => parseFloat(item.pending) || 0) || [];
@@ -81,15 +115,9 @@ const statusChartData = computed(() => {
         return { labels: [], data: [] };
     }
 
-    const statusLabels: Record<string, string> = {
-        'pending': 'En attente',
-        'confirmed': 'Confirmés',
-        'completed': 'Terminés',
-        'cancelled': 'Annulés',
-        'no_show': 'Absents',
-    };
-
-    const labels = Object.keys(props.appointmentsByStatus).map(key => statusLabels[key] || key);
+    const labels = Object.keys(props.appointmentsByStatus).map(key =>
+        t(`ui.appointment_status.${key}`)
+    );
     const data = Object.values(props.appointmentsByStatus);
 
     return { labels, data };
@@ -118,121 +146,148 @@ const formatDate = (date: string) => {
 </script>
 
 <template>
-    <Head title="Dashboard Médical" />
+    <Head :title="t('ui.dashboard.title')" />
 
     <AppLayout>
-        <div class="flex h-full flex-1 flex-col gap-6 p-6">
+        <div class="flex h-full flex-1 flex-col gap-4 sm:gap-6 p-4 sm:p-6">
             <!-- Header -->
             <div>
-                <h1 class="text-3xl font-bold tracking-tight">Dashboard Médical</h1>
-                <p class="text-muted-foreground">Vue d'ensemble de votre cabinet médical</p>
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">{{ t('ui.dashboard.title') }}</h1>
+                <p class="text-sm sm:text-base text-muted-foreground">{{ t('ui.dashboard.subtitle') }}</p>
             </div>
 
             <!-- Key Statistics -->
-            <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+            <div class="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
                 <!-- Patients -->
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Total Patients</CardTitle>
+                        <CardTitle class="text-xs sm:text-sm font-medium">{{ t('ui.dashboard.total_patients') }}</CardTitle>
                         <Users class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold">{{ stats.total_patients }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            +{{ stats.new_patients_this_month }} ce mois
-                        </p>
+                        <div class="text-xl sm:text-2xl font-bold">{{ stats.total_patients }}</div>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                            <p class="text-xs text-muted-foreground">
+                                +{{ stats.new_patients_this_month }} {{ t('ui.dashboard.this_month') }}
+                            </p>
+                            <span v-if="stats.patients_trend !== 0" :class="['text-xs font-semibold', getTrendColor(stats.patients_trend)]">
+                                {{ getTrendIcon(stats.patients_trend) }} {{ Math.abs(stats.patients_trend) }}%
+                            </span>
+                        </div>
                     </CardContent>
                 </Card>
 
-                <!-- Appointments Today -->
+                <!-- Appointments This Month -->
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Rendez-vous Aujourd'hui</CardTitle>
+                        <CardTitle class="text-xs sm:text-sm font-medium">{{ t('ui.dashboard.appointments_this_month') }}</CardTitle>
                         <Calendar class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold">{{ stats.today_appointments }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            {{ stats.today_consultations }} consultations effectuées
-                        </p>
+                        <div class="text-xl sm:text-2xl font-bold">{{ stats.appointments_this_month }}</div>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                            <p class="text-xs text-muted-foreground">
+                                {{ stats.attendance_rate }}% {{ t('ui.dashboard.attendance_rate') }}
+                            </p>
+                            <span v-if="stats.appointments_trend !== 0" :class="['text-xs font-semibold', getTrendColor(stats.appointments_trend)]">
+                                {{ getTrendIcon(stats.appointments_trend) }} {{ Math.abs(stats.appointments_trend) }}%
+                            </span>
+                        </div>
                     </CardContent>
                 </Card>
 
                 <!-- Revenue This Month -->
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Chiffre d'Affaires (Mois)</CardTitle>
+                        <CardTitle class="text-xs sm:text-sm font-medium">{{ t('ui.dashboard.revenue_this_month') }}</CardTitle>
                         <DollarSign class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold">{{ formatCurrency(stats.revenue_this_month) }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            {{ formatCurrency(stats.pending_payments) }} en attente
-                        </p>
+                        <div class="text-xl sm:text-2xl font-bold">{{ formatCurrency(stats.revenue_this_month) }}</div>
+                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
+                            <p class="text-xs text-muted-foreground">
+                                {{ formatCurrency(stats.pending_payments) }} {{ t('ui.dashboard.pending') }}
+                            </p>
+                            <span v-if="stats.revenue_trend !== 0" :class="['text-xs font-semibold', getTrendColor(stats.revenue_trend)]">
+                                {{ getTrendIcon(stats.revenue_trend) }} {{ Math.abs(stats.revenue_trend) }}%
+                            </span>
+                        </div>
                     </CardContent>
                 </Card>
 
                 <!-- Waiting Room -->
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Salle d'Attente</CardTitle>
+                        <CardTitle class="text-xs sm:text-sm font-medium">{{ t('ui.dashboard.waiting_room') }}</CardTitle>
                         <Clock class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold">{{ stats.waiting_patients }}</div>
+                        <div class="text-xl sm:text-2xl font-bold">{{ stats.waiting_patients }}</div>
                         <p class="text-xs text-muted-foreground">
-                            Patients en attente
+                            {{ stats.today_appointments }} {{ t('ui.dashboard.appointments_today') }}
                         </p>
                     </CardContent>
                 </Card>
             </div>
 
             <!-- Alerts -->
-            <div v-if="stats.low_stock_items > 0 || stats.expired_items > 0 || flaggedAccess.length > 0" class="grid gap-4 md:grid-cols-3">
+            <div v-if="stats.low_stock_items > 0 || stats.expired_items > 0 || stats.overdue_invoices > 0 || flaggedAccess.length > 0" class="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
                 <!-- Low Stock Alert -->
-                <Card v-if="stats.low_stock_items > 0" class="border-amber-500">
+                <Card v-if="stats.low_stock_items > 0" class="border-amber-500 dark:border-amber-600">
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Stock Faible</CardTitle>
-                        <Package class="h-4 w-4 text-amber-500" />
+                        <CardTitle class="text-sm font-medium">{{ t('ui.dashboard.low_stock') }}</CardTitle>
+                        <Package class="h-4 w-4 text-amber-500 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-amber-600">{{ stats.low_stock_items }}</div>
-                        <p class="text-xs text-muted-foreground">Articles à réapprovisionner</p>
+                        <div class="text-2xl font-bold text-amber-600 dark:text-amber-400">{{ stats.low_stock_items }}</div>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.dashboard.items_to_reorder') }}</p>
                     </CardContent>
                 </Card>
 
                 <!-- Expired Items Alert -->
-                <Card v-if="stats.expired_items > 0" class="border-red-500">
+                <Card v-if="stats.expired_items > 0" class="border-red-500 dark:border-red-600">
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Articles Expirés</CardTitle>
-                        <AlertTriangle class="h-4 w-4 text-red-500" />
+                        <CardTitle class="text-sm font-medium">{{ t('ui.dashboard.expired_items') }}</CardTitle>
+                        <AlertTriangle class="h-4 w-4 text-red-500 dark:text-red-400" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-red-600">{{ stats.expired_items }}</div>
-                        <p class="text-xs text-muted-foreground">Articles à retirer</p>
+                        <div class="text-2xl font-bold text-red-600 dark:text-red-400">{{ stats.expired_items }}</div>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.dashboard.items_to_remove') }}</p>
+                    </CardContent>
+                </Card>
+
+                <!-- Overdue Invoices Alert -->
+                <Card v-if="stats.overdue_invoices > 0" class="border-orange-500 dark:border-orange-600">
+                    <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle class="text-sm font-medium">{{ t('ui.dashboard.overdue_invoices') }}</CardTitle>
+                        <DollarSign class="h-4 w-4 text-orange-500 dark:text-orange-400" />
+                    </CardHeader>
+                    <CardContent>
+                        <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">{{ stats.overdue_invoices }}</div>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.dashboard.unpaid_invoices') }}</p>
                     </CardContent>
                 </Card>
 
                 <!-- Security Alert -->
-                <Card v-if="flaggedAccess.length > 0" class="border-red-500">
+                <Card v-if="flaggedAccess.length > 0" class="border-red-500 dark:border-red-600">
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Accès Suspects</CardTitle>
-                        <AlertTriangle class="h-4 w-4 text-red-500" />
+                        <CardTitle class="text-sm font-medium">{{ t('ui.dashboard.suspicious_access') }}</CardTitle>
+                        <AlertTriangle class="h-4 w-4 text-red-500 dark:text-red-400" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-red-600">{{ flaggedAccess.length }}</div>
-                        <p class="text-xs text-muted-foreground">Accès signalés</p>
+                        <div class="text-2xl font-bold text-red-600 dark:text-red-400">{{ flaggedAccess.length }}</div>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.dashboard.flagged_access') }}</p>
                     </CardContent>
                 </Card>
             </div>
 
             <!-- Charts Section -->
-            <div class="grid gap-4 md:grid-cols-2">
+            <div class="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-2">
                 <!-- Appointments by Day Chart -->
                 <Card>
                     <CardHeader>
-                        <CardTitle>Rendez-vous (30 derniers jours)</CardTitle>
-                        <CardDescription>Évolution des rendez-vous par jour</CardDescription>
+                        <CardTitle>{{ t('ui.dashboard.appointments_last_30_days') }}</CardTitle>
+                        <CardDescription>{{ t('ui.dashboard.appointment_evolution') }}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <LineChart
@@ -240,7 +295,7 @@ const formatDate = (date: string) => {
                             :labels="appointmentChartData.labels"
                             :datasets="[
                                 {
-                                    label: 'Rendez-vous',
+                                    label: t('ui.sidebar.appointments'),
                                     data: appointmentChartData.data,
                                     borderColor: 'rgb(59, 130, 246)',
                                     backgroundColor: 'rgba(59, 130, 246, 0.1)',
@@ -249,7 +304,7 @@ const formatDate = (date: string) => {
                             :height="300"
                         />
                         <div v-else class="flex h-[300px] items-center justify-center text-muted-foreground">
-                            Aucune donnée disponible
+                            {{ t('ui.dashboard.no_data_available') }}
                         </div>
                     </CardContent>
                 </Card>
@@ -257,8 +312,8 @@ const formatDate = (date: string) => {
                 <!-- Revenue by Month Chart -->
                 <Card>
                     <CardHeader>
-                        <CardTitle>Chiffre d'affaires (12 derniers mois)</CardTitle>
-                        <CardDescription>Revenus et paiements en attente</CardDescription>
+                        <CardTitle>{{ t('ui.dashboard.revenue_last_12_months') }}</CardTitle>
+                        <CardDescription>{{ t('ui.dashboard.revenue_and_pending') }}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <BarChart
@@ -266,12 +321,12 @@ const formatDate = (date: string) => {
                             :labels="revenueChartData.labels"
                             :datasets="[
                                 {
-                                    label: 'Revenus',
+                                    label: t('ui.sidebar.payments'),
                                     data: revenueChartData.revenue,
                                     backgroundColor: 'rgba(16, 185, 129, 0.8)',
                                 },
                                 {
-                                    label: 'En attente',
+                                    label: t('ui.dashboard.pending_payments'),
                                     data: revenueChartData.pending,
                                     backgroundColor: 'rgba(245, 158, 11, 0.8)',
                                 }
@@ -279,18 +334,18 @@ const formatDate = (date: string) => {
                             :height="300"
                         />
                         <div v-else class="flex h-[300px] items-center justify-center text-muted-foreground">
-                            Aucune donnée disponible
+                            {{ t('ui.dashboard.no_data_available') }}
                         </div>
                     </CardContent>
                 </Card>
             </div>
 
             <!-- Status Distribution Chart -->
-            <div class="grid gap-4 md:grid-cols-3">
-                <Card class="md:col-span-1">
+            <div class="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-3">
+                <Card class="lg:col-span-1">
                     <CardHeader>
-                        <CardTitle>Répartition des RDV</CardTitle>
-                        <CardDescription>Par statut</CardDescription>
+                        <CardTitle class="text-base sm:text-lg">{{ t('ui.dashboard.appointments_distribution') }}</CardTitle>
+                        <CardDescription class="text-xs sm:text-sm">{{ t('ui.dashboard.by_status') }}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <DoughnutChart
@@ -299,47 +354,47 @@ const formatDate = (date: string) => {
                             :data="statusChartData.data"
                             :height="250"
                         />
-                        <div v-else class="flex h-[250px] items-center justify-center text-muted-foreground">
-                            Aucune donnée disponible
+                        <div v-else class="flex h-[250px] items-center justify-center text-sm text-muted-foreground">
+                            {{ t('ui.dashboard.no_data_available') }}
                         </div>
                     </CardContent>
                 </Card>
 
                 <!-- Recent Activity Summary -->
-                <Card class="md:col-span-2">
+                <Card class="lg:col-span-2">
                     <CardHeader>
-                        <CardTitle>Activité récente</CardTitle>
-                        <CardDescription>Dernières actions dans le système</CardDescription>
+                        <CardTitle>{{ t('ui.dashboard.recent_activity') }}</CardTitle>
+                        <CardDescription>{{ t('ui.dashboard.latest_actions') }}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div class="space-y-3">
                             <div class="flex items-center justify-between border-b pb-2">
                                 <div class="flex items-center gap-2">
-                                    <Calendar class="h-4 w-4 text-blue-500" />
-                                    <span class="text-sm font-medium">RDV aujourd'hui</span>
+                                    <Calendar class="h-4 w-4 text-blue-500 dark:text-blue-400" />
+                                    <span class="text-sm font-medium">{{ t('ui.dashboard.appointments_today') }}</span>
                                 </div>
                                 <span class="text-sm font-bold">{{ stats.today_appointments }}</span>
                             </div>
                             <div class="flex items-center justify-between border-b pb-2">
                                 <div class="flex items-center gap-2">
-                                    <FileText class="h-4 w-4 text-green-500" />
-                                    <span class="text-sm font-medium">Dossiers médicaux</span>
+                                    <FileText class="h-4 w-4 text-green-500 dark:text-green-400" />
+                                    <span class="text-sm font-medium">{{ t('ui.dashboard.medical_records') }}</span>
                                 </div>
                                 <span class="text-sm font-bold">{{ stats.total_medical_records }}</span>
                             </div>
                             <div class="flex items-center justify-between border-b pb-2">
                                 <div class="flex items-center gap-2">
-                                    <FileText class="h-4 w-4 text-purple-500" />
-                                    <span class="text-sm font-medium">Ordonnances ce mois</span>
+                                    <FileText class="h-4 w-4 text-purple-500 dark:text-purple-400" />
+                                    <span class="text-sm font-medium">{{ t('ui.dashboard.prescriptions_this_month') }}</span>
                                 </div>
                                 <span class="text-sm font-bold">{{ stats.prescriptions_this_month }}</span>
                             </div>
                             <div class="flex items-center justify-between">
                                 <div class="flex items-center gap-2">
-                                    <DollarSign class="h-4 w-4 text-amber-500" />
-                                    <span class="text-sm font-medium">Paiements en attente</span>
+                                    <DollarSign class="h-4 w-4 text-amber-500 dark:text-amber-400" />
+                                    <span class="text-sm font-medium">{{ t('ui.dashboard.pending_payments') }}</span>
                                 </div>
-                                <span class="text-sm font-bold text-amber-600">{{ formatCurrency(stats.pending_payments) }}</span>
+                                <span class="text-sm font-bold text-amber-600 dark:text-amber-400">{{ formatCurrency(stats.pending_payments) }}</span>
                             </div>
                         </div>
                     </CardContent>
@@ -347,55 +402,55 @@ const formatDate = (date: string) => {
             </div>
 
             <!-- Main Content Grid -->
-            <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-7">
+            <div class="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-7">
                 <!-- Today's Appointments -->
-                <Card class="col-span-4">
+                <Card class="lg:col-span-4">
                     <CardHeader>
-                        <CardTitle>Rendez-vous d'Aujourd'hui</CardTitle>
+                        <CardTitle>{{ t('ui.dashboard.todays_appointments') }}</CardTitle>
                         <CardDescription>
-                            {{ todayAppointments.length }} rendez-vous programmés
+                            {{ todayAppointments.length }} {{ t('ui.dashboard.scheduled_appointments') }}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
-                        <div class="space-y-4">
+                        <div class="space-y-3 sm:space-y-4">
                             <div
                                 v-for="appointment in todayAppointments.slice(0, 5)"
                                 :key="appointment.id"
-                                class="flex items-center justify-between border-b pb-3 last:border-0"
+                                class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b pb-3 last:border-0"
                             >
                                 <div class="space-y-1">
                                     <p class="text-sm font-medium leading-none">
                                         {{ appointment.patient?.user?.name }}
                                     </p>
-                                    <p class="text-sm text-muted-foreground">
+                                    <p class="text-xs sm:text-sm text-muted-foreground">
                                         {{ appointment.appointmentType?.name }} - {{ formatDate(appointment.appointment_date) }}
                                     </p>
                                 </div>
-                                <div class="ml-auto font-medium">
+                                <div class="font-medium">
                                     <span
                                         :class="{
-                                            'bg-green-100 text-green-800 text-xs px-2 py-1 rounded': appointment.status === 'bestätigt',
-                                            'bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded': appointment.status === 'ausstehend',
-                                            'bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded': appointment.status === 'abgeschlossen',
+                                            'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 text-xs px-2 py-1 rounded': appointment.status === 'bestätigt' || appointment.status === 'confirmed',
+                                            'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 text-xs px-2 py-1 rounded': appointment.status === 'ausstehend' || appointment.status === 'pending',
+                                            'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-xs px-2 py-1 rounded': appointment.status === 'abgeschlossen' || appointment.status === 'completed',
                                         }"
                                     >
-                                        {{ appointment.status }}
+                                        {{ t(`ui.appointment_status.${appointment.status}`) }}
                                     </span>
                                 </div>
                             </div>
                             <div v-if="todayAppointments.length === 0" class="text-center text-sm text-muted-foreground py-8">
-                                Aucun rendez-vous aujourd'hui
+                                {{ t('ui.dashboard.no_appointments_today') }}
                             </div>
                         </div>
                     </CardContent>
                 </Card>
 
                 <!-- Waiting Room -->
-                <Card class="col-span-3">
+                <Card class="lg:col-span-3">
                     <CardHeader>
-                        <CardTitle>Salle d'Attente Virtuelle</CardTitle>
+                        <CardTitle>{{ t('ui.dashboard.virtual_waiting_room') }}</CardTitle>
                         <CardDescription>
-                            Patients actuellement en attente
+                            {{ t('ui.dashboard.currently_waiting') }}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -410,22 +465,22 @@ const formatDate = (date: string) => {
                                         {{ waiting.appointment?.patient?.user?.name }}
                                     </p>
                                     <p class="text-sm text-muted-foreground">
-                                        Position: {{ waiting.queue_position }} - {{ waiting.estimated_wait_minutes }}min
+                                        {{ t('ui.dashboard.position') }}: {{ waiting.queue_position }} - {{ waiting.estimated_wait_minutes }}min
                                     </p>
                                 </div>
                                 <div class="ml-auto">
                                     <span
                                         :class="{
-                                            'bg-blue-100 text-blue-800 text-xs px-2 py-1 rounded': waiting.status === 'checked_in',
-                                            'bg-yellow-100 text-yellow-800 text-xs px-2 py-1 rounded': waiting.status === 'waiting',
+                                            'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-xs px-2 py-1 rounded': waiting.status === 'checked_in',
+                                            'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 text-xs px-2 py-1 rounded': waiting.status === 'waiting',
                                         }"
                                     >
-                                        {{ waiting.status }}
+                                        {{ t(`ui.waiting_status.${waiting.status}`) }}
                                     </span>
                                 </div>
                             </div>
                             <div v-if="waitingRoom.length === 0" class="text-center text-sm text-muted-foreground py-8">
-                                Aucun patient en attente
+                                {{ t('ui.dashboard.no_waiting_patients') }}
                             </div>
                         </div>
                     </CardContent>
@@ -433,13 +488,13 @@ const formatDate = (date: string) => {
             </div>
 
             <!-- Recent Activity & Inventory -->
-            <div class="grid gap-4 md:grid-cols-2">
+            <div class="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-2">
                 <!-- Recent Patients -->
                 <Card>
                     <CardHeader>
-                        <CardTitle>Nouveaux Patients</CardTitle>
+                        <CardTitle>{{ t('ui.dashboard.new_patients') }}</CardTitle>
                         <CardDescription>
-                            Derniers patients enregistrés
+                            {{ t('ui.dashboard.recently_registered') }}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -454,7 +509,7 @@ const formatDate = (date: string) => {
                                         {{ patient.user?.name }}
                                     </p>
                                     <p class="text-sm text-muted-foreground">
-                                        Inscrit le {{ formatDate(patient.created_at) }}
+                                        {{ t('ui.dashboard.registered_on') }} {{ formatDate(patient.created_at) }}
                                     </p>
                                 </div>
                             </div>
@@ -462,39 +517,80 @@ const formatDate = (date: string) => {
                     </CardContent>
                 </Card>
 
-                <!-- Low Stock Items -->
-                <Card v-if="lowStockItems.length > 0">
+                <!-- Top Appointment Types -->
+                <Card>
                     <CardHeader>
-                        <CardTitle>Stock Faible</CardTitle>
+                        <CardTitle>{{ t('ui.dashboard.top_appointment_types') }}</CardTitle>
                         <CardDescription>
-                            Articles nécessitant un réapprovisionnement
+                            {{ t('ui.dashboard.most_booked_this_month') }}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div class="space-y-4">
                             <div
-                                v-for="item in lowStockItems.slice(0, 5)"
-                                :key="item.id"
+                                v-for="(type, index) in topAppointmentTypes?.slice(0, 5)"
+                                :key="type.appointment_type_id"
                                 class="flex items-center justify-between border-b pb-3 last:border-0"
                             >
-                                <div class="space-y-1">
-                                    <p class="text-sm font-medium leading-none">
-                                        {{ item.name }}
-                                    </p>
-                                    <p class="text-sm text-muted-foreground">
-                                        {{ item.category }}
-                                    </p>
+                                <div class="flex items-center gap-3">
+                                    <div class="flex h-8 w-8 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
+                                        {{ index + 1 }}
+                                    </div>
+                                    <div class="space-y-1">
+                                        <p class="text-sm font-medium leading-none">
+                                            {{ type.appointment_type?.name || t('ui.dashboard.unknown_type') }}
+                                        </p>
+                                        <p class="text-xs text-muted-foreground">
+                                            {{ type.appointment_type?.duration }} min
+                                        </p>
+                                    </div>
                                 </div>
                                 <div class="ml-auto">
-                                    <span class="text-sm font-medium text-amber-600">
-                                        {{ item.quantity }} / {{ item.min_quantity }}
+                                    <span class="text-sm font-bold text-primary">
+                                        {{ type.count }}
                                     </span>
                                 </div>
+                            </div>
+                            <div v-if="!topAppointmentTypes || topAppointmentTypes.length === 0" class="text-center text-sm text-muted-foreground py-8">
+                                {{ t('ui.dashboard.no_data_available') }}
                             </div>
                         </div>
                     </CardContent>
                 </Card>
             </div>
+
+            <!-- Low Stock Items (Full Width if items exist) -->
+            <Card v-if="lowStockItems.length > 0">
+                <CardHeader>
+                    <CardTitle>{{ t('ui.dashboard.low_stock_items') }}</CardTitle>
+                    <CardDescription>
+                        {{ t('ui.dashboard.needs_restock') }}
+                    </CardDescription>
+                </CardHeader>
+                <CardContent>
+                    <div class="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
+                        <div
+                            v-for="item in lowStockItems.slice(0, 6)"
+                            :key="item.id"
+                            class="flex items-center justify-between border rounded-lg p-3"
+                        >
+                            <div class="space-y-1">
+                                <p class="text-sm font-medium leading-none">
+                                    {{ item.name }}
+                                </p>
+                                <p class="text-xs text-muted-foreground">
+                                    {{ item.category }}
+                                </p>
+                            </div>
+                            <div class="ml-auto">
+                                <span class="text-xs sm:text-sm font-bold" :class="item.quantity === 0 ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'">
+                                    {{ item.quantity }} / {{ item.minimum_stock }}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
         </div>
     </AppLayout>
 </template>

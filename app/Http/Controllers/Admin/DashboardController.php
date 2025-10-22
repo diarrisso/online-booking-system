@@ -3,17 +3,18 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\AccessLog;
 use App\Models\Appointment;
 use App\Models\Doctor;
-use App\Models\Patient;
-use App\Models\User;
-use App\Models\MedicalRecord;
-use App\Models\Prescription;
 use App\Models\Invoice;
-use App\Models\AccessLog;
 use App\Models\MedicalCertificate;
+use App\Models\MedicalInventoryItem;
+use App\Models\MedicalRecord;
+use App\Models\Patient;
 use App\Models\PatientDocument;
-use Illuminate\Http\Request;
+use App\Models\Prescription;
+use App\Models\User;
+use App\Models\WaitingRoom;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -22,21 +23,73 @@ class DashboardController extends Controller
 {
     /**
      * Display the admin dashboard
-     *
-     * @return Response
      */
     public function index(): Response
     {
+        // Calculate month-over-month trends
+        $lastMonthPatientsCount = Patient::whereMonth('created_at', now()->subMonth()->month)
+            ->whereYear('created_at', now()->subMonth()->year)
+            ->count();
+        $lastMonthRevenueTotal = Invoice::whereMonth('created_at', now()->subMonth()->month)
+            ->whereYear('created_at', now()->subMonth()->year)
+            ->sum('total') ?? 0;
+        $lastMonthAppointmentsCount = Appointment::whereMonth('created_at', now()->subMonth()->month)
+            ->whereYear('created_at', now()->subMonth()->year)
+            ->count();
+
+        // Current month stats
+        $currentMonthPatientsCount = Patient::whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->count();
+        $currentMonthRevenueTotal = Invoice::whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->sum('total') ?? 0;
+        $currentMonthAppointmentsCount = Appointment::whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year)
+            ->count();
+
+        // Calculate trends
+        $patientsTrend = $lastMonthPatientsCount > 0
+            ? round((($currentMonthPatientsCount - $lastMonthPatientsCount) / $lastMonthPatientsCount) * 100, 1)
+            : 0;
+        $revenueTrend = $lastMonthRevenueTotal > 0
+            ? round((($currentMonthRevenueTotal - $lastMonthRevenueTotal) / $lastMonthRevenueTotal) * 100, 1)
+            : 0;
+        $appointmentsTrend = $lastMonthAppointmentsCount > 0
+            ? round((($currentMonthAppointmentsCount - $lastMonthAppointmentsCount) / $lastMonthAppointmentsCount) * 100, 1)
+            : 0;
+
+        // Attendance rate (completed vs total for this month)
+        $totalScheduledThisMonth = Appointment::whereMonth('appointment_date', now()->month)
+            ->whereYear('appointment_date', now()->year)
+            ->whereNotIn('status', ['cancelled'])
+            ->count();
+        $completedThisMonth = Appointment::whereMonth('appointment_date', now()->month)
+            ->whereYear('appointment_date', now()->year)
+            ->where('status', 'completed')
+            ->count();
+        $attendanceRate = $totalScheduledThisMonth > 0
+            ? round(($completedThisMonth / $totalScheduledThisMonth) * 100, 1)
+            : 0;
+
+        // Inventory alerts
+        $lowStockItems = MedicalInventoryItem::whereColumn('quantity', '<=', 'minimum_stock')
+            ->where('quantity', '>', 0)
+            ->count();
+        $expiredItems = MedicalInventoryItem::where('expiration_date', '<', now())
+            ->count();
+
         // Statistics
         $stats = [
             // Patients
             'total_patients' => Patient::count(),
-            'new_patients_this_month' => Patient::whereMonth('created_at', now()->month)->count(),
+            'new_patients_this_month' => $currentMonthPatientsCount,
             'new_patients_this_week' => Patient::where('created_at', '>=', now()->subDays(7))->count(),
+            'patients_trend' => $patientsTrend,
 
             // Doctors
             'total_doctors' => Doctor::count(),
-            'active_doctors' => Doctor::whereHas('user', function($q) {
+            'active_doctors' => Doctor::whereHas('user', function ($q) {
                 $q->whereNotNull('email_verified_at');
             })->count(),
 
@@ -48,6 +101,9 @@ class DashboardController extends Controller
             'cancelled_appointments' => Appointment::where('status', 'cancelled')->count(),
             'today_appointments' => Appointment::whereDate('appointment_date', today())->count(),
             'this_week_appointments' => Appointment::whereBetween('appointment_date', [now()->startOfWeek(), now()->endOfWeek()])->count(),
+            'appointments_this_month' => $currentMonthAppointmentsCount,
+            'appointments_trend' => $appointmentsTrend,
+            'attendance_rate' => $attendanceRate,
 
             // Medical stats
             'total_medical_records' => MedicalRecord::count(),
@@ -60,11 +116,12 @@ class DashboardController extends Controller
 
             // Financial stats
             'total_revenue' => Invoice::sum('total') ?? 0,
-            'revenue_this_month' => Invoice::whereMonth('created_at', now()->month)->sum('total') ?? 0,
+            'revenue_this_month' => $currentMonthRevenueTotal,
             'revenue_this_week' => Invoice::where('created_at', '>=', now()->subDays(7))->sum('total') ?? 0,
-            'pending_payments' => Invoice::where('status', '!=', 'paid')->sum('balance') ?? 0,
-            'paid_invoices' => Invoice::where('status', 'paid')->count(),
-            'overdue_invoices' => Invoice::where('status', 'overdue')->count(),
+            'revenue_trend' => $revenueTrend,
+            'pending_payments' => Invoice::where('payment_status', '!=', 'paid')->sum('balance') ?? 0,
+            'paid_invoices' => Invoice::where('payment_status', 'paid')->count(),
+            'overdue_invoices' => Invoice::where('payment_status', 'overdue')->count(),
 
             // Documents
             'total_documents' => PatientDocument::count(),
@@ -77,6 +134,13 @@ class DashboardController extends Controller
             'in_consultation' => Appointment::whereDate('appointment_date', today())
                 ->where('status', 'in_consultation')
                 ->count(),
+            'today_consultations' => Appointment::whereDate('appointment_date', today())
+                ->where('status', 'completed')
+                ->count(),
+
+            // Inventory alerts
+            'low_stock_items' => $lowStockItems,
+            'expired_items' => $expiredItems,
         ];
 
         // Recent appointments
@@ -87,9 +151,9 @@ class DashboardController extends Controller
 
         // Appointments by day (last 30 days)
         $appointmentsByDay = Appointment::select(
-                DB::raw('DATE(appointment_date) as date'),
-                DB::raw('count(*) as count')
-            )
+            DB::raw('DATE(appointment_date) as date'),
+            DB::raw('count(*) as count')
+        )
             ->where('appointment_date', '>=', now()->subDays(30))
             ->groupBy('date')
             ->orderBy('date')
@@ -97,10 +161,10 @@ class DashboardController extends Controller
 
         // Revenue by month (last 12 months)
         $revenueByMonth = Invoice::select(
-                DB::raw('DATE_FORMAT(created_at, "%Y-%m") as month'),
-                DB::raw('sum(total) as revenue'),
-                DB::raw('sum(balance) as pending')
-            )
+            DB::raw('DATE_FORMAT(created_at, "%Y-%m") as month'),
+            DB::raw('sum(total) as revenue'),
+            DB::raw('sum(balance) as pending')
+        )
             ->where('created_at', '>=', now()->subMonths(12))
             ->groupBy('month')
             ->orderBy('month')
@@ -113,16 +177,22 @@ class DashboardController extends Controller
             ->get();
 
         // Today's appointments
-        $todayAppointments = Appointment::with(['patient.user', 'doctor.user'])
+        $todayAppointments = Appointment::with(['patient.user', 'doctor.user', 'timeSlot'])
             ->whereDate('appointment_date', today())
-            ->orderBy('appointment_time')
-            ->get();
+            ->get()
+            ->sortBy(function ($appointment) {
+                return $appointment->timeSlot?->start_time;
+            })
+            ->values();
 
         // Waiting room
-        $waitingRoom = Appointment::with(['patient.user', 'doctor.user'])
-            ->whereDate('appointment_date', today())
+        $waitingRoom = WaitingRoom::with(['appointment.timeSlot', 'patient.user', 'doctor.user'])
+            ->whereHas('appointment', function ($q) {
+                $q->whereDate('appointment_date', today());
+            })
             ->whereIn('status', ['checked_in', 'waiting', 'in_consultation'])
-            ->orderBy('check_in_time')
+            ->orderBy('queue_position', 'asc')
+            ->orderBy('checked_in_at', 'asc')
             ->get();
 
         // Recent access logs (security)
@@ -142,8 +212,25 @@ class DashboardController extends Controller
             ->groupBy('status')
             ->get()
             ->keyBy('status')
-            ->map(fn($item) => $item->count)
+            ->map(fn ($item) => $item->count)
             ->toArray();
+
+        // Top appointment types this month
+        $topAppointmentTypes = Appointment::select('appointment_type_id', DB::raw('count(*) as count'))
+            ->with('appointmentType')
+            ->whereMonth('appointment_date', now()->month)
+            ->whereYear('appointment_date', now()->year)
+            ->groupBy('appointment_type_id')
+            ->orderByDesc('count')
+            ->limit(5)
+            ->get();
+
+        // Low stock items details
+        $lowStockItemsList = MedicalInventoryItem::whereColumn('quantity', '<=', 'minimum_stock')
+            ->where('quantity', '>', 0)
+            ->orderBy('quantity', 'asc')
+            ->limit(10)
+            ->get();
 
         return Inertia::render('Admin/Dashboard', [
             'stats' => $stats,
@@ -156,6 +243,8 @@ class DashboardController extends Controller
             'recentAccessLogs' => $recentAccessLogs,
             'recentDocuments' => $recentDocuments,
             'appointmentsByStatus' => $appointmentsByStatus,
+            'topAppointmentTypes' => $topAppointmentTypes,
+            'lowStockItemsList' => $lowStockItemsList,
         ]);
     }
 
@@ -177,7 +266,7 @@ class DashboardController extends Controller
 
         return response()->json([
             'success' => true,
-            'statistics' => $stats
+            'statistics' => $stats,
         ]);
     }
 }

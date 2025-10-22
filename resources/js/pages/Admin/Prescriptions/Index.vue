@@ -85,12 +85,12 @@ const formatDate = (date: string) => {
 
 const getStatusBadge = (status: string) => {
     const badges: Record<string, string> = {
-        active: 'bg-green-100 text-green-800',
-        dispensed: 'bg-blue-100 text-blue-800',
-        cancelled: 'bg-red-100 text-red-800',
-        expired: 'bg-gray-100 text-gray-800'
+        active: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        dispensed: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+        expired: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200'
     };
-    return badges[status] || 'bg-gray-100 text-gray-800';
+    return badges[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
 };
 
 const getStatusLabel = (status: string) => {
@@ -145,7 +145,7 @@ const getTypeLabel = (type: string) => {
                                 <Input
                                     v-model="searchQuery"
                                     placeholder="Rechercher par numéro d'ordonnance..."
-                                    class="pl-8"
+                                    class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
                             </div>
@@ -179,7 +179,7 @@ const getTypeLabel = (type: string) => {
                         >
                             <div class="space-y-1 flex-1">
                                 <div class="flex items-center gap-2">
-                                    <FileText class="h-5 w-5 text-purple-500" />
+                                    <FileText class="h-5 w-5 text-purple-500 dark:text-purple-400" />
                                     <p class="text-sm font-medium leading-none">
                                         {{ prescription.prescription_number }} - {{ prescription.patient.user.name }}
                                     </p>
@@ -191,7 +191,7 @@ const getTypeLabel = (type: string) => {
                                     </span>
                                     <span
                                         v-if="prescription.is_renewable"
-                                        class="px-2 py-1 text-xs rounded-full bg-indigo-100 text-indigo-800"
+                                        class="px-2 py-1 text-xs rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
                                     >
                                         Renouvelable
                                     </span>

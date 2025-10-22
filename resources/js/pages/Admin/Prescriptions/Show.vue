@@ -21,12 +21,12 @@ const formatDate = (date: string) => {
 
 const getStatusBadge = (status: string) => {
     const badges: Record<string, string> = {
-        active: 'bg-green-100 text-green-800',
-        dispensed: 'bg-blue-100 text-blue-800',
-        cancelled: 'bg-red-100 text-red-800',
-        expired: 'bg-gray-100 text-gray-800'
+        active: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        dispensed: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+        expired: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200'
     };
-    return badges[status] || 'bg-gray-100 text-gray-800';
+    return badges[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
 };
 
 const deletePrescription = () => {
@@ -120,7 +120,7 @@ const renewPrescription = () => {
                             </span>
                         </div>
                         <div v-if="prescription.is_renewable">
-                            <span class="inline-block px-3 py-1 text-sm rounded-full bg-indigo-100 text-indigo-800">
+                            <span class="inline-block px-3 py-1 text-sm rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
                                 Renouvelable
                             </span>
                         </div>
@@ -176,7 +176,7 @@ const renewPrescription = () => {
                     </div>
                     <div v-if="prescription.warnings">
                         <p class="text-sm font-medium text-muted-foreground">Avertissements</p>
-                        <p class="mt-1 whitespace-pre-line text-red-600">{{ prescription.warnings }}</p>
+                        <p class="mt-1 whitespace-pre-line text-red-600 dark:text-red-400">{{ prescription.warnings }}</p>
                     </div>
                 </CardContent>
             </Card>

@@ -38,8 +38,8 @@ class WelcomeMessage extends Mailable
     {
         return new Content(
             view: 'emails.appointments.welcome', with: [
-            'name' => $this->user->name,
-        ],
+                'name' => $this->user->name,
+            ],
         );
     }
 

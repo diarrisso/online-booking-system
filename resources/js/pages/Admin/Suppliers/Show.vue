@@ -100,7 +100,7 @@ const getStatusBadge = (status: string) => {
                 <div>
                     <div class="flex items-center gap-3">
                         <h1 class="text-3xl font-bold tracking-tight">{{ supplier.name }}</h1>
-                        <Badge :class="supplier.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'">
+                        <Badge :class="supplier.is_active ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'">
                             {{ supplier.is_active ? 'Actif' : 'Inactif' }}
                         </Badge>
                     </div>
@@ -148,7 +148,7 @@ const getStatusBadge = (status: string) => {
                         <Package class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <Badge :class="supplier.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'">
+                        <Badge :class="supplier.is_active ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'">
                             {{ supplier.is_active ? 'Actif' : 'Inactif' }}
                         </Badge>
                     </CardContent>

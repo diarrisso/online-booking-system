@@ -11,26 +11,36 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Doctor extends Model
 {
-
     use HasFactory, SoftDeletes;
-
 
     protected $fillable = [
         'user_id',
         'full_name',
-        'specialty' ,
+        'specialty',
+        'specialization_id',
         'email',
         'phone',
         'address',
         'city',
-        'state' ,
-        'country' ,
+        'state',
+        'country',
         'postal_code',
+        'first_name',
+        'last_name',
+        'license_number',
+        'bio',
+        'consultation_fee',
+        'profile_photo_path',
     ];
 
-    public function user():  belongsTo
+    public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    public function specialization(): BelongsTo
+    {
+        return $this->belongsTo(Specialization::class);
     }
 
     public function timeSlots(): hasMany
@@ -60,13 +70,8 @@ class Doctor extends Model
         });
     }
 
-
     public function allPatients()
     {
         return $this->generalePatients->merge($this->OthersPatients);
     }
-
-
-
-
 }

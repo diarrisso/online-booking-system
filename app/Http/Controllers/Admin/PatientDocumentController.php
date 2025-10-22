@@ -20,10 +20,44 @@ use Inertia\Response;
 class PatientDocumentController extends Controller
 {
     /**
+     * Display a listing of ALL documents (all patients)
+     */
+    public function indexAll(Request $request): Response
+    {
+        $query = PatientDocument::with(['patient.user', 'uploadedBy'])
+            ->orderBy('created_at', 'desc');
+
+        // Filter by patient
+        if ($request->patient_id) {
+            $query->where('patient_id', $request->patient_id);
+        }
+
+        // Filter by file type
+        if ($request->file_type) {
+            $query->where('file_type', $request->file_type);
+        }
+
+        // Search by title or description
+        if ($request->search) {
+            $query->where(function ($q) use ($request) {
+                $q->where('title', 'like', "%{$request->search}%")
+                    ->orWhere('description', 'like', "%{$request->search}%")
+                    ->orWhere('file_name', 'like', "%{$request->search}%");
+            });
+        }
+
+        $documents = $query->paginate(15);
+
+        return Inertia::render('Admin/Documents/Index', [
+            'documents' => $documents,
+            'filters' => $request->only(['patient_id', 'file_type', 'search']),
+            'patients' => Patient::with('user')->get(),
+            'fileTypes' => PatientDocument::getFileTypes(),
+        ]);
+    }
+
+    /**
      * Display a listing of documents for a specific patient
-     *
-     * @param int $patientId
-     * @return Response
      */
     public function index(int $patientId): Response
     {
@@ -37,16 +71,12 @@ class PatientDocumentController extends Controller
         return Inertia::render('Admin/Patients/Documents', [
             'patient' => $patient,
             'documents' => $documents,
-            'fileTypes' => PatientDocument::getFileTypes()
+            'fileTypes' => PatientDocument::getFileTypes(),
         ]);
     }
 
     /**
      * Store a document uploaded by admin for a patient
-     *
-     * @param Request $request
-     * @param int $patientId
-     * @return JsonResponse
      */
     public function store(Request $request, int $patientId): JsonResponse
     {
@@ -54,9 +84,9 @@ class PatientDocumentController extends Controller
             'file' => 'required|file|max:20480|mimes:pdf,jpg,jpeg,png,doc,docx', // 20MB max for admin
             'title' => 'required|string|max:255',
             'description' => 'nullable|string',
-            'file_type' => 'required|in:' . implode(',', array_keys(PatientDocument::getFileTypes())),
+            'file_type' => 'required|in:'.implode(',', array_keys(PatientDocument::getFileTypes())),
             'document_date' => 'nullable|date',
-            'is_shared_with_patient' => 'boolean'
+            'is_shared_with_patient' => 'boolean',
         ]);
 
         $patient = Patient::findOrFail($patientId);
@@ -67,7 +97,7 @@ class PatientDocumentController extends Controller
             $file = $request->file('file');
 
             // Generate unique filename
-            $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
+            $fileName = Str::uuid().'.'.$file->getClientOriginalExtension();
             $filePath = $file->storeAs(
                 "patient_documents/{$patient->id}",
                 $fileName,
@@ -93,7 +123,7 @@ class PatientDocumentController extends Controller
             Log::info('Document uploaded by admin for patient', [
                 'document_id' => $document->id,
                 'patient_id' => $patient->id,
-                'admin_id' => Auth::id()
+                'admin_id' => Auth::id(),
             ]);
 
             // Send notification email to patient if document is shared
@@ -105,13 +135,13 @@ class PatientDocumentController extends Controller
 
                         Log::info('Document upload notification sent', [
                             'document_id' => $document->id,
-                            'patient_email' => $patientEmail
+                            'patient_email' => $patientEmail,
                         ]);
                     }
                 } catch (\Exception $e) {
                     Log::error('Failed to send document upload notification', [
                         'document_id' => $document->id,
-                        'error' => $e->getMessage()
+                        'error' => $e->getMessage(),
                     ]);
                 }
             }
@@ -119,7 +149,7 @@ class PatientDocumentController extends Controller
             return response()->json([
                 'success' => true,
                 'message' => 'Document uploaded successfully',
-                'document' => $document->load('uploadedBy')
+                'document' => $document->load('uploadedBy'),
             ], 201);
 
         } catch (\Exception $e) {
@@ -133,56 +163,52 @@ class PatientDocumentController extends Controller
             Log::error('Failed to upload document (admin)', [
                 'error' => $e->getMessage(),
                 'patient_id' => $patientId,
-                'admin_id' => Auth::id()
+                'admin_id' => Auth::id(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to upload document: ' . $e->getMessage()
+                'message' => 'Failed to upload document: '.$e->getMessage(),
             ], 500);
         }
     }
 
     /**
      * Update document visibility
-     *
-     * @param Request $request
-     * @param int $id
-     * @return JsonResponse
      */
     public function updateVisibility(Request $request, int $id): JsonResponse
     {
         $request->validate([
-            'is_shared_with_patient' => 'required|boolean'
+            'is_shared_with_patient' => 'required|boolean',
         ]);
 
         try {
             $document = PatientDocument::findOrFail($id);
             $document->update([
-                'is_shared_with_patient' => $request->is_shared_with_patient
+                'is_shared_with_patient' => $request->is_shared_with_patient,
             ]);
 
             Log::info('Document visibility updated', [
                 'document_id' => $id,
                 'is_shared' => $request->is_shared_with_patient,
-                'admin_id' => Auth::id()
+                'admin_id' => Auth::id(),
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Document visibility updated',
-                'document' => $document
+                'document' => $document,
             ]);
 
         } catch (\Exception $e) {
             Log::error('Failed to update document visibility', [
                 'document_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update visibility'
+                'message' => 'Failed to update visibility',
             ], 500);
         }
     }
@@ -190,7 +216,6 @@ class PatientDocumentController extends Controller
     /**
      * Download a document
      *
-     * @param int $id
      * @return \Symfony\Component\HttpFoundation\StreamedResponse|JsonResponse
      */
     public function download(int $id)
@@ -199,16 +224,16 @@ class PatientDocumentController extends Controller
             $document = PatientDocument::findOrFail($id);
 
             // Check if file exists
-            if (!Storage::disk('private')->exists($document->file_path)) {
+            if (! Storage::disk('private')->exists($document->file_path)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'File not found'
+                    'message' => 'File not found',
                 ], 404);
             }
 
             Log::info('Document downloaded', [
                 'document_id' => $id,
-                'user_id' => Auth::id()
+                'user_id' => Auth::id(),
             ]);
 
             return Storage::disk('private')->download(
@@ -219,12 +244,12 @@ class PatientDocumentController extends Controller
         } catch (\Exception $e) {
             Log::error('Failed to download document', [
                 'document_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to download document'
+                'message' => 'Failed to download document',
             ], 500);
         }
     }
@@ -232,7 +257,6 @@ class PatientDocumentController extends Controller
     /**
      * View/preview a document (inline display)
      *
-     * @param int $id
      * @return \Symfony\Component\HttpFoundation\StreamedResponse|JsonResponse
      */
     public function view(int $id)
@@ -241,16 +265,16 @@ class PatientDocumentController extends Controller
             $document = PatientDocument::findOrFail($id);
 
             // Check if file exists
-            if (!Storage::disk('private')->exists($document->file_path)) {
+            if (! Storage::disk('private')->exists($document->file_path)) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'File not found'
+                    'message' => 'File not found',
                 ], 404);
             }
 
             Log::info('Document viewed', [
                 'document_id' => $id,
-                'user_id' => Auth::id()
+                'user_id' => Auth::id(),
             ]);
 
             return Storage::disk('private')->response(
@@ -262,21 +286,18 @@ class PatientDocumentController extends Controller
         } catch (\Exception $e) {
             Log::error('Failed to view document', [
                 'document_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to view document'
+                'message' => 'Failed to view document',
             ], 500);
         }
     }
 
     /**
      * Delete a document (admin can force delete)
-     *
-     * @param int $id
-     * @return JsonResponse
      */
     public function destroy(int $id): JsonResponse
     {
@@ -293,49 +314,45 @@ class PatientDocumentController extends Controller
 
             Log::info('Document deleted by admin', [
                 'document_id' => $id,
-                'admin_id' => Auth::id()
+                'admin_id' => Auth::id(),
             ]);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Document deleted successfully'
+                'message' => 'Document deleted successfully',
             ]);
 
         } catch (\Exception $e) {
             Log::error('Failed to delete document (admin)', [
                 'document_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to delete document'
+                'message' => 'Failed to delete document',
             ], 500);
         }
     }
 
     /**
      * Bulk upload documents
-     *
-     * @param Request $request
-     * @param int $patientId
-     * @return JsonResponse
      */
     public function bulkUpload(Request $request, int $patientId): JsonResponse
     {
         $request->validate([
             'files.*' => 'required|file|max:20480|mimes:pdf,jpg,jpeg,png,doc,docx',
-            'file_type' => 'required|in:' . implode(',', array_keys(PatientDocument::getFileTypes())),
-            'is_shared_with_patient' => 'boolean'
+            'file_type' => 'required|in:'.implode(',', array_keys(PatientDocument::getFileTypes())),
+            'is_shared_with_patient' => 'boolean',
         ]);
 
         $patient = Patient::findOrFail($patientId);
         $files = $request->file('files');
 
-        if (!$files || count($files) === 0) {
+        if (! $files || count($files) === 0) {
             return response()->json([
                 'success' => false,
-                'message' => 'No files provided'
+                'message' => 'No files provided',
             ], 422);
         }
 
@@ -345,7 +362,7 @@ class PatientDocumentController extends Controller
             $uploaded = [];
 
             foreach ($files as $file) {
-                $fileName = Str::uuid() . '.' . $file->getClientOriginalExtension();
+                $fileName = Str::uuid().'.'.$file->getClientOriginalExtension();
                 $filePath = $file->storeAs(
                     "patient_documents/{$patient->id}",
                     $fileName,
@@ -356,7 +373,7 @@ class PatientDocumentController extends Controller
                     'patient_id' => $patient->id,
                     'uploaded_by' => Auth::id(),
                     'title' => $file->getClientOriginalName(),
-                    'description' => "Uploaded by " . Auth::user()->name,
+                    'description' => 'Uploaded by '.Auth::user()->name,
                     'file_name' => $file->getClientOriginalName(),
                     'file_path' => $filePath,
                     'file_type' => $request->file_type,
@@ -374,7 +391,7 @@ class PatientDocumentController extends Controller
             Log::info('Bulk documents uploaded', [
                 'count' => count($uploaded),
                 'patient_id' => $patientId,
-                'admin_id' => Auth::id()
+                'admin_id' => Auth::id(),
             ]);
 
             // Send notification email to patient if at least one document is shared
@@ -388,21 +405,21 @@ class PatientDocumentController extends Controller
 
                         Log::info('Bulk document upload notification sent', [
                             'documents_count' => $sharedDocumentsCount,
-                            'patient_email' => $patientEmail
+                            'patient_email' => $patientEmail,
                         ]);
                     }
                 } catch (\Exception $e) {
                     Log::error('Failed to send bulk document upload notification', [
                         'patient_id' => $patientId,
-                        'error' => $e->getMessage()
+                        'error' => $e->getMessage(),
                     ]);
                 }
             }
 
             return response()->json([
                 'success' => true,
-                'message' => count($uploaded) . ' documents uploaded successfully',
-                'documents' => $uploaded
+                'message' => count($uploaded).' documents uploaded successfully',
+                'documents' => $uploaded,
             ], 201);
 
         } catch (\Exception $e) {
@@ -410,12 +427,12 @@ class PatientDocumentController extends Controller
 
             Log::error('Failed to bulk upload documents', [
                 'error' => $e->getMessage(),
-                'patient_id' => $patientId
+                'patient_id' => $patientId,
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to upload documents: ' . $e->getMessage()
+                'message' => 'Failed to upload documents: '.$e->getMessage(),
             ], 500);
         }
     }

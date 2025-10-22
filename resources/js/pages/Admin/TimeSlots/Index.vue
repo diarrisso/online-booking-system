@@ -1,4 +1,5 @@
 <script setup>
+import axios from 'axios'
 import { ref, computed } from 'vue'
 import { router, usePage } from '@inertiajs/vue3'
 import AppLayout from '@/layouts/AppLayout.vue'
@@ -169,8 +170,8 @@ const toggleWorkingDay = (day) => {
             <!-- Header -->
             <div class="flex justify-between items-center">
                 <div>
-                    <h1 class="text-3xl font-bold">Gestion des Créneaux Horaires</h1>
-                    <p class="text-muted-foreground mt-1">Gérez les disponibilités des médecins</p>
+                    <h1 class="text-3xl font-bold text-foreground dark:text-foreground">Gestion des Créneaux Horaires</h1>
+                    <p class="text-muted-foreground dark:text-muted-foreground mt-1">Gérez les disponibilités des médecins</p>
                 </div>
                 <div class="flex gap-3">
                     <Button @click="showBulkModal = true" variant="outline">
@@ -185,14 +186,14 @@ const toggleWorkingDay = (day) => {
             </div>
 
             <!-- Filters -->
-            <div class="bg-card border rounded-lg p-4">
+            <div class="bg-card dark:bg-card border dark:border-border rounded-lg p-4">
                 <div class="flex items-end gap-4">
                     <div class="flex-1">
                         <Label>Médecin</Label>
-                        <select v-model="filterForm.doctor_id" class="w-full border rounded px-3 py-2">
+                        <select v-model="filterForm.doctor_id" class="w-full border dark:border-input rounded px-3 py-2 bg-background dark:bg-background text-foreground dark:text-foreground">
                             <option value="">Tous les médecins</option>
                             <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
-                                {{ doctor.user?.name || 'Dr. ' + doctor.first_name }}
+                                {{ doctor.user?.name || (doctor.first_name ? 'Dr. ' + doctor.first_name : doctor.full_name || 'N/A') }}
                             </option>
                         </select>
                     </div>
@@ -202,7 +203,7 @@ const toggleWorkingDay = (day) => {
                     </div>
                     <div class="flex-1">
                         <Label>Disponibilité</Label>
-                        <select v-model="filterForm.is_available" class="w-full border rounded px-3 py-2">
+                        <select v-model="filterForm.is_available" class="w-full border dark:border-input rounded px-3 py-2 bg-background dark:bg-background text-foreground dark:text-foreground">
                             <option value="">Tous</option>
                             <option value="1">Disponible</option>
                             <option value="0">Occupé</option>
@@ -221,37 +222,37 @@ const toggleWorkingDay = (day) => {
             </div>
 
             <!-- Time Slots Table -->
-            <div class="bg-card border rounded-lg overflow-hidden">
+            <div class="bg-card dark:bg-card border dark:border-border rounded-lg overflow-hidden">
                 <div class="overflow-x-auto">
                     <table class="w-full">
-                        <thead class="bg-muted">
+                        <thead class="bg-muted dark:bg-muted">
                             <tr>
-                                <th class="px-4 py-3 text-left">Médecin</th>
-                                <th class="px-4 py-3 text-left">Date</th>
-                                <th class="px-4 py-3 text-left">Heure Début</th>
-                                <th class="px-4 py-3 text-left">Heure Fin</th>
-                                <th class="px-4 py-3 text-left">Statut</th>
-                                <th class="px-4 py-3 text-right">Actions</th>
+                                <th class="px-4 py-3 text-left text-foreground dark:text-foreground">Médecin</th>
+                                <th class="px-4 py-3 text-left text-foreground dark:text-foreground">Date</th>
+                                <th class="px-4 py-3 text-left text-foreground dark:text-foreground">Heure Début</th>
+                                <th class="px-4 py-3 text-left text-foreground dark:text-foreground">Heure Fin</th>
+                                <th class="px-4 py-3 text-left text-foreground dark:text-foreground">Statut</th>
+                                <th class="px-4 py-3 text-right text-foreground dark:text-foreground">Actions</th>
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="slot in timeSlots.data" :key="slot.id" class="border-t hover:bg-muted/50">
-                                <td class="px-4 py-3">
-                                    {{ slot.doctor?.user?.name || 'Dr. ' + slot.doctor?.first_name }}
+                            <tr v-for="slot in timeSlots.data" :key="slot.id" class="border-t dark:border-border hover:bg-muted/50 dark:hover:bg-muted/50">
+                                <td class="px-4 py-3 text-foreground dark:text-foreground">
+                                    {{ slot.doctor?.user?.name || (slot.doctor?.first_name ? 'Dr. ' + slot.doctor.first_name : slot.doctor?.full_name || 'Non assigné') }}
                                 </td>
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3 text-foreground dark:text-foreground">
                                     <div class="flex items-center gap-2">
-                                        <Calendar class="w-4 h-4 text-muted-foreground" />
+                                        <Calendar class="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
                                         {{ new Date(slot.date).toLocaleDateString('fr-FR') }}
                                     </div>
                                 </td>
-                                <td class="px-4 py-3">
+                                <td class="px-4 py-3 text-foreground dark:text-foreground">
                                     <div class="flex items-center gap-2">
-                                        <Clock class="w-4 h-4 text-muted-foreground" />
+                                        <Clock class="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
                                         {{ slot.start_time }}
                                     </div>
                                 </td>
-                                <td class="px-4 py-3">{{ slot.end_time }}</td>
+                                <td class="px-4 py-3 text-foreground dark:text-foreground">{{ slot.end_time }}</td>
                                 <td class="px-4 py-3">
                                     <Badge :variant="slot.is_available ? 'default' : 'secondary'">
                                         {{ slot.is_available ? 'Disponible' : 'Occupé' }}
@@ -273,8 +274,8 @@ const toggleWorkingDay = (day) => {
                 </div>
 
                 <!-- Pagination -->
-                <div v-if="timeSlots.data.length > 0" class="px-4 py-3 border-t flex justify-between items-center">
-                    <div class="text-sm text-muted-foreground">
+                <div v-if="timeSlots.data.length > 0" class="px-4 py-3 border-t dark:border-border flex justify-between items-center">
+                    <div class="text-sm text-muted-foreground dark:text-muted-foreground">
                         Affichage de {{ timeSlots.from }} à {{ timeSlots.to }} sur {{ timeSlots.total }} créneaux
                     </div>
                     <div class="flex gap-2">
@@ -301,10 +302,10 @@ const toggleWorkingDay = (day) => {
                     <div class="space-y-4 py-4">
                         <div>
                             <Label>Médecin *</Label>
-                            <select v-model="createForm.doctor_id" required class="w-full border rounded px-3 py-2">
+                            <select v-model="createForm.doctor_id" required class="w-full border dark:border-input rounded px-3 py-2 bg-background dark:bg-background text-foreground dark:text-foreground">
                                 <option value="">Sélectionner un médecin</option>
                                 <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
-                                    {{ doctor.user?.name || 'Dr. ' + doctor.first_name }}
+                                    {{ doctor.user?.name || (doctor.first_name ? 'Dr. ' + doctor.first_name : doctor.full_name || 'N/A') }}
                                 </option>
                             </select>
                         </div>
@@ -344,10 +345,10 @@ const toggleWorkingDay = (day) => {
                     <div class="space-y-4 py-4">
                         <div>
                             <Label>Médecin *</Label>
-                            <select v-model="bulkForm.doctor_id" required class="w-full border rounded px-3 py-2">
+                            <select v-model="bulkForm.doctor_id" required class="w-full border dark:border-input rounded px-3 py-2 bg-background dark:bg-background text-foreground dark:text-foreground">
                                 <option value="">Sélectionner un médecin</option>
                                 <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
-                                    {{ doctor.user?.name || 'Dr. ' + doctor.first_name }}
+                                    {{ doctor.user?.name || (doctor.first_name ? 'Dr. ' + doctor.first_name : doctor.full_name || 'N/A') }}
                                 </option>
                             </select>
                         </div>
@@ -377,7 +378,7 @@ const toggleWorkingDay = (day) => {
                         </div>
                         <div>
                             <Label>Créneaux Horaires ({{ bulkForm.time_slots.length }} créneaux)</Label>
-                            <p class="text-sm text-muted-foreground">Les créneaux standards sont pré-configurés</p>
+                            <p class="text-sm text-muted-foreground dark:text-muted-foreground">Les créneaux standards sont pré-configurés</p>
                         </div>
                     </div>
                     <div class="flex justify-end gap-2">

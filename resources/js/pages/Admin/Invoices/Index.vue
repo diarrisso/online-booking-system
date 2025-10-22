@@ -28,7 +28,7 @@ interface Invoice {
     };
     issue_date: string;
     due_date: string;
-    status: 'draft' | 'pending' | 'paid' | 'overdue' | 'cancelled';
+    payment_status: 'draft' | 'pending' | 'paid' | 'overdue' | 'cancelled' | 'partial';
     subtotal: number;
     tax: number;
     total: number;
@@ -72,11 +72,12 @@ const formatDate = (date: string) => {
 
 const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-        'draft': 'bg-gray-100 text-gray-800',
-        'pending': 'bg-yellow-100 text-yellow-800',
-        'paid': 'bg-green-100 text-green-800',
-        'overdue': 'bg-red-100 text-red-800',
-        'cancelled': 'bg-gray-100 text-gray-800'
+        'draft': 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200',
+        'pending': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+        'partial': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        'paid': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        'overdue': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+        'cancelled': 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200'
     };
     return colors[status] || '';
 };
@@ -85,6 +86,7 @@ const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
         'draft': 'Brouillon',
         'pending': 'En Attente',
+        'partial': 'Partiellement Payée',
         'paid': 'Payée',
         'overdue': 'En Retard',
         'cancelled': 'Annulée'
@@ -145,7 +147,7 @@ const downloadInvoice = (invoiceId: number) => {
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">Payé ce Mois</CardTitle>
-                        <TrendingUp class="h-4 w-4 text-green-500" />
+                        <TrendingUp class="h-4 w-4 text-green-500 dark:text-green-400" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(stats.paid_this_month) }}</div>
@@ -158,7 +160,7 @@ const downloadInvoice = (invoiceId: number) => {
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">En Attente</CardTitle>
-                        <AlertCircle class="h-4 w-4 text-yellow-500" />
+                        <AlertCircle class="h-4 w-4 text-yellow-500 dark:text-yellow-400" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(stats.pending_amount) }}</div>
@@ -171,7 +173,7 @@ const downloadInvoice = (invoiceId: number) => {
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">En Retard</CardTitle>
-                        <AlertCircle class="h-4 w-4 text-red-500" />
+                        <AlertCircle class="h-4 w-4 text-red-500 dark:text-red-400" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(stats.overdue_amount) }}</div>
@@ -195,7 +197,7 @@ const downloadInvoice = (invoiceId: number) => {
                                 <Input
                                     v-model="searchQuery"
                                     placeholder="Rechercher par patient, numéro de facture..."
-                                    class="pl-8"
+                                    class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
                             </div>
@@ -225,12 +227,12 @@ const downloadInvoice = (invoiceId: number) => {
                         >
                             <div class="space-y-1 flex-1">
                                 <div class="flex items-center gap-2">
-                                    <Receipt class="h-5 w-5 text-blue-500" />
+                                    <Receipt class="h-5 w-5 text-blue-500 dark:text-blue-400" />
                                     <p class="text-sm font-medium leading-none">
                                         {{ invoice.invoice_number }}
                                     </p>
-                                    <span :class="['text-xs px-2 py-1 rounded', getStatusColor(invoice.status)]">
-                                        {{ getStatusLabel(invoice.status) }}
+                                    <span :class="['text-xs px-2 py-1 rounded', getStatusColor(invoice.payment_status)]">
+                                        {{ getStatusLabel(invoice.payment_status) }}
                                     </span>
                                 </div>
                                 <p class="text-sm text-muted-foreground">
@@ -240,7 +242,7 @@ const downloadInvoice = (invoiceId: number) => {
                                     <span><span class="font-medium">Date:</span> {{ formatDate(invoice.issue_date) }}</span>
                                     <span><span class="font-medium">Échéance:</span> {{ formatDate(invoice.due_date) }}</span>
                                     <span><span class="font-medium">Montant:</span> {{ formatCurrency(invoice.total) }}</span>
-                                    <span v-if="invoice.balance > 0" class="text-red-600">
+                                    <span v-if="invoice.balance > 0" class="text-red-600 dark:text-red-400">
                                         <span class="font-medium">Reste:</span> {{ formatCurrency(invoice.balance) }}
                                     </span>
                                 </div>

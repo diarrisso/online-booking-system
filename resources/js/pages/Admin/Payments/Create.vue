@@ -123,12 +123,12 @@ const formatDate = (date: string) => {
                                         id="search"
                                         v-model="searchQuery"
                                         placeholder="Rechercher par patient ou type de rendez-vous..."
-                                        class="pl-8"
+                                        class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                                     />
                                 </div>
                             </div>
 
-                            <div v-if="selectedAppointment" class="p-4 border rounded-lg bg-blue-50">
+                            <div v-if="selectedAppointment" class="p-4 border rounded-lg bg-blue-50 dark:bg-blue-950 dark:border-blue-800">
                                 <p class="text-sm font-semibold">Rendez-vous sélectionné:</p>
                                 <p class="text-sm">Patient: {{ selectedAppointment.patient.user.name }}</p>
                                 <p class="text-sm">Type: {{ selectedAppointment.appointmentType.name }}</p>
@@ -141,7 +141,7 @@ const formatDate = (date: string) => {
                                     v-for="appointment in filteredAppointments.slice(0, 10)"
                                     :key="appointment.id"
                                     class="p-3 hover:bg-muted cursor-pointer border-b last:border-0"
-                                    :class="{ 'bg-blue-100': selectedAppointment?.id === appointment.id }"
+                                    :class="{ 'bg-blue-100 dark:bg-blue-950': selectedAppointment?.id === appointment.id }"
                                     @click="selectAppointment(appointment)"
                                 >
                                     <p class="text-sm font-medium">{{ appointment.patient.user.name }}</p>
@@ -155,7 +155,7 @@ const formatDate = (date: string) => {
                                 </div>
                             </div>
 
-                            <p v-if="form.errors.appointment_id" class="text-sm text-red-500">{{ form.errors.appointment_id }}</p>
+                            <p v-if="form.errors.appointment_id" class="text-sm text-red-500 dark:text-red-400">{{ form.errors.appointment_id }}</p>
                         </CardContent>
                     </Card>
 
@@ -177,7 +177,7 @@ const formatDate = (date: string) => {
                                         min="0"
                                         :class="{ 'border-red-500': form.errors.amount }"
                                     />
-                                    <p v-if="form.errors.amount" class="text-sm text-red-500">{{ form.errors.amount }}</p>
+                                    <p v-if="form.errors.amount" class="text-sm text-red-500 dark:text-red-400">{{ form.errors.amount }}</p>
                                 </div>
 
                                 <div class="space-y-2">
@@ -188,7 +188,7 @@ const formatDate = (date: string) => {
                                         type="date"
                                         :class="{ 'border-red-500': form.errors.payment_date }"
                                     />
-                                    <p v-if="form.errors.payment_date" class="text-sm text-red-500">{{ form.errors.payment_date }}</p>
+                                    <p v-if="form.errors.payment_date" class="text-sm text-red-500 dark:text-red-400">{{ form.errors.payment_date }}</p>
                                 </div>
                             </div>
 
@@ -208,7 +208,7 @@ const formatDate = (date: string) => {
                                             <SelectItem value="other">Autre</SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    <p v-if="form.errors.payment_method" class="text-sm text-red-500">{{ form.errors.payment_method }}</p>
+                                    <p v-if="form.errors.payment_method" class="text-sm text-red-500 dark:text-red-400">{{ form.errors.payment_method }}</p>
                                 </div>
 
                                 <div class="space-y-2">
@@ -224,7 +224,7 @@ const formatDate = (date: string) => {
                                             <SelectItem value="refunded">Remboursé</SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    <p v-if="form.errors.payment_status" class="text-sm text-red-500">{{ form.errors.payment_status }}</p>
+                                    <p v-if="form.errors.payment_status" class="text-sm text-red-500 dark:text-red-400">{{ form.errors.payment_status }}</p>
                                 </div>
                             </div>
 

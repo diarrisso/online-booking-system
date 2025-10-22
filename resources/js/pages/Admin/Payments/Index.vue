@@ -63,14 +63,14 @@ interface Props {
 const props = defineProps<Props>();
 
 const searchQuery = ref(props.filters.search || '');
-const selectedStatus = ref(props.filters.status || '');
-const selectedMethod = ref(props.filters.method || '');
+const selectedStatus = ref(props.filters.status || 'all');
+const selectedMethod = ref(props.filters.method || 'all');
 
 const applyFilters = () => {
     router.get('/admin/payments', {
         search: searchQuery.value,
-        status: selectedStatus.value,
-        method: selectedMethod.value,
+        status: selectedStatus.value === 'all' ? '' : selectedStatus.value,
+        method: selectedMethod.value === 'all' ? '' : selectedMethod.value,
     }, {
         preserveState: true,
         preserveScroll: true,
@@ -79,17 +79,17 @@ const applyFilters = () => {
 
 const resetFilters = () => {
     searchQuery.value = '';
-    selectedStatus.value = '';
-    selectedMethod.value = '';
+    selectedStatus.value = 'all';
+    selectedMethod.value = 'all';
     applyFilters();
 };
 
 const getStatusBadge = (status: string) => {
     const variants: Record<string, { class: string; label: string }> = {
-        pending: { class: 'bg-amber-100 text-amber-800', label: 'En attente' },
-        completed: { class: 'bg-green-100 text-green-800', label: 'Complété' },
-        failed: { class: 'bg-red-100 text-red-800', label: 'Échoué' },
-        refunded: { class: 'bg-gray-100 text-gray-800', label: 'Remboursé' },
+        pending: { class: 'bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-200', label: 'En attente' },
+        completed: { class: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200', label: 'Complété' },
+        failed: { class: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200', label: 'Échoué' },
+        refunded: { class: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200', label: 'Remboursé' },
     };
     return variants[status] || variants.pending;
 };
@@ -168,10 +168,10 @@ const formatDate = (date: string) => {
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">Complétés</CardTitle>
-                        <DollarSign class="h-4 w-4 text-green-500" />
+                        <DollarSign class="h-4 w-4 text-green-500 dark:text-green-400" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-green-600">{{ stats.completed_count }}</div>
+                        <div class="text-2xl font-bold text-green-600 dark:text-green-400">{{ stats.completed_count }}</div>
                         <p class="text-xs text-muted-foreground">{{ formatCurrency(stats.completed_amount) }}</p>
                     </CardContent>
                 </Card>
@@ -179,10 +179,10 @@ const formatDate = (date: string) => {
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">En Attente</CardTitle>
-                        <DollarSign class="h-4 w-4 text-amber-500" />
+                        <DollarSign class="h-4 w-4 text-amber-500 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-amber-600">{{ stats.pending_count }}</div>
+                        <div class="text-2xl font-bold text-amber-600 dark:text-amber-400">{{ stats.pending_count }}</div>
                         <p class="text-xs text-muted-foreground">{{ formatCurrency(stats.pending_amount) }}</p>
                     </CardContent>
                 </Card>
@@ -190,7 +190,7 @@ const formatDate = (date: string) => {
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">Taux Réussite</CardTitle>
-                        <CreditCard class="h-4 w-4 text-blue-500" />
+                        <CreditCard class="h-4 w-4 text-blue-500 dark:text-blue-400" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">
@@ -203,7 +203,7 @@ const formatDate = (date: string) => {
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">Montant Moyen</CardTitle>
-                        <Wallet class="h-4 w-4 text-purple-500" />
+                        <Wallet class="h-4 w-4 text-purple-500 dark:text-purple-400" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">
@@ -227,7 +227,7 @@ const formatDate = (date: string) => {
                                 <Input
                                     v-model="searchQuery"
                                     placeholder="Rechercher un paiement..."
-                                    class="pl-8"
+                                    class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                                     @keyup.enter="applyFilters"
                                 />
                             </div>
@@ -237,7 +237,7 @@ const formatDate = (date: string) => {
                                 <SelectValue placeholder="Statut" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="">Tous</SelectItem>
+                                <SelectItem value="all">Tous</SelectItem>
                                 <SelectItem value="pending">En attente</SelectItem>
                                 <SelectItem value="completed">Complété</SelectItem>
                                 <SelectItem value="failed">Échoué</SelectItem>
@@ -249,7 +249,7 @@ const formatDate = (date: string) => {
                                 <SelectValue placeholder="Méthode" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="">Toutes</SelectItem>
+                                <SelectItem value="all">Toutes</SelectItem>
                                 <SelectItem value="cash">Espèces</SelectItem>
                                 <SelectItem value="credit_card">Carte de crédit</SelectItem>
                                 <SelectItem value="debit_card">Carte de débit</SelectItem>

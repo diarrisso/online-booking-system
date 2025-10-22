@@ -14,6 +14,14 @@ import {
 } from 'chart.js';
 import { Line } from 'vue-chartjs';
 
+// Detect dark mode
+const isDarkMode = computed(() => {
+    if (typeof window !== 'undefined') {
+        return document.documentElement.classList.contains('dark');
+    }
+    return false;
+});
+
 ChartJS.register(
     CategoryScale,
     LinearScale,
@@ -63,6 +71,9 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
         legend: {
             display: true,
             position: 'top',
+            labels: {
+                color: isDarkMode.value ? 'rgb(249, 250, 251)' : 'rgb(17, 24, 39)',
+            },
         },
         title: {
             display: !!props.title,
@@ -71,6 +82,7 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
                 size: 16,
                 weight: 'bold',
             },
+            color: isDarkMode.value ? 'rgb(249, 250, 251)' : 'rgb(17, 24, 39)',
         },
         tooltip: {
             mode: 'index',
@@ -82,6 +94,18 @@ const chartOptions = computed<ChartOptions<'line'>>(() => ({
             beginAtZero: true,
             ticks: {
                 precision: 0,
+                color: isDarkMode.value ? 'rgb(156, 163, 175)' : 'rgb(107, 114, 128)',
+            },
+            grid: {
+                color: isDarkMode.value ? 'rgba(75, 85, 99, 0.3)' : 'rgba(229, 231, 235, 0.5)',
+            },
+        },
+        x: {
+            ticks: {
+                color: isDarkMode.value ? 'rgb(156, 163, 175)' : 'rgb(107, 114, 128)',
+            },
+            grid: {
+                color: isDarkMode.value ? 'rgba(75, 85, 99, 0.3)' : 'rgba(229, 231, 235, 0.5)',
             },
         },
     },

@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\Settings;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Settings\ProfileUpdateRequest;
+use App\Services\AvatarService;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -13,6 +14,10 @@ use Inertia\Response;
 
 class ProfileController extends Controller
 {
+    public function __construct(
+        protected AvatarService $avatarService
+    ) {}
+
     /**
      * Show the user's profile settings page.
      */
@@ -29,15 +34,41 @@ class ProfileController extends Controller
      */
     public function update(ProfileUpdateRequest $request): RedirectResponse
     {
-        $request->user()->fill($request->validated());
+        $user = $request->user();
+        $data = $request->validated();
 
-        if ($request->user()->isDirty('email')) {
-            $request->user()->email_verified_at = null;
+        // Handle avatar upload
+        if ($request->hasFile('avatar')) {
+            $data['avatar'] = $this->avatarService->upload(
+                $request->file('avatar'),
+                $user->avatar
+            );
         }
 
-        $request->user()->save();
+        $user->fill($data);
 
-        return to_route('profile.edit');
+        if ($user->isDirty('email')) {
+            $user->email_verified_at = null;
+        }
+
+        $user->save();
+
+        return back()->with('status', 'profile-updated');
+    }
+
+    /**
+     * Delete the user's avatar.
+     */
+    public function deleteAvatar(Request $request): RedirectResponse
+    {
+        $user = $request->user();
+
+        if ($user->avatar) {
+            $this->avatarService->delete($user->avatar);
+            $user->update(['avatar' => null]);
+        }
+
+        return back()->with('status', 'avatar-deleted');
     }
 
     /**
@@ -50,6 +81,11 @@ class ProfileController extends Controller
         ]);
 
         $user = $request->user();
+
+        // Delete avatar before deleting user
+        if ($user->avatar) {
+            $this->avatarService->delete($user->avatar);
+        }
 
         Auth::logout();
 

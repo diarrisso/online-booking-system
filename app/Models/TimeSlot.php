@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 
 class TimeSlot extends Model
 {
-    use softDeletes;
+    use HasFactory, SoftDeletes;
 
     protected $fillable = [
         'doctor_id',
@@ -28,7 +28,7 @@ class TimeSlot extends Model
         'is_available' => 'boolean',
     ];
 
-    public function doctor() : belongsTo
+    public function doctor(): belongsTo
     {
         return $this->belongsTo(Doctor::class);
     }
@@ -37,5 +37,4 @@ class TimeSlot extends Model
     {
         return $this->hasOne(Appointment::class);
     }
-
 }

@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Invoice;
 use App\Models\Payment;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 
 class AccountingExportController extends Controller
 {
@@ -28,11 +27,11 @@ class AccountingExportController extends Controller
 
         $invoices = $query->get();
 
-        $filename = 'factures_' . $validated['start_date'] . '_' . $validated['end_date'] . '.csv';
+        $filename = 'factures_'.$validated['start_date'].'_'.$validated['end_date'].'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ];
 
         $callback = function () use ($invoices) {
@@ -95,11 +94,11 @@ class AccountingExportController extends Controller
 
         $payments = $query->get();
 
-        $filename = 'paiements_' . $validated['start_date'] . '_' . $validated['end_date'] . '.csv';
+        $filename = 'paiements_'.$validated['start_date'].'_'.$validated['end_date'].'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ];
 
         $callback = function () use ($payments) {
@@ -158,11 +157,11 @@ class AccountingExportController extends Controller
             ->where('status', 'completed')
             ->get();
 
-        $filename = 'journal_comptable_' . $validated['start_date'] . '_' . $validated['end_date'] . '.csv';
+        $filename = 'journal_comptable_'.$validated['start_date'].'_'.$validated['end_date'].'.csv';
 
         $headers = [
             'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ];
 
         $callback = function () use ($invoices, $payments) {
@@ -208,7 +207,7 @@ class AccountingExportController extends Controller
                     $payment->payment_date->format('Y-m-d'),
                     'Paiement',
                     $payment->payment_reference,
-                    'Encaissement - ' . $payment->payment_method,
+                    'Encaissement - '.$payment->payment_method,
                     $accountDebit, // Cash/Bank
                     '411000', // Clients
                     $payment->amount,
@@ -231,10 +230,10 @@ class AccountingExportController extends Controller
 
         $stats = [
             // Invoices stats
-            'invoices_total' => Invoice::whereBetween('invoice_date', [$validated['start_date'], $validated['end_date']])->sum('total_amount'),
-            'invoices_paid' => Invoice::whereBetween('invoice_date', [$validated['start_date'], $validated['end_date']])->where('status', 'paid')->sum('total_amount'),
-            'invoices_pending' => Invoice::whereBetween('invoice_date', [$validated['start_date'], $validated['end_date']])->where('status', 'pending')->sum('total_amount'),
-            'invoices_partially_paid' => Invoice::whereBetween('invoice_date', [$validated['start_date'], $validated['end_date']])->where('status', 'partially_paid')->sum('total_amount'),
+            'invoices_total' => Invoice::whereBetween('issue_date', [$validated['start_date'], $validated['end_date']])->sum('total'),
+            'invoices_paid' => Invoice::whereBetween('issue_date', [$validated['start_date'], $validated['end_date']])->where('payment_status', 'paid')->sum('total'),
+            'invoices_pending' => Invoice::whereBetween('issue_date', [$validated['start_date'], $validated['end_date']])->where('payment_status', 'pending')->sum('total'),
+            'invoices_partially_paid' => Invoice::whereBetween('issue_date', [$validated['start_date'], $validated['end_date']])->where('payment_status', 'partial')->sum('total'),
 
             // Payments stats
             'payments_total' => Payment::whereBetween('payment_date', [$validated['start_date'], $validated['end_date']])->where('status', 'completed')->sum('amount'),

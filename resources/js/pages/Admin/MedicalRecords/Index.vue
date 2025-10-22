@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -12,8 +12,7 @@ import {
     Plus,
     Eye,
     Download,
-    Lock,
-    Unlock
+    Lock
 } from 'lucide-vue-next';
 
 interface MedicalRecord {
@@ -113,7 +112,7 @@ const formatDate = (date: string) => {
                                 <Input
                                     v-model="searchQuery"
                                     placeholder="Rechercher par patient, diagnostic..."
-                                    class="pl-8"
+                                    class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
                             </div>
@@ -143,20 +142,20 @@ const formatDate = (date: string) => {
                         <div
                             v-for="record in medicalRecords.data"
                             :key="record.id"
-                            class="flex items-center justify-between border rounded-lg p-4 hover:bg-accent transition-colors"
+                            class="flex items-center justify-between border rounded-lg p-4 hover:bg-accent transition-colors overflow-hidden"
                         >
                             <div class="space-y-1 flex-1">
                                 <div class="flex items-center gap-2">
                                     <FileText class="h-5 w-5 text-blue-500" />
-                                    <p class="text-sm font-medium leading-none">
+                                    <p class="text-sm font-medium leading-none truncate max-w-[40vw]">
                                         {{ record.patient.user.name }}
                                     </p>
                                     <Lock v-if="record.is_locked" class="h-4 w-4 text-amber-500" />
                                 </div>
-                                <p class="text-sm text-muted-foreground">
+                                <p class="text-sm text-muted-foreground truncate break-words max-w-[60vw]">
                                     <span class="font-medium">Diagnostic:</span> {{ record.diagnosis || 'Non renseigné' }}
                                 </p>
-                                <p class="text-sm text-muted-foreground">
+                                <p class="text-sm text-muted-foreground truncate max-w-[60vw]">
                                     <span class="font-medium">Médecin:</span> Dr. {{ record.doctor.user.name }} - {{ formatDate(record.visit_date) }}
                                 </p>
                             </div>

@@ -254,121 +254,182 @@ watch(phone, (newValue) => {
 
 <template>
     <FormLayout :description="props.title">
+        <!-- New Member Form -->
         <div v-if="props.showForm">
-            <form @submit.prevent="handleSubmit" class="space-y-6 py-5">
-                <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
-                    <div class="grid gap-2">
+            <div class="mb-6 p-4 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+                <div class="flex items-start gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
+                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                    </svg>
+                    <p class="text-sm text-blue-800 dark:text-blue-200">Bitte füllen Sie die folgenden Felder aus, um einen Termin für ein neues Familienmitglied zu buchen.</p>
+                </div>
+            </div>
+
+            <form @submit.prevent="handleSubmit" class="space-y-6">
+                <!-- Name Fields -->
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div class="space-y-2">
+                        <label for="firstname" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Vorname <span class="text-red-500">*</span>
+                        </label>
                         <Input
                             id="firstname"
                             type="text"
                             v-model="firstName"
                             autocomplete="given-name"
-                            placeholder="Vorname"
-                            class="h-16 [&::placeholder]:text-lg [&::placeholder]:opacity-100"
-                            :class="{ 'border-red-500': errors.firstName }"
+                            placeholder="Max"
+                            class="h-12"
+                            :class="{ 'border-red-500 focus:border-red-500': errors.firstName }"
+                            aria-required="true"
+                            :aria-invalid="!!errors.firstName"
+                            :aria-describedby="errors.firstName ? 'firstname-error' : undefined"
                         />
-                        <InputError :message="errors.firstName" />
+                        <InputError id="firstname-error" :message="errors.firstName" />
                     </div>
-                    <div class="grid gap-2">
+
+                    <div class="space-y-2">
+                        <label for="lastname" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Nachname <span class="text-red-500">*</span>
+                        </label>
                         <Input
                             id="lastname"
                             type="text"
                             v-model="lastname"
                             autocomplete="family-name"
-                            placeholder="Nachname"
-                            class="h-16 [&::placeholder]:text-lg [&::placeholder]:opacity-100"
-                            :class="{ 'border-red-500': errors.lastname }"
+                            placeholder="Mustermann"
+                            class="h-12"
+                            :class="{ 'border-red-500 focus:border-red-500': errors.lastname }"
+                            aria-required="true"
+                            :aria-invalid="!!errors.lastname"
+                            :aria-describedby="errors.lastname ? 'lastname-error' : undefined"
                         />
-                        <InputError :message="errors.lastname" />
+                        <InputError id="lastname-error" :message="errors.lastname" />
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
-                    <div class="mb-2">
+                <!-- Gender & Birth Date -->
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div class="space-y-2">
+                        <label for="gender" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Geschlecht <span class="text-red-500">*</span>
+                        </label>
                         <SelectInput
                             id="gender"
-                            placeholder="Geschlecht"
+                            label="Geschlecht"
+                            placeholder="Bitte auswählen"
                             :modelValue="gender"
                             @update:modelValue="(value) => (gender = value)"
                             :options="genderOptions"
-                            class="h-16 text-lg text-gray-500"
+                            class="h-12"
                             :class="{ 'border-red-500': errors.gender }"
+                            aria-required="true"
                         />
                         <InputError :message="errors.gender" />
                     </div>
 
-                    <div class="grid gap-2">
+                    <div class="space-y-2">
+                        <label for="birthDate" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Geburtsdatum <span class="text-red-500">*</span>
+                        </label>
                         <DatePicker
+                            id="birthDate"
                             v-model="birthDate"
-                            placeholder="Geburtsdatum"
+                            placeholder="TT.MM.JJJJ"
                             :showIcon="true"
                             iconDisplay="input"
                             class="w-full"
-                            inputClass="h-16 text-lg w-full rounded-md border border-gray-300"
+                            inputClass="h-12 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                             :class="{ 'border-red-500': errors.birthDate }"
+                            aria-required="true"
                         />
                         <InputError :message="errors.birthDate" />
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 gap-2 md:grid-cols-2">
-                    <div class="grid gap-2">
+                <!-- Contact Information -->
+                <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                    <div class="space-y-2">
+                        <label for="email" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            E-Mail-Adresse <span class="text-red-500">*</span>
+                        </label>
                         <Input
                             id="email"
                             type="email"
                             v-model="email"
                             autocomplete="email"
-                            placeholder="Email@example.com"
-                            class="h-16 text-lg text-gray-500"
-                            :class="{ 'border-red-500': errors.email }"
+                            placeholder="max.mustermann@beispiel.de"
+                            class="h-12"
+                            :class="{ 'border-red-500 focus:border-red-500': errors.email }"
+                            aria-required="true"
+                            :aria-invalid="!!errors.email"
+                            :aria-describedby="errors.email ? 'email-error' : undefined"
                         />
-                        <InputError :message="errors.email" />
+                        <InputError id="email-error" :message="errors.email" />
                     </div>
 
-                    <div class="grid gap-2">
+                    <div class="space-y-2">
+                        <label for="phone" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                            Telefonnummer <span class="text-red-500">*</span>
+                        </label>
                         <Input
                             id="phone"
-                            type="text"
+                            type="tel"
                             v-model="phone"
                             autocomplete="tel"
-                            placeholder="Mobiltelefonnummer"
-                            class="h-16 [&::placeholder]:text-lg [&::placeholder]:opacity-100"
-                            :class="{ 'border-red-500': errors.phone }"
+                            placeholder="+49 123 456789"
+                            class="h-12"
+                            :class="{ 'border-red-500 focus:border-red-500': errors.phone }"
+                            aria-required="true"
+                            :aria-invalid="!!errors.phone"
+                            :aria-describedby="errors.phone ? 'phone-error' : undefined"
                         />
-                        <InputError :message="errors.phone" />
+                        <InputError id="phone-error" :message="errors.phone" />
                     </div>
                 </div>
 
-                <div class="grid gap-2">
+                <!-- Message -->
+                <div class="space-y-2">
+                    <label for="message" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
+                        Nachricht (optional)
+                    </label>
                     <textarea
                         id="message"
                         v-model="message"
                         rows="4"
-                        placeholder="Ihre Mitteilung an uns"
-                        class="w-full rounded-md border border-gray-300 px-4 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-orange-500 [&::placeholder]:text-lg [&::placeholder]:opacity-100"
-                        :class="{ 'border-red-500': errors.message }"
+                        placeholder="Teilen Sie uns weitere Informationen mit..."
+                        class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                        :class="{ 'border-red-500 focus:border-red-500': errors.message }"
+                        :aria-describedby="errors.message ? 'message-error' : undefined"
                     ></textarea>
-                    <InputError :message="errors.message" />
+                    <InputError id="message-error" :message="errors.message" />
                 </div>
 
-                <div class="flex justify-between gap-3 pt-14">
-                    <Button type="button" @click="$emit('cancel')" class="rounded-md px-6 py-2 text-white hover:bg-primary"> Abbrechen </Button>
-                    <Button type="submit" class="rounded-md px-6 py-2 text-white hover:bg-primary" :disabled="processing">
-                        {{ processing ? 'Wird verarbeitet...' : 'Buchung einrichten' }}
+                <!-- Action Buttons -->
+                <div class="flex flex-col sm:flex-row justify-between gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
+                    <Button
+                        type="button"
+                        @click="$emit('cancel')"
+                        variant="outline"
+                        class="w-full sm:w-auto min-w-[140px]"
+                    >
+                        Abbrechen
+                    </Button>
+                    <Button
+                        type="submit"
+                        class="w-full sm:w-auto min-w-[140px]"
+                        :disabled="processing"
+                    >
+                        <span v-if="processing" class="flex items-center gap-2">
+                            <div class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-solid border-white border-r-transparent"></div>
+                            Wird verarbeitet...
+                        </span>
+                        <span v-else>Termin buchen</span>
                     </Button>
                 </div>
             </form>
-
-            <div class="my-4 rounded bg-gray-100 p-4">
-                <p>Vorname: "{{ firstName }}"</p>
-                <p>Nachname: "{{ lastname }}"</p>
-                <p>Geschlecht: "{{ gender }}"</p>
-                <p>Geburtsdatum: "{{ formattedBirthDate }}"</p>
-                <p>Email: "{{ email }}"</p>
-                <p>Telephone: "{{ phone }}"</p>
-            </div>
         </div>
 
+        <!-- User Selection -->
         <div v-else>
             <AppointmentMembers
                 :is-authenticated="isAuthenticated"
@@ -384,34 +445,27 @@ watch(phone, (newValue) => {
             <Button
                 v-if="!isUserSelected"
                 @click="$emit('update:showForm', true)"
-                class="text-black-50 mb-6 bg-appointmentCard text-lg hover:bg-primary dark:text-cyan-900"
+                variant="outline"
+                class="w-full sm:w-auto mt-6 border-dashed border-2"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
                     <path
                         fill-rule="evenodd"
                         d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"
                         clip-rule="evenodd"
                     />
                 </svg>
-                Fügen Sie ein neues Mitglied hinzu
+                Neues Familienmitglied hinzufügen
             </Button>
         </div>
     </FormLayout>
 </template>
 
 <style scoped>
-.space-y-6 > :not([hidden]) ~ :not([hidden]) {
-    --tw-space-y-reverse: 0;
-    margin-top: 0 !important;
-    margin-bottom: 0 !important;
-}
-
 ::placeholder,
 input::placeholder,
 textarea::placeholder,
 select::placeholder {
-    color: #6b7280;
-    font-size: 1.125rem;
     opacity: 1 !important;
 }
 </style>

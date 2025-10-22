@@ -3,12 +3,12 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\MedicalInventoryItem;
 use App\Models\InventoryTransaction;
+use App\Models\MedicalInventoryItem;
 use App\Models\Supplier;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
+use Inertia\Inertia;
 
 class MedicalInventoryController extends Controller
 {
@@ -68,8 +68,17 @@ class MedicalInventoryController extends Controller
     {
         $suppliers = Supplier::active()->orderBy('name')->get();
 
+        $categories = [
+            'medication' => 'Médicaments',
+            'medical_equipment' => 'Équipements Médicaux',
+            'consumables' => 'Consommables',
+            'office_supplies' => 'Fournitures de Bureau',
+            'other' => 'Autre',
+        ];
+
         return Inertia::render('Admin/Inventory/Create', [
             'suppliers' => $suppliers,
+            'categories' => $categories,
         ]);
     }
 
@@ -128,9 +137,18 @@ class MedicalInventoryController extends Controller
     {
         $suppliers = Supplier::active()->orderBy('name')->get();
 
+        $categories = [
+            'medication' => 'Médicaments',
+            'medical_equipment' => 'Équipements Médicaux',
+            'consumables' => 'Consommables',
+            'office_supplies' => 'Fournitures de Bureau',
+            'other' => 'Autre',
+        ];
+
         return Inertia::render('Admin/Inventory/Edit', [
             'item' => $inventory,
             'suppliers' => $suppliers,
+            'categories' => $categories,
         ]);
     }
 
@@ -138,7 +156,7 @@ class MedicalInventoryController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
-            'reference_code' => 'required|string|unique:medical_inventory_items,reference_code,' . $inventory->id,
+            'reference_code' => 'required|string|unique:medical_inventory_items,reference_code,'.$inventory->id,
             'category' => 'required|in:medication,medical_equipment,consumables,office_supplies,other',
             'description' => 'nullable|string',
             'minimum_stock' => 'required|integer|min:0',

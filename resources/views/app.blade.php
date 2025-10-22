@@ -1,20 +1,26 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }} @class(['dark' => ($appearance ?? 'system') === 'dark'])">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    {{-- Inline script to detect system dark mode preference and apply it immediately --}}
+    {{-- FOUC prevention: Apply theme before page renders --}}
     <script>
         (function() {
-            const appearance = '{{ $appearance ?? "system" }}';
+            // Get appearance from cookie or localStorage
+            const getCookie = (name) => {
+                const value = `; ${document.cookie}`;
+                const parts = value.split(`; ${name}=`);
+                if (parts.length === 2) return parts.pop().split(';').shift();
+            };
 
-            if (appearance === 'system') {
-                const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+            const appearance = getCookie('appearance') || localStorage.getItem('appearance') || 'system';
 
-                if (prefersDark) {
-                    document.documentElement.classList.add('dark');
-                }
+            if (appearance === 'dark' || (appearance === 'system' && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+                document.documentElement.classList.add('dark');
+            } else {
+                document.documentElement.classList.remove('dark');
             }
         })();
     </script>
@@ -33,8 +39,13 @@
     <!-- <link rel="stylesheet" href="https://online-booking-system-nkey.onrender.com/build/assets/app-BSpGZ5MG.css">
      <script src="https://online-booking-system-nkey.onrender.com/build/assets/app-ZiAdcm4c.js" defer></script>-->
 
-    <link rel="preconnect" href="https://fonts.bunny.net">
-    <link href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600" rel="stylesheet" />
+    {{-- Preconnect to external domains for faster resource loading --}}
+    <link rel="preconnect" href="https://fonts.bunny.net" crossorigin>
+    <link rel="dns-prefetch" href="https://fonts.bunny.net">
+
+    {{-- Preload critical font with optimal settings --}}
+    <link rel="preload" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600&display=swap" as="style" onload="this.onload=null;this.rel='stylesheet'">
+    <noscript><link rel="stylesheet" href="https://fonts.bunny.net/css?family=instrument-sans:400,500,600&display=swap"></noscript>
 
     @routes
     @vite(['resources/js/app.ts'])

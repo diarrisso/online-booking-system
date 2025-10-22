@@ -20,9 +20,6 @@ class AppointmentController extends Controller
 {
     /**
      * Display a listing of appointments
-     *
-     * @param Request $request
-     * @return Response
      */
     public function index(Request $request): Response
     {
@@ -47,8 +44,8 @@ class AppointmentController extends Controller
             $search = $request->search;
             $query->whereHas('patient', function ($q) use ($search) {
                 $q->where('first_name', 'like', "%{$search}%")
-                  ->orWhere('last_name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+                    ->orWhere('last_name', 'like', "%{$search}%")
+                    ->orWhere('email', 'like', "%{$search}%");
             });
         }
 
@@ -57,14 +54,12 @@ class AppointmentController extends Controller
 
         return Inertia::render('Admin/Appointments/Index', [
             'appointments' => $appointments,
-            'filters' => $request->only(['status', 'from_date', 'to_date', 'search'])
+            'filters' => $request->only(['status', 'from_date', 'to_date', 'search']),
         ]);
     }
 
     /**
      * Show the form for creating a new appointment
-     *
-     * @return Response
      */
     public function create(): Response
     {
@@ -73,15 +68,11 @@ class AppointmentController extends Controller
             'doctors' => Doctor::all(),
             'appointmentTypes' => AppointmentType::all(),
             'insurances' => Insurance::all(),
-            'timeSlots' => TimeSlot::where('is_available', true)->get(),
         ]);
     }
 
     /**
      * Store a newly created appointment
-     *
-     * @param Request $request
-     * @return JsonResponse
      */
     public function store(Request $request): JsonResponse
     {
@@ -100,15 +91,15 @@ class AppointmentController extends Controller
         try {
             $timeSlot = TimeSlot::lockForUpdate()->findOrFail($validated['time_slot_id']);
 
-            if (!$timeSlot->is_available) {
+            if (! $timeSlot->is_available) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'This time slot is no longer available'
+                    'message' => 'This time slot is no longer available',
                 ], 422);
             }
 
             $patient = Patient::findOrFail($validated['patient_id']);
-            $isFirstVisit = !Appointment::where('patient_id', $patient->id)->exists();
+            $isFirstVisit = ! Appointment::where('patient_id', $patient->id)->exists();
 
             $appointment = Appointment::create([
                 'patient_id' => $validated['patient_id'],
@@ -128,13 +119,13 @@ class AppointmentController extends Controller
 
             Log::info('Appointment created by admin', [
                 'appointment_id' => $appointment->id,
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Appointment created successfully',
-                'appointment' => $appointment->load(['patient', 'appointmentType', 'timeSlot'])
+                'appointment' => $appointment->load(['patient', 'appointmentType', 'timeSlot']),
             ], 201);
 
         } catch (\Exception $e) {
@@ -142,21 +133,18 @@ class AppointmentController extends Controller
 
             Log::error('Failed to create appointment', [
                 'error' => $e->getMessage(),
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to create appointment: ' . $e->getMessage()
+                'message' => 'Failed to create appointment: '.$e->getMessage(),
             ], 500);
         }
     }
 
     /**
      * Display the specified appointment
-     *
-     * @param int $id
-     * @return Response
      */
     public function show(int $id): Response
     {
@@ -165,19 +153,16 @@ class AppointmentController extends Controller
             'appointmentType',
             'timeSlot',
             'insurance',
-            'user'
+            'user',
         ])->findOrFail($id);
 
         return Inertia::render('Admin/Appointments/Show', [
-            'appointment' => $appointment
+            'appointment' => $appointment,
         ]);
     }
 
     /**
      * Show the form for editing the appointment
-     *
-     * @param int $id
-     * @return Response
      */
     public function edit(int $id): Response
     {
@@ -185,7 +170,7 @@ class AppointmentController extends Controller
             'patient',
             'appointmentType',
             'timeSlot',
-            'insurance'
+            'insurance',
         ])->findOrFail($id);
 
         return Inertia::render('Admin/Appointments/Edit', [
@@ -202,10 +187,6 @@ class AppointmentController extends Controller
 
     /**
      * Update the specified appointment
-     *
-     * @param Request $request
-     * @param int $id
-     * @return JsonResponse
      */
     public function update(Request $request, int $id): JsonResponse
     {
@@ -233,10 +214,10 @@ class AppointmentController extends Controller
 
                 // Lock new time slot
                 $newTimeSlot = TimeSlot::lockForUpdate()->findOrFail($validated['time_slot_id']);
-                if (!$newTimeSlot->is_available && $newTimeSlot->id != $appointment->time_slot_id) {
+                if (! $newTimeSlot->is_available && $newTimeSlot->id != $appointment->time_slot_id) {
                     return response()->json([
                         'success' => false,
-                        'message' => 'The selected time slot is not available'
+                        'message' => 'The selected time slot is not available',
                     ], 422);
                 }
 
@@ -249,13 +230,13 @@ class AppointmentController extends Controller
 
             Log::info('Appointment updated by admin', [
                 'appointment_id' => $appointment->id,
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Appointment updated successfully',
-                'appointment' => $appointment->load(['patient', 'appointmentType', 'timeSlot'])
+                'appointment' => $appointment->load(['patient', 'appointmentType', 'timeSlot']),
             ]);
 
         } catch (\Exception $e) {
@@ -263,21 +244,18 @@ class AppointmentController extends Controller
 
             Log::error('Failed to update appointment', [
                 'appointment_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update appointment: ' . $e->getMessage()
+                'message' => 'Failed to update appointment: '.$e->getMessage(),
             ], 500);
         }
     }
 
     /**
      * Remove the specified appointment
-     *
-     * @param int $id
-     * @return JsonResponse
      */
     public function destroy(int $id): JsonResponse
     {
@@ -298,12 +276,12 @@ class AppointmentController extends Controller
 
             Log::info('Appointment deleted by admin', [
                 'appointment_id' => $id,
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Appointment deleted successfully'
+                'message' => 'Appointment deleted successfully',
             ]);
 
         } catch (\Exception $e) {
@@ -311,27 +289,23 @@ class AppointmentController extends Controller
 
             Log::error('Failed to delete appointment', [
                 'appointment_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to delete appointment'
+                'message' => 'Failed to delete appointment',
             ], 500);
         }
     }
 
     /**
      * Update appointment status
-     *
-     * @param Request $request
-     * @param int $id
-     * @return JsonResponse
      */
     public function updateStatus(Request $request, int $id): JsonResponse
     {
         $validated = $request->validate([
-            'status' => 'required|in:ausstehend,bestätigt,abgeschlossen,cancelled'
+            'status' => 'required|in:ausstehend,bestätigt,abgeschlossen,cancelled',
         ]);
 
         try {
@@ -341,24 +315,24 @@ class AppointmentController extends Controller
             Log::info('Appointment status updated', [
                 'appointment_id' => $id,
                 'new_status' => $validated['status'],
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Status updated successfully',
-                'appointment' => $appointment
+                'appointment' => $appointment,
             ]);
 
         } catch (\Exception $e) {
             Log::error('Failed to update appointment status', [
                 'appointment_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Failed to update status'
+                'message' => 'Failed to update status',
             ], 500);
         }
     }

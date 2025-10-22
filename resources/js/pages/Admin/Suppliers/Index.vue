@@ -139,10 +139,10 @@ const formatDate = (date: string) => {
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">Fournisseurs Inactifs</CardTitle>
-                        <Building2 class="h-4 w-4 text-gray-500" />
+                        <Building2 class="h-4 w-4 text-gray-500 dark:text-gray-400" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-gray-600">{{ stats.inactive_suppliers }}</div>
+                        <div class="text-2xl font-bold text-gray-600 dark:text-gray-400">{{ stats.inactive_suppliers }}</div>
                         <p class="text-xs text-muted-foreground">inactifs</p>
                     </CardContent>
                 </Card>
@@ -160,7 +160,7 @@ const formatDate = (date: string) => {
                             <Input
                                 v-model="searchQuery"
                                 placeholder="Rechercher un fournisseur..."
-                                class="pl-8"
+                                class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
                                 @keyup.enter="applyFilters"
                             />
                         </div>
@@ -199,7 +199,7 @@ const formatDate = (date: string) => {
                                     <Badge variant="outline">{{ supplier.items_count }} articles</Badge>
                                 </TableCell>
                                 <TableCell>
-                                    <Badge :class="supplier.is_active ? 'bg-green-100 text-green-800' : 'bg-gray-100 text-gray-800'">
+                                    <Badge :class="supplier.is_active ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'">
                                         {{ supplier.is_active ? 'Actif' : 'Inactif' }}
                                     </Badge>
                                 </TableCell>

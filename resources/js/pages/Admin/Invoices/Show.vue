@@ -28,14 +28,14 @@ const formatCurrency = (amount: number) => {
 
 const getStatusBadge = (status: string) => {
     const badges: Record<string, string> = {
-        draft: 'bg-gray-100 text-gray-800',
-        sent: 'bg-blue-100 text-blue-800',
-        paid: 'bg-green-100 text-green-800',
-        partial: 'bg-yellow-100 text-yellow-800',
-        overdue: 'bg-red-100 text-red-800',
-        cancelled: 'bg-red-100 text-red-800'
+        draft: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200',
+        sent: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        paid: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        partial: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+        overdue: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
     };
-    return badges[status] || 'bg-gray-100 text-gray-800';
+    return badges[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
 };
 
 const deleteInvoice = () => {
@@ -163,11 +163,11 @@ const sendToInsurance = () => {
                             <span>Total</span>
                             <span>{{ formatCurrency(invoice.total) }}</span>
                         </div>
-                        <div class="flex justify-between text-green-600">
+                        <div class="flex justify-between text-green-600 dark:text-green-400">
                             <span>Montant payé</span>
                             <span class="font-semibold">{{ formatCurrency(invoice.paid_amount) }}</span>
                         </div>
-                        <div class="flex justify-between text-red-600 font-semibold">
+                        <div class="flex justify-between text-red-600 dark:text-red-400 font-semibold">
                             <span>Solde restant</span>
                             <span>{{ formatCurrency(invoice.balance) }}</span>
                         </div>
@@ -191,7 +191,7 @@ const sendToInsurance = () => {
                                 <p class="font-medium">{{ formatDate(payment.payment_date) }}</p>
                                 <p class="text-sm text-muted-foreground">Méthode: {{ payment.payment_method }}</p>
                             </div>
-                            <p class="font-semibold text-green-600">{{ formatCurrency(payment.amount) }}</p>
+                            <p class="font-semibold text-green-600 dark:text-green-400">{{ formatCurrency(payment.amount) }}</p>
                         </div>
                     </div>
                 </CardContent>

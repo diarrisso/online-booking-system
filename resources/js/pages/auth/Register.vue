@@ -8,6 +8,9 @@ import AuthBase from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+import { useTranslation } from '@/composables/features/useI18n';
+
+const { t } = useTranslation();
 
 const passwordRules = ref({
     min: '',
@@ -49,46 +52,46 @@ watch(
 </script>
 
 <template>
-    <AuthBase title="Create an account" description="Enter your details below to create your account">
-        <Head title="Register" />
+    <AuthBase :title="t('ui.auth.register_title')" :description="t('ui.auth.register_description')">
+        <Head :title="t('ui.auth.register')" />
 
         <form @submit.prevent="submit" class="flex flex-col gap-6">
             <ul class="text-sm">
-                <li v-if="props.appliedRules.min" :class="passwordRules.min ? 'text-gray-900' : 'text-gray-400'">
-                    Be at least {{ props.appliedRules.min }} characters long
+                <li v-if="props.appliedRules.min" :class="passwordRules.min ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'">
+                    {{ t('ui.auth.password_requirements.min', { min: props.appliedRules.min }) }}
                 </li>
 
-                <li v-if="props.appliedRules.mixedCase" :class="passwordRules.mixedCase ? 'text-gray-900' : 'text-gray-400'">
-                    Include both uppercase and lowercase letters
+                <li v-if="props.appliedRules.mixedCase" :class="passwordRules.mixedCase ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'">
+                    {{ t('ui.auth.password_requirements.mixed_case') }}
                 </li>
 
-                <li v-if="props.appliedRules.numbers" :class="passwordRules.numbers ? 'text-gray-900' : 'text-gray-400'">
-                    Include at least one number
+                <li v-if="props.appliedRules.numbers" :class="passwordRules.numbers ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'">
+                    {{ t('ui.auth.password_requirements.numbers') }}
                 </li>
 
-                <li v-if="props.appliedRules.symbols" :class="passwordRules.symbols ? 'text-gray-900' : 'text-gray-400'">
-                    Include at least one symbol
+                <li v-if="props.appliedRules.symbols" :class="passwordRules.symbols ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'">
+                    {{ t('ui.auth.password_requirements.symbols') }}
                 </li>
 
-                <li v-if="props.appliedRules.uncompromised" :class="passwordRules.uncompromised ? 'text-gray-900' : 'text-gray-400'">
-                    Not be found in any known data breaches
+                <li v-if="props.appliedRules.uncompromised" :class="passwordRules.uncompromised ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'">
+                    {{ t('ui.auth.password_requirements.uncompromised') }}
                 </li>
             </ul>
             <div class="grid gap-6">
                 <div class="grid gap-2">
-                    <Label for="name">Name</Label>
-                    <Input id="name" type="text" required autofocus :tabindex="1" autocomplete="name" v-model="form.name" placeholder="Full name" />
+                    <Label for="name">{{ t('ui.auth.name') }}</Label>
+                    <Input id="name" type="text" required autofocus :tabindex="1" autocomplete="name" v-model="form.name" :placeholder="t('ui.auth.full_name')" />
                     <InputError :message="form.errors.name" />
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="email">Email address</Label>
+                    <Label for="email">{{ t('ui.auth.email_address') }}</Label>
                     <Input id="email" type="email" required :tabindex="2" autocomplete="email" v-model="form.email" placeholder="email@example.com" />
                     <InputError :message="form.errors.email" />
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="password">Password</Label>
+                    <Label for="password">{{ t('ui.auth.password') }}</Label>
                     <Input
                         id="password"
                         type="password"
@@ -96,13 +99,13 @@ watch(
                         :tabindex="3"
                         autocomplete="new-password"
                         v-model="form.password"
-                        placeholder="Password"
+                        :placeholder="t('ui.auth.password')"
                     />
                     <InputError :message="form.errors.password" />
                 </div>
 
                 <div class="grid gap-2">
-                    <Label for="password_confirmation">Confirm password</Label>
+                    <Label for="password_confirmation">{{ t('ui.auth.confirm_password') }}</Label>
                     <Input
                         id="password_confirmation"
                         type="password"
@@ -110,20 +113,20 @@ watch(
                         :tabindex="4"
                         autocomplete="new-password"
                         v-model="form.password_confirmation"
-                        placeholder="Confirm password"
+                        :placeholder="t('ui.auth.confirm_password')"
                     />
                     <InputError :message="form.errors.password_confirmation" />
                 </div>
 
                 <Button type="submit" class="mt-2 w-full" tabindex="5" :disabled="form.processing">
                     <LoaderCircle v-if="form.processing" class="h-4 w-4 animate-spin" />
-                    Create account
+                    {{ t('ui.auth.create_account') }}
                 </Button>
             </div>
 
             <div class="text-center text-sm text-muted-foreground">
-                Already have an account?
-                <TextLink :href="route('login')" class="underline underline-offset-4" :tabindex="6">Log in</TextLink>
+                {{ t('ui.auth.already_have_account') }}
+                <TextLink :href="route('login')" class="underline underline-offset-4" :tabindex="6">{{ t('ui.auth.log_in') }}</TextLink>
             </div>
         </form>
     </AuthBase>

@@ -3,15 +3,24 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Doctor;
 use App\Models\MedicalRecord;
 use App\Models\Patient;
-use App\Models\Doctor;
+use App\Services\PdfGeneratorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 
 class MedicalRecordController extends Controller
 {
+    protected $pdfService;
+
+    public function __construct(PdfGeneratorService $pdfService)
+    {
+        $this->pdfService = $pdfService;
+    }
+
     public function index(Request $request)
     {
         $query = MedicalRecord::with(['patient.user', 'doctor.user', 'appointment'])
@@ -100,7 +109,8 @@ class MedicalRecordController extends Controller
                 ->with('success', 'Dossier médical créé avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de la création: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de la création: '.$e->getMessage()]);
         }
     }
 
@@ -111,7 +121,7 @@ class MedicalRecordController extends Controller
             'doctor.user',
             'appointment',
             'createdBy',
-            'lastAccessedBy'
+            'lastAccessedBy',
         ]);
 
         // Update last accessed
@@ -178,7 +188,8 @@ class MedicalRecordController extends Controller
                 ->with('success', 'Dossier médical mis à jour avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de la mise à jour: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de la mise à jour: '.$e->getMessage()]);
         }
     }
 
@@ -186,10 +197,22 @@ class MedicalRecordController extends Controller
     {
         try {
             $medicalRecord->delete();
+
             return redirect()->route('admin.medical-records.index')
                 ->with('success', 'Dossier médical supprimé avec succès');
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Erreur lors de la suppression: ' . $e->getMessage()]);
+            return back()->withErrors(['error' => 'Erreur lors de la suppression: '.$e->getMessage()]);
         }
+    }
+
+    public function downloadPdf(MedicalRecord $medicalRecord)
+    {
+        if (! $medicalRecord->pdf_path || ! Storage::disk('public')->exists($medicalRecord->pdf_path)) {
+            $this->pdfService->generateMedicalRecordPdf($medicalRecord);
+        }
+
+        $filename = 'dossier-medical-'.$medicalRecord->id.'.pdf';
+
+        return Storage::disk('public')->download($medicalRecord->pdf_path, $filename);
     }
 }

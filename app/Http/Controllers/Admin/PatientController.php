@@ -21,7 +21,7 @@ class PatientController extends Controller
      */
     public function index(Request $request): Response
     {
-        $query = Patient::with('user');
+        $query = Patient::with(['user', 'primaryDoctor.user']);
 
         // Search
         if ($request->has('search') && $request->search) {
@@ -49,9 +49,21 @@ class PatientController extends Controller
 
         $patients = $query->orderBy('created_at', 'desc')->paginate(15);
 
+        // Get all doctors for the dropdown
+        $doctors = \App\Models\Doctor::with('user')
+            ->get()
+            ->map(function ($doctor) {
+                return [
+                    'id' => $doctor->id,
+                    'name' => $doctor->user->name ?? 'N/A',
+                    'specialization' => $doctor->specialization->name ?? 'N/A',
+                ];
+            });
+
         return Inertia::render('Admin/Patients/Index', [
             'patients' => $patients,
-            'filters' => $request->only(['search', 'gender', 'blood_type'])
+            'doctors' => $doctors,
+            'filters' => $request->only(['search', 'gender', 'blood_type']),
         ]);
     }
 
@@ -75,6 +87,7 @@ class PatientController extends Controller
             'emergency_contact_phone' => 'nullable|string|max:20',
             'allergies' => 'nullable|string',
             'chronic_diseases' => 'nullable|string',
+            'primary_doctor_id' => 'nullable|exists:doctors,id',
         ]);
 
         DB::beginTransaction();
@@ -82,7 +95,7 @@ class PatientController extends Controller
         try {
             // Create user
             $user = User::create([
-                'name' => $validated['first_name'] . ' ' . $validated['last_name'],
+                'name' => $validated['first_name'].' '.$validated['last_name'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
                 'email_verified_at' => now(),
@@ -109,6 +122,7 @@ class PatientController extends Controller
                 'emergency_contact_phone' => $validated['emergency_contact_phone'] ?? null,
                 'allergies' => $validated['allergies'] ?? null,
                 'chronic_diseases' => $validated['chronic_diseases'] ?? null,
+                'primary_doctor_id' => $validated['primary_doctor_id'] ?? null,
             ]);
 
             DB::commit();
@@ -116,13 +130,13 @@ class PatientController extends Controller
             Log::info('Patient created', [
                 'patient_id' => $patient->id,
                 'user_id' => $user->id,
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Patient créé avec succès',
-                'patient' => $patient->load('user')
+                'patient' => $patient->load('user'),
             ], 201);
 
         } catch (\Exception $e) {
@@ -130,12 +144,12 @@ class PatientController extends Controller
 
             Log::error('Failed to create patient', [
                 'error' => $e->getMessage(),
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Erreur lors de la création du patient: ' . $e->getMessage()
+                'message' => 'Erreur lors de la création du patient: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -149,7 +163,7 @@ class PatientController extends Controller
             ->findOrFail($id);
 
         return Inertia::render('Admin/Patients/Show', [
-            'patient' => $patient
+            'patient' => $patient,
         ]);
     }
 
@@ -161,7 +175,7 @@ class PatientController extends Controller
         $patient = Patient::with('user')->findOrFail($id);
 
         $validated = $request->validate([
-            'email' => 'sometimes|email|unique:users,email,' . $patient->user_id,
+            'email' => 'sometimes|email|unique:users,email,'.$patient->user_id,
             'password' => 'nullable|min:8',
             'first_name' => 'sometimes|string|max:255',
             'last_name' => 'sometimes|string|max:255',
@@ -175,6 +189,7 @@ class PatientController extends Controller
             'emergency_contact_phone' => 'nullable|string|max:20',
             'allergies' => 'nullable|string',
             'chronic_diseases' => 'nullable|string',
+            'primary_doctor_id' => 'nullable|exists:doctors,id',
         ]);
 
         DB::beginTransaction();
@@ -193,7 +208,7 @@ class PatientController extends Controller
                 }
 
                 if (isset($validated['first_name']) || isset($validated['last_name'])) {
-                    $userData['name'] = ($validated['first_name'] ?? $patient->first_name) . ' ' .
+                    $userData['name'] = ($validated['first_name'] ?? $patient->first_name).' '.
                                        ($validated['last_name'] ?? $patient->last_name);
                 }
 
@@ -202,20 +217,20 @@ class PatientController extends Controller
 
             // Update patient
             $patient->update(array_filter($validated, function ($key) {
-                return !in_array($key, ['email', 'password']);
+                return ! in_array($key, ['email', 'password']);
             }, ARRAY_FILTER_USE_KEY));
 
             DB::commit();
 
             Log::info('Patient updated', [
                 'patient_id' => $patient->id,
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Patient modifié avec succès',
-                'patient' => $patient->fresh('user')
+                'patient' => $patient->fresh('user'),
             ]);
 
         } catch (\Exception $e) {
@@ -223,12 +238,12 @@ class PatientController extends Controller
 
             Log::error('Failed to update patient', [
                 'patient_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Erreur lors de la modification'
+                'message' => 'Erreur lors de la modification',
             ], 500);
         }
     }
@@ -249,7 +264,7 @@ class PatientController extends Controller
             if ($hasUpcomingAppointments) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Impossible de supprimer ce patient car il a des rendez-vous à venir.'
+                    'message' => 'Impossible de supprimer ce patient car il a des rendez-vous à venir.',
                 ], 422);
             }
 
@@ -265,12 +280,12 @@ class PatientController extends Controller
 
             Log::info('Patient deleted', [
                 'patient_id' => $id,
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Patient supprimé avec succès'
+                'message' => 'Patient supprimé avec succès',
             ]);
 
         } catch (\Exception $e) {
@@ -278,12 +293,12 @@ class PatientController extends Controller
 
             Log::error('Failed to delete patient', [
                 'patient_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Erreur lors de la suppression'
+                'message' => 'Erreur lors de la suppression',
             ], 500);
         }
     }

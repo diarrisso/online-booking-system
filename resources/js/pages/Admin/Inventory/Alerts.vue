@@ -87,60 +87,60 @@ const getDaysUntilExpiry = (expiryDate: string | null) => {
             <div class="grid gap-4 md:grid-cols-4">
                 <Card
                     class="cursor-pointer transition-colors hover:bg-muted/50"
-                    :class="{ 'border-amber-500 bg-amber-50': activeTab === 'low_stock' }"
+                    :class="{ 'border-amber-500 bg-amber-50 dark:border-amber-600 dark:bg-amber-950': activeTab === 'low_stock' }"
                     @click="activeTab = 'low_stock'"
                 >
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">Stock Faible</CardTitle>
-                        <TrendingDown class="h-4 w-4 text-amber-500" />
+                        <TrendingDown class="h-4 w-4 text-amber-500 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-amber-600">{{ stats.low_stock }}</div>
+                        <div class="text-2xl font-bold text-amber-600 dark:text-amber-400">{{ stats.low_stock }}</div>
                         <p class="text-xs text-muted-foreground">articles à réapprovisionner</p>
                     </CardContent>
                 </Card>
 
                 <Card
                     class="cursor-pointer transition-colors hover:bg-muted/50"
-                    :class="{ 'border-red-500 bg-red-50': activeTab === 'out_of_stock' }"
+                    :class="{ 'border-red-500 bg-red-50 dark:border-red-600 dark:bg-red-950': activeTab === 'out_of_stock' }"
                     @click="activeTab = 'out_of_stock'"
                 >
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">Rupture de Stock</CardTitle>
-                        <AlertTriangle class="h-4 w-4 text-red-500" />
+                        <AlertTriangle class="h-4 w-4 text-red-500 dark:text-red-400" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-red-600">{{ stats.out_of_stock }}</div>
+                        <div class="text-2xl font-bold text-red-600 dark:text-red-400">{{ stats.out_of_stock }}</div>
                         <p class="text-xs text-muted-foreground">articles en rupture</p>
                     </CardContent>
                 </Card>
 
                 <Card
                     class="cursor-pointer transition-colors hover:bg-muted/50"
-                    :class="{ 'border-gray-500 bg-gray-50': activeTab === 'expired' }"
+                    :class="{ 'border-gray-500 bg-gray-50 dark:border-gray-600 dark:bg-gray-950': activeTab === 'expired' }"
                     @click="activeTab = 'expired'"
                 >
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">Articles Expirés</CardTitle>
-                        <Package class="h-4 w-4 text-gray-500" />
+                        <Package class="h-4 w-4 text-gray-500 dark:text-gray-400" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-gray-600">{{ stats.expired }}</div>
+                        <div class="text-2xl font-bold text-gray-600 dark:text-gray-400">{{ stats.expired }}</div>
                         <p class="text-xs text-muted-foreground">articles à retirer</p>
                     </CardContent>
                 </Card>
 
                 <Card
                     class="cursor-pointer transition-colors hover:bg-muted/50"
-                    :class="{ 'border-orange-500 bg-orange-50': activeTab === 'expiring_soon' }"
+                    :class="{ 'border-orange-500 bg-orange-50 dark:border-orange-600 dark:bg-orange-950': activeTab === 'expiring_soon' }"
                     @click="activeTab = 'expiring_soon'"
                 >
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
                         <CardTitle class="text-sm font-medium">Expire Bientôt</CardTitle>
-                        <Calendar class="h-4 w-4 text-orange-500" />
+                        <Calendar class="h-4 w-4 text-orange-500 dark:text-orange-400" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold text-orange-600">{{ stats.expiring_soon }}</div>
+                        <div class="text-2xl font-bold text-orange-600 dark:text-orange-400">{{ stats.expiring_soon }}</div>
                         <p class="text-xs text-muted-foreground">dans les 30 jours</p>
                     </CardContent>
                 </Card>
@@ -171,7 +171,7 @@ const getDaysUntilExpiry = (expiryDate: string | null) => {
                                 <TableCell>{{ item.name }}</TableCell>
                                 <TableCell>{{ item.category }}</TableCell>
                                 <TableCell>
-                                    <span class="text-amber-600 font-semibold">
+                                    <span class="text-amber-600 dark:text-amber-400 font-semibold">
                                         {{ item.quantity }} / {{ item.min_quantity }}
                                     </span>
                                 </TableCell>
@@ -262,7 +262,7 @@ const getDaysUntilExpiry = (expiryDate: string | null) => {
                                 <TableCell>{{ item.name }}</TableCell>
                                 <TableCell>{{ item.category }}</TableCell>
                                 <TableCell>{{ item.quantity }}</TableCell>
-                                <TableCell class="text-red-600">{{ formatDate(item.expiry_date) }}</TableCell>
+                                <TableCell class="text-red-600 dark:text-red-400">{{ formatDate(item.expiry_date) }}</TableCell>
                                 <TableCell class="text-right">
                                     <Link :href="`/admin/inventory/${item.id}`">
                                         <Button variant="ghost" size="sm">
@@ -306,9 +306,9 @@ const getDaysUntilExpiry = (expiryDate: string | null) => {
                                 <TableCell>{{ item.name }}</TableCell>
                                 <TableCell>{{ item.category }}</TableCell>
                                 <TableCell>{{ item.quantity }}</TableCell>
-                                <TableCell class="text-orange-600">{{ formatDate(item.expiry_date) }}</TableCell>
+                                <TableCell class="text-orange-600 dark:text-orange-400">{{ formatDate(item.expiry_date) }}</TableCell>
                                 <TableCell>
-                                    <Badge class="bg-orange-100 text-orange-800">
+                                    <Badge class="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200">
                                         {{ getDaysUntilExpiry(item.expiry_date) }} jours
                                     </Badge>
                                 </TableCell>

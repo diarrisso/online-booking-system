@@ -19,6 +19,9 @@ import {
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 
+// ✨ Wayfinder imports
+import { destroy as profileDestroy } from '@/actions/App/Http/Controllers/Api/Settings/ProfileController';
+
 const passwordInput = ref<HTMLInputElement | null>(null);
 
 const form = useForm({
@@ -28,7 +31,7 @@ const form = useForm({
 const deleteUser = (e: Event) => {
     e.preventDefault();
 
-    form.delete(route('profile.destroy'), {
+    form.delete(profileDestroy.url(), { // ✨ Wayfinder
         preserveScroll: true,
         onSuccess: () => closeModal(),
         onError: () => passwordInput.value?.focus(),

@@ -24,10 +24,10 @@ const getMedecin = () => {
     }
 
     if (props.appointment?.slot?.doctor) {
-        return 'Dr. ' + props.appointment.slot.doctor;
+        return props.appointment.slot.doctor ? 'Dr. ' + props.appointment.slot.doctor : 'Non assigné';
     }
 
-    return 'No';
+    return 'Non assigné';
 };
 </script>
 
