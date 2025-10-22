@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AccessLogsController;
 use App\Http\Controllers\Admin\AccountingExportController;
+use App\Http\Controllers\Admin\AppearanceSettingsController;
 use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DataRetentionController;
@@ -72,6 +73,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Settings
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
+
+    // Appearance Settings (Application-wide: Language, Theme)
+    Route::get('/settings/appearance', [AppearanceSettingsController::class, 'index'])->name('settings.appearance');
+    Route::put('/settings/appearance', [AppearanceSettingsController::class, 'update'])->name('settings.appearance.update');
 
     // Medical Records Management
     Route::resource('medical-records', MedicalRecordController::class);

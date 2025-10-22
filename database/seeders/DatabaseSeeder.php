@@ -102,11 +102,12 @@ class DatabaseSeeder extends Seeder
             DataRetentionPolicySeeder::class,
 
             // ========================================
-            // PHASE 14: Complete Scenarios
+            // PHASE 14: Complete Scenarios (⚠️ Ces seeders créent des parcours complets)
+            // NOTE: Décommenter si vous voulez des scénarios de bout en bout
             // ========================================
-            CompletePatientJourneySeeder::class,
-            EmergencyScenarioSeeder::class,
-            GdprComplianceScenarioSeeder::class,
+            // CompletePatientJourneySeeder::class,
+            // EmergencyScenarioSeeder::class,
+            // GdprComplianceScenarioSeeder::class,
         ]);
 
         $this->command->newLine();

@@ -1,6 +1,5 @@
 <?php
 
-use App\Models\AccessLog;
 use App\Models\Appointment;
 use App\Models\AppointmentType;
 use App\Models\Doctor;
@@ -9,12 +8,10 @@ use App\Models\MedicalCertificate;
 use App\Models\MedicalInventoryItem;
 use App\Models\MedicalRecord;
 use App\Models\Patient;
-use App\Models\PatientDocument;
 use App\Models\Prescription;
 use App\Models\Role;
 use App\Models\TimeSlot;
 use App\Models\User;
-use App\Models\WaitingRoom;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -133,9 +130,10 @@ describe('Dashboard Index', function () {
     it('displays correct revenue statistics', function () {
         $patient = Patient::factory()->create();
 
-        // Create invoices with different amounts
+        // Create invoices with different amounts (appointment_id nullable for invoices without appointments)
         Invoice::factory()->create([
             'patient_id' => $patient->id,
+            'appointment_id' => null,
             'total' => 100.00,
             'balance' => 0.00,
             'payment_status' => 'paid',
@@ -144,6 +142,7 @@ describe('Dashboard Index', function () {
 
         Invoice::factory()->create([
             'patient_id' => $patient->id,
+            'appointment_id' => null,
             'total' => 200.00,
             'balance' => 0.00,
             'payment_status' => 'paid',
@@ -152,6 +151,7 @@ describe('Dashboard Index', function () {
 
         Invoice::factory()->create([
             'patient_id' => $patient->id,
+            'appointment_id' => null,
             'total' => 150.00,
             'balance' => 150.00,
             'payment_status' => 'pending',
@@ -193,21 +193,18 @@ describe('Dashboard Index', function () {
     it('displays today appointments', function () {
         $patient = Patient::factory()->create();
         $appointmentType = AppointmentType::factory()->create();
-        $timeSlot = TimeSlot::factory()->create();
 
-        // Create today's appointments
-        Appointment::factory()->count(3)->create([
+        // Create today's appointments with unique time slots
+        createAppointmentsWithUniqueTimeSlots(3, [
             'patient_id' => $patient->id,
             'appointment_type_id' => $appointmentType->id,
-            'time_slot_id' => $timeSlot->id,
             'appointment_date' => today(),
         ]);
 
         // Create tomorrow's appointments (should not be counted)
-        Appointment::factory()->count(2)->create([
+        createAppointmentsWithUniqueTimeSlots(2, [
             'patient_id' => $patient->id,
             'appointment_type_id' => $appointmentType->id,
-            'time_slot_id' => $timeSlot->id,
             'appointment_date' => today()->addDay(),
         ]);
 
@@ -272,22 +269,18 @@ describe('Dashboard Index', function () {
 
     it('displays waiting room statistics', function () {
         $patient = Patient::factory()->create();
-        $doctor = Doctor::factory()->create();
         $appointmentType = AppointmentType::factory()->create();
-        $timeSlot = TimeSlot::factory()->create();
 
-        $appointment1 = Appointment::factory()->create([
+        createAppointmentsWithUniqueTimeSlots(1, [
             'patient_id' => $patient->id,
             'appointment_type_id' => $appointmentType->id,
-            'time_slot_id' => $timeSlot->id,
             'appointment_date' => today(),
             'status' => 'checked_in',
         ]);
 
-        $appointment2 = Appointment::factory()->create([
+        createAppointmentsWithUniqueTimeSlots(1, [
             'patient_id' => $patient->id,
             'appointment_type_id' => $appointmentType->id,
-            'time_slot_id' => $timeSlot->id,
             'appointment_date' => today(),
             'status' => 'in_consultation',
         ]);
@@ -304,30 +297,26 @@ describe('Dashboard Index', function () {
     it('calculates attendance rate correctly', function () {
         $patient = Patient::factory()->create();
         $appointmentType = AppointmentType::factory()->create();
-        $timeSlot = TimeSlot::factory()->create();
 
         // Create 10 appointments (8 completed, 2 confirmed) this month
-        Appointment::factory()->count(8)->create([
+        createAppointmentsWithUniqueTimeSlots(8, [
             'patient_id' => $patient->id,
             'appointment_type_id' => $appointmentType->id,
-            'time_slot_id' => $timeSlot->id,
             'status' => 'completed',
             'appointment_date' => now(),
         ]);
 
-        Appointment::factory()->count(2)->create([
+        createAppointmentsWithUniqueTimeSlots(2, [
             'patient_id' => $patient->id,
             'appointment_type_id' => $appointmentType->id,
-            'time_slot_id' => $timeSlot->id,
             'status' => 'confirmed',
             'appointment_date' => now(),
         ]);
 
         // Create cancelled appointments (should not affect attendance)
-        Appointment::factory()->create([
+        createAppointmentsWithUniqueTimeSlots(1, [
             'patient_id' => $patient->id,
             'appointment_type_id' => $appointmentType->id,
-            'time_slot_id' => $timeSlot->id,
             'status' => 'cancelled',
             'appointment_date' => now(),
         ]);
@@ -366,13 +355,11 @@ describe('Dashboard Index', function () {
     it('displays recent appointments', function () {
         $patient = Patient::factory()->create();
         $appointmentType = AppointmentType::factory()->create();
-        $timeSlot = TimeSlot::factory()->create();
 
         // Create 15 appointments (should only show 10 most recent)
-        Appointment::factory()->count(15)->create([
+        createAppointmentsWithUniqueTimeSlots(15, [
             'patient_id' => $patient->id,
             'appointment_type_id' => $appointmentType->id,
-            'time_slot_id' => $timeSlot->id,
         ]);
 
         $response = $this->actingAs($this->admin)->get(route('admin.dashboard'));
@@ -398,20 +385,17 @@ describe('Dashboard Index', function () {
     it('displays appointments by day for last 30 days', function () {
         $patient = Patient::factory()->create();
         $appointmentType = AppointmentType::factory()->create();
-        $timeSlot = TimeSlot::factory()->create();
 
         // Create appointments over different days
-        Appointment::factory()->count(5)->create([
+        createAppointmentsWithUniqueTimeSlots(5, [
             'patient_id' => $patient->id,
             'appointment_type_id' => $appointmentType->id,
-            'time_slot_id' => $timeSlot->id,
             'appointment_date' => now(),
         ]);
 
-        Appointment::factory()->count(3)->create([
+        createAppointmentsWithUniqueTimeSlots(3, [
             'patient_id' => $patient->id,
             'appointment_type_id' => $appointmentType->id,
-            'time_slot_id' => $timeSlot->id,
             'appointment_date' => now()->subDays(5),
         ]);
 
@@ -497,12 +481,10 @@ describe('Dashboard Statistics API', function () {
 
         $patient = Patient::factory()->create();
         $appointmentType = AppointmentType::factory()->create();
-        $timeSlot = TimeSlot::factory()->create();
 
-        Appointment::factory()->count(5)->create([
+        createAppointmentsWithUniqueTimeSlots(5, [
             'patient_id' => $patient->id,
             'appointment_type_id' => $appointmentType->id,
-            'time_slot_id' => $timeSlot->id,
         ]);
 
         $response = $this->actingAs($this->admin)->get(route('admin.statistics'));

@@ -64,8 +64,12 @@ return new class extends Migration
 
         // Patients indexes
         Schema::table('patients', function (Blueprint $table) {
-            $table->index('user_id', 'idx_patients_user');
-            $table->index('created_at', 'idx_patients_created');
+            if (! $this->indexExists('patients', 'idx_patients_user')) {
+                $table->index('user_id', 'idx_patients_user');
+            }
+            if (! $this->indexExists('patients', 'idx_patients_created')) {
+                $table->index('created_at', 'idx_patients_created');
+            }
         });
 
         // Medical Records indexes

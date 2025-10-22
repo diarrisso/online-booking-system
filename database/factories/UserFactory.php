@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Role;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
@@ -30,6 +31,22 @@ class UserFactory extends Factory
             'password' => static::$password ??= Hash::make('password'),
             'remember_token' => Str::random(10),
         ];
+    }
+
+    /**
+     * Configure the model factory after creation.
+     */
+    public function configure(): static
+    {
+        return $this->afterCreating(function ($user) {
+            // Assign patient role by default if no role is assigned
+            if ($user->roles()->count() === 0) {
+                $patientRole = Role::where('name', Role::PATIENT)->first();
+                if ($patientRole) {
+                    $user->assignRole($patientRole);
+                }
+            }
+        });
     }
 
     /**

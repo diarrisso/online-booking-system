@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Services\SettingsMenuService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -72,6 +73,7 @@ class HandleInertiaRequests extends Middleware
                 ['code' => 'de', 'name' => 'Deutsch', 'flag' => '🇩🇪'],
             ],
             'appearance' => $request->cookie('appearance', 'system'),
+            'settingsMenu' => $request->user() ? app(SettingsMenuService::class)->getMenuItems($request->user()) : [],
         ];
 
     }

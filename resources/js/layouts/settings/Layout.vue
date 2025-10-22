@@ -3,35 +3,20 @@ import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import { useActiveRoute } from '@/composables/useActiveRoute';
+import { computed } from 'vue';
 
-const sidebarNavItems: NavItem[] = [
-    {
-        title: 'Profile',
-        href: '/settings/profile',
-    },
-    {
-        title: 'Password',
-        href: '/settings/password',
-    },
-    {
-        title: 'Two-Factor Auth',
-        href: '/settings/two-factor',
-    },
-    {
-        title: 'Messages',
-        href: '/settings/messages',
-    },
-    {
-        title: 'Video Conferences',
-        href: '/settings/video-conferences',
-    },
-    {
-        title: 'Appearance',
-        href: '/settings/appearance',
-    },
-];
+const page = usePage();
+
+// Get settings menu from shared data (role-based)
+const sidebarNavItems = computed<NavItem[]>(() => {
+    const menuItems = page.props.settingsMenu as any[] || [];
+    return menuItems.map(item => ({
+        title: item.title,
+        href: item.href,
+    }));
+});
 
 const { isActive } = useActiveRoute();
 </script>

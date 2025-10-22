@@ -29,6 +29,9 @@ class PatientDocument extends Model
         'file_size',
         'document_date',
         'is_shared_with_patient',
+        'is_encrypted',
+        'encryption_algorithm',
+        'encrypted_at',
     ];
 
     /**

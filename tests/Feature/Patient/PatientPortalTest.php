@@ -8,10 +8,13 @@ use App\Models\Patient;
 use App\Models\PatientDocument;
 use App\Models\User;
 use App\Models\VideoConference;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 
 use function Pest\Laravel\actingAs;
+
+uses(RefreshDatabase::class);
 
 beforeEach(function () {
     // Create a patient user with patient record
@@ -20,7 +23,12 @@ beforeEach(function () {
     ]);
 
     $this->user->roles()->attach(
-        \App\Models\Role::firstOrCreate(['name' => 'patient'])
+        \App\Models\Role::firstOrCreate([
+            'name' => 'patient',
+        ], [
+            'display_name' => 'Patient',
+            'description' => 'Patient role',
+        ])
     );
 
     $this->patient = Patient::factory()->create([

@@ -31,25 +31,13 @@ Route::middleware('auth')->group(function () {
         return Inertia::render('settings/Appearance');
     })->name('appearance');
 
-    // Messages routes
-    Route::prefix('settings/messages')->name('messages.')->group(function () {
+    // Messages routes - for patients and doctors only
+    Route::middleware('role:patient,doctor')->prefix('settings/messages')->name('messages.')->group(function () {
         Route::get('/', [MessageController::class, 'index'])->name('index');
         Route::get('/conversation/{userId}', [MessageController::class, 'conversation'])->name('conversation');
         Route::post('/', [MessageController::class, 'store'])->name('store');
         Route::get('/doctors', [MessageController::class, 'getDoctors'])->name('doctors');
         Route::post('/{id}/read', [MessageController::class, 'markAsRead'])->name('read');
         Route::get('/unread-count', [MessageController::class, 'unreadCount'])->name('unread-count');
-    });
-
-    // Video Conference routes
-    Route::prefix('settings/video-conferences')->name('video-conferences.')->group(function () {
-        Route::get('/', [VideoConferenceController::class, 'index'])->name('index');
-        Route::post('/', [VideoConferenceController::class, 'store'])->name('store');
-        Route::get('/upcoming', [VideoConferenceController::class, 'upcoming'])->name('upcoming');
-        Route::get('/{id}', [VideoConferenceController::class, 'show'])->name('show');
-        Route::get('/{id}/join', [VideoConferenceController::class, 'join'])->name('join');
-        Route::post('/{id}/start', [VideoConferenceController::class, 'start'])->name('start');
-        Route::post('/{id}/end', [VideoConferenceController::class, 'end'])->name('end');
-        Route::post('/{id}/cancel', [VideoConferenceController::class, 'cancel'])->name('cancel');
     });
 });

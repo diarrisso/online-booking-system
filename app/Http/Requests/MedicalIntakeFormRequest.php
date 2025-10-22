@@ -37,11 +37,11 @@ class MedicalIntakeFormRequest extends FormRequest
             // Antécédents médicaux (JSON arrays)
             'medical_history' => ['nullable', 'array'],
             'medical_history.*.condition' => ['required', 'string', 'max:255'],
-            'medical_history.*.year' => ['nullable', 'integer', 'min:1900', 'max:' . date('Y')],
+            'medical_history.*.year' => ['nullable', 'integer', 'min:1900', 'max:'.date('Y')],
 
             'surgical_history' => ['nullable', 'array'],
             'surgical_history.*.procedure' => ['required', 'string', 'max:255'],
-            'surgical_history.*.year' => ['nullable', 'integer', 'min:1900', 'max:' . date('Y')],
+            'surgical_history.*.year' => ['nullable', 'integer', 'min:1900', 'max:'.date('Y')],
 
             'family_history' => ['nullable', 'array'],
             'family_history.*.relation' => ['required', 'string', 'max:100'],
