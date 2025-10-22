@@ -11,10 +11,12 @@ class UserObserver
     /**
      * Handle the User "created" event.
      * Automatically assign 'patient' role to new users if they don't have any role.
+     * Does NOT assign patient role if user is created programmatically with a specific role.
      */
     public function created(User $user): void
     {
         // Check if user already has roles assigned
+        // This allows seeders and admin creation to assign specific roles
         if ($user->roles()->count() === 0) {
             // Get the patient role
             $patientRole = Role::where('name', Role::PATIENT)->first();
