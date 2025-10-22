@@ -19,7 +19,7 @@ class VideoConferenceController extends Controller
     {
         $user = Auth::user();
 
-        $query = VideoConference::with(['host', 'patient.user', 'appointment'])
+        $query = VideoConference::with(['host', 'patient.user', 'appointment.appointmentType'])
             ->orderBy('scheduled_at', 'desc');
 
         // Filter based on user role
@@ -72,7 +72,7 @@ class VideoConferenceController extends Controller
      */
     public function show(VideoConference $videoConference): Response
     {
-        $conference = $videoConference->load(['host', 'patient.user', 'appointment']);
+        $conference = $videoConference->load(['host', 'patient.user', 'appointment.appointmentType']);
 
         // Check authorization
         $user = Auth::user();
@@ -180,7 +180,7 @@ class VideoConferenceController extends Controller
     {
         $user = Auth::user();
 
-        $query = VideoConference::with(['host', 'patient.user', 'appointment'])
+        $query = VideoConference::with(['host', 'patient.user', 'appointment.appointmentType'])
             ->upcoming()
             ->orderBy('scheduled_at', 'asc');
 
