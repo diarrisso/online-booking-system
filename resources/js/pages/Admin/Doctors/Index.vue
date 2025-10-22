@@ -208,7 +208,21 @@ const resetCreateForm = () => {
 }
 
 const getInitials = (doctor) => {
-    return `${doctor.first_name?.[0] || ''}${doctor.last_name?.[0] || ''}`.toUpperCase()
+    // Try display_name first
+    if (doctor.display_name) {
+        const parts = doctor.display_name.split(' ')
+        if (parts.length >= 2) {
+            return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+        }
+        return doctor.display_name.substring(0, 2).toUpperCase()
+    }
+
+    // Fallback to first_name + last_name
+    const first = doctor.first_name?.[0] || ''
+    const last = doctor.last_name?.[0] || ''
+    const initials = `${first}${last}`.toUpperCase()
+
+    return initials || 'DR'
 }
 </script>
 
@@ -287,9 +301,9 @@ const getInitials = (doctor) => {
                                 </Avatar>
                                 <div>
                                     <CardTitle class="text-lg">
-                                        Dr. {{ doctor.first_name }} {{ doctor.last_name }}
+                                        Dr. {{ doctor.display_name || `${doctor.first_name || ''} ${doctor.last_name || ''}`.trim() || 'Médecin' }}
                                     </CardTitle>
-                                    <CardDescription>{{ doctor.specialization?.name }}</CardDescription>
+                                    <CardDescription>{{ doctor.specialization?.name || doctor.specialty || 'Spécialité non définie' }}</CardDescription>
                                 </div>
                             </div>
                             <Badge :variant="doctor.user?.is_active ? 'default' : 'secondary'">
@@ -586,9 +600,9 @@ const getInitials = (doctor) => {
                             </Avatar>
                             <div>
                                 <h3 class="text-2xl font-bold">
-                                    Dr. {{ selectedDoctor.first_name }} {{ selectedDoctor.last_name }}
+                                    Dr. {{ selectedDoctor.display_name || `${selectedDoctor.first_name || ''} ${selectedDoctor.last_name || ''}`.trim() || 'Médecin' }}
                                 </h3>
-                                <p class="text-muted-foreground">{{ selectedDoctor.specialization?.name }}</p>
+                                <p class="text-muted-foreground">{{ selectedDoctor.specialization?.name || selectedDoctor.specialty || 'Spécialité non définie' }}</p>
                                 <Badge :variant="selectedDoctor.user?.is_active ? 'default' : 'secondary'" class="mt-2">
                                     {{ selectedDoctor.user?.is_active ? 'Actif' : 'Inactif' }}
                                 </Badge>

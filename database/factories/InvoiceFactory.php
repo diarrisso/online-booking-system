@@ -40,7 +40,7 @@ class InvoiceFactory extends Factory
             'due_date' => fake()->dateTimeBetween('now', '+1 month'),
             'paid_date' => $paidAmount >= $total ? fake()->dateTimeBetween('-1 month', 'now') : null,
             'insurance_id' => fake()->optional()->numberBetween(1, 5),
-            'insurance_coverage' => fake()->optional()->randomFloat(2, 0, $total * 0.8),
+            'insurance_coverage' => fake()->randomFloat(2, 0, $total * 0.8), // Not optional, has default 0
             'patient_responsibility' => $total,
             'sent_to_insurance' => fake()->boolean(30),
             'insurance_sent_at' => fake()->optional()->dateTimeBetween('-1 month', 'now'),

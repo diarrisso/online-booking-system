@@ -190,7 +190,7 @@ const createConference = () => {
                                             <Clock class="h-4 w-4" />
                                             <span>{{ t('ui.video_conferences.duration_label', { minutes: conference.duration_minutes }) }}</span>
                                         </div>
-                                        <div v-if="conference.appointment && conference.appointment.appointmentType" class="text-sm text-muted-foreground">
+                                        <div v-if="conference.appointment?.appointmentType?.name" class="text-sm text-muted-foreground">
                                             {{ t('ui.video_conferences.type_label', { type: conference.appointment.appointmentType.name }) }}
                                         </div>
                                     </div>

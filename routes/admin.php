@@ -7,6 +7,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DataRetentionController;
 use App\Http\Controllers\Admin\DoctorController;
 use App\Http\Controllers\Admin\GdprController;
+use App\Http\Controllers\Admin\IntakeFormManagementController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\MedicalCertificateController;
 use App\Http\Controllers\Admin\MedicalInventoryController;
@@ -179,6 +180,19 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
         Route::post('export-payments', [AccountingExportController::class, 'exportPayments'])->name('export-payments');
         Route::post('journal-entries', [AccountingExportController::class, 'journalEntries'])->name('journal-entries');
         Route::get('reconciliation', [AccountingExportController::class, 'reconciliation'])->name('reconciliation');
+    });
+
+    // Medical Intake Forms Management (Admin/Secretary)
+    Route::prefix('intake-forms')->name('intake-forms.')->group(function () {
+        Route::get('/', [IntakeFormManagementController::class, 'index'])->name('index');
+        Route::get('/create', [IntakeFormManagementController::class, 'create'])->name('create');
+        Route::post('/', [IntakeFormManagementController::class, 'store'])->name('store');
+        Route::get('/{form}', [IntakeFormManagementController::class, 'show'])->name('show');
+        Route::get('/{form}/qr-code', [IntakeFormManagementController::class, 'showQrCode'])->name('qr-code');
+        Route::post('/{form}/approve', [IntakeFormManagementController::class, 'approve'])->name('approve');
+        Route::post('/{form}/reject', [IntakeFormManagementController::class, 'reject'])->name('reject');
+        Route::post('/{form}/reviewed', [IntakeFormManagementController::class, 'markAsReviewed'])->name('reviewed');
+        Route::delete('/{form}', [IntakeFormManagementController::class, 'destroy'])->name('destroy');
     });
 });
 

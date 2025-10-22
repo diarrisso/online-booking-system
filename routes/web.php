@@ -26,6 +26,13 @@ Route::controller(AppointmentController::class)->group(function () {
     Route::get('/getCurrentUserAppointemnt', 'getCurrentUserAppointmentDetail')->name('detail-appointment-user-current');
 });
 
+// Medical Intake Form - Public Access (via QR code/token)
+Route::prefix('intake-form')->name('intake-form.')->group(function () {
+    Route::get('/{token}', [\App\Http\Controllers\IntakeFormController::class, 'show'])->name('show');
+    Route::post('/{token}', [\App\Http\Controllers\IntakeFormController::class, 'store'])->name('store');
+    Route::get('/{token}/completed', [\App\Http\Controllers\IntakeFormController::class, 'completed'])->name('completed');
+});
+
 require __DIR__.'/settings.php';
 require __DIR__.'/auth.php';
 require __DIR__.'/admin.php';

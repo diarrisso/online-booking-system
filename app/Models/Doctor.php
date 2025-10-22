@@ -33,6 +33,11 @@ class Doctor extends Model
         'profile_photo_path',
     ];
 
+    protected $appends = [
+        'profile_photo_url',
+        'display_name',
+    ];
+
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
@@ -73,5 +78,101 @@ class Doctor extends Model
     public function allPatients()
     {
         return $this->generalePatients->merge($this->OthersPatients);
+    }
+
+    /**
+     * Get the doctor's profile photo URL
+     */
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        if ($this->profile_photo_path) {
+            return asset('storage/'.$this->profile_photo_path);
+        }
+
+        // Generate avatar from name
+        $name = $this->display_name ?? 'Doctor';
+
+        return 'https://ui-avatars.com/api/?name='.urlencode($name).'&color=7F9CF5&background=EBF4FF';
+    }
+
+    /**
+     * Get the doctor's display name
+     * Prioritizes first_name + last_name, fallbacks to full_name, then user.name
+     */
+    public function getDisplayNameAttribute(): string
+    {
+        // Priority 1: first_name + last_name
+        if ($this->first_name || $this->last_name) {
+            return trim(($this->first_name ?? '').' '.($this->last_name ?? ''));
+        }
+
+        // Priority 2: full_name
+        if ($this->full_name) {
+            return $this->full_name;
+        }
+
+        // Priority 3: user.name
+        if ($this->user && $this->user->name) {
+            return $this->user->name;
+        }
+
+        // Fallback
+        return 'Médecin Inconnu';
+    }
+
+    /**
+     * Get first name from various sources
+     */
+    public function getFirstNameAttribute($value): ?string
+    {
+        // If first_name is set, return it
+        if ($value) {
+            return $value;
+        }
+
+        // Try to extract from full_name
+        if ($this->attributes['full_name'] ?? null) {
+            $parts = explode(' ', $this->attributes['full_name']);
+
+            return $parts[0] ?? null;
+        }
+
+        // Try to extract from user name
+        if ($this->user && $this->user->name) {
+            $parts = explode(' ', $this->user->name);
+
+            return $parts[0] ?? null;
+        }
+
+        return null;
+    }
+
+    /**
+     * Get last name from various sources
+     */
+    public function getLastNameAttribute($value): ?string
+    {
+        // If last_name is set, return it
+        if ($value) {
+            return $value;
+        }
+
+        // Try to extract from full_name
+        if ($this->attributes['full_name'] ?? null) {
+            $parts = explode(' ', $this->attributes['full_name']);
+            array_shift($parts); // Remove first name
+
+            return implode(' ', $parts) ?: null;
+        }
+
+        // Try to extract from user name
+        if ($this->user && $this->user->name) {
+            $parts = explode(' ', $this->user->name);
+            array_shift($parts); // Remove first name
+
+            return implode(' ', $parts) ?: null;
+        }
+
+        return null;
     }
 }

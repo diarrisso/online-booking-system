@@ -13,6 +13,9 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->command->info('🌱 Démarrage du seeding complet de la base de données...');
+        $this->command->newLine();
+
         $this->call([
             // ========================================
             // PHASE 1: Base Models (No Dependencies)
@@ -22,7 +25,6 @@ class DatabaseSeeder extends Seeder
             InsuranceSeeder::class,
             AppointmentTypeSeeder::class,
             SupplierSeeder::class,
-            // DataRetentionPolicySeeder::class, // Skip for now - factory incomplete
 
             // ========================================
             // PHASE 2: Users
@@ -47,6 +49,7 @@ class DatabaseSeeder extends Seeder
             // PHASE 5: Scheduling (depends on Doctors)
             // ========================================
             TimeSlotSeeder::class,
+            DoctorAvailabilitySeeder::class,
 
             // ========================================
             // PHASE 6: Appointments (depends on Patients, Doctors, TimeSlots)
@@ -64,38 +67,50 @@ class DatabaseSeeder extends Seeder
             // ========================================
             // PHASE 8: Medical Records (depends on Patients, Doctors, Appointments)
             // ========================================
-            // MedicalRecordSeeder::class, // Temporarily disabled - factory issues
+            MedicalRecordSeeder::class,
+            ConsultationSeeder::class,
             TreatmentSeeder::class,
-            // PrescriptionTemplateSeeder::class, // Temporarily disabled - factory issues
-            // PrescriptionSeeder::class, // Temporarily disabled - factory issues
-            // MedicalCertificateSeeder::class, // Temporarily disabled - factory issues
+            PrescriptionTemplateSeeder::class,
+            PrescriptionSeeder::class,
+            MedicalCertificateSeeder::class,
 
             // ========================================
             // PHASE 9: Financial (depends on Appointments, Patients)
             // ========================================
-            // InvoiceSeeder::class, // Temporarily disabled - factory issues
-            // PaymentSeeder::class, // Temporarily disabled - factory issues
+            InvoiceSeeder::class,
+            PaymentSeeder::class,
 
             // ========================================
             // PHASE 10: Documents & Consents (depends on Patients)
             // ========================================
-            // PatientDocumentSeeder::class, // Temporarily disabled - factory issues
-            // PatientConsentSeeder::class, // Temporarily disabled - factory issues
+            PatientDocumentSeeder::class,
+            PatientConsentSeeder::class,
 
             // ========================================
             // PHASE 11: Inventory (depends on Suppliers)
             // ========================================
-            // MedicalInventorySeeder::class, // Temporarily disabled - factory issues
+            MedicalInventorySeeder::class,
 
             // ========================================
             // PHASE 12: Security/Audit (depends on Users, Patients)
             // ========================================
-            // AccessLogSeeder::class, // Temporarily disabled - factory issues
+            AccessLogSeeder::class,
 
             // ========================================
-            // PHASE 13: Data Retention (Optional - GDPR)
+            // PHASE 13: Data Retention & GDPR
             // ========================================
-            // DataRetentionPolicySeeder::class, // Temporarily disabled - factory issues
+            DataRetentionPolicySeeder::class,
+
+            // ========================================
+            // PHASE 14: Complete Scenarios
+            // ========================================
+            CompletePatientJourneySeeder::class,
+            EmergencyScenarioSeeder::class,
+            GdprComplianceScenarioSeeder::class,
         ]);
+
+        $this->command->newLine();
+        $this->command->info('✅ Seeding terminé avec succès!');
+        $this->command->info('📊 Base de données remplie avec tous les scénarios du cabinet médical');
     }
 }

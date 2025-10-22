@@ -25,9 +25,16 @@ class TimeSlotFactory extends Factory
         $startTime = sprintf('%02d:%02d:00', $startHour, $startMinute);
         $endTime = sprintf('%02d:%02d:00', $startHour, $startMinute + 30);
 
+        $date = $this->faker->dateTimeBetween('now', '+1 month')->format('Y-m-d');
+        $dayOfWeek = date('l', strtotime($date));
+
         return [
+            'doctor_id' => \App\Models\Doctor::factory(),
+            'date' => $date,
             'start_time' => $startTime,
             'end_time' => $endTime,
+            'day_of_week' => $dayOfWeek,
+            'is_available' => true,
         ];
     }
 }

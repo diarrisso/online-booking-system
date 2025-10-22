@@ -52,4 +52,38 @@ Route::middleware(['auth', 'verified'])->prefix('patient')->name('patient.')->gr
 
     // Messages
     Route::post('/messages/send', [PatientDashboardController::class, 'sendMessage'])->name('messages.send');
+
+    // Video Conferences - Patient can view and join conferences scheduled by their doctor
+    Route::prefix('video-conferences')->name('video-conferences.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Api\Settings\VideoConferenceController::class, 'index'])->name('index');
+        Route::get('/upcoming', [\App\Http\Controllers\Api\Settings\VideoConferenceController::class, 'upcoming'])->name('upcoming');
+        Route::get('/{videoConference}', [\App\Http\Controllers\Api\Settings\VideoConferenceController::class, 'show'])->name('show');
+        Route::get('/{videoConference}/join', [\App\Http\Controllers\Api\Settings\VideoConferenceController::class, 'join'])->name('join');
+    });
+
+    // Invoices - Patient can view their invoices
+    Route::get('/invoices', function () {
+        $user = Auth::user();
+        $patient = \App\Models\Patient::where('user_id', $user->id)->first();
+
+        if (! $patient) {
+            return redirect()->route('patient.profile')->with('error', 'Profil patient non trouvé');
+        }
+
+        $invoices = \App\Models\Invoice::with(['patient', 'payments'])
+            ->where('patient_id', $patient->id)
+            ->orderBy('invoice_date', 'desc')
+            ->get();
+
+        return Inertia::render('patient/Invoices', [
+            'invoices' => $invoices,
+        ]);
+    })->name('invoices');
+
+    // Medical Intake Form - Patient Portal
+    Route::prefix('intake-form')->name('intake-form.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Patient\PatientIntakeFormController::class, 'index'])->name('index');
+        Route::post('/', [\App\Http\Controllers\Patient\PatientIntakeFormController::class, 'store'])->name('store');
+        Route::get('/status', [\App\Http\Controllers\Patient\PatientIntakeFormController::class, 'checkStatus'])->name('status');
+    });
 });

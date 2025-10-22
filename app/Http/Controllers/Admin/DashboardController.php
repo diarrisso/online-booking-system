@@ -160,8 +160,13 @@ class DashboardController extends Controller
             ->get();
 
         // Revenue by month (last 12 months)
+        // Use database-agnostic date formatting (works with both MySQL and SQLite)
+        $dateFormat = DB::getDriverName() === 'sqlite'
+            ? "strftime('%Y-%m', created_at)"
+            : "DATE_FORMAT(created_at, '%Y-%m')";
+
         $revenueByMonth = Invoice::select(
-            DB::raw('DATE_FORMAT(created_at, "%Y-%m") as month'),
+            DB::raw("{$dateFormat} as month"),
             DB::raw('sum(total) as revenue'),
             DB::raw('sum(balance) as pending')
         )

@@ -120,11 +120,80 @@ const mainNavItems = computed<NavItem[]>(() => {
     // 🧑‍⚕️ PATIENT INTERFACE
     // ═══════════════════════════════════════════════════════════
     if (hasRole('patient')) {
-        // Patient Dashboard/Profile
+        // Patient Dashboard/Profile (main page with health overview)
         items.push({
-            title: t('ui.sidebar.dashboard'),
-            href: patientDashboardIndex.url(), // ✨ Wayfinder
+            title: 'Mon Espace Patient',
+            href: route('patient.profile'),
             icon: LayoutDashboard,
+        });
+
+        // Patient Documents Section
+        items.push({
+            title: 'Mes Documents',
+            icon: FileText,
+            items: [
+                {
+                    title: 'Tous mes documents',
+                    href: route('patient.documents'),
+                    icon: FileStack,
+                },
+                {
+                    title: 'Ordonnances',
+                    href: route('patient.profile') + '#documents',
+                    icon: Pill,
+                },
+                {
+                    title: 'Résultats d\'analyse',
+                    href: route('patient.profile') + '#documents',
+                    icon: FileHeart,
+                },
+            ],
+        });
+
+        // Patient Appointments
+        items.push({
+            title: 'Mes Rendez-vous',
+            href: route('patient.appointments'),
+            icon: ClipboardList,
+        });
+
+        // Patient Video Conferences
+        items.push({
+            title: 'Vidéo Consultations',
+            href: route('patient.video-conferences.index'),
+            icon: Video,
+        });
+
+        // Patient Invoices
+        items.push({
+            title: 'Mes Factures',
+            href: route('patient.invoices'),
+            icon: Receipt,
+        });
+
+        // Patient Communication
+        items.push({
+            title: 'Communication',
+            icon: MessageSquare,
+            items: [
+                {
+                    title: 'Messages',
+                    href: route('patient.messages'),
+                    icon: MessageSquare,
+                },
+                {
+                    title: 'Mon Médecin',
+                    href: route('patient.profile') + '#doctor',
+                    icon: Stethoscope,
+                },
+            ],
+        });
+
+        // Patient Family
+        items.push({
+            title: 'Ma Famille',
+            href: route('patient.family'),
+            icon: Users,
         });
 
         // Early return for patients - they don't see admin menus

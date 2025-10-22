@@ -5,6 +5,7 @@ namespace Database\Factories;
 use App\Models\Appointment;
 use App\Models\AppointmentType;
 use App\Models\Doctor;
+use App\Models\Insurance;
 use App\Models\Patient;
 use App\Models\TimeSlot;
 use App\Models\User;
@@ -29,6 +30,7 @@ class AppointmentFactory extends Factory
             'patient_id' => Patient::factory(),
             'doctor_id' => Doctor::factory(),
             'appointment_type_id' => AppointmentType::factory(),
+            'insurance_id' => Insurance::factory(),
             'time_slot_id' => TimeSlot::factory(),
             'appointment_date' => $this->faker->dateTimeBetween('+1 week', '+2 months'),
             'reason' => $this->faker->sentence(),

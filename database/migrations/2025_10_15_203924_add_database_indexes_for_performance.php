@@ -7,20 +7,38 @@ use Illuminate\Support\Facades\Schema;
 return new class extends Migration
 {
     /**
-     * Check if an index exists on a table.
+     * Check if an index exists on a table (works with both MySQL and SQLite).
      */
     private function indexExists(string $table, string $indexName): bool
     {
         $connection = Schema::getConnection();
-        $database = $connection->getDatabaseName();
+        $driverName = $connection->getDriverName();
 
-        $exists = $connection->select(
-            'SELECT COUNT(*) as count FROM information_schema.statistics
-             WHERE table_schema = ? AND table_name = ? AND index_name = ?',
-            [$database, $table, $indexName]
-        );
+        try {
+            if ($driverName === 'sqlite') {
+                // SQLite: Query sqlite_master table
+                $exists = $connection->select(
+                    "SELECT COUNT(*) as count FROM sqlite_master
+                     WHERE type = 'index' AND name = ?",
+                    [$indexName]
+                );
 
-        return $exists[0]->count > 0;
+                return $exists[0]->count > 0;
+            } else {
+                // MySQL/PostgreSQL: Query information_schema
+                $database = $connection->getDatabaseName();
+                $exists = $connection->select(
+                    'SELECT COUNT(*) as count FROM information_schema.statistics
+                     WHERE table_schema = ? AND table_name = ? AND index_name = ?',
+                    [$database, $table, $indexName]
+                );
+
+                return $exists[0]->count > 0;
+            }
+        } catch (\Exception $e) {
+            // If we can't check, assume it doesn't exist and let Laravel handle duplicate errors
+            return false;
+        }
     }
 
     public function up(): void
@@ -54,8 +72,8 @@ return new class extends Migration
         Schema::table('medical_records', function (Blueprint $table) {
             $table->index('patient_id', 'idx_medical_records_patient');
             $table->index('doctor_id', 'idx_medical_records_doctor');
-            $table->index('record_date', 'idx_medical_records_date');
-            $table->index(['patient_id', 'record_date'], 'idx_medical_records_patient_date');
+            $table->index('created_at', 'idx_medical_records_date');
+            $table->index(['patient_id', 'created_at'], 'idx_medical_records_patient_date');
         });
 
         // Invoices indexes
@@ -104,15 +122,15 @@ return new class extends Migration
         // Patient Documents indexes
         Schema::table('patient_documents', function (Blueprint $table) {
             $table->index('patient_id', 'idx_patient_documents_patient');
-            $table->index('category', 'idx_patient_documents_category');
-            $table->index('upload_date', 'idx_patient_documents_upload_date');
-            $table->index(['patient_id', 'category'], 'idx_patient_documents_patient_category');
+            $table->index('file_type', 'idx_patient_documents_file_type');
+            $table->index('document_date', 'idx_patient_documents_document_date');
+            $table->index(['patient_id', 'file_type'], 'idx_patient_documents_patient_type');
         });
 
         // Medical Inventory indexes
         Schema::table('medical_inventory_items', function (Blueprint $table) {
             $table->index('category', 'idx_inventory_category');
-            $table->index('expiry_date', 'idx_inventory_expiry');
+            $table->index('expiration_date', 'idx_inventory_expiry');
             $table->index('quantity', 'idx_inventory_quantity');
             $table->index(['quantity', 'minimum_stock'], 'idx_inventory_stock_alert');
         });
