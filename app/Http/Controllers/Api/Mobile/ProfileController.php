@@ -9,6 +9,28 @@ use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
 {
+    /**
+     * @OA\Get(
+     *     path="/profile",
+     *     summary="Récupérer le profil du patient",
+     *     tags={"Profile"},
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Profil récupéré avec succès",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="user", ref="#/components/schemas/User"),
+     *                 @OA\Property(property="patient", ref="#/components/schemas/Patient")
+     *             )
+     *         )
+     *     )
+     * )
+     */
     public function show(Request $request)
     {
         $user = $request->user();
@@ -23,6 +45,46 @@ class ProfileController extends Controller
         ]);
     }
 
+    /**
+     * @OA\Put(
+     *     path="/profile",
+     *     summary="Mettre à jour le profil du patient",
+     *     tags={"Profile"},
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\RequestBody(
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="name", type="string", example="Jean Dupont"),
+     *             @OA\Property(property="email", type="string", format="email", example="jean.dupont@example.com"),
+     *             @OA\Property(property="phone", type="string", example="+33612345678"),
+     *             @OA\Property(property="date_of_birth", type="string", format="date", example="1990-01-15"),
+     *             @OA\Property(property="gender", type="string", enum={"male", "female", "other"}),
+     *             @OA\Property(property="address", type="string"),
+     *             @OA\Property(property="blood_type", type="string", example="A+"),
+     *             @OA\Property(property="allergies", type="string", example="Pénicilline")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Profil mis à jour avec succès",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Profil mis à jour avec succès"),
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="user", ref="#/components/schemas/User"),
+     *                 @OA\Property(property="patient", ref="#/components/schemas/Patient")
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=422, description="Erreur de validation")
+     * )
+     */
     public function update(Request $request)
     {
         $user = $request->user();
@@ -60,7 +122,7 @@ class ProfileController extends Controller
             'allergies' => $validated['allergies'] ?? null,
         ]);
 
-        if (!empty($patientData)) {
+        if (! empty($patientData)) {
             $patient->update($patientData);
         }
 
@@ -83,7 +145,7 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        if (!Hash::check($validated['current_password'], $user->password)) {
+        if (! Hash::check($validated['current_password'], $user->password)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Le mot de passe actuel est incorrect',
@@ -175,7 +237,7 @@ class ProfileController extends Controller
 
         $user = $request->user();
 
-        if (!Hash::check($validated['password'], $user->password)) {
+        if (! Hash::check($validated['password'], $user->password)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Mot de passe incorrect',

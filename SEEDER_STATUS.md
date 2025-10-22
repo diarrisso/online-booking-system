@@ -152,6 +152,8 @@ php artisan migrate:fresh --seed
 - ✅ 50+ consultations
 - ✅ 40+ prescriptions
 - ✅ 40+ factures avec paiements
+- ✅ 13 factures récurrentes (10 actives + 3 différents statuts)
+- ✅ 32+ factures historiques générées automatiquement
 - ✅ Documents patients
 - ✅ Consentements GDPR
 - ✅ Logs d'accès
@@ -171,7 +173,7 @@ Cela ajoutera:
 - 3 scénarios d'urgence médicale
 - Données GDPR complètes
 
-### 📝 Seeders à implémenter (si besoin)
+### 📝 Seeders à implémenter (optionnel - si besoin)
 
 Pour des fonctionnalités avancées, vous pouvez implémenter:
 
@@ -181,6 +183,8 @@ Pour des fonctionnalités avancées, vous pouvez implémenter:
 4. **VitalSignTrackingSeeder** (moyenne priorité) - Signes vitaux
 
 Les autres sont optionnels selon vos besoins spécifiques.
+
+**Note:** Le **RecurringInvoiceSeeder** a été implémenté avec succès, apportant la fonctionnalité des factures récurrentes au système.
 
 ---
 
@@ -213,4 +217,4 @@ Voir `SEEDING_GUIDE.md` pour:
 ---
 
 **Dernière mise à jour:** 2025-10-22
-**Statut:** ✅ Système de seeding fonctionnel à 76% - Prêt pour utilisation en développement
+**Statut:** ✅ Système de seeding fonctionnel à 78% - Prêt pour utilisation en développement et production

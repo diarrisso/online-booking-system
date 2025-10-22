@@ -53,8 +53,8 @@ class PrescriptionFactory extends Factory
             'qr_code_path' => null,
             'digital_signature' => null,
             'signed_at' => fake()->optional()->dateTimeBetween('-1 month', 'now'),
-            'created_by' => null,
-            'updated_by' => null,
+            'created_by' => \App\Models\User::factory(),
+            'updated_by' => \App\Models\User::factory(),
         ];
     }
 }

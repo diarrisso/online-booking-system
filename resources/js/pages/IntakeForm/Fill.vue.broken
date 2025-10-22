@@ -1,0 +1,478 @@
+<script setup lang="ts">
+import { ref, onMounted, watch } from 'vue';
+import { Head, router } from '@inertiajs/vue3';
+import { useIntakeForm } from '@/composables/forms/useIntakeForm';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Progress } from '@/components/ui/progress';
+import { Badge } from '@/components/ui/badge';
+import { ChevronLeft, ChevronRight, Trash2, Plus, Check } from 'lucide-vue-next';
+
+interface Props {
+    form: any;
+    insurances: Array<{
+        id: number;
+        name: string;
+        type: string;
+    }>;
+    token: string;
+}
+
+const props = defineProps<Props>();
+
+const {
+    form: intakeForm,
+    currentStep,
+    totalSteps,
+    progressPercentage,
+    isStep1Valid,
+    isStep2Valid,
+    isStep3Valid,
+    isStep4Valid,
+    isStep5Valid,
+    canProceed,
+    nextStep,
+    previousStep,
+    addMedicalHistory,
+    removeMedicalHistory,
+    addSurgicalHistory,
+    removeSurgicalHistory,
+    addFamilyHistory,
+    removeFamilyHistory,
+    saveToLocalStorage,
+    loadFromLocalStorage,
+    clearLocalStorage,
+} = useIntakeForm(props.form);
+
+const storageKey = ref(`intake-form-${props.token}`);
+
+// Auto-save on changes
+watch(() => intakeForm.data(), () => {
+    saveToLocalStorage(storageKey.value);
+}, { deep: true });
+
+onMounted(() => {
+    loadFromLocalStorage(storageKey.value);
+});
+
+const handleSubmit = () => {
+    intakeForm.post(`/intake-form/${props.token}`, {
+        onSuccess: () => {
+            clearLocalStorage(storageKey.value);
+        },
+        onError: (errors) => {
+            console.error('Validation errors:', errors);
+        },
+    });
+};
+
+const stepTitles = {
+    1: 'Informations Personnelles',
+    2: 'Informations Médicales',
+    3: 'Motif de Consultation',
+    4: 'Contact d\'Urgence & Assurance',
+    5: 'Révision & Consentements',
+};
+</script>
+
+<template>
+    <div class="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-gray-900 dark:to-gray-800 p-4 py-8">
+        <Head title="Formulaire d'Admission Médicale" />
+
+        <div class="max-w-4xl mx-auto">
+            <!-- Progress Header -->
+            <div class="mb-8 bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                <div class="flex items-center justify-between mb-4">
+                    <div>
+                        <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100">
+                            Formulaire d'Admission Médicale
+                        </h1>
+                        <p class="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                            Étape {{ currentStep }} sur {{ totalSteps }} - {{ stepTitles[currentStep] }}
+                        </p>
+                    </div>
+                    <Badge variant="outline" class="text-base px-4 py-2">
+                        {{ progressPercentage }}% complété
+                    </Badge>
+                </div>
+                <Progress :model-value="progressPercentage" class="h-2" />
+            </div>
+
+            <!-- Form Content -->
+            <form @submit.prevent="handleSubmit" class="space-y-6">
+                <!-- Step 1: Personal Information -->
+                <Card v-if="currentStep === 1" class="shadow-lg">
+                    <CardHeader>
+                        <CardTitle>Informations Personnelles</CardTitle>
+                        <CardDescription>
+                            Veuillez fournir vos informations personnelles de base
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <Label for="first_name">Prénom *</Label>
+                                <Input
+                                    id="first_name"
+                                    v-model="intakeForm.first_name"
+                                    type="text"
+                                    required
+                                    :class="{ 'border-red-500': intakeForm.errors.first_name }"
+                                />
+                                <span v-if="intakeForm.errors.first_name" class="text-sm text-red-500">
+                                    {{ intakeForm.errors.first_name }}
+                                </span>
+                            </div>
+
+                            <div class="space-y-2">
+                                <Label for="last_name">Nom *</Label>
+                                <Input
+                                    id="last_name"
+                                    v-model="intakeForm.last_name"
+                                    type="text"
+                                    required
+                                    :class="{ 'border-red-500': intakeForm.errors.last_name }"
+                                />
+                                <span v-if="intakeForm.errors.last_name" class="text-sm text-red-500">
+                                    {{ intakeForm.errors.last_name }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <Label for="date_of_birth">Date de naissance *</Label>
+                                <Input
+                                    id="date_of_birth"
+                                    v-model="intakeForm.date_of_birth"
+                                    type="date"
+                                    required
+                                    :class="{ 'border-red-500': intakeForm.errors.date_of_birth }"
+                                />
+                                <span v-if="intakeForm.errors.date_of_birth" class="text-sm text-red-500">
+                                    {{ intakeForm.errors.date_of_birth }}
+                                </span>
+                            </div>
+
+                            <div class="space-y-2">
+                                <Label>Sexe *</Label>
+                                <RadioGroup v-model="intakeForm.gender" class="flex gap-4">
+                                    <div class="flex items-center space-x-2">
+                                        <RadioGroupItem id="gender_male" value="male" />
+                                        <Label for="gender_male">Homme</Label>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <RadioGroupItem id="gender_female" value="female" />
+                                        <Label for="gender_female">Femme</Label>
+                                    </div>
+                                    <div class="flex items-center space-x-2">
+                                        <RadioGroupItem id="gender_other" value="other" />
+                                        <Label for="gender_other">Autre</Label>
+                                    </div>
+                                </RadioGroup>
+                                <span v-if="intakeForm.errors.gender" class="text-sm text-red-500">
+                                    {{ intakeForm.errors.gender }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <Label for="email">Email *</Label>
+                                <Input
+                                    id="email"
+                                    v-model="intakeForm.email"
+                                    type="email"
+                                    required
+                                    :class="{ 'border-red-500': intakeForm.errors.email }"
+                                />
+                                <span v-if="intakeForm.errors.email" class="text-sm text-red-500">
+                                    {{ intakeForm.errors.email }}
+                                </span>
+                            </div>
+
+                            <div class="space-y-2">
+                                <Label for="phone">Téléphone *</Label>
+                                <Input
+                                    id="phone"
+                                    v-model="intakeForm.phone"
+                                    type="tel"
+                                    required
+                                    :class="{ 'border-red-500': intakeForm.errors.phone }"
+                                />
+                                <span v-if="intakeForm.errors.phone" class="text-sm text-red-500">
+                                    {{ intakeForm.errors.phone }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <Label for="address">Adresse complète *</Label>
+                            <Textarea
+                                id="address"
+                                v-model="intakeForm.address"
+                                rows="2"
+                                required
+                                :class="{ 'border-red-500': intakeForm.errors.address }"
+                            />
+                            <span v-if="intakeForm.errors.address" class="text-sm text-red-500">
+                                {{ intakeForm.errors.address }}
+                            </span>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <!-- Step 2: Medical Information (placeholder) -->
+                <Card v-if="currentStep === 2" class="shadow-lg">
+                    <CardHeader>
+                        <CardTitle>Informations Médicales</CardTitle>
+                        <CardDescription>
+                            Antécédents médicaux et allergies
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent class="space-y-4">
+                        <div class="space-y-2">
+                            <Label for="allergies">Allergies connues</Label>
+                            <Textarea
+                                id="allergies"
+                                v-model="intakeForm.allergies"
+                                rows="3"
+                                placeholder="Ex: Pénicilline, arachides, etc."
+                            />
+                        </div>
+
+                        <div class="space-y-2">
+                            <Label for="current_medications">Médicaments actuels</Label>
+                            <Textarea
+                                id="current_medications"
+                                v-model="intakeForm.current_medications"
+                                rows="3"
+                                placeholder="Listez vos médicaments actuels"
+                            />
+                        </div>
+
+                        <div class="space-y-2">
+                            <Label>Antécédents médicaux</Label>
+                            <div v-for="(history, index) in intakeForm.medical_history" :key="index" class="flex gap-2">
+                                <Input
+                                    v-model="intakeForm.medical_history[index]"
+                                    type="text"
+                                    placeholder="Ex: Diabète, hypertension..."
+                                />
+                                <Button
+                                    type="button"
+                                    variant="destructive"
+                                    size="icon"
+                                    @click="removeMedicalHistory(index)"
+                                >
+                                    <Trash2 class="h-4 w-4" />
+                                </Button>
+                            </div>
+                            <Button
+                                type="button"
+                                variant="outline"
+                                @click="addMedicalHistory"
+                                class="w-full"
+                            >
+                                <Plus class="h-4 w-4 mr-2" />
+                                Ajouter un antécédent
+                            </Button>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <!-- Step 3: Reason for Visit (placeholder) -->
+                <Card v-if="currentStep === 3" class="shadow-lg">
+                    <CardHeader>
+                        <CardTitle>Motif de Consultation</CardTitle>
+                        <CardDescription>
+                            Pourquoi consultez-vous aujourd'hui ?
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent class="space-y-4">
+                        <div class="space-y-2">
+                            <Label for="reason_for_visit">Motif de consultation *</Label>
+                            <Textarea
+                                id="reason_for_visit"
+                                v-model="intakeForm.reason_for_visit"
+                                rows="4"
+                                required
+                                placeholder="Décrivez brièvement la raison de votre visite"
+                                :class="{ 'border-red-500': intakeForm.errors.reason_for_visit }"
+                            />
+                            <span v-if="intakeForm.errors.reason_for_visit" class="text-sm text-red-500">
+                                {{ intakeForm.errors.reason_for_visit }}
+                            </span>
+                        </div>
+
+                        <div class="space-y-2">
+                            <Label for="symptoms_duration">Depuis combien de temps ?</Label>
+                            <Input
+                                id="symptoms_duration"
+                                v-model="intakeForm.symptoms_duration"
+                                type="text"
+                                placeholder="Ex: 3 jours, 2 semaines..."
+                            />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <!-- Step 4: Emergency Contact & Insurance (placeholder) -->
+                <Card v-if="currentStep === 4" class="shadow-lg">
+                    <CardHeader>
+                        <CardTitle>Contact d'Urgence & Assurance</CardTitle>
+                        <CardDescription>
+                            Informations importantes en cas d'urgence
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div class="space-y-2">
+                                <Label for="emergency_contact_name">Nom du contact d'urgence *</Label>
+                                <Input
+                                    id="emergency_contact_name"
+                                    v-model="intakeForm.emergency_contact_name"
+                                    type="text"
+                                    required
+                                    :class="{ 'border-red-500': intakeForm.errors.emergency_contact_name }"
+                                />
+                            </div>
+
+                            <div class="space-y-2">
+                                <Label for="emergency_contact_phone">Téléphone du contact *</Label>
+                                <Input
+                                    id="emergency_contact_phone"
+                                    v-model="intakeForm.emergency_contact_phone"
+                                    type="tel"
+                                    required
+                                    :class="{ 'border-red-500': intakeForm.errors.emergency_contact_phone }"
+                                />
+                            </div>
+                        </div>
+
+                        <div class="space-y-2">
+                            <Label for="insurance_id">Assurance maladie</Label>
+                            <Select v-model="intakeForm.insurance_id">
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Sélectionnez votre assurance" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem v-for="insurance in insurances" :key="insurance.id" :value="insurance.id.toString()">
+                                        {{ insurance.name }} ({{ insurance.type }})
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+                        </div>
+
+                        <div class="space-y-2">
+                            <Label for="insurance_number">Numéro d'assuré</Label>
+                            <Input
+                                id="insurance_number"
+                                v-model="intakeForm.insurance_number"
+                                type="text"
+                                placeholder="Votre numéro d'assuré"
+                            />
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <!-- Step 5: Review & Consents (placeholder) -->
+                <Card v-if="currentStep === 5" class="shadow-lg">
+                    <CardHeader>
+                        <CardTitle>Révision & Consentements</CardTitle>
+                        <CardDescription>
+                            Vérifiez vos informations et donnez vos consentements
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent class="space-y-6">
+                        <!-- Summary sections here -->
+                        <div class="space-y-4">
+                            <div class="flex items-start space-x-3">
+                                <Checkbox
+                                    id="consent_data_processing"
+                                    v-model:checked="intakeForm.consent_data_processing"
+                                    required
+                                />
+                                <Label for="consent_data_processing" class="text-sm leading-relaxed cursor-pointer">
+                                    J'accepte que mes données personnelles soient traitées conformément à la politique de confidentialité du cabinet médical. *
+                                </Label>
+                            </div>
+
+                            <div class="flex items-start space-x-3">
+                                <Checkbox
+                                    id="consent_medical_treatment"
+                                    v-model:checked="intakeForm.consent_medical_treatment"
+                                    required
+                                />
+                                <Label for="consent_medical_treatment" class="text-sm leading-relaxed cursor-pointer">
+                                    Je consens à recevoir un traitement médical et comprends que les informations fournies sont exactes. *
+                                </Label>
+                            </div>
+
+                            <div class="flex items-start space-x-3">
+                                <Checkbox
+                                    id="consent_communication"
+                                    v-model:checked="intakeForm.consent_communication"
+                                />
+                                <Label for="consent_communication" class="text-sm leading-relaxed cursor-pointer">
+                                    J'accepte de recevoir des communications concernant mes rendez-vous et mon suivi médical.
+                                </Label>
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+                            <p class="text-sm text-blue-900 dark:text-blue-100">
+                                <strong>Note :</strong> Toutes vos informations médicales sont strictement confidentielles et sécurisées conformément aux réglementations RGPD et aux normes médicales suisses.
+                            </p>
+                        </div>
+                    </CardContent>
+                </Card>
+
+                <!-- Navigation Buttons -->
+                <div class="flex justify-between items-center bg-white dark:bg-gray-800 rounded-lg shadow-lg p-6">
+                    <Button
+                        v-if="currentStep > 1"
+                        type="button"
+                        variant="outline"
+                        @click="previousStep"
+                    >
+                        <ChevronLeft class="mr-2 h-4 w-4" />
+                        Précédent
+                    </Button>
+                    <div v-else></div>
+
+                    <Button
+                        v-if="currentStep < totalSteps"
+                        type="button"
+                        @click="nextStep"
+                        :disabled="!canProceed"
+                    >
+                        Suivant
+                        <ChevronRight class="ml-2 h-4 w-4" />
+                    </Button>
+
+                    <Button
+                        v-else
+                        type="submit"
+                        :disabled="intakeForm.processing || !canProceed"
+                        class="bg-green-600 hover:bg-green-700"
+                    >
+                        <Check class="mr-2 h-4 w-4" />
+                        {{ intakeForm.processing ? 'Envoi en cours...' : 'Soumettre le formulaire' }}
+                    </Button>
+                </div>
+
+                <!-- Auto-save indicator -->
+                <div class="text-center text-sm text-gray-500 dark:text-gray-400">
+                    <p>💾 Votre progression est sauvegardée automatiquement</p>
+                </div>
+            </form>
+        </div>
+    </div>
+</template>

@@ -27,7 +27,7 @@ class InvoiceFactory extends Factory
             'invoice_number' => 'INV-'.date('Y').'-'.fake()->unique()->numerify('######'),
             'patient_id' => \App\Models\Patient::factory(),
             'appointment_id' => null,
-            'doctor_id' => \App\Models\Doctor::factory(),
+            'doctor_id' => \App\Models\Doctor::factory(), // Requis (NOT NULL dans la migration)
             'subtotal' => $subtotal,
             'tax_rate' => $taxRate,
             'tax_amount' => $taxAmount,
@@ -39,8 +39,8 @@ class InvoiceFactory extends Factory
             'issue_date' => fake()->dateTimeBetween('-2 months', 'now'),
             'due_date' => fake()->dateTimeBetween('now', '+1 month'),
             'paid_date' => $paidAmount >= $total ? fake()->dateTimeBetween('-1 month', 'now') : null,
-            'insurance_id' => fake()->optional()->numberBetween(1, 5),
-            'insurance_coverage' => fake()->randomFloat(2, 0, $total * 0.8), // Not optional, has default 0
+            'insurance_id' => null, // Nullable pour éviter les contraintes FK
+            'insurance_coverage' => fake()->randomFloat(2, 0, $total * 0.8),
             'patient_responsibility' => $total,
             'sent_to_insurance' => fake()->boolean(30),
             'insurance_sent_at' => fake()->optional()->dateTimeBetween('-1 month', 'now'),

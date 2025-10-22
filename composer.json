@@ -27,6 +27,7 @@
     },
     "require-dev": {
         "barryvdh/laravel-debugbar": "^3.15",
+        "darkaonline/l5-swagger": "^9.0",
         "laravel/boost": "^1.1",
         "laravel/mcp": "^0.1.1",
         "laravel/pail": "^1.2.2",

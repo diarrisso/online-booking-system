@@ -24,10 +24,19 @@ class AppointmentSeeder extends Seeder
         $users = User::all();
         $insurances = Insurance::all();
         $types = AppointmentType::all();
-        $timeSlots = TimeSlot::where('is_available', true)->get();
 
         for ($i = 0; $i < 20; $i++) {
             try {
+                // Fetch fresh available time slots for each iteration
+                $availableTimeSlots = TimeSlot::where('is_available', true)
+                    ->whereNotIn('id', Appointment::pluck('time_slot_id'))
+                    ->get();
+
+                if ($availableTimeSlots->isEmpty()) {
+                    $this->command->warn("No more available time slots. Created {$i} appointments.");
+                    break;
+                }
+
                 $user = $users->random();
                 $patient = Patient::where('user_id', $user->id)->first();
                 if (!$patient) {
@@ -47,18 +56,14 @@ class AppointmentSeeder extends Seeder
 
                 $insurance = $insurances->random();
                 $type = $types->random();
-
-                if ($timeSlots->isEmpty()) {
-                    throw new \RuntimeException('No available time slots');
-                }
-
-                $timeSlot = $timeSlots->random();
+                $timeSlot = $availableTimeSlots->random();
                 $isFirstVisit = !Appointment::where('patient_id', $patient->id)->exists();
 
-                DB::transaction(function () use ($user, $patient, $insurance, $type, $timeSlot, $isFirstVisit, $faker, &$timeSlots) {
+                DB::transaction(function () use ($user, $patient, $insurance, $type, $timeSlot, $isFirstVisit, $faker) {
                     Appointment::create([
                         'user_id' => $user->id,
                         'patient_id' => $patient->id,
+                        'doctor_id' => $timeSlot->doctor_id,
                         'appointment_type_id' => $type->id,
                         'insurance_id' => $insurance->id,
                         'time_slot_id' => $timeSlot->id,
@@ -72,7 +77,6 @@ class AppointmentSeeder extends Seeder
                     ]);
 
                     $timeSlot->update(['is_available' => false]);
-                    $timeSlots = $timeSlots->filter(fn($slot) => $slot->id !== $timeSlot->id);
                 });
             } catch (\Exception $e) {
                 $this->command->error("Error creating appointment #{$i}: " . $e->getMessage());

@@ -3,15 +3,66 @@
 namespace App\Http\Controllers\Api\Mobile;
 
 use App\Http\Controllers\Controller;
-use App\Models\User;
 use App\Models\Patient;
+use App\Models\User;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 
 class AuthController extends Controller
 {
+    /**
+     * @OA\Post(
+     *     path="/auth/register",
+     *     summary="Inscription d'un nouveau patient",
+     *     tags={"Authentication"},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"name", "email", "password", "password_confirmation", "phone"},
+     *
+     *             @OA\Property(property="name", type="string", example="Jean Dupont"),
+     *             @OA\Property(property="email", type="string", format="email", example="jean.dupont@example.com"),
+     *             @OA\Property(property="password", type="string", format="password", minLength=8, example="Password123!"),
+     *             @OA\Property(property="password_confirmation", type="string", format="password", example="Password123!"),
+     *             @OA\Property(property="phone", type="string", example="+33612345678"),
+     *             @OA\Property(property="date_of_birth", type="string", format="date", example="1990-01-15"),
+     *             @OA\Property(property="gender", type="string", enum={"male", "female", "other"}, example="male"),
+     *             @OA\Property(property="address", type="string", example="10 rue de la Paix, 75001 Paris")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=201,
+     *         description="Inscription réussie",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Inscription réussie"),
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="user", ref="#/components/schemas/User"),
+     *                 @OA\Property(property="patient", ref="#/components/schemas/Patient"),
+     *                 @OA\Property(property="token", type="string", example="1|abc123def456...")
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=422,
+     *         description="Erreur de validation",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="message", type="string"),
+     *             @OA\Property(property="errors", type="object")
+     *         )
+     *     )
+     * )
+     */
     public function register(Request $request)
     {
         $validated = $request->validate([
@@ -57,6 +108,7 @@ class AuthController extends Controller
             ], 201);
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
                 'message' => 'Erreur lors de l\'inscription',
@@ -75,13 +127,13 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (! $user || ! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['Les identifiants fournis sont incorrects.'],
             ]);
         }
 
-        if (!$user->hasRole('patient')) {
+        if (! $user->hasRole('patient')) {
             return response()->json([
                 'success' => false,
                 'message' => 'Accès réservé aux patients uniquement',

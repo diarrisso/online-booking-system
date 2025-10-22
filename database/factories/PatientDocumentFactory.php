@@ -28,8 +28,8 @@ class PatientDocumentFactory extends Factory
             'uploaded_by' => User::factory(),
             'title' => fake()->sentence(3),
             'description' => fake()->sentence(10),
-            'file_name' => fake()->uuid() . '.pdf',
-            'file_path' => 'patient_documents/' . fake()->uuid() . '.pdf',
+            'file_name' => fake()->uuid().'.pdf',
+            'file_path' => 'patient_documents/'.fake()->uuid().'.pdf',
             'file_type' => fake()->randomElement($fileTypes),
             'mime_type' => 'application/pdf',
             'file_size' => fake()->numberBetween(1024, 10485760), // 1KB to 10MB
@@ -65,7 +65,7 @@ class PatientDocumentFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'file_type' => 'prescription',
-            'title' => 'Ordonnance - ' . fake()->word(),
+            'title' => 'Ordonnance - '.fake()->word(),
         ]);
     }
 
@@ -76,7 +76,7 @@ class PatientDocumentFactory extends Factory
     {
         return $this->state(fn (array $attributes) => [
             'file_type' => 'lab_result',
-            'title' => 'Résultat de laboratoire - ' . fake()->word(),
+            'title' => 'Résultat de laboratoire - '.fake()->word(),
         ]);
     }
 }

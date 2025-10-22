@@ -92,7 +92,7 @@ html {
     }
 
     body {
-        @apply bg-background bg-appointmentCard;
+        @apply bg-appointmentCard bg-background;
     }
 
     /* Performance optimizations for faster rendering */
@@ -104,7 +104,12 @@ html {
     }
 
     /* Optimize rendering for critical content */
-    h1, h2, h3, h4, h5, h6 {
+    h1,
+    h2,
+    h3,
+    h4,
+    h5,
+    h6 {
         /* Hint browser that text content will change */
         contain: layout style paint;
         /* Optimize text rendering */

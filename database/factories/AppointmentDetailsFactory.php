@@ -2,7 +2,6 @@
 
 namespace Database\Factories;
 
-use App\Http\Model\AppointmentDetails;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -10,7 +9,6 @@ use Illuminate\Database\Eloquent\Factories\Factory;
  */
 class AppointmentDetailsFactory extends Factory
 {
-
     /**
      * Define the model's default state.
      *
@@ -29,7 +27,7 @@ class AppointmentDetailsFactory extends Factory
 
             'insurance_type' => $this->faker->randomElement(['gesetzlich', 'privat']),
             'appointment_type' => $this->faker->randomElement(['beratung', 'behandlung']),
-            'doctor' => 'Dr. ' . $this->faker->lastName,
+            'doctor' => 'Dr. '.$this->faker->lastName,
             'appointment_date' => $this->faker->dateTimeBetween('now', '+1 year'),
             'appointment_time' => $this->faker->time('H:i'),
             'formatted_date' => $this->faker->date('l, d. F Y'),

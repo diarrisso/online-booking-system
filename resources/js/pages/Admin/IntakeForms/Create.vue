@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/admin/Layout.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
@@ -19,7 +19,7 @@ const generateForm = () => {
 </script>
 
 <template>
-    <AdminLayout>
+    <AppLayout>
         <Head title="Générer un Formulaire d'Admission" />
 
         <div class="space-y-6">
@@ -131,5 +131,5 @@ const generateForm = () => {
                 </CardContent>
             </Card>
         </div>
-    </AdminLayout>
+    </AppLayout>
 </template>

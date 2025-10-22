@@ -89,9 +89,10 @@ class MedicalCertificate extends Model
     // Auto-encrypt/decrypt
     public function setAttribute($key, $value)
     {
-        if (in_array($key, $this->encrypted) && !empty($value)) {
+        if (in_array($key, $this->encrypted) && ! empty($value)) {
             $value = Crypt::encryptString($value);
         }
+
         return parent::setAttribute($key, $value);
     }
 
@@ -99,11 +100,16 @@ class MedicalCertificate extends Model
     {
         $value = parent::getAttribute($key);
 
-        if (in_array($key, $this->encrypted) && !empty($value)) {
+        if (in_array($key, $this->encrypted) && ! empty($value)) {
             try {
                 $value = Crypt::decryptString($value);
             } catch (\Exception $e) {
-                return $value;
+                // Support legacy payloads encrypted via Crypt::encrypt (serialized)
+                try {
+                    $value = Crypt::decrypt($value);
+                } catch (\Exception $e2) {
+                    return $value;
+                }
             }
         }
 
@@ -148,7 +154,7 @@ class MedicalCertificate extends Model
 
         static::creating(function ($certificate) {
             if (empty($certificate->certificate_number)) {
-                $certificate->certificate_number = 'CERT-' . strtoupper(Str::random(12));
+                $certificate->certificate_number = 'CERT-'.strtoupper(Str::random(12));
             }
 
             if (empty($certificate->verification_code)) {
@@ -156,7 +162,7 @@ class MedicalCertificate extends Model
             }
 
             // Calculer valid_until si duration_days fourni
-            if ($certificate->duration_days && !$certificate->valid_until) {
+            if ($certificate->duration_days && ! $certificate->valid_until) {
                 $certificate->valid_until = now()->addDays($certificate->duration_days);
             }
         });

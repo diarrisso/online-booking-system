@@ -2,27 +2,26 @@
 
 namespace Tests\Feature;
 
-use App\Models\{
-    User,
-    Patient,
-    Doctor,
-    Appointment,
-    Consultation,
-    Prescription,
-    Invoice,
-    Payment,
-    MedicalRecord,
-    MedicalCertificate,
-    PatientDocument,
-    PatientConsent,
-    AccessLog,
-    DataRetentionPolicy,
-    WaitingRoom,
-    TimeSlot,
-    Insurance,
-    AppointmentType,
-    Supplier
-};
+use App\Models\AccessLog;
+use App\Models\Appointment;
+use App\Models\AppointmentType;
+use App\Models\Consultation;
+use App\Models\DataRetentionPolicy;
+use App\Models\Doctor;
+use App\Models\Insurance;
+use App\Models\Invoice;
+use App\Models\MedicalCertificate;
+use App\Models\MedicalRecord;
+use App\Models\Patient;
+use App\Models\PatientConsent;
+use App\Models\PatientDocument;
+use App\Models\Payment;
+use App\Models\Prescription;
+use App\Models\RecurringInvoice;
+use App\Models\Supplier;
+use App\Models\TimeSlot;
+use App\Models\User;
+use App\Models\WaitingRoom;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Tests\TestCase;
 
@@ -157,6 +156,47 @@ class SeedingVerificationTest extends TestCase
         $this->assertNotNull($invoice);
         $this->assertNotNull($invoice->invoice_number);
         $this->assertNotNull($invoice->total);
+    }
+
+    /** @test */
+    public function it_seeds_recurring_invoices(): void
+    {
+        $this->assertGreaterThan(10, RecurringInvoice::count());
+
+        $recurringInvoice = RecurringInvoice::with(['patient', 'doctor', 'generatedInvoices'])->first();
+
+        $this->assertNotNull($recurringInvoice);
+        $this->assertNotNull($recurringInvoice->recurring_number);
+        $this->assertNotNull($recurringInvoice->frequency);
+        $this->assertNotNull($recurringInvoice->status);
+    }
+
+    /** @test */
+    public function it_seeds_recurring_invoices_with_different_statuses(): void
+    {
+        // Vérifier qu'il y a des factures avec différents statuts
+        $this->assertGreaterThan(0, RecurringInvoice::where('status', 'active')->count());
+
+        // Vérifier qu'il y a au moins une facture en pause, complétée ou annulée
+        $nonActiveCount = RecurringInvoice::whereIn('status', ['paused', 'completed', 'cancelled'])->count();
+        $this->assertGreaterThan(0, $nonActiveCount);
+    }
+
+    /** @test */
+    public function it_generates_historical_invoices_from_recurring(): void
+    {
+        // Vérifier qu'il y a des factures générées à partir de factures récurrentes
+        $recurringInvoice = RecurringInvoice::where('status', 'active')
+            ->where('generated_count', '>', 0)
+            ->first();
+
+        $this->assertNotNull($recurringInvoice);
+        $this->assertGreaterThan(0, $recurringInvoice->generated_count);
+        $this->assertNotNull($recurringInvoice->last_generated_at);
+
+        // Vérifier que les factures générées existent
+        $generatedInvoices = $recurringInvoice->generatedInvoices;
+        $this->assertGreaterThan(0, $generatedInvoices->count());
     }
 
     /** @test */

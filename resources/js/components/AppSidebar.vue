@@ -42,7 +42,7 @@ import { index as appointmentsIndex } from '@/actions/App/Http/Controllers/Admin
 import { index as patientsIndex } from '@/actions/App/Http/Controllers/Admin/PatientController';
 import { index as doctorsIndex } from '@/actions/App/Http/Controllers/Admin/DoctorController';
 import { index as timeSlotsIndex } from '@/actions/App/Http/Controllers/Admin/TimeSlotController';
-import { indexAll as documentsIndex } from '@/actions/App/Http/Controllers/Admin/PatientDocumentController';
+import { index as documentsIndex } from '@/actions/App/Http/Controllers/Api/PatientDocumentController';
 import { index as medicalRecordsIndex } from '@/actions/App/Http/Controllers/Admin/MedicalRecordController';
 import { index as prescriptionsIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionController';
 import { index as certificatesIndex } from '@/actions/App/Http/Controllers/Admin/MedicalCertificateController';

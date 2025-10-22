@@ -5,7 +5,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Input } from '@/components/ui/input';
-import AdminLayout from '@/layouts/admin/Layout.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
 import { useTranslation } from '@/composables/features/useI18n';
 
 const { t } = useTranslation();
@@ -59,7 +59,7 @@ const commonTimezones = [
 <template>
     <Head :title="t('ui.settings.appearance')" />
 
-    <AdminLayout>
+    <AppLayout>
         <div class="container mx-auto py-6">
             <div class="mb-6">
                 <h1 class="text-3xl font-bold tracking-tight">{{ t('ui.settings.appearance') }}</h1>
@@ -179,5 +179,5 @@ const commonTimezones = [
                 </div>
             </div>
         </div>
-    </AdminLayout>
+    </AppLayout>
 </template>

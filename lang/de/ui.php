@@ -1103,4 +1103,315 @@ return [
             'message_max_length' => 'Die Nachricht darf 1000 Zeichen nicht überschreiten',
         ],
     ],
+
+    // Marketing Pages
+    'marketing' => [
+        // Features Page
+        'features' => [
+            'page_title' => 'Funktionen',
+            'page_description' => 'Entdecken Sie alle Funktionen unseres Praxisverwaltungssystems',
+            'hero_title' => 'Leistungsstarke Funktionen für Ihre Praxis',
+            'hero_subtitle' => 'Entdecken Sie, wie unsere Plattform die Verwaltung Ihrer Arztpraxis mit modernen und intuitiven Tools revolutionieren kann',
+            'cta_title' => 'Bereit zu Starten?',
+            'cta_subtitle' => 'Testen Sie alle Funktionen 14 Tage kostenlos',
+            'cta_button' => 'Kostenlos Testen',
+            'cta_pricing' => 'Preise Ansehen',
+
+            'patient_management' => [
+                'title' => 'Patientenverwaltung',
+                'description' => 'Verwalten Sie alle Ihre Patienten einfach und effizient',
+                'digital_records' => 'Digitale Patientenakten',
+                'digital_records_desc' => 'Vollständige Akten mit detaillierter Krankengeschichte',
+                'family_management' => 'Familienverwaltung',
+                'family_management_desc' => 'Verknüpfen Sie Familienmitglieder für vereinfachte Verwaltung',
+                'health_tracking' => 'Gesundheitsüberwachung',
+                'health_tracking_desc' => 'Verfolgen Sie die Gesundheitsentwicklung Ihrer Patienten',
+                'secure_storage' => 'Sichere Speicherung',
+                'secure_storage_desc' => 'Alle Dokumente sind verschlüsselt und gesichert',
+            ],
+
+            'appointments' => [
+                'title' => 'Terminverwaltung',
+                'description' => 'Intelligente und automatisierte Planung',
+                'online_booking' => 'Online-Buchung',
+                'online_booking_desc' => 'Ermöglichen Sie Ihren Patienten 24/7 online zu buchen',
+                'reminders' => 'Automatische Erinnerungen',
+                'reminders_desc' => 'Automatische E-Mail und SMS zur Reduzierung von Fehlzeiten',
+                'waiting_room' => 'Virtuelles Wartezimmer',
+                'waiting_room_desc' => 'Echtzeit-Verwaltung der Warteschlange',
+                'calendar_sync' => 'Kalendersynchronisation',
+                'calendar_sync_desc' => 'Integration mit Ihren bestehenden Kalendern',
+            ],
+
+            'medical_docs' => [
+                'title' => 'Medizinische Dokumente',
+                'description' => 'Vollständige Verwaltung aller Ihrer Dokumente',
+                'prescriptions' => 'Elektronische Rezepte',
+                'prescriptions_desc' => 'Erstellen und verwalten Sie digitale Rezepte',
+                'certificates' => 'Ärztliche Bescheinigungen',
+                'certificates_desc' => 'Generieren Sie alle Arten von ärztlichen Bescheinigungen',
+                'lab_results' => 'Laborergebnisse',
+                'lab_results_desc' => 'Speichern und teilen Sie Testergebnisse',
+                'invoices' => 'Rechnungserstellung',
+                'invoices_desc' => 'Automatisierte und professionelle Abrechnung',
+            ],
+
+            'communication' => [
+                'title' => 'Kommunikation',
+                'description' => 'Bleiben Sie mit Ihren Patienten in Verbindung',
+                'secure_messaging' => 'Sichere Nachrichten',
+                'secure_messaging_desc' => 'Verschlüsselte Kommunikation mit Ihren Patienten',
+                'video_consultations' => 'Videosprechstunden',
+                'video_consultations_desc' => 'Integrierte Videokonsultationen',
+                'patient_portal' => 'Patientenportal',
+                'patient_portal_desc' => 'Sicherer Zugang für Ihre Patienten',
+                'notifications' => 'Benachrichtigungen',
+                'notifications_desc' => 'Echtzeitwarnungen für Sie und Ihre Patienten',
+            ],
+
+            'inventory_billing' => [
+                'title' => 'Inventar und Abrechnung',
+                'description' => 'Finanz- und Bestandsverwaltung',
+                'inventory_tracking' => 'Bestandsverfolgung',
+                'inventory_tracking_desc' => 'Bestandsverwaltung mit Ablaufwarnungen',
+                'automated_invoicing' => 'Automatisierte Rechnungsstellung',
+                'automated_invoicing_desc' => 'Automatische Erstellung von Rechnungen',
+                'payment_processing' => 'Zahlungsabwicklung',
+                'payment_processing_desc' => 'Mehrere Zahlungsmethoden akzeptiert',
+                'accounting_export' => 'Buchhaltungsexport',
+                'accounting_export_desc' => 'Export in Ihre Buchhaltungssoftware',
+            ],
+
+            'security' => [
+                'title' => 'Sicherheit und Compliance',
+                'description' => 'Maximaler Datenschutz',
+                'gdpr_compliant' => 'DSGVO-Konform',
+                'gdpr_compliant_desc' => 'Vollständige Einhaltung der europäischen Vorschriften',
+                'data_encryption' => 'Datenverschlüsselung',
+                'data_encryption_desc' => 'Alle Daten sind während der Übertragung und im Ruhezustand verschlüsselt',
+                'access_logs' => 'Zugriffsprotokolle',
+                'access_logs_desc' => 'Vollständige Rückverfolgbarkeit der Datenzugriffe',
+                'consent_management' => 'Einwilligungsverwaltung',
+                'consent_management_desc' => 'Konforme Verwaltung von Patienteneinwilligungen',
+            ],
+        ],
+
+        // About Page
+        'about' => [
+            'page_title' => 'Über Uns',
+            'page_description' => 'Entdecken Sie unsere Mission und Werte',
+            'hero_title' => 'Unsere Mission: Gesundheit Vereinfachen',
+            'hero_subtitle' => 'Wir entwickeln technologische Lösungen, die es Gesundheitsfachkräften ermöglichen, sich auf das Wesentliche zu konzentrieren: ihre Patienten',
+
+            'stats' => [
+                'feature_complete' => 'Vollständige Funktionen',
+                'languages' => 'Unterstützte Sprachen',
+                'gdpr_compliant' => 'DSGVO-Konform',
+                'availability' => 'Verfügbarkeit',
+            ],
+
+            'mission' => [
+                'title' => 'Unsere Mission',
+                'paragraph1' => 'Masinga Medical entstand aus einer einfachen Vision: Die Verwaltung von Arztpraxen einfacher, effizienter und menschlicher zu gestalten. Wir glauben, dass Technologie Gesundheitsfachkräfte unterstützen sollte, nicht komplizieren.',
+                'paragraph2' => 'Unsere Plattform kombiniert jahrelange Erfahrung im medizinischen Bereich mit den neuesten Technologien, um ein System zu schaffen, das wirklich den Bedürfnissen moderner Arztpraxen entspricht.',
+                'paragraph3' => 'Wir setzen uns für den Schutz von Gesundheitsdaten und die Wahrung der Privatsphäre ein, während wir gleichzeitig eine außergewöhnliche Benutzererfahrung für Ärzte und ihre Patienten bieten.',
+            ],
+
+            'values' => [
+                'title' => 'Unsere Werte',
+                'subtitle' => 'Die Prinzipien, die unsere tägliche Arbeit leiten',
+                'patient_first' => [
+                    'title' => 'Patient Zuerst',
+                    'description' => 'Jede Funktion wird mit dem Wohlbefinden der Patienten und der Qualität der Versorgung im Sinn entwickelt.',
+                ],
+                'security' => [
+                    'title' => 'Maximale Sicherheit',
+                    'description' => 'Der Schutz von Gesundheitsdaten ist unsere absolute Priorität mit höchstem Sicherheitsniveau.',
+                ],
+                'innovation' => [
+                    'title' => 'Kontinuierliche Innovation',
+                    'description' => 'Wir verbessern unsere Plattform ständig mit den neuesten Technologien und besten Praktiken.',
+                ],
+                'collaboration' => [
+                    'title' => 'Zusammenarbeit',
+                    'description' => 'Wir arbeiten Hand in Hand mit Gesundheitsfachkräften, um die besten Lösungen zu schaffen.',
+                ],
+                'accessibility' => [
+                    'title' => 'Zugänglichkeit',
+                    'description' => 'Unsere Plattform ist so konzipiert, dass sie für alle, überall und jederzeit zugänglich ist.',
+                ],
+                'privacy' => [
+                    'title' => 'Vertraulichkeit',
+                    'description' => 'Der Respekt vor Privatsphäre und persönlichen Daten steht im Mittelpunkt unserer Mission.',
+                ],
+            ],
+
+            'tech_stack' => [
+                'title' => 'Moderne Technologien',
+                'subtitle' => 'Wir verwenden die besten Technologien, um Leistung und Zuverlässigkeit zu gewährleisten',
+            ],
+
+            'cta_title' => 'Lassen Sie uns Zusammenarbeiten',
+            'cta_subtitle' => 'Kontaktieren Sie uns, um herauszufinden, wie wir Ihnen helfen können',
+            'cta_button' => 'Kontakt Aufnehmen',
+            'cta_features' => 'Funktionen Ansehen',
+        ],
+
+        // Pricing Page
+        'pricing' => [
+            'page_title' => 'Preise',
+            'page_description' => 'Einfache und transparente Preise für alle Praxen',
+            'hero_title' => 'Einfache und Transparente Preise',
+            'hero_subtitle' => 'Wählen Sie den Plan, der am besten zu Ihrer Praxis passt. Alle Pläne beinhalten eine 14-tägige kostenlose Testphase.',
+            'period' => '/Monat',
+
+            'starter' => [
+                'name' => 'Starter',
+                'description' => 'Für kleine Praxen',
+                'features' => [
+                    'doctors' => 'Bis zu 2 Ärzte',
+                    'patients' => '500 Patienten',
+                    'basic' => 'Grundfunktionen',
+                    'support' => 'E-Mail-Support',
+                    'storage' => '10 GB Speicher',
+                ],
+                'cta' => 'Starten',
+            ],
+
+            'professional' => [
+                'name' => 'Professional',
+                'description' => 'Für wachsende Praxen',
+                'features' => [
+                    'doctors' => 'Bis zu 10 Ärzte',
+                    'patients' => 'Unbegrenzte Patienten',
+                    'all_features' => 'Alle Funktionen',
+                    'priority_support' => 'Prioritäts-Support',
+                    'video' => 'Videosprechstunden',
+                    'storage' => '100 GB Speicher',
+                    'integrations' => 'Erweiterte Integrationen',
+                ],
+                'cta' => 'Kostenlos Testen',
+            ],
+
+            'enterprise' => [
+                'name' => 'Enterprise',
+                'price' => 'Individuell',
+                'description' => 'Für große Einrichtungen',
+                'features' => [
+                    'unlimited_doctors' => 'Unbegrenzte Ärzte',
+                    'unlimited_patients' => 'Unbegrenzte Patienten',
+                    'custom_integrations' => 'Individuelle Integrationen',
+                    'dedicated_support' => 'Dedizierter 24/7-Support',
+                    'sla' => 'Garantiertes SLA',
+                    'custom_training' => 'Individuelle Schulung',
+                    'unlimited_storage' => 'Unbegrenzter Speicher',
+                ],
+                'cta' => 'Kontakt Aufnehmen',
+            ],
+
+            'comparison' => [
+                'title' => 'Detaillierter Vergleich',
+                'subtitle' => 'Vergleichen Sie die Funktionen jedes Plans',
+                'core_features' => 'Grundfunktionen',
+                'advanced_features' => 'Erweiterte Funktionen',
+                'patient_management' => 'Patientenverwaltung',
+                'appointments' => 'Terminverwaltung',
+                'medical_records' => 'Krankenakten',
+                'prescriptions' => 'Rezepte',
+                'invoicing' => 'Rechnungsstellung',
+                'video_consultations' => 'Videosprechstunden',
+                'inventory_management' => 'Bestandsverwaltung',
+                'custom_integrations' => 'Individuelle Integrationen',
+                'api_access' => 'API-Zugriff',
+                'advanced_reporting' => 'Erweiterte Berichte',
+            ],
+
+            'faq' => [
+                'title' => 'Häufig Gestellte Fragen',
+                'subtitle' => 'Sie haben Fragen? Wir haben Antworten',
+                'trial' => [
+                    'question' => 'Gibt es eine kostenlose Testphase?',
+                    'answer' => 'Ja, alle unsere Pläne beinhalten eine 14-tägige kostenlose Testphase, ohne Kreditkarte erforderlich.',
+                ],
+                'payment' => [
+                    'question' => 'Welche Zahlungsmethoden akzeptieren Sie?',
+                    'answer' => 'Wir akzeptieren Kreditkarten, Banküberweisungen und SEPA-Lastschriften für monatliche oder jährliche Abonnements.',
+                ],
+                'cancel' => [
+                    'question' => 'Kann ich mein Abonnement jederzeit kündigen?',
+                    'answer' => 'Ja, Sie können Ihr Abonnement jederzeit kündigen. Es fallen keine Kündigungsgebühren an.',
+                ],
+                'data' => [
+                    'question' => 'Was passiert mit meinen Daten, wenn ich kündige?',
+                    'answer' => 'Sie können Ihre Daten jederzeit exportieren. Nach der Kündigung bewahren wir Ihre Daten 30 Tage lang auf, bevor sie endgültig gelöscht werden.',
+                ],
+                'support' => [
+                    'question' => 'Welcher Support ist enthalten?',
+                    'answer' => 'Alle Pläne beinhalten E-Mail-Support. Die Professional- und Enterprise-Pläne beinhalten Prioritäts-Support mit garantierten Antwortzeiten.',
+                ],
+                'upgrade' => [
+                    'question' => 'Kann ich meinen Plan später ändern?',
+                    'answer' => 'Ja, Sie können jederzeit auf einen höheren oder niedrigeren Plan wechseln. Änderungen werden sofort angewendet.',
+                ],
+            ],
+        ],
+
+        // Contact Page
+        'contact' => [
+            'page_title' => 'Kontakt',
+            'page_description' => 'Kontaktieren Sie unser Team für Fragen',
+            'hero_title' => 'Lassen Sie uns über Ihr Projekt Sprechen',
+            'hero_subtitle' => 'Unser Team steht bereit, all Ihre Fragen zu beantworten und Sie bei Ihrem Projekt zu unterstützen',
+
+            'info' => [
+                'title' => 'Kontaktinformationen',
+                'subtitle' => 'Mehrere Wege, uns zu kontaktieren',
+                'email' => [
+                    'title' => 'E-Mail',
+                ],
+                'phone' => [
+                    'title' => 'Telefon',
+                ],
+                'address' => [
+                    'title' => 'Adresse',
+                ],
+                'hours' => [
+                    'title' => 'Öffnungszeiten',
+                    'value' => 'Mo-Fr: 9:00 - 18:00 Uhr',
+                ],
+                'note' => [
+                    'title' => 'Brauchen Sie Dringende Hilfe?',
+                    'message' => 'Für technische Notfälle können unsere Kunden den 24/7-Prioritäts-Support über ihren Kundenbereich kontaktieren.',
+                ],
+            ],
+
+            'form' => [
+                'title' => 'Senden Sie uns eine Nachricht',
+                'subtitle' => 'Füllen Sie das Formular unten aus und wir werden uns so schnell wie möglich bei Ihnen melden',
+                'name' => 'Vollständiger Name',
+                'name_placeholder' => 'Dr. Max Mustermann',
+                'email' => 'E-Mail',
+                'email_placeholder' => 'max.mustermann@beispiel.de',
+                'phone' => 'Telefon',
+                'phone_placeholder' => '+49 123 456 789',
+                'company' => 'Praxis / Einrichtung',
+                'company_placeholder' => 'Arztpraxis Mustermann',
+                'subject' => 'Betreff',
+                'subject_placeholder' => 'Wählen Sie ein Thema',
+                'subject_sales' => 'Vertrieb / Demo',
+                'subject_support' => 'Technischer Support',
+                'subject_partnership' => 'Partnerschaft',
+                'subject_other' => 'Sonstiges',
+                'message' => 'Nachricht',
+                'message_placeholder' => 'Erzählen Sie uns von Ihrem Bedarf...',
+                'send' => 'Nachricht Senden',
+                'sending' => 'Wird gesendet...',
+                'success' => 'Ihre Nachricht wurde erfolgreich gesendet! Wir werden uns so schnell wie möglich bei Ihnen melden.',
+            ],
+
+            'map' => [
+                'placeholder' => 'Karte - Integration folgt',
+            ],
+        ],
+    ],
 ];

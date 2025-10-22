@@ -3,12 +3,32 @@
 use App\Http\Controllers\Api\Auth\Appointment\AppointmentController;
 use App\Http\Controllers\Api\Auth\Appointment\InsuranceController;
 use App\Http\Controllers\Api\LanguageController;
+use App\Http\Controllers\ContactController;
 use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', static function () {
     return Inertia::render('Welcome');
 })->name('home');
+
+// Marketing Pages
+Route::get('/features', static function () {
+    return Inertia::render('Features');
+})->name('features');
+
+Route::get('/about', static function () {
+    return Inertia::render('About');
+})->name('about');
+
+Route::get('/pricing', static function () {
+    return Inertia::render('Pricing');
+})->name('pricing');
+
+Route::get('/contact', static function () {
+    return Inertia::render('Contact');
+})->name('contact');
+
+Route::post('/contact', [ContactController::class, 'send'])->name('contact.send');
 
 Route::get('dashboard', static function () {
     return Inertia::render('Dashboard');

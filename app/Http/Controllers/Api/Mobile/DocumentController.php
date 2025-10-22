@@ -17,6 +17,50 @@ class DocumentController extends Controller
         protected DocumentEncryptionService $encryptionService
     ) {}
 
+    /**
+     * @OA\Get(
+     *     path="/documents",
+     *     summary="Liste des documents du patient",
+     *     tags={"Documents"},
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="category",
+     *         in="query",
+     *         description="Filtrer par catégorie",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="search",
+     *         in="query",
+     *         description="Rechercher dans les noms de fichiers",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="per_page",
+     *         in="query",
+     *
+     *         @OA\Schema(type="integer", default=20)
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Liste des documents",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/PatientDocument"))
+     *             )
+     *         )
+     *     )
+     * )
+     */
     public function index(Request $request)
     {
         $patient = $request->user()->patient;
@@ -54,6 +98,35 @@ class DocumentController extends Controller
         ]);
     }
 
+    /**
+     * @OA\Get(
+     *     path="/documents/{id}/download",
+     *     summary="Télécharger un document",
+     *     tags={"Documents"},
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Fichier téléchargé (stream binaire)",
+     *
+     *         @OA\MediaType(
+     *             mediaType="application/pdf",
+     *
+     *             @OA\Schema(type="string", format="binary")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=404, description="Document non trouvé")
+     * )
+     */
     public function download(Request $request, int $id)
     {
         $patient = $request->user()->patient;

@@ -50,10 +50,10 @@ class MedicalRecordFactory extends Factory
             'patient_consent_date' => fake()->dateTimeBetween('-1 month', 'now'),
             'is_encrypted' => false,
             'encryption_key_version' => null,
-            'created_by' => null,
-            'updated_by' => null,
-            'last_accessed_at' => null,
-            'last_accessed_by' => null,
+            'created_by' => \App\Models\User::factory(),
+            'updated_by' => \App\Models\User::factory(),
+            'last_accessed_at' => fake()->optional()->dateTimeBetween('-1 week', 'now'),
+            'last_accessed_by' => \App\Models\User::factory(),
         ];
     }
 }

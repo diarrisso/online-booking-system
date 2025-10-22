@@ -23,7 +23,15 @@ class TimeSlotFactory extends Factory
         $startMinute = $this->faker->randomElement([0, 30]);
 
         $startTime = sprintf('%02d:%02d:00', $startHour, $startMinute);
-        $endTime = sprintf('%02d:%02d:00', $startHour, $startMinute + 30);
+
+        // Calculer l'heure de fin correctement
+        $endMinute = $startMinute + 30;
+        $endHour = $startHour;
+        if ($endMinute >= 60) {
+            $endMinute = $endMinute - 60;
+            $endHour = $startHour + 1;
+        }
+        $endTime = sprintf('%02d:%02d:00', $endHour, $endMinute);
 
         $date = $this->faker->dateTimeBetween('now', '+1 month')->format('Y-m-d');
         $dayOfWeek = date('l', strtotime($date));

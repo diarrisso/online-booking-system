@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
 
 class DoctorAvailabilitySeeder extends Seeder
@@ -18,7 +17,7 @@ class DoctorAvailabilitySeeder extends Seeder
             // Créer des disponibilités régulières (lundi-vendredi 9h-17h)
             \App\Models\DoctorAvailability::create([
                 'doctor_id' => $doctor->id,
-                'type' => 'available',
+                'type' => 'blocked_slot', // Valid enum value for reserved consultation hours
                 'start_date' => now()->toDateString(),
                 'end_date' => now()->addMonths(6)->toDateString(),
                 'start_time' => '09:00:00',
@@ -28,6 +27,7 @@ class DoctorAvailabilitySeeder extends Seeder
                 'recurrence_pattern' => 'weekly',
                 'recurrence_days' => ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'],
                 'title' => 'Horaires de consultation standards',
+                'reason' => 'Créneaux réservés pour les consultations',
                 'status' => 'approved',
                 'created_by' => $doctor->user_id,
             ]);

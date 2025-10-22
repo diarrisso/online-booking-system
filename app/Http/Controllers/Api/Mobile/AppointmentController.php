@@ -11,6 +11,55 @@ use Illuminate\Support\Str;
 
 class AppointmentController extends Controller
 {
+    /**
+     * @OA\Get(
+     *     path="/appointments",
+     *     summary="Liste des rendez-vous du patient",
+     *     tags={"Appointments"},
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="status",
+     *         in="query",
+     *         description="Filtrer par statut (pending, confirmed, completed, cancelled)",
+     *
+     *         @OA\Schema(type="string")
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="filter",
+     *         in="query",
+     *         description="Filtrer par période (upcoming, past)",
+     *
+     *         @OA\Schema(type="string", enum={"upcoming", "past"})
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="per_page",
+     *         in="query",
+     *         description="Nombre d'éléments par page",
+     *
+     *         @OA\Schema(type="integer", default=20)
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Liste des rendez-vous récupérée avec succès",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="data", type="array", @OA\Items(ref="#/components/schemas/Appointment")),
+     *                 @OA\Property(property="current_page", type="integer"),
+     *                 @OA\Property(property="total", type="integer")
+     *             )
+     *         )
+     *     ),
+     *
+     *     @OA\Response(response=401, description="Non authentifié")
+     * )
+     */
     public function index(Request $request)
     {
         $patient = $request->user()->patient;
@@ -39,6 +88,47 @@ class AppointmentController extends Controller
         ]);
     }
 
+    /**
+     * @OA\Post(
+     *     path="/appointments",
+     *     summary="Créer un nouveau rendez-vous",
+     *     tags={"Appointments"},
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\RequestBody(
+     *         required=true,
+     *
+     *         @OA\JsonContent(
+     *             required={"doctor_id", "appointment_date", "appointment_time", "reason"},
+     *
+     *             @OA\Property(property="doctor_id", type="integer", example=1),
+     *             @OA\Property(property="appointment_date", type="string", format="date", example="2025-10-25"),
+     *             @OA\Property(property="appointment_time", type="string", format="time", example="14:30"),
+     *             @OA\Property(property="reason", type="string", example="Consultation de suivi"),
+     *             @OA\Property(property="is_first_visit", type="boolean", example=false)
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=201,
+     *         description="Rendez-vous créé avec succès",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Rendez-vous créé avec succès"),
+     *             @OA\Property(property="data", ref="#/components/schemas/Appointment")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=422,
+     *         description="Validation échouée ou créneau non disponible",
+     *
+     *         @OA\JsonContent(ref="#/components/schemas/Error")
+     *     )
+     * )
+     */
     public function store(Request $request)
     {
         $validated = $request->validate([
@@ -52,7 +142,7 @@ class AppointmentController extends Controller
         $patient = $request->user()->patient;
 
         // Check if time slot is available
-        $appointmentDateTime = $validated['appointment_date'] . ' ' . $validated['appointment_time'];
+        $appointmentDateTime = $validated['appointment_date'].' '.$validated['appointment_time'];
         $existingAppointment = Appointment::where('doctor_id', $validated['doctor_id'])
             ->where('appointment_date', $validated['appointment_date'])
             ->where('appointment_time', $validated['appointment_time'])
@@ -74,7 +164,7 @@ class AppointmentController extends Controller
             'reason' => $validated['reason'],
             'is_first_visit' => $validated['is_first_visit'] ?? false,
             'status' => 'pending',
-            'appointment_reference_number' => 'RDV-' . strtoupper(Str::random(10)),
+            'appointment_reference_number' => 'RDV-'.strtoupper(Str::random(10)),
         ]);
 
         $appointment->load(['doctor.user']);
@@ -100,6 +190,52 @@ class AppointmentController extends Controller
         ]);
     }
 
+    /**
+     * @OA\Post(
+     *     path="/appointments/{id}/cancel",
+     *     summary="Annuler un rendez-vous",
+     *     tags={"Appointments"},
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="id",
+     *         in="path",
+     *         required=true,
+     *         description="ID du rendez-vous",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\RequestBody(
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="reason", type="string", example="Empêchement imprévu")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Rendez-vous annulé avec succès",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="message", type="string", example="Rendez-vous annulé avec succès"),
+     *             @OA\Property(property="data", ref="#/components/schemas/Appointment")
+     *         )
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=422,
+     *         description="Rendez-vous non annulable (dans moins de 24h)",
+     *
+     *         @OA\JsonContent(ref="#/components/schemas/Error")
+     *     ),
+     *
+     *     @OA\Response(response=404, description="Rendez-vous non trouvé")
+     * )
+     */
     public function cancel(Request $request, int $id)
     {
         $patient = $request->user()->patient;
@@ -107,7 +243,7 @@ class AppointmentController extends Controller
         $appointment = Appointment::where('patient_id', $patient->id)
             ->findOrFail($id);
 
-        if (!in_array($appointment->status, ['pending', 'confirmed'])) {
+        if (! in_array($appointment->status, ['pending', 'confirmed'])) {
             return response()->json([
                 'success' => false,
                 'message' => 'Ce rendez-vous ne peut pas être annulé',
@@ -115,7 +251,7 @@ class AppointmentController extends Controller
         }
 
         // Check if appointment is within 24 hours
-        $appointmentDateTime = \Carbon\Carbon::parse($appointment->appointment_date . ' ' . $appointment->appointment_time);
+        $appointmentDateTime = \Carbon\Carbon::parse($appointment->appointment_date.' '.$appointment->appointment_time);
         if ($appointmentDateTime->diffInHours(now()) < 24) {
             return response()->json([
                 'success' => false,
@@ -135,6 +271,54 @@ class AppointmentController extends Controller
         ]);
     }
 
+    /**
+     * @OA\Get(
+     *     path="/appointments/available-slots",
+     *     summary="Créneaux horaires disponibles pour un médecin",
+     *     tags={"Appointments"},
+     *     security={{"sanctum":{}}},
+     *
+     *     @OA\Parameter(
+     *         name="doctor_id",
+     *         in="query",
+     *         required=true,
+     *         description="ID du médecin",
+     *
+     *         @OA\Schema(type="integer")
+     *     ),
+     *
+     *     @OA\Parameter(
+     *         name="date",
+     *         in="query",
+     *         required=true,
+     *         description="Date souhaitée (YYYY-MM-DD)",
+     *
+     *         @OA\Schema(type="string", format="date")
+     *     ),
+     *
+     *     @OA\Response(
+     *         response=200,
+     *         description="Créneaux disponibles récupérés",
+     *
+     *         @OA\JsonContent(
+     *
+     *             @OA\Property(property="success", type="boolean", example=true),
+     *             @OA\Property(property="data", type="object",
+     *                 @OA\Property(property="date", type="string", example="2025-10-25"),
+     *                 @OA\Property(property="doctor", ref="#/components/schemas/Doctor"),
+     *                 @OA\Property(property="available_slots", type="array",
+     *
+     *                     @OA\Items(
+     *
+     *                         @OA\Property(property="time", type="string", example="14:30"),
+     *                         @OA\Property(property="formatted", type="string", example="14:30")
+     *                     )
+     *                 )
+     *             )
+     *         )
+     *     )
+     * )
+     */
     public function availableSlots(Request $request)
     {
         $validated = $request->validate([
@@ -164,7 +348,7 @@ class AppointmentController extends Controller
 
             while ($startTime < $endTime) {
                 $timeString = $startTime->format('H:i');
-                if (!in_array($timeString, $bookedSlots)) {
+                if (! in_array($timeString, $bookedSlots)) {
                     $availableSlots[] = [
                         'time' => $timeString,
                         'formatted' => $startTime->format('H:i'),

@@ -21,10 +21,16 @@ beforeEach(function () {
     $this->patientUser = User::factory()->create();
     $this->patientUser->assignRole(Role::PATIENT);
 
+    // Create doctor user
+    $this->doctorUser = User::factory()->create();
+    $this->doctorUser->assignRole(Role::DOCTOR);
+    $this->doctor = \App\Models\Doctor::factory()->create(['user_id' => $this->doctorUser->id]);
+
     // Create test patient and invoice
     $this->patient = Patient::factory()->create();
     $this->invoice = Invoice::factory()->create([
         'patient_id' => $this->patient->id,
+        'doctor_id' => $this->doctor->id,
     ]);
 });
 

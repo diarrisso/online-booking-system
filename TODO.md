@@ -93,7 +93,53 @@
 - [x] CI/CD pipeline (GitHub Actions)
 - [x] Tests E2E (Playwright)
 
-### 12. Conformité RGPD complète
+### 12. Application Mobile React Native
+- [ ] Configuration initiale projet React Native
+  - [ ] Setup Expo + TypeScript
+  - [ ] Configuration navigation (React Navigation 6)
+  - [ ] Setup state management (Zustand/Jotai)
+  - [ ] Configuration API client (Axios + React Query)
+  - [ ] Integration Laravel Echo pour WebSockets
+- [ ] Package types partagés TypeScript
+  - [ ] Créer package shared-types (interfaces API)
+  - [ ] Partager types entre Vue app et React Native
+  - [ ] Configuration Zod pour validation
+- [ ] Authentification mobile
+  - [ ] Écran Login (email + password)
+  - [ ] Écran Register (création compte patient)
+  - [ ] Gestion token Sanctum (AsyncStorage)
+  - [ ] Biométrie (Touch ID / Face ID)
+  - [ ] Refresh token automatique
+- [ ] Module Rendez-vous
+  - [ ] Liste rendez-vous (upcoming/past)
+  - [ ] Détail rendez-vous
+  - [ ] Prise de rendez-vous (sélection médecin + date + créneau)
+  - [ ] Annulation rendez-vous (avec politique 24h)
+  - [ ] Notifications push (rappels RDV)
+- [ ] Module Documents
+  - [ ] Liste documents patients (catégories)
+  - [ ] Téléchargement PDF (prescriptions, certificats, factures)
+  - [ ] Visualisation PDF intégrée
+  - [ ] Partage de documents (iOS/Android share)
+- [ ] Module Profil Patient
+  - [ ] Affichage informations personnelles
+  - [ ] Modification profil (téléphone, adresse)
+  - [ ] Changement mot de passe
+  - [ ] Gestion préférences notifications
+  - [ ] Déconnexion
+- [ ] Module Médecin (si applicable)
+  - [ ] Agenda du jour (liste rendez-vous)
+  - [ ] Détails patient (dossier médical)
+  - [ ] Salle d'attente en temps réel
+  - [ ] Appel patient (notification)
+- [ ] Tests & Déploiement
+  - [ ] Tests unitaires (Jest + React Testing Library)
+  - [ ] Tests E2E (Detox)
+  - [ ] Build iOS (TestFlight)
+  - [ ] Build Android (Google Play Internal Testing)
+  - [ ] Documentation utilisateur mobile
+
+### 13. Conformité RGPD complète
 - [x] Export données personnelles (JSON/PDF/ZIP)
 - [x] Droit à l'oubli (suppression cascade)
 - [x] Registre des traitements
@@ -102,7 +148,7 @@
 - [x] Politiques de rétention des données
 - [x] Politique de confidentialité
 
-### 13. Optimisation & Performances
+### 14. Optimisation & Performances
 - [x] Cache Redis (sessions, requêtes fréquentes)
 - [x] Lazy loading images/documents
 - [x] Indexation base de données (58 index créés)
@@ -110,7 +156,7 @@
 - [x] CDN pour fichiers statiques (configuré)
 - [x] Monitoring APM (DataDog/NewRelic ready)
 
-### 14. Documentation
+### 15. Documentation
 - [x] Documentation technique API (mobile + admin)
 - [x] Changelog complet
 - [x] Guide utilisateur Admin complet
@@ -148,6 +194,16 @@
 - [x] Documentation complète API
 - [ ] Formation utilisateurs
 
+### Semaine 11-14: Application Mobile React Native (v1.1)
+- [ ] Setup projet React Native (Expo + TypeScript)
+- [ ] Package types partagés (shared-types)
+- [ ] Authentification mobile (Login/Register/Biométrie)
+- [ ] Module Rendez-vous (liste, création, annulation)
+- [ ] Module Documents (liste, téléchargement PDF)
+- [ ] Module Profil Patient
+- [ ] Tests mobile (Jest + Detox)
+- [ ] Déploiement TestFlight + Google Play Testing
+
 
 ---
 
@@ -180,9 +236,10 @@
 
 **En cours de développement:** 0%
 
-**À développer (v1.1):** 0.5%
+**À développer (v1.1):** 2%
 - ⏳ Vidéos tutoriels
 - ⏳ Formation utilisateurs (optionnel)
+- ⏳ Application Mobile React Native (45 tâches)
 
 ---
 
@@ -230,6 +287,6 @@ QUEUE_CONNECTION=redis
 
 ---
 
-**Dernière mise à jour:** 2025-10-15 21:30
-**Progression:** 98% complété
+**Dernière mise à jour:** 2025-10-22
+**Progression:** 98% complété (v1.0) - React Native planifié pour v1.1
 **Généré avec Claude Code**
