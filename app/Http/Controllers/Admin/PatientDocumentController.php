@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\DocumentUploadedNotification;
 use App\Models\Patient;
 use App\Models\PatientDocument;
+use App\Services\DocumentEncryptionService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -13,12 +14,15 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class PatientDocumentController extends Controller
 {
+    public function __construct(
+        protected DocumentEncryptionService $encryptionService
+    ) {}
+
     /**
      * Display a listing of ALL documents (all patients)
      */
@@ -96,26 +100,24 @@ class PatientDocumentController extends Controller
         try {
             $file = $request->file('file');
 
-            // Generate unique filename
-            $fileName = Str::uuid().'.'.$file->getClientOriginalExtension();
-            $filePath = $file->storeAs(
-                "patient_documents/{$patient->id}",
-                $fileName,
-                'private'
-            );
+            // Encrypt and store the document
+            $encryptedData = $this->encryptionService->encryptAndStore($file, 'patient_documents');
 
             $document = PatientDocument::create([
                 'patient_id' => $patient->id,
                 'uploaded_by' => Auth::id(),
                 'title' => $request->title,
                 'description' => $request->description,
-                'file_name' => $file->getClientOriginalName(),
-                'file_path' => $filePath,
+                'file_name' => $encryptedData['original_name'],
+                'file_path' => $encryptedData['path'],
                 'file_type' => $request->file_type,
-                'mime_type' => $file->getMimeType(),
-                'file_size' => $file->getSize(),
+                'mime_type' => $encryptedData['mime_type'],
+                'file_size' => $encryptedData['size'],
                 'document_date' => $request->document_date ?? now(),
                 'is_shared_with_patient' => $request->boolean('is_shared_with_patient', true),
+                'is_encrypted' => true,
+                'encryption_algorithm' => 'AES-256-CBC',
+                'encrypted_at' => now(),
             ]);
 
             DB::commit();
@@ -155,9 +157,9 @@ class PatientDocumentController extends Controller
         } catch (\Exception $e) {
             DB::rollBack();
 
-            // Delete uploaded file if database insert failed
-            if (isset($filePath) && Storage::disk('private')->exists($filePath)) {
-                Storage::disk('private')->delete($filePath);
+            // Delete uploaded encrypted file if database insert failed
+            if (isset($encryptedData['path']) && Storage::exists($encryptedData['path'])) {
+                Storage::delete($encryptedData['path']);
             }
 
             Log::error('Failed to upload document (admin)', [
@@ -224,7 +226,7 @@ class PatientDocumentController extends Controller
             $document = PatientDocument::findOrFail($id);
 
             // Check if file exists
-            if (! Storage::disk('private')->exists($document->file_path)) {
+            if (! Storage::exists($document->file_path)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'File not found',
@@ -236,9 +238,11 @@ class PatientDocumentController extends Controller
                 'user_id' => Auth::id(),
             ]);
 
-            return Storage::disk('private')->download(
+            // Decrypt and download the document
+            return $this->encryptionService->decryptAndDownload(
                 $document->file_path,
-                $document->file_name
+                $document->file_name,
+                $document->mime_type
             );
 
         } catch (\Exception $e) {
@@ -265,7 +269,7 @@ class PatientDocumentController extends Controller
             $document = PatientDocument::findOrFail($id);
 
             // Check if file exists
-            if (! Storage::disk('private')->exists($document->file_path)) {
+            if (! Storage::exists($document->file_path)) {
                 return response()->json([
                     'success' => false,
                     'message' => 'File not found',
@@ -277,10 +281,10 @@ class PatientDocumentController extends Controller
                 'user_id' => Auth::id(),
             ]);
 
-            return Storage::disk('private')->response(
+            // Decrypt and display inline
+            return $this->encryptionService->decryptAndView(
                 $document->file_path,
-                $document->file_name,
-                ['Content-Type' => $document->mime_type]
+                $document->mime_type
             );
 
         } catch (\Exception $e) {
@@ -362,25 +366,24 @@ class PatientDocumentController extends Controller
             $uploaded = [];
 
             foreach ($files as $file) {
-                $fileName = Str::uuid().'.'.$file->getClientOriginalExtension();
-                $filePath = $file->storeAs(
-                    "patient_documents/{$patient->id}",
-                    $fileName,
-                    'private'
-                );
+                // Encrypt and store each document
+                $encryptedData = $this->encryptionService->encryptAndStore($file, 'patient_documents');
 
                 $document = PatientDocument::create([
                     'patient_id' => $patient->id,
                     'uploaded_by' => Auth::id(),
                     'title' => $file->getClientOriginalName(),
                     'description' => 'Uploaded by '.Auth::user()->name,
-                    'file_name' => $file->getClientOriginalName(),
-                    'file_path' => $filePath,
+                    'file_name' => $encryptedData['original_name'],
+                    'file_path' => $encryptedData['path'],
                     'file_type' => $request->file_type,
-                    'mime_type' => $file->getMimeType(),
-                    'file_size' => $file->getSize(),
+                    'mime_type' => $encryptedData['mime_type'],
+                    'file_size' => $encryptedData['size'],
                     'document_date' => now(),
                     'is_shared_with_patient' => $request->boolean('is_shared_with_patient', true),
+                    'is_encrypted' => true,
+                    'encryption_algorithm' => 'AES-256-CBC',
+                    'encrypted_at' => now(),
                 ]);
 
                 $uploaded[] = $document;

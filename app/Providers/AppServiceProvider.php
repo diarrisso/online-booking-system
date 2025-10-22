@@ -2,13 +2,13 @@
 
 namespace App\Providers;
 
-use URL;
 use App\Models\AppointmentRequest;
 use App\Models\User;
-use Illuminate\Support\ServiceProvider;
-use Illuminate\Validation\Rules\Password;
 use App\Observers\AppointmentRequestObserver;
 use App\Observers\UserObserver;
+use Illuminate\Support\ServiceProvider;
+use Illuminate\Validation\Rules\Password;
+use URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -25,12 +25,12 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
-/*
-        Inertia::share([
-            'auth.user' => function () {
-                return Auth::check() ? Auth::user() : null;
-            },
-        ]);*/
+        /*
+                Inertia::share([
+                    'auth.user' => function () {
+                        return Auth::check() ? Auth::user() : null;
+                    },
+                ]);*/
 
         AppointmentRequest::observe(AppointmentRequestObserver::class);
         User::observe(UserObserver::class);

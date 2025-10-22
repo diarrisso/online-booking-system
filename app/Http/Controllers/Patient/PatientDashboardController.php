@@ -17,6 +17,111 @@ use Inertia\Response;
 class PatientDashboardController extends Controller
 {
     /**
+     * Display patient health dashboard
+     */
+    public function dashboard(): Response
+    {
+        $user = Auth::user();
+        $patient = Patient::with([
+            'primaryDoctor.user',
+            'primaryDoctor.specialization',
+        ])->where('user_id', $user->id)->first();
+
+        if (! $patient) {
+            return Inertia::render('patient/Dashboard', [
+                'healthMetrics' => [
+                    'weight' => [],
+                    'bloodPressure' => [],
+                    'medications' => [],
+                ],
+                'consultations' => [],
+                'upcomingAppointments' => [],
+                'unreadMessages' => 0,
+            ]);
+        }
+
+        // Sample health metrics data (replace with actual data from database)
+        $healthMetrics = [
+            'weight' => $this->getSampleWeightData(),
+            'bloodPressure' => $this->getSampleBloodPressureData(),
+            'medications' => $this->getSampleMedicationReminders($patient),
+        ];
+
+        // Get consultations (completed appointments)
+        $consultations = Appointment::with(['doctor.user', 'doctor.specialization', 'appointmentType'])
+            ->where('patient_id', $patient->id)
+            ->where('status', 'completed')
+            ->orderBy('appointment_date', 'desc')
+            ->limit(10)
+            ->get()
+            ->map(function ($apt) {
+                return [
+                    'id' => $apt->id,
+                    'date' => $apt->appointment_date ?
+                        (is_string($apt->appointment_date) ? $apt->appointment_date : $apt->appointment_date->format('Y-m-d H:i:s'))
+                        : now()->format('Y-m-d H:i:s'),
+                    'doctor' => $apt->doctor->user->name ?? 'N/A',
+                    'doctorSpecialization' => $apt->doctor->specialization->name ?? 'Médecin Généraliste',
+                    'reason' => $apt->appointmentType->name ?? 'Consultation',
+                    'type' => $this->getConsultationType($apt),
+                    'notes' => $apt->notes ?? '',
+                    'appointmentId' => $apt->id,
+                ];
+            })
+            ->toArray();
+
+        // Get upcoming appointments
+        $upcomingAppointments = Appointment::with(['doctor.user', 'appointmentType', 'timeSlot'])
+            ->where('patient_id', $patient->id)
+            ->where('status', 'confirmed')
+            ->where('appointment_date', '>=', now())
+            ->orderBy('appointment_date', 'asc')
+            ->limit(5)
+            ->get()
+            ->map(function ($apt) {
+                return [
+                    'id' => $apt->id,
+                    'date' => $apt->appointment_date ?
+                        (is_string($apt->appointment_date) ? $apt->appointment_date : $apt->appointment_date->format('Y-m-d'))
+                        : null,
+                    'time' => $apt->timeSlot ? $apt->timeSlot->start_time : 'N/A',
+                    'doctor' => $apt->doctor->user->name ?? 'N/A',
+                    'type' => $apt->appointmentType->name ?? 'Consultation',
+                    'status' => $apt->status,
+                ];
+            })
+            ->toArray();
+
+        // Count unread messages
+        $unreadMessages = 0;
+        if ($patient->primaryDoctor) {
+            $unreadMessages = Message::where('recipient_id', $user->id)
+                ->where('sender_id', $patient->primaryDoctor->user_id)
+                ->whereNull('read_at')
+                ->count();
+        }
+
+        // Get last checkup date
+        $lastCheckup = Appointment::where('patient_id', $patient->id)
+            ->where('status', 'completed')
+            ->orderBy('appointment_date', 'desc')
+            ->first();
+
+        return Inertia::render('patient/Dashboard', [
+            'healthMetrics' => $healthMetrics,
+            'consultations' => $consultations,
+            'upcomingAppointments' => $upcomingAppointments,
+            'unreadMessages' => $unreadMessages,
+            'lastCheckup' => $lastCheckup ? $lastCheckup->appointment_date : null,
+            'primaryDoctor' => $patient->primaryDoctor ? [
+                'name' => $patient->primaryDoctor->user->name,
+                'specialization' => $patient->primaryDoctor->specialization->name ?? 'Médecin Généraliste',
+                'phone' => $patient->primaryDoctor->phone ?? 'N/A',
+            ] : null,
+        ]);
+    }
+
+    /**
      * Display patient profile with all sections
      */
     public function index(): Response
@@ -362,5 +467,111 @@ class PatientDashboardController extends Controller
         }
 
         return round($bytes, $precision).' '.$units[$i];
+    }
+
+    /**
+     * Get consultation type based on appointment
+     */
+    private function getConsultationType(Appointment $appointment): string
+    {
+        // Determine consultation type based on appointment type name or other criteria
+        $typeName = strtolower($appointment->appointmentType->name ?? '');
+
+        if (str_contains($typeName, 'urgence') || str_contains($typeName, 'emergency')) {
+            return 'emergency';
+        }
+
+        if (str_contains($typeName, 'suivi') || str_contains($typeName, 'follow')) {
+            return 'follow-up';
+        }
+
+        return 'routine';
+    }
+
+    /**
+     * Get sample weight data (last 6 months)
+     * TODO: Replace with actual data from medical records
+     */
+    private function getSampleWeightData(): array
+    {
+        $data = [];
+        $baseWeight = 75; // kg
+
+        for ($i = 5; $i >= 0; $i--) {
+            $date = now()->subMonths($i);
+            $variation = rand(-2, 2);
+            $data[] = [
+                'date' => $date->format('Y-m-d'),
+                'value' => $baseWeight + $variation,
+            ];
+        }
+
+        return $data;
+    }
+
+    /**
+     * Get sample blood pressure data (last 6 months)
+     * TODO: Replace with actual data from medical records
+     */
+    private function getSampleBloodPressureData(): array
+    {
+        $data = [];
+        $baseSystolic = 120;
+        $baseDiastolic = 80;
+
+        for ($i = 5; $i >= 0; $i--) {
+            $date = now()->subMonths($i);
+            $systolicVariation = rand(-5, 10);
+            $diastolicVariation = rand(-5, 5);
+
+            $data[] = [
+                'date' => $date->format('Y-m-d'),
+                'systolic' => $baseSystolic + $systolicVariation,
+                'diastolic' => $baseDiastolic + $diastolicVariation,
+            ];
+        }
+
+        return $data;
+    }
+
+    /**
+     * Get sample medication reminders
+     * TODO: Replace with actual data from prescriptions
+     */
+    private function getSampleMedicationReminders(Patient $patient): array
+    {
+        return [
+            [
+                'id' => 1,
+                'name' => 'Aspirine 100mg',
+                'dosage' => '1 comprimé par jour',
+                'dueDate' => now()->format('Y-m-d'),
+                'dueTime' => '08:00',
+                'taken' => false,
+                'type' => 'medication',
+                'priority' => 'high',
+                'notes' => 'À prendre le matin à jeun',
+            ],
+            [
+                'id' => 2,
+                'name' => 'Renouvellement ordonnance',
+                'dosage' => 'Ordonnance mensuelle',
+                'dueDate' => now()->addDays(3)->format('Y-m-d'),
+                'taken' => false,
+                'type' => 'prescription_refill',
+                'priority' => 'medium',
+                'notes' => 'Contacter votre médecin pour renouveler',
+            ],
+            [
+                'id' => 3,
+                'name' => 'Vaccination grippe',
+                'dosage' => 'Injection annuelle',
+                'dueDate' => now()->addDays(14)->format('Y-m-d'),
+                'taken' => false,
+                'type' => 'vaccination',
+                'priority' => 'medium',
+                'notes' => 'Rendez-vous disponible',
+            ],
+        ];
     }
 }

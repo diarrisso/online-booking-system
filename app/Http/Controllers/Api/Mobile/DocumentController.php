@@ -3,15 +3,20 @@
 namespace App\Http\Controllers\Api\Mobile;
 
 use App\Http\Controllers\Controller;
+use App\Models\Invoice;
+use App\Models\MedicalCertificate;
 use App\Models\PatientDocument;
 use App\Models\Prescription;
-use App\Models\MedicalCertificate;
-use App\Models\Invoice;
+use App\Services\DocumentEncryptionService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 
 class DocumentController extends Controller
 {
+    public function __construct(
+        protected DocumentEncryptionService $encryptionService
+    ) {}
+
     public function index(Request $request)
     {
         $patient = $request->user()->patient;
@@ -56,14 +61,19 @@ class DocumentController extends Controller
         $document = PatientDocument::where('patient_id', $patient->id)
             ->findOrFail($id);
 
-        if (!Storage::disk('private')->exists($document->file_path)) {
+        if (! Storage::exists($document->file_path)) {
             return response()->json([
                 'success' => false,
                 'message' => 'Fichier introuvable',
             ], 404);
         }
 
-        return Storage::disk('private')->download($document->file_path, $document->file_name);
+        // Decrypt and download the document
+        return $this->encryptionService->decryptAndDownload(
+            $document->file_path,
+            $document->file_name,
+            $document->mime_type
+        );
     }
 
     public function prescriptions(Request $request)
@@ -88,7 +98,7 @@ class DocumentController extends Controller
         $prescription = Prescription::where('patient_id', $patient->id)
             ->findOrFail($id);
 
-        if (!$prescription->pdf_path || !Storage::disk('public')->exists($prescription->pdf_path)) {
+        if (! $prescription->pdf_path || ! Storage::disk('public')->exists($prescription->pdf_path)) {
             return response()->json([
                 'success' => false,
                 'message' => 'PDF non disponible',
@@ -97,7 +107,7 @@ class DocumentController extends Controller
 
         return Storage::disk('public')->download(
             $prescription->pdf_path,
-            'ordonnance_' . $prescription->prescription_number . '.pdf'
+            'ordonnance_'.$prescription->prescription_number.'.pdf'
         );
     }
 
@@ -123,7 +133,7 @@ class DocumentController extends Controller
         $certificate = MedicalCertificate::where('patient_id', $patient->id)
             ->findOrFail($id);
 
-        if (!$certificate->pdf_path || !Storage::disk('public')->exists($certificate->pdf_path)) {
+        if (! $certificate->pdf_path || ! Storage::disk('public')->exists($certificate->pdf_path)) {
             return response()->json([
                 'success' => false,
                 'message' => 'PDF non disponible',
@@ -132,7 +142,7 @@ class DocumentController extends Controller
 
         return Storage::disk('public')->download(
             $certificate->pdf_path,
-            'certificat_' . $certificate->certificate_number . '.pdf'
+            'certificat_'.$certificate->certificate_number.'.pdf'
         );
     }
 
@@ -158,7 +168,7 @@ class DocumentController extends Controller
         $invoice = Invoice::where('patient_id', $patient->id)
             ->findOrFail($id);
 
-        if (!$invoice->pdf_path || !Storage::disk('public')->exists($invoice->pdf_path)) {
+        if (! $invoice->pdf_path || ! Storage::disk('public')->exists($invoice->pdf_path)) {
             return response()->json([
                 'success' => false,
                 'message' => 'PDF non disponible',
@@ -167,7 +177,7 @@ class DocumentController extends Controller
 
         return Storage::disk('public')->download(
             $invoice->pdf_path,
-            'facture_' . $invoice->invoice_number . '.pdf'
+            'facture_'.$invoice->invoice_number.'.pdf'
         );
     }
 

@@ -24,6 +24,7 @@ export { usePermissions } from './features/usePermissions';
 // UI utilities
 export { useChartTheme } from './ui/useChartTheme';
 export { useLazyLoad } from './ui/useLazyLoad';
+export { useDashboardCharts } from './ui/useDashboardCharts';
 
 // Utils
 export { getInitials, useInitials } from './utils/useInitials';

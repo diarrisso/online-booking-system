@@ -79,6 +79,7 @@ class DatabaseSeeder extends Seeder
             // ========================================
             InvoiceSeeder::class,
             PaymentSeeder::class,
+            RecurringInvoiceSeeder::class,
 
             // ========================================
             // PHASE 10: Documents & Consents (depends on Patients)

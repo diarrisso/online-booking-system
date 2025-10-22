@@ -47,6 +47,7 @@
 ### Phase 9: Facturation
 - ✅ **InvoiceSeeder** - Complet (926 lignes)
 - ✅ **PaymentSeeder** - Complet (882 lignes)
+- ✅ **RecurringInvoiceSeeder** - Complet (685 lignes) - **NOUVEAU**
 
 ### Phase 10: Documents & Consentements
 - ✅ **PatientDocumentSeeder** - Complet (884 lignes)
@@ -72,7 +73,7 @@
 
 ---
 
-## ⚠️ Seeders Créés mais Non Implémentés (12 seeders)
+## ⚠️ Seeders Créés mais Non Implémentés (11 seeders)
 
 Ces seeders existent mais sont vides (17 lignes de template seulement):
 
@@ -110,19 +111,15 @@ Ces seeders existent mais sont vides (17 lignes de template seulement):
    - Fonction: Rendez-vous récurrents
    - Priorité: Moyenne
 
-9. **RecurringInvoiceSeeder** (17 lignes)
-   - Fonction: Factures récurrentes
-   - Priorité: Basse
-
-10. **UserNotificationPreferenceSeeder** (17 lignes)
+9. **UserNotificationPreferenceSeeder** (17 lignes)
     - Fonction: Préférences de notification
     - Priorité: Basse
 
-11. **VaccinationSeeder** (17 lignes)
+10. **VaccinationSeeder** (17 lignes)
     - Fonction: Carnets de vaccination
     - Priorité: Moyenne (pédiatrie)
 
-12. **VitalSignTrackingSeeder** (17 lignes)
+11. **VitalSignTrackingSeeder** (17 lignes)
     - Fonction: Suivi des signes vitaux
     - Priorité: Moyenne
 
@@ -131,10 +128,10 @@ Ces seeders existent mais sont vides (17 lignes de template seulement):
 ## 📈 Statistiques
 
 - **Total des seeders:** 49
-- **Implémentés:** 37 (76%)
-- **Non implémentés:** 12 (24%)
-- **Nouveaux seeders créés:** 5
-- **Lignes de code total:** ~80,000+
+- **Implémentés:** 38 (78%)
+- **Non implémentés:** 11 (22%)
+- **Nouveaux seeders créés:** 6
+- **Lignes de code total:** ~81,000+
 
 ---
 

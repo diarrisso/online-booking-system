@@ -2,6 +2,7 @@
 import { Head } from '@inertiajs/vue3';
 import { onMounted, computed } from 'vue';
 import { useI18n } from 'vue-i18n';
+import { useDashboardCharts } from '@/composables/ui/useDashboardCharts';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -85,42 +86,11 @@ const getTrendIcon = (trend: number) => {
     return '→';
 };
 
-// Prepare chart data
-const appointmentChartData = computed(() => {
-    const labels = props.appointmentsByDay?.map((item: any) => {
-        const date = new Date(item.date);
-        return date.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' });
-    }) || [];
-
-    const data = props.appointmentsByDay?.map((item: any) => item.count) || [];
-
-    return { labels, data };
-});
-
-const revenueChartData = computed(() => {
-    const labels = props.revenueByMonth?.map((item: any) => {
-        if (!item.month) return '';
-        const [year, month] = item.month.split('-');
-        return new Date(parseInt(year), parseInt(month) - 1).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
-    }).filter(label => label !== '') || [];
-
-    const revenue = props.revenueByMonth?.map((item: any) => parseFloat(item.revenue) || 0) || [];
-    const pending = props.revenueByMonth?.map((item: any) => parseFloat(item.pending) || 0) || [];
-
-    return { labels, revenue, pending };
-});
-
-const statusChartData = computed(() => {
-    if (!props.appointmentsByStatus) {
-        return { labels: [], data: [] };
-    }
-
-    const labels = Object.keys(props.appointmentsByStatus).map(key =>
-        t(`ui.appointment_status.${key}`)
-    );
-    const data = Object.values(props.appointmentsByStatus);
-
-    return { labels, data };
+// Use dashboard charts composable for all chart data preparation
+const { appointmentChartData, revenueChartData, statusChartData } = useDashboardCharts({
+    appointmentsByDay: props.appointmentsByDay,
+    revenueByMonth: props.revenueByMonth,
+    appointmentsByStatus: props.appointmentsByStatus,
 });
 
 onMounted(() => {

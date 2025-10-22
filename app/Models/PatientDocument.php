@@ -42,6 +42,8 @@ class PatientDocument extends Model
     protected $casts = [
         'document_date' => 'date',
         'is_shared_with_patient' => 'boolean',
+        'is_encrypted' => 'boolean',
+        'encrypted_at' => 'datetime',
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',

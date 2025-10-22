@@ -20,7 +20,8 @@ const user = computed(() => page.props.auth?.user);
 const sidebarOpen = ref(false);
 
 const navigation = [
-    { name: 'Mon Profil', href: '/patient-profile', icon: User },
+    { name: 'Tableau de Bord', href: '/patient/dashboard', icon: Activity },
+    { name: 'Mon Profil', href: '/patient/profile', icon: User },
     // Removed from sidebar: Mes Documents, Mes Rendez-vous, Messages, Ma Famille
     // These sections are accessible via tabs within their respective pages
 ];

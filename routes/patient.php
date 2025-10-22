@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::middleware(['auth', 'verified'])->prefix('patient')->name('patient.')->group(function () {
 
+    // Patient Health Dashboard (main page with charts and health tracking)
+    Route::get('/dashboard', [PatientDashboardController::class, 'dashboard'])->name('dashboard');
+
     // Patient Dashboard/Profile (main page with tabs)
     Route::get('/profile', [PatientDashboardController::class, 'index'])->name('profile');
 
