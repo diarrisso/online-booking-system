@@ -52,7 +52,7 @@ class SettingsMenuService
         $items = [];
 
         // Messages - for patients and doctors only
-        if ($user->hasRole(['patient', 'doctor'])) {
+        if ($user->hasAnyRole(['patient', 'doctor'])) {
             $items[] = [
                 'title' => __('ui.settings.messages'),
                 'href' => '/settings/messages',
@@ -62,7 +62,7 @@ class SettingsMenuService
         }
 
         // Video Conferences - for patients and doctors only
-        if ($user->hasRole(['patient', 'doctor'])) {
+        if ($user->hasAnyRole(['patient', 'doctor'])) {
             $items[] = [
                 'title' => __('ui.video_conferences.title'),
                 'href' => $user->hasRole('doctor') ? '/doctor/video-conferences' : '/patient/video-conferences',
