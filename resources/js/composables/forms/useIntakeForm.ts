@@ -1,5 +1,5 @@
-import { ref, computed } from 'vue';
 import { useForm } from '@inertiajs/vue3';
+import { computed, ref } from 'vue';
 
 export interface MedicalHistory {
     condition: string;
@@ -158,12 +158,7 @@ export function useIntakeForm(initialData?: Partial<IntakeFormData>) {
 
     // Validation Helpers
     const isStep1Valid = computed(() => {
-        return Boolean(
-            form.first_name &&
-            form.last_name &&
-            form.date_of_birth &&
-            form.phone
-        );
+        return Boolean(form.first_name && form.last_name && form.date_of_birth && form.phone);
     });
 
     const isStep2Valid = computed(() => {
@@ -187,12 +182,18 @@ export function useIntakeForm(initialData?: Partial<IntakeFormData>) {
 
     const canProceed = computed(() => {
         switch (currentStep.value) {
-            case 1: return isStep1Valid.value;
-            case 2: return isStep2Valid.value;
-            case 3: return isStep3Valid.value;
-            case 4: return isStep4Valid.value;
-            case 5: return isStep5Valid.value;
-            default: return false;
+            case 1:
+                return isStep1Valid.value;
+            case 2:
+                return isStep2Valid.value;
+            case 3:
+                return isStep3Valid.value;
+            case 4:
+                return isStep4Valid.value;
+            case 5:
+                return isStep5Valid.value;
+            default:
+                return false;
         }
     });
 

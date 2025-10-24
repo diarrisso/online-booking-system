@@ -1,9 +1,8 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { onMounted, onUnmounted, ref } from 'vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Head, router } from '@inertiajs/vue3';
 import { ArrowLeft, Phone } from 'lucide-vue-next';
+import { onMounted, onUnmounted, ref } from 'vue';
 
 interface Props {
     conference: {
@@ -68,9 +67,7 @@ const initJitsi = async () => {
             height: '100%',
             parentNode: jitsiContainer.value,
             userInfo: {
-                displayName: props.is_host
-                    ? `Dr. ${props.conference.host.name}`
-                    : props.conference.patient.user.name,
+                displayName: props.is_host ? `Dr. ${props.conference.host.name}` : props.conference.patient.user.name,
             },
             configOverwrite: {
                 startWithAudioMuted: false,
@@ -80,11 +77,31 @@ const initJitsi = async () => {
             },
             interfaceConfigOverwrite: {
                 TOOLBAR_BUTTONS: [
-                    'microphone', 'camera', 'closedcaptions', 'desktop', 'fullscreen',
-                    'fodeviceselection', 'hangup', 'profile', 'chat', 'recording',
-                    'livestreaming', 'etherpad', 'sharedvideo', 'settings', 'raisehand',
-                    'videoquality', 'filmstrip', 'feedback', 'stats', 'shortcuts',
-                    'tileview', 'videobackgroundblur', 'download', 'help', 'mute-everyone',
+                    'microphone',
+                    'camera',
+                    'closedcaptions',
+                    'desktop',
+                    'fullscreen',
+                    'fodeviceselection',
+                    'hangup',
+                    'profile',
+                    'chat',
+                    'recording',
+                    'livestreaming',
+                    'etherpad',
+                    'sharedvideo',
+                    'settings',
+                    'raisehand',
+                    'videoquality',
+                    'filmstrip',
+                    'feedback',
+                    'stats',
+                    'shortcuts',
+                    'tileview',
+                    'videobackgroundblur',
+                    'download',
+                    'help',
+                    'mute-everyone',
                 ],
                 SHOW_JITSI_WATERMARK: false,
                 SHOW_WATERMARK_FOR_GUESTS: false,
@@ -105,7 +122,6 @@ const initJitsi = async () => {
         jitsiApi.addEventListener('readyToClose', () => {
             endConference();
         });
-
     } catch (error) {
         console.error('Error initializing Jitsi:', error);
     }
@@ -119,11 +135,15 @@ const endConference = () => {
 
     if (props.is_host) {
         // End conference on server
-        router.post(route('video-conferences.end', props.conference.id), {}, {
-            onSuccess: () => {
-                router.visit(route('video-conferences.index'));
+        router.post(
+            route('video-conferences.end', props.conference.id),
+            {},
+            {
+                onSuccess: () => {
+                    router.visit(route('video-conferences.index'));
+                },
             },
-        });
+        );
     } else {
         router.visit(route('video-conferences.index'));
     }
@@ -149,7 +169,7 @@ onUnmounted(() => {
 <template>
     <Head :title="`Vidéo Conférence - ${conference.meeting_id}`" />
 
-    <div class="h-screen flex flex-col bg-background">
+    <div class="flex h-screen flex-col bg-background">
         <!-- Header -->
         <div class="border-b bg-card">
             <div class="container flex items-center justify-between p-4">
@@ -159,20 +179,18 @@ onUnmounted(() => {
                     </Button>
                     <div>
                         <h1 class="text-lg font-semibold">{{ conference.meeting_id }}</h1>
-                        <p class="text-sm text-muted-foreground">
-                            {{ is_host ? 'Hôte' : 'Participant' }} - {{ conference.patient.user.name }}
-                        </p>
+                        <p class="text-sm text-muted-foreground">{{ is_host ? 'Hôte' : 'Participant' }} - {{ conference.patient.user.name }}</p>
                     </div>
                 </div>
                 <Button variant="destructive" @click="endConference">
-                    <Phone class="mr-2 h-4 w-4 rotate-135" />
+                    <Phone class="rotate-135 mr-2 h-4 w-4" />
                     Quitter
                 </Button>
             </div>
         </div>
 
         <!-- Jitsi Container -->
-        <div class="flex-1 relative">
+        <div class="relative flex-1">
             <div ref="jitsiContainer" class="absolute inset-0" />
         </div>
     </div>

@@ -15,12 +15,12 @@ import {
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import UserMenuContent from '@/components/UserMenuContent.vue';
-import { getInitials } from '@/composables/utils/useInitials';
 import { useTranslation } from '@/composables/features/useI18n';
 import { useActiveRoute } from '@/composables/useActiveRoute';
+import { getInitials } from '@/composables/utils/useInitials';
 import type { BreadcrumbItem, NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { LayoutGrid, Menu, Search, Calendar } from 'lucide-vue-next';
+import { Calendar, LayoutGrid, Menu, Search } from 'lucide-vue-next';
 import { computed } from 'vue';
 
 // ✨ Wayfinder imports
@@ -39,9 +39,7 @@ const auth = computed(() => page.props.auth);
 const { t } = useTranslation();
 const { isActive } = useActiveRoute();
 
-const activeItemStyles = computed(
-    () => (url: string) => (isActive(url, true) ? 'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100' : ''),
-);
+const activeItemStyles = computed(() => (url: string) => (isActive(url, true) ? 'text-neutral-900 dark:bg-neutral-800 dark:text-neutral-100' : ''));
 
 const mainNavItems = computed<NavItem[]>(() => [
     {

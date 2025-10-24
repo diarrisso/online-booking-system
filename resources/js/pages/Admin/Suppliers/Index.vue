@@ -1,22 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
-import { Head, Link } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { Building2, Plus, Search, Eye, Edit, Trash2, ToggleLeft, ToggleRight } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { Building2, Edit, Eye, Plus, Search, ToggleLeft, ToggleRight, Trash2 } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface Supplier {
     id: number;
@@ -57,18 +49,26 @@ const deleteDialog = ref(false);
 const supplierToDelete = ref<number | null>(null);
 
 const applyFilters = () => {
-    router.get('/admin/suppliers', {
-        search: searchQuery.value,
-    }, {
-        preserveState: true,
-        preserveScroll: true,
-    });
+    router.get(
+        '/admin/suppliers',
+        {
+            search: searchQuery.value,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        },
+    );
 };
 
 const toggleSupplier = (id: number) => {
-    router.post(`/admin/suppliers/${id}/toggle`, {}, {
-        preserveScroll: true,
-    });
+    router.post(
+        `/admin/suppliers/${id}/toggle`,
+        {},
+        {
+            preserveScroll: true,
+        },
+    );
 };
 
 const deleteSupplier = (id: number) => {
@@ -155,12 +155,12 @@ const formatDate = (date: string) => {
                 </CardHeader>
                 <CardContent>
                     <div class="flex gap-2">
-                        <div class="flex-1 relative">
+                        <div class="relative flex-1">
                             <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                             <Input
                                 v-model="searchQuery"
                                 placeholder="Rechercher un fournisseur..."
-                                class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                                class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                 @keyup.enter="applyFilters"
                             />
                         </div>
@@ -199,7 +199,13 @@ const formatDate = (date: string) => {
                                     <Badge variant="outline">{{ supplier.items_count }} articles</Badge>
                                 </TableCell>
                                 <TableCell>
-                                    <Badge :class="supplier.is_active ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'">
+                                    <Badge
+                                        :class="
+                                            supplier.is_active
+                                                ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                                                : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'
+                                        "
+                                    >
                                         {{ supplier.is_active ? 'Actif' : 'Inactif' }}
                                     </Badge>
                                 </TableCell>
@@ -226,15 +232,13 @@ const formatDate = (date: string) => {
                                 </TableCell>
                             </TableRow>
                             <TableRow v-if="suppliers.data.length === 0">
-                                <TableCell colspan="8" class="text-center text-muted-foreground py-8">
-                                    Aucun fournisseur trouvé
-                                </TableCell>
+                                <TableCell colspan="8" class="py-8 text-center text-muted-foreground"> Aucun fournisseur trouvé </TableCell>
                             </TableRow>
                         </TableBody>
                     </Table>
 
                     <!-- Pagination -->
-                    <div v-if="suppliers.last_page > 1" class="flex items-center justify-center gap-2 mt-4">
+                    <div v-if="suppliers.last_page > 1" class="mt-4 flex items-center justify-center gap-2">
                         <Button
                             v-for="page in suppliers.last_page"
                             :key="page"
@@ -254,9 +258,7 @@ const formatDate = (date: string) => {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Confirmer la suppression</DialogTitle>
-                    <DialogDescription>
-                        Êtes-vous sûr de vouloir supprimer ce fournisseur ? Cette action est irréversible.
-                    </DialogDescription>
+                    <DialogDescription> Êtes-vous sûr de vouloir supprimer ce fournisseur ? Cette action est irréversible. </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                     <Button variant="outline" @click="deleteDialog = false">Annuler</Button>

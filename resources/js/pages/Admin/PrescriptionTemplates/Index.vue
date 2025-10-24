@@ -1,20 +1,11 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import {
-    FileText,
-    Search,
-    Filter,
-    Plus,
-    Eye,
-    Edit,
-    Copy,
-    Trash2
-} from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { Copy, Edit, Eye, FileText, Filter, Plus, Search, Trash2 } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface PrescriptionTemplate {
     id: number;
@@ -55,12 +46,16 @@ const props = defineProps<Props>();
 const searchQuery = ref(props.filters?.search || '');
 
 const search = () => {
-    router.get(route('admin.prescription-templates.index'), {
-        search: searchQuery.value
-    }, {
-        preserveState: true,
-        preserveScroll: true,
-    });
+    router.get(
+        route('admin.prescription-templates.index'),
+        {
+            search: searchQuery.value,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        },
+    );
 };
 
 const viewTemplate = (templateId: number) => {
@@ -89,7 +84,7 @@ const getCategoryLabel = (category: string) => {
         chronic: 'Chronique',
         seasonal: 'Saisonnier',
         specialty: 'Spécialité',
-        other: 'Autre'
+        other: 'Autre',
     };
     return labels[category] || category;
 };
@@ -99,7 +94,7 @@ const getTypeLabel = (type: string) => {
         initial: 'Initial',
         chronic: 'Chronique',
         acute: 'Aigu',
-        preventive: 'Préventif'
+        preventive: 'Préventif',
     };
     return labels[type] || type;
 };
@@ -135,7 +130,7 @@ const getTypeLabel = (type: string) => {
                                 <Input
                                     v-model="searchQuery"
                                     placeholder="Rechercher un modèle..."
-                                    class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                                    class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
                             </div>
@@ -156,18 +151,16 @@ const getTypeLabel = (type: string) => {
             <Card>
                 <CardHeader>
                     <CardTitle>Liste des Modèles</CardTitle>
-                    <CardDescription>
-                        {{ templates.total }} modèle(s) d'ordonnance
-                    </CardDescription>
+                    <CardDescription> {{ templates.total }} modèle(s) d'ordonnance </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
                         <div
                             v-for="template in templates.data"
                             :key="template.id"
-                            class="flex items-center justify-between border rounded-lg p-4 hover:bg-accent transition-colors"
+                            class="flex items-center justify-between rounded-lg border p-4 transition-colors hover:bg-accent"
                         >
-                            <div class="space-y-1 flex-1">
+                            <div class="flex-1 space-y-1">
                                 <div class="flex items-center gap-2">
                                     <FileText class="h-5 w-5 text-indigo-500 dark:text-indigo-400" />
                                     <p class="text-sm font-medium leading-none">
@@ -175,13 +168,13 @@ const getTypeLabel = (type: string) => {
                                     </p>
                                     <span
                                         v-if="template.is_active"
-                                        class="px-2 py-1 text-xs rounded-full bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200"
+                                        class="rounded-full bg-green-100 px-2 py-1 text-xs text-green-800 dark:bg-green-900 dark:text-green-200"
                                     >
                                         Actif
                                     </span>
                                     <span
                                         v-if="template.is_public"
-                                        class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200"
+                                        class="rounded-full bg-blue-100 px-2 py-1 text-xs text-blue-800 dark:bg-blue-900 dark:text-blue-200"
                                     >
                                         Public
                                     </span>
@@ -202,28 +195,13 @@ const getTypeLabel = (type: string) => {
                                 </p>
                             </div>
                             <div class="flex gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="viewTemplate(template.id)"
-                                    title="Voir les détails"
-                                >
+                                <Button variant="outline" size="sm" @click="viewTemplate(template.id)" title="Voir les détails">
                                     <Eye class="h-4 w-4" />
                                 </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="editTemplate(template.id)"
-                                    title="Modifier"
-                                >
+                                <Button variant="outline" size="sm" @click="editTemplate(template.id)" title="Modifier">
                                     <Edit class="h-4 w-4" />
                                 </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="useTemplate(template.id)"
-                                    title="Utiliser ce modèle"
-                                >
+                                <Button variant="outline" size="sm" @click="useTemplate(template.id)" title="Utiliser ce modèle">
                                     <Copy class="h-4 w-4" />
                                 </Button>
                                 <Button
@@ -238,12 +216,10 @@ const getTypeLabel = (type: string) => {
                             </div>
                         </div>
 
-                        <div v-if="templates.data.length === 0" class="text-center py-12">
+                        <div v-if="templates.data.length === 0" class="py-12 text-center">
                             <FileText class="mx-auto h-12 w-12 text-muted-foreground" />
                             <h3 class="mt-4 text-lg font-semibold">Aucun modèle trouvé</h3>
-                            <p class="mt-2 text-sm text-muted-foreground">
-                                Créez votre premier modèle d'ordonnance pour commencer
-                            </p>
+                            <p class="mt-2 text-sm text-muted-foreground">Créez votre premier modèle d'ordonnance pour commencer</p>
                             <Button class="mt-4" @click="router.visit(route('admin.prescription-templates.create'))">
                                 <Plus class="mr-2 h-4 w-4" />
                                 Créer un Modèle
@@ -252,10 +228,8 @@ const getTypeLabel = (type: string) => {
                     </div>
 
                     <!-- Pagination -->
-                    <div v-if="templates.last_page > 1" class="flex items-center justify-between mt-6">
-                        <div class="text-sm text-muted-foreground">
-                            Page {{ templates.current_page }} sur {{ templates.last_page }}
-                        </div>
+                    <div v-if="templates.last_page > 1" class="mt-6 flex items-center justify-between">
+                        <div class="text-sm text-muted-foreground">Page {{ templates.current_page }} sur {{ templates.last_page }}</div>
                         <div class="flex gap-2">
                             <Button
                                 variant="outline"

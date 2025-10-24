@@ -13,7 +13,7 @@ defineProps<Props>();
 
 <template>
     <Card
-        class="group relative overflow-hidden border-border/50 transition-all duration-300 hover:border-primary/50 hover:shadow-lg hover:-translate-y-1 bg-card dark:bg-card dark:border-border/50 dark:hover:border-primary/50"
+        class="group relative overflow-hidden border-border/50 bg-card transition-all duration-300 hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg dark:border-border/50 dark:bg-card dark:hover:border-primary/50"
     >
         <CardContent class="p-6">
             <div

@@ -1,5 +1,5 @@
-import { computed, watch } from 'vue';
 import { useEnvironment } from '@/composables/core/useEnvironment';
+import { computed, watch } from 'vue';
 
 export interface ChartThemeColors {
     text: string;
@@ -37,10 +37,7 @@ export function useChartTheme() {
      * Detect if dark mode is active
      */
     const isDarkMode = computed(() => {
-        return onClient(
-            () => document.documentElement.classList.contains('dark'),
-            false
-        ) ?? false;
+        return onClient(() => document.documentElement.classList.contains('dark'), false) ?? false;
     });
 
     /**
@@ -49,22 +46,22 @@ export function useChartTheme() {
     const themeColors = computed<ChartThemeColors>(() => {
         if (isDarkMode.value) {
             return {
-                text: 'rgb(249, 250, 251)',      // gray-50
+                text: 'rgb(249, 250, 251)', // gray-50
                 grid: 'rgba(249, 250, 251, 0.1)',
                 tooltip: {
-                    background: 'rgb(31, 41, 55)',  // gray-800
+                    background: 'rgb(31, 41, 55)', // gray-800
                     text: 'rgb(249, 250, 251)',
-                    border: 'rgb(75, 85, 99)',      // gray-600
+                    border: 'rgb(75, 85, 99)', // gray-600
                 },
             };
         } else {
             return {
-                text: 'rgb(17, 24, 39)',         // gray-900
+                text: 'rgb(17, 24, 39)', // gray-900
                 grid: 'rgba(17, 24, 39, 0.1)',
                 tooltip: {
                     background: 'rgb(255, 255, 255)',
                     text: 'rgb(17, 24, 39)',
-                    border: 'rgb(229, 231, 235)',  // gray-200
+                    border: 'rgb(229, 231, 235)', // gray-200
                 },
             };
         }

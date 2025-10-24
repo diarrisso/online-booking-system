@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Calendar, User, FileText, ChevronRight } from 'lucide-vue-next';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Link } from '@inertiajs/vue3';
+import { Calendar, ChevronRight, FileText, User } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 interface Consultation {
     id: number;
@@ -98,9 +98,7 @@ const formatTime = (dateString: string): string => {
                         <Calendar class="h-5 w-5" />
                         Historique des consultations
                     </CardTitle>
-                    <CardDescription class="mt-1">
-                        Vos {{ consultations.length }} dernières consultations
-                    </CardDescription>
+                    <CardDescription class="mt-1"> Vos {{ consultations.length }} dernières consultations </CardDescription>
                 </div>
                 <Link v-if="showViewAll && consultations.length > maxItems" href="/patient/profile#appointments">
                     <Button variant="ghost" size="sm">
@@ -111,36 +109,28 @@ const formatTime = (dateString: string): string => {
             </div>
         </CardHeader>
         <CardContent>
-            <div v-if="displayedConsultations.length === 0" class="text-center py-12">
-                <Calendar class="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+            <div v-if="displayedConsultations.length === 0" class="py-12 text-center">
+                <Calendar class="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
                 <p class="text-muted-foreground">Aucune consultation enregistrée</p>
-                <p class="text-sm text-muted-foreground mt-1">
-                    Vos consultations passées apparaîtront ici
-                </p>
+                <p class="mt-1 text-sm text-muted-foreground">Vos consultations passées apparaîtront ici</p>
             </div>
 
             <div v-else class="relative space-y-4">
                 <!-- Timeline line -->
-                <div class="absolute left-6 top-0 bottom-0 w-0.5 bg-gray-200 dark:bg-gray-700" aria-hidden="true"></div>
+                <div class="absolute bottom-0 left-6 top-0 w-0.5 bg-gray-200 dark:bg-gray-700" aria-hidden="true"></div>
 
-                <div
-                    v-for="(consultation, index) in displayedConsultations"
-                    :key="consultation.id"
-                    class="relative flex gap-4 pb-4 last:pb-0"
-                >
+                <div v-for="(consultation, index) in displayedConsultations" :key="consultation.id" class="relative flex gap-4 pb-4 last:pb-0">
                     <!-- Timeline dot -->
-                    <div
-                        :class="['relative z-10 flex h-12 w-12 items-center justify-center rounded-full border-2', getTypeColor(consultation.type)]"
-                    >
+                    <div :class="['relative z-10 flex h-12 w-12 items-center justify-center rounded-full border-2', getTypeColor(consultation.type)]">
                         <Calendar class="h-5 w-5" />
                     </div>
 
                     <!-- Content -->
-                    <div class="flex-1 min-w-0">
-                        <div class="rounded-lg border bg-card p-4 hover:bg-accent/50 transition-colors">
-                            <div class="flex items-start justify-between gap-2 mb-2">
+                    <div class="min-w-0 flex-1">
+                        <div class="rounded-lg border bg-card p-4 transition-colors hover:bg-accent/50">
+                            <div class="mb-2 flex items-start justify-between gap-2">
                                 <div class="flex-1">
-                                    <div class="flex items-center gap-2 mb-1">
+                                    <div class="mb-1 flex items-center gap-2">
                                         <h4 class="text-sm font-semibold">{{ formatDate(consultation.date) }}</h4>
                                         <span class="text-xs text-muted-foreground">{{ formatTime(consultation.date) }}</span>
                                     </div>
@@ -150,9 +140,9 @@ const formatTime = (dateString: string): string => {
                                 </div>
                             </div>
 
-                            <div class="space-y-2 mt-3">
+                            <div class="mt-3 space-y-2">
                                 <div class="flex items-center gap-2 text-sm">
-                                    <User class="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                    <User class="h-4 w-4 flex-shrink-0 text-muted-foreground" />
                                     <span class="font-medium">{{ consultation.doctor }}</span>
                                     <span v-if="consultation.doctorSpecialization" class="text-muted-foreground">
                                         - {{ consultation.doctorSpecialization }}
@@ -160,16 +150,16 @@ const formatTime = (dateString: string): string => {
                                 </div>
 
                                 <div class="flex items-start gap-2 text-sm">
-                                    <FileText class="h-4 w-4 text-muted-foreground flex-shrink-0 mt-0.5" />
+                                    <FileText class="mt-0.5 h-4 w-4 flex-shrink-0 text-muted-foreground" />
                                     <span class="text-muted-foreground">{{ consultation.reason }}</span>
                                 </div>
 
-                                <p v-if="consultation.notes" class="text-xs text-muted-foreground mt-2 pl-6">
+                                <p v-if="consultation.notes" class="mt-2 pl-6 text-xs text-muted-foreground">
                                     {{ consultation.notes }}
                                 </p>
                             </div>
 
-                            <div v-if="consultation.appointmentId" class="mt-3 pt-3 border-t">
+                            <div v-if="consultation.appointmentId" class="mt-3 border-t pt-3">
                                 <Link :href="`/patient/profile#appointments`">
                                     <Button variant="ghost" size="sm" class="h-8 text-xs">
                                         Voir les détails

@@ -1,101 +1,94 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { router } from '@inertiajs/vue3'
-import { Search, User, Phone, Calendar } from 'lucide-vue-next'
-import {
-    CommandDialog,
-    CommandEmpty,
-    CommandGroup,
-    CommandInput,
-    CommandItem,
-    CommandList,
-} from '@/components/ui/command'
-import { Badge } from '@/components/ui/badge'
+import { Badge } from '@/components/ui/badge';
+import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { router } from '@inertiajs/vue3';
+import { Calendar, Phone, Search, User } from 'lucide-vue-next';
+import { ref, watch } from 'vue';
 
 interface Patient {
-    id: number
+    id: number;
     user: {
-        first_name: string
-        last_name: string
-        email: string
-        phone?: string
-    }
-    date_of_birth?: string
-    social_security_number?: string
-    blood_type?: string
+        first_name: string;
+        last_name: string;
+        email: string;
+        phone?: string;
+    };
+    date_of_birth?: string;
+    social_security_number?: string;
+    blood_type?: string;
 }
 
-const open = ref(false)
-const searchQuery = ref('')
-const patients = ref<Patient[]>([])
-const isSearching = ref(false)
+const open = ref(false);
+const searchQuery = ref('');
+const patients = ref<Patient[]>([]);
+const isSearching = ref(false);
 
 // Keyboard shortcut (Cmd/Ctrl + K)
 const handleKeydown = (e: KeyboardEvent) => {
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
-        e.preventDefault()
-        open.value = !open.value
+        e.preventDefault();
+        open.value = !open.value;
     }
-}
+};
 
 // Add keyboard listener
 if (typeof window !== 'undefined') {
-    window.addEventListener('keydown', handleKeydown)
+    window.addEventListener('keydown', handleKeydown);
 }
 
 // Debounced search function
-let searchTimeout: ReturnType<typeof setTimeout>
+let searchTimeout: ReturnType<typeof setTimeout>;
 
 const performSearch = async (query: string) => {
     if (!query || query.length < 2) {
-        patients.value = []
-        return
+        patients.value = [];
+        return;
     }
 
-    isSearching.value = true
+    isSearching.value = true;
 
     try {
         const response = await fetch(`/api/patients/search?q=${encodeURIComponent(query)}`, {
             headers: {
-                'Accept': 'application/json',
+                Accept: 'application/json',
                 'X-Requested-With': 'XMLHttpRequest',
             },
-        })
+        });
 
         if (response.ok) {
-            const data = await response.json()
-            patients.value = data.patients || []
+            const data = await response.json();
+            patients.value = data.patients || [];
         }
     } catch (error) {
-        console.error('Search error:', error)
+        console.error('Search error:', error);
     } finally {
-        isSearching.value = false
+        isSearching.value = false;
     }
-}
+};
 
 watch(searchQuery, (newValue) => {
-    clearTimeout(searchTimeout)
+    clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => {
-        performSearch(newValue)
-    }, 300)
-})
+        performSearch(newValue);
+    }, 300);
+});
 
 const selectPatient = (patient: Patient) => {
-    open.value = false
-    router.visit(`/admin/patients/${patient.id}`)
-}
+    open.value = false;
+    router.visit(`/admin/patients/${patient.id}`);
+};
 
 const formatAge = (dateOfBirth: string | undefined) => {
-    if (!dateOfBirth) return ''
-    const today = new Date()
-    const birth = new Date(dateOfBirth)
-    let age = today.getFullYear() - birth.getFullYear()
-    const monthDiff = today.getMonth() - birth.getMonth()
+    if (!dateOfBirth) return '';
+    const today = new Date();
+    const birth = new Date(dateOfBirth);
+    let age = today.getFullYear() - birth.getFullYear();
+    const monthDiff = today.getMonth() - birth.getMonth();
     if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
-        age--
+        age--;
     }
-    return `${age} ans`
-}
+    return `${age} ans`;
+};
 </script>
 
 <template>
@@ -103,21 +96,20 @@ const formatAge = (dateOfBirth: string | undefined) => {
         <!-- Search Trigger Button -->
         <button
             @click="open = true"
-            class="inline-flex items-center gap-2 px-4 py-2 text-sm text-muted-foreground border border-input rounded-lg hover:bg-accent hover:text-accent-foreground transition-colors"
+            class="inline-flex items-center gap-2 rounded-lg border border-input px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
             <Search class="h-4 w-4" />
             <span class="hidden sm:inline">Rechercher un patient...</span>
-            <kbd class="hidden sm:inline pointer-events-none h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100">
+            <kbd
+                class="pointer-events-none hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:inline"
+            >
                 <span class="text-xs">⌘</span>K
             </kbd>
         </button>
 
         <!-- Search Dialog -->
         <CommandDialog v-model:open="open">
-            <CommandInput
-                v-model="searchQuery"
-                placeholder="Rechercher par nom, téléphone, N° sécu..."
-            />
+            <CommandInput v-model="searchQuery" placeholder="Rechercher par nom, téléphone, N° sécu..." />
             <CommandList>
                 <CommandEmpty>
                     {{ isSearching ? 'Recherche en cours...' : 'Aucun patient trouvé' }}
@@ -131,16 +123,14 @@ const formatAge = (dateOfBirth: string | undefined) => {
                         @select="selectPatient(patient)"
                         class="cursor-pointer"
                     >
-                        <div class="flex items-center gap-3 w-full">
+                        <div class="flex w-full items-center gap-3">
                             <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
                                 <User class="h-5 w-5 text-primary" />
                             </div>
 
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center gap-2 mb-1">
-                                    <p class="font-semibold">
-                                        {{ patient.user.first_name }} {{ patient.user.last_name }}
-                                    </p>
+                            <div class="min-w-0 flex-1">
+                                <div class="mb-1 flex items-center gap-2">
+                                    <p class="font-semibold">{{ patient.user.first_name }} {{ patient.user.last_name }}</p>
                                     <Badge v-if="patient.blood_type" variant="outline" class="text-xs">
                                         {{ patient.blood_type }}
                                     </Badge>
@@ -155,15 +145,11 @@ const formatAge = (dateOfBirth: string | undefined) => {
                                         <Calendar class="h-3 w-3" />
                                         {{ formatAge(patient.date_of_birth) }}
                                     </span>
-                                    <span v-if="patient.social_security_number" class="text-xs">
-                                        N° {{ patient.social_security_number }}
-                                    </span>
+                                    <span v-if="patient.social_security_number" class="text-xs"> N° {{ patient.social_security_number }} </span>
                                 </div>
                             </div>
 
-                            <div class="text-xs text-muted-foreground">
-                                #{{ patient.id }}
-                            </div>
+                            <div class="text-xs text-muted-foreground">#{{ patient.id }}</div>
                         </div>
                     </CommandItem>
                 </CommandGroup>

@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Save } from 'lucide-vue-next';
 
 interface Props {
@@ -119,9 +119,7 @@ const submit = () => {
                 </Card>
 
                 <div class="flex justify-end gap-4">
-                    <Button type="button" variant="outline" @click="router.visit(route('admin.medical-certificates.index'))">
-                        Annuler
-                    </Button>
+                    <Button type="button" variant="outline" @click="router.visit(route('admin.medical-certificates.index'))"> Annuler </Button>
                     <Button type="submit" :disabled="form.processing">
                         <Save class="mr-2 h-4 w-4" />
                         {{ form.processing ? 'Enregistrement...' : 'Enregistrer' }}

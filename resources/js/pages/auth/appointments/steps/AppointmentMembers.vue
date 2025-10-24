@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import { Button } from '@/components/ui/button';
+import { computed, ref, watch } from 'vue';
 
 interface FamilyMember {
     id: number;
@@ -109,20 +109,20 @@ const userProfile = computed(() => props.userProfile || authData.value.userProfi
     <div class="space-y-6">
         <div v-if="isLoggedIn && userProfile">
             <div class="mb-6">
-                <h3 class="text-lg font-semibold text-foreground dark:text-foreground mb-2">Für wen ist der Termin?</h3>
+                <h3 class="mb-2 text-lg font-semibold text-foreground dark:text-foreground">Für wen ist der Termin?</h3>
                 <p class="text-sm text-gray-600 dark:text-gray-400">Wählen Sie aus, für wen Sie den Termin buchen möchten</p>
             </div>
 
             <form @submit.prevent>
                 <!-- User Card -->
                 <div
-                    class="rounded-lg border-2 transition-all cursor-pointer hover:border-primary/50"
+                    class="cursor-pointer rounded-lg border-2 transition-all hover:border-primary/50"
                     :class="{
                         'border-primary bg-primary/5 dark:bg-primary/10': isCurrentUserSelected,
-                        'border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800': !isCurrentUserSelected
+                        'border-gray-200 bg-white dark:border-gray-700 dark:bg-gray-800': !isCurrentUserSelected,
                     }"
                 >
-                    <label :for="'user-' + userProfile.id" class="flex items-start gap-4 p-6 cursor-pointer">
+                    <label :for="'user-' + userProfile.id" class="flex cursor-pointer items-start gap-4 p-6">
                         <!-- Checkbox -->
                         <input
                             type="checkbox"
@@ -131,13 +131,13 @@ const userProfile = computed(() => props.userProfile || authData.value.userProfi
                             v-model="isCurrentUserSelected"
                             @change="updateParentOnSelection"
                             :aria-label="'Termin für ' + userProfile.name + ' buchen'"
-                            class="mt-1 h-5 w-5 rounded border-gray-300 dark:border-gray-600 text-primary focus:ring-primary focus:ring-offset-0"
+                            class="mt-1 h-5 w-5 rounded border-gray-300 text-primary focus:ring-primary focus:ring-offset-0 dark:border-gray-600"
                         />
 
                         <!-- User Info -->
                         <div class="flex-1">
-                            <div class="flex items-center gap-3 mb-2">
-                                <div class="h-12 w-12 rounded-full bg-primary/10 dark:bg-primary/20 flex items-center justify-center flex-shrink-0">
+                            <div class="mb-2 flex items-center gap-3">
+                                <div class="flex h-12 w-12 flex-shrink-0 items-center justify-center rounded-full bg-primary/10 dark:bg-primary/20">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-primary" viewBox="0 0 20 20" fill="currentColor">
                                         <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z" clip-rule="evenodd" />
                                     </svg>
@@ -148,10 +148,14 @@ const userProfile = computed(() => props.userProfile || authData.value.userProfi
                                 </div>
                             </div>
 
-                            <div v-if="isCurrentUserSelected" class="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
+                            <div v-if="isCurrentUserSelected" class="mt-3 border-t border-gray-200 pt-3 dark:border-gray-700">
                                 <div class="flex items-center gap-2 text-sm text-primary">
                                     <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                                        <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                        <path
+                                            fill-rule="evenodd"
+                                            d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                            clip-rule="evenodd"
+                                        />
                                     </svg>
                                     <span class="font-medium">Für eigenen Termin ausgewählt</span>
                                 </div>
@@ -165,7 +169,7 @@ const userProfile = computed(() => props.userProfile || authData.value.userProfi
                     <Button
                         @click.prevent="submitUserData"
                         :disabled="isLoading || !isCurrentUserSelected"
-                        class="w-full sm:w-auto min-w-[200px]"
+                        class="w-full min-w-[200px] sm:w-auto"
                         v-if="isLoggedIn && userProfile"
                     >
                         <span v-if="isLoading" class="flex items-center gap-2">
@@ -174,7 +178,11 @@ const userProfile = computed(() => props.userProfile || authData.value.userProfi
                         </span>
                         <span v-else class="flex items-center gap-2">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-                                <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" />
+                                <path
+                                    fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z"
+                                    clip-rule="evenodd"
+                                />
                             </svg>
                             Termin für mich selbst buchen
                         </span>
@@ -188,7 +196,7 @@ const userProfile = computed(() => props.userProfile || authData.value.userProfi
                     <div class="w-full border-t border-gray-200 dark:border-gray-700"></div>
                 </div>
                 <div class="relative flex justify-center text-sm">
-                    <span class="px-4 bg-background dark:bg-background text-gray-500 dark:text-gray-400">oder</span>
+                    <span class="bg-background px-4 text-gray-500 dark:bg-background dark:text-gray-400">oder</span>
                 </div>
             </div>
         </div>

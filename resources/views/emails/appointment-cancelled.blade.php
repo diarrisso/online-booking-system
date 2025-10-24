@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Confirmation d'annulation de rendez-vous</title>
+    <title>{{ __('emails.appointment.cancellation.title') }}</title>
     <style>
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
@@ -107,66 +107,66 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>✓ Annulation Confirmée</h1>
+            <h1>✓ {{ __('emails.appointment.cancellation.title') }}</h1>
         </div>
 
         <div class="content">
-            <p>Bonjour <strong>{{ $appointment->patient->first_name }} {{ $appointment->patient->last_name }}</strong>,</p>
+            <p>{{ __('emails.greeting', ['name' => $appointment->patient->first_name . ' ' . $appointment->patient->last_name]) }}</p>
 
-            <p>Votre rendez-vous a été annulé avec succès. Voici les détails du rendez-vous annulé :</p>
+            <p>{{ __('emails.appointment.cancellation.intro') }}</p>
 
             <div class="appointment-details">
-                <h2>Détails du Rendez-vous Annulé</h2>
+                <h2>{{ __('emails.appointment.confirmation.details') }}</h2>
 
                 <div class="detail-row">
-                    <div class="detail-label">Date :</div>
-                    <div class="detail-value">{{ \Carbon\Carbon::parse($appointment->appointment_date)->format('d/m/Y') }}</div>
+                    <div class="detail-label">{{ __('emails.appointment.confirmation.date') }} :</div>
+                    <div class="detail-value">{{ \Carbon\Carbon::parse($appointment->appointment_date)->locale(app()->getLocale())->format('d/m/Y') }}</div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-label">Heure :</div>
+                    <div class="detail-label">{{ __('emails.appointment.confirmation.time') }} :</div>
                     <div class="detail-value">{{ $appointment->timeSlot ? $appointment->timeSlot->start_time : 'N/A' }}</div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-label">Médecin :</div>
+                    <div class="detail-label">{{ __('pdfs.certificate.doctor_name') }} :</div>
                     <div class="detail-value">Dr. {{ $appointment->doctor->user->name }}</div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-label">Type de consultation :</div>
-                    <div class="detail-value">{{ $appointment->appointmentType->name ?? 'Consultation générale' }}</div>
+                    <div class="detail-label">{{ __('emails.appointment.confirmation.type') }} :</div>
+                    <div class="detail-value">{{ $appointment->appointmentType->name ?? __('ui.general_consultation') }}</div>
                 </div>
 
                 <div class="detail-row">
-                    <div class="detail-label">Statut :</div>
+                    <div class="detail-label">{{ __('pdfs.patient_history.status') }} :</div>
                     <div class="detail-value">
-                        <span class="status-badge">Annulé</span>
+                        <span class="status-badge">{{ __('pdfs.invoice.cancelled_stamp') }}</span>
                     </div>
                 </div>
             </div>
 
             <div class="message-box">
-                <strong>ℹ️ Information importante :</strong><br>
-                Si vous souhaitez prendre un nouveau rendez-vous, vous pouvez le faire directement depuis votre espace patient ou en contactant notre secrétariat.
+                <strong>ℹ️ {{ __('ui.important') }} :</strong><br>
+                {{ __('emails.appointment.cancellation.rebook') }}
             </div>
 
             <p style="text-align: center;">
                 <a href="{{ config('app.url') }}/patient/profile#appointments" class="button">
-                    Prendre un nouveau rendez-vous
+                    {{ __('emails.action.reschedule_appointment') }}
                 </a>
             </p>
 
-            <p>Si vous avez des questions ou si cette annulation n'a pas été effectuée par vous, veuillez nous contacter immédiatement.</p>
+            <p>{{ __('emails.appointment.cancellation.contact') }}</p>
 
-            <p>Cordialement,<br>
-            <strong>L'équipe médicale</strong></p>
+            <p>{{ __('emails.regards') }}<br>
+            <strong>{{ __('emails.signature', ['app' => config('app.name')]) }}</strong></p>
         </div>
 
         <div class="footer">
-            <p>Cet email a été envoyé automatiquement, merci de ne pas y répondre.</p>
+            <p>{{ __('ui.automated_email') }}</p>
             <p style="margin-top: 10px; font-size: 12px;">
-                © {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.
+                {{ __('emails.copyright', ['year' => date('Y'), 'app' => config('app.name')]) }}
             </p>
         </div>
     </div>

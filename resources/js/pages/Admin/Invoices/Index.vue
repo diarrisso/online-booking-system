@@ -1,21 +1,11 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import {
-    Receipt,
-    Search,
-    Plus,
-    Eye,
-    Download,
-    DollarSign,
-    TrendingUp,
-    AlertCircle,
-    CheckCircle
-} from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { AlertCircle, DollarSign, Download, Eye, Plus, Receipt, Search, TrendingUp } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface Invoice {
     id: number;
@@ -58,7 +48,7 @@ const searchQuery = ref('');
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount);
 };
 
@@ -66,41 +56,45 @@ const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 
 const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-        'draft': 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200',
-        'pending': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
-        'partial': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-        'paid': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-        'overdue': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-        'cancelled': 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200'
+        draft: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200',
+        pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+        partial: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        paid: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        overdue: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+        cancelled: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200',
     };
     return colors[status] || '';
 };
 
 const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-        'draft': 'Brouillon',
-        'pending': 'En Attente',
-        'partial': 'Partiellement Payée',
-        'paid': 'Payée',
-        'overdue': 'En Retard',
-        'cancelled': 'Annulée'
+        draft: 'Brouillon',
+        pending: 'En Attente',
+        partial: 'Partiellement Payée',
+        paid: 'Payée',
+        overdue: 'En Retard',
+        cancelled: 'Annulée',
     };
     return labels[status] || status;
 };
 
 const search = () => {
-    router.get(route('admin.invoices.index'), {
-        search: searchQuery.value
-    }, {
-        preserveState: true,
-        preserveScroll: true,
-    });
+    router.get(
+        route('admin.invoices.index'),
+        {
+            search: searchQuery.value,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        },
+    );
 };
 
 const viewInvoice = (invoiceId: number) => {
@@ -138,9 +132,7 @@ const downloadInvoice = (invoiceId: number) => {
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(stats.total_revenue) }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            Revenus totaux
-                        </p>
+                        <p class="text-xs text-muted-foreground">Revenus totaux</p>
                     </CardContent>
                 </Card>
 
@@ -151,9 +143,7 @@ const downloadInvoice = (invoiceId: number) => {
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(stats.paid_this_month) }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            Paiements reçus
-                        </p>
+                        <p class="text-xs text-muted-foreground">Paiements reçus</p>
                     </CardContent>
                 </Card>
 
@@ -164,9 +154,7 @@ const downloadInvoice = (invoiceId: number) => {
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(stats.pending_amount) }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            Montants en attente
-                        </p>
+                        <p class="text-xs text-muted-foreground">Montants en attente</p>
                     </CardContent>
                 </Card>
 
@@ -177,9 +165,7 @@ const downloadInvoice = (invoiceId: number) => {
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(stats.overdue_amount) }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            Impayés en retard
-                        </p>
+                        <p class="text-xs text-muted-foreground">Impayés en retard</p>
                     </CardContent>
                 </Card>
             </div>
@@ -197,7 +183,7 @@ const downloadInvoice = (invoiceId: number) => {
                                 <Input
                                     v-model="searchQuery"
                                     placeholder="Rechercher par patient, numéro de facture..."
-                                    class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                                    class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
                             </div>
@@ -214,30 +200,26 @@ const downloadInvoice = (invoiceId: number) => {
             <Card>
                 <CardHeader>
                     <CardTitle>Liste des Factures</CardTitle>
-                    <CardDescription>
-                        {{ invoices.total }} facture(s)
-                    </CardDescription>
+                    <CardDescription> {{ invoices.total }} facture(s) </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
                         <div
                             v-for="invoice in invoices.data"
                             :key="invoice.id"
-                            class="flex items-center justify-between border rounded-lg p-4 hover:bg-accent transition-colors"
+                            class="flex items-center justify-between rounded-lg border p-4 transition-colors hover:bg-accent"
                         >
-                            <div class="space-y-1 flex-1">
+                            <div class="flex-1 space-y-1">
                                 <div class="flex items-center gap-2">
                                     <Receipt class="h-5 w-5 text-blue-500 dark:text-blue-400" />
                                     <p class="text-sm font-medium leading-none">
                                         {{ invoice.invoice_number }}
                                     </p>
-                                    <span :class="['text-xs px-2 py-1 rounded', getStatusColor(invoice.payment_status)]">
+                                    <span :class="['rounded px-2 py-1 text-xs', getStatusColor(invoice.payment_status)]">
                                         {{ getStatusLabel(invoice.payment_status) }}
                                     </span>
                                 </div>
-                                <p class="text-sm text-muted-foreground">
-                                    <span class="font-medium">Patient:</span> {{ invoice.patient.user.name }}
-                                </p>
+                                <p class="text-sm text-muted-foreground"><span class="font-medium">Patient:</span> {{ invoice.patient.user.name }}</p>
                                 <div class="flex gap-4 text-sm text-muted-foreground">
                                     <span><span class="font-medium">Date:</span> {{ formatDate(invoice.issue_date) }}</span>
                                     <span><span class="font-medium">Échéance:</span> {{ formatDate(invoice.due_date) }}</span>
@@ -248,29 +230,19 @@ const downloadInvoice = (invoiceId: number) => {
                                 </div>
                             </div>
                             <div class="flex gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="viewInvoice(invoice.id)"
-                                >
+                                <Button variant="outline" size="sm" @click="viewInvoice(invoice.id)">
                                     <Eye class="h-4 w-4" />
                                 </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="downloadInvoice(invoice.id)"
-                                >
+                                <Button variant="outline" size="sm" @click="downloadInvoice(invoice.id)">
                                     <Download class="h-4 w-4" />
                                 </Button>
                             </div>
                         </div>
 
-                        <div v-if="invoices.data.length === 0" class="text-center py-12">
+                        <div v-if="invoices.data.length === 0" class="py-12 text-center">
                             <Receipt class="mx-auto h-12 w-12 text-muted-foreground" />
                             <h3 class="mt-4 text-lg font-semibold">Aucune facture trouvée</h3>
-                            <p class="mt-2 text-sm text-muted-foreground">
-                                Créez votre première facture pour commencer
-                            </p>
+                            <p class="mt-2 text-sm text-muted-foreground">Créez votre première facture pour commencer</p>
                             <Button class="mt-4" @click="router.visit(route('admin.invoices.create'))">
                                 <Plus class="mr-2 h-4 w-4" />
                                 Créer une Facture
@@ -279,10 +251,8 @@ const downloadInvoice = (invoiceId: number) => {
                     </div>
 
                     <!-- Pagination -->
-                    <div v-if="invoices.last_page > 1" class="flex items-center justify-between mt-6">
-                        <div class="text-sm text-muted-foreground">
-                            Page {{ invoices.current_page }} sur {{ invoices.last_page }}
-                        </div>
+                    <div v-if="invoices.last_page > 1" class="mt-6 flex items-center justify-between">
+                        <div class="text-sm text-muted-foreground">Page {{ invoices.current_page }} sur {{ invoices.last_page }}</div>
                         <div class="flex gap-2">
                             <Button
                                 variant="outline"

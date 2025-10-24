@@ -5,9 +5,9 @@ import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import { type BreadcrumbItem } from '@/types';
 
+import { useTranslation } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
-import { useTranslation } from '@/composables/features/useI18n';
 
 const { t } = useTranslation();
 

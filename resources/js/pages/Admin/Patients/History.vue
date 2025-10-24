@@ -1,20 +1,9 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import {
-    User,
-    FileText,
-    Calendar,
-    Download,
-    ArrowLeft,
-    Activity,
-    Pill,
-    Receipt,
-    ClipboardList
-} from 'lucide-vue-next';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { Activity, ArrowLeft, Calendar, ClipboardList, Download, FileText, Pill, Receipt } from 'lucide-vue-next';
 
 interface Patient {
     id: number;
@@ -68,14 +57,14 @@ const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount);
 };
 
@@ -85,7 +74,7 @@ const getEventIcon = (type: string) => {
         consultation: Activity,
         prescription: Pill,
         certificate: ClipboardList,
-        invoice: Receipt
+        invoice: Receipt,
     };
     return icons[type] || FileText;
 };
@@ -96,7 +85,7 @@ const getEventColor = (type: string) => {
         consultation: 'text-green-500',
         prescription: 'text-purple-500',
         certificate: 'text-indigo-500',
-        invoice: 'text-amber-500'
+        invoice: 'text-amber-500',
     };
     return colors[type] || 'text-gray-500';
 };
@@ -110,11 +99,7 @@ const getEventColor = (type: string) => {
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-4">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        @click="router.visit(route('admin.patients.index'))"
-                    >
+                    <Button variant="outline" size="sm" @click="router.visit(route('admin.patients.index'))">
                         <ArrowLeft class="h-4 w-4" />
                     </Button>
                     <div>
@@ -134,7 +119,7 @@ const getEventColor = (type: string) => {
                     <CardTitle>Informations Patient</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <div>
                             <p class="text-sm font-medium text-muted-foreground">Nom</p>
                             <p class="text-lg">{{ patient.user.name }}</p>
@@ -152,16 +137,14 @@ const getEventColor = (type: string) => {
             </Card>
 
             <!-- Statistics -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
                 <Card>
                     <CardHeader class="pb-2">
                         <CardTitle class="text-sm font-medium">Rendez-vous</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ statistics.total_appointments }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            {{ statistics.completed_appointments }} complétés
-                        </p>
+                        <p class="text-xs text-muted-foreground">{{ statistics.completed_appointments }} complétés</p>
                     </CardContent>
                 </Card>
 
@@ -181,9 +164,7 @@ const getEventColor = (type: string) => {
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ statistics.total_prescriptions }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            {{ statistics.active_prescriptions }} actives
-                        </p>
+                        <p class="text-xs text-muted-foreground">{{ statistics.active_prescriptions }} actives</p>
                     </CardContent>
                 </Card>
 
@@ -193,9 +174,7 @@ const getEventColor = (type: string) => {
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(statistics.total_amount_billed) }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            {{ formatCurrency(statistics.balance_due) }} restant
-                        </p>
+                        <p class="text-xs text-muted-foreground">{{ formatCurrency(statistics.balance_due) }} restant</p>
                     </CardContent>
                 </Card>
             </div>
@@ -208,17 +187,9 @@ const getEventColor = (type: string) => {
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
-                        <div
-                            v-for="(event, index) in timeline"
-                            :key="index"
-                            class="flex gap-4 border-l-2 border-gray-200 pl-4 pb-4"
-                        >
-                            <div class="flex-shrink-0 mt-1">
-                                <component
-                                    :is="getEventIcon(event.type)"
-                                    class="h-5 w-5"
-                                    :class="getEventColor(event.type)"
-                                />
+                        <div v-for="(event, index) in timeline" :key="index" class="flex gap-4 border-l-2 border-gray-200 pb-4 pl-4">
+                            <div class="mt-1 flex-shrink-0">
+                                <component :is="getEventIcon(event.type)" class="h-5 w-5" :class="getEventColor(event.type)" />
                             </div>
                             <div class="flex-1">
                                 <div class="flex items-center justify-between">
@@ -245,12 +216,10 @@ const getEventColor = (type: string) => {
                             </div>
                         </div>
 
-                        <div v-if="timeline.length === 0" class="text-center py-12">
+                        <div v-if="timeline.length === 0" class="py-12 text-center">
                             <FileText class="mx-auto h-12 w-12 text-muted-foreground" />
                             <h3 class="mt-4 text-lg font-semibold">Aucun historique</h3>
-                            <p class="mt-2 text-sm text-muted-foreground">
-                                Aucun événement enregistré pour ce patient
-                            </p>
+                            <p class="mt-2 text-sm text-muted-foreground">Aucun événement enregistré pour ce patient</p>
                         </div>
                     </div>
                 </CardContent>

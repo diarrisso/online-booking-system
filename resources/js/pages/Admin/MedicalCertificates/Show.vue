@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Edit, Download, Trash2, Send } from 'lucide-vue-next';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { ArrowLeft, Download, Edit, Send, Trash2 } from 'lucide-vue-next';
 
 interface Props {
     certificate: any;
@@ -15,7 +15,7 @@ const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 
@@ -31,7 +31,7 @@ const getCertificateTypeLabel = (type: string) => {
         vaccination: 'Vaccination',
         general: 'Général',
         driving: 'Permis de conduire',
-        travel: 'Voyage'
+        travel: 'Voyage',
     };
     return types[type] || type;
 };
@@ -41,7 +41,7 @@ const getStatusBadge = (status: string) => {
         active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
         expired: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300',
         amended: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400'
+        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
     };
     return badges[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300';
 };
@@ -73,11 +73,7 @@ const sendToInsurance = () => {
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-4">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        @click="router.visit(route('admin.medical-certificates.index'))"
-                    >
+                    <Button variant="outline" size="sm" @click="router.visit(route('admin.medical-certificates.index'))">
                         <ArrowLeft class="h-4 w-4" />
                     </Button>
                     <div>
@@ -90,10 +86,7 @@ const sendToInsurance = () => {
                         <Download class="mr-2 h-4 w-4" />
                         Télécharger PDF
                     </Button>
-                    <Button
-                        variant="outline"
-                        @click="router.visit(route('admin.medical-certificates.edit', certificate.id))"
-                    >
+                    <Button variant="outline" @click="router.visit(route('admin.medical-certificates.edit', certificate.id))">
                         <Edit class="mr-2 h-4 w-4" />
                         Modifier
                     </Button>
@@ -110,7 +103,7 @@ const sendToInsurance = () => {
                     <CardTitle>Informations du Certificat</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <div>
                             <p class="text-sm font-medium text-muted-foreground">Patient</p>
                             <p class="text-lg">{{ certificate.patient?.user?.name }}</p>
@@ -125,7 +118,7 @@ const sendToInsurance = () => {
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <div>
                             <p class="text-sm font-medium text-muted-foreground">Date d'émission</p>
                             <p class="text-lg">{{ formatDate(certificate.issue_date) }}</p>
@@ -147,10 +140,7 @@ const sendToInsurance = () => {
 
                     <div>
                         <p class="text-sm font-medium text-muted-foreground">Statut</p>
-                        <span
-                            class="inline-block px-3 py-1 text-sm rounded-full mt-1"
-                            :class="getStatusBadge(certificate.status)"
-                        >
+                        <span class="mt-1 inline-block rounded-full px-3 py-1 text-sm" :class="getStatusBadge(certificate.status)">
                             {{ certificate.status === 'active' ? 'Actif' : certificate.status }}
                         </span>
                     </div>
@@ -203,15 +193,11 @@ const sendToInsurance = () => {
                         :disabled="certificate.sent_to_employer"
                     >
                         <Send class="mr-2 h-4 w-4" />
-                        {{ certificate.sent_to_employer ? 'Envoyé à l\'employeur' : 'Envoyer à l\'employeur' }}
+                        {{ certificate.sent_to_employer ? "Envoyé à l'employeur" : "Envoyer à l'employeur" }}
                     </Button>
-                    <Button
-                        variant="outline"
-                        @click="sendToInsurance"
-                        :disabled="certificate.sent_to_insurance"
-                    >
+                    <Button variant="outline" @click="sendToInsurance" :disabled="certificate.sent_to_insurance">
                         <Send class="mr-2 h-4 w-4" />
-                        {{ certificate.sent_to_insurance ? 'Envoyé à l\'assurance' : 'Envoyer à l\'assurance' }}
+                        {{ certificate.sent_to_insurance ? "Envoyé à l'assurance" : "Envoyer à l'assurance" }}
                     </Button>
                 </CardContent>
             </Card>

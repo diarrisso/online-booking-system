@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Video, Plus, Calendar, Clock, User, ExternalLink } from 'lucide-vue-next';
 import { useTranslation } from '@/composables/features/useI18n';
+import SettingsLayout from '@/layouts/settings/Layout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { Calendar, Clock, ExternalLink, Plus, User, Video } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 const { t } = useTranslation();
 
@@ -162,16 +162,16 @@ const createConference = () => {
                         <div
                             v-for="conference in conferences.data"
                             :key="conference.id"
-                            class="flex items-center justify-between border rounded-lg p-4 hover:bg-accent transition-colors"
+                            class="flex items-center justify-between rounded-lg border p-4 transition-colors hover:bg-accent"
                         >
-                            <div class="flex items-start gap-4 flex-1">
+                            <div class="flex flex-1 items-start gap-4">
                                 <div class="flex-shrink-0">
-                                    <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                                    <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                                         <Video class="h-6 w-6 text-primary" />
                                     </div>
                                 </div>
-                                <div class="flex-1 min-w-0">
-                                    <div class="flex items-center gap-2 mb-2">
+                                <div class="min-w-0 flex-1">
+                                    <div class="mb-2 flex items-center gap-2">
                                         <p class="text-sm font-semibold">{{ conference.meeting_id }}</p>
                                         <Badge :class="getStatusBadge(conference.status)">
                                             {{ getStatusLabel(conference.status) }}
@@ -205,25 +205,16 @@ const createConference = () => {
                                     <Video class="mr-2 h-4 w-4" />
                                     {{ t('ui.video_conferences.join_conference') }}
                                 </Button>
-                                <Button
-                                    v-if="conference.status === 'scheduled'"
-                                    variant="outline"
-                                    size="sm"
-                                    @click="cancelConference(conference.id)"
-                                >
+                                <Button v-if="conference.status === 'scheduled'" variant="outline" size="sm" @click="cancelConference(conference.id)">
                                     {{ t('ui.video_conferences.cancel_conference') }}
                                 </Button>
-                                <Button
-                                    variant="ghost"
-                                    size="sm"
-                                    @click="router.visit(route('video-conferences.show', conference.id))"
-                                >
+                                <Button variant="ghost" size="sm" @click="router.visit(route('video-conferences.show', conference.id))">
                                     <ExternalLink class="h-4 w-4" />
                                 </Button>
                             </div>
                         </div>
 
-                        <div v-if="conferences.data.length === 0" class="text-center py-12">
+                        <div v-if="conferences.data.length === 0" class="py-12 text-center">
                             <Video class="mx-auto h-12 w-12 text-muted-foreground" />
                             <h3 class="mt-4 text-lg font-semibold">{{ t('ui.video_conferences.no_conferences') }}</h3>
                             <p class="mt-2 text-sm text-muted-foreground">
@@ -233,7 +224,7 @@ const createConference = () => {
                     </div>
 
                     <!-- Pagination -->
-                    <div v-if="conferences.last_page > 1" class="flex justify-center gap-2 mt-6">
+                    <div v-if="conferences.last_page > 1" class="mt-6 flex justify-center gap-2">
                         <Button
                             v-for="page in conferences.last_page"
                             :key="page"

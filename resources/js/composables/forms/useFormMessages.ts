@@ -34,9 +34,7 @@ export interface UseFormMessagesReturn {
  * showError('Failed to save. Please try again.');
  * ```
  */
-export function useFormMessages(
-    autoCloseDelay?: number
-): UseFormMessagesReturn {
+export function useFormMessages(autoCloseDelay?: number): UseFormMessagesReturn {
     const messages = ref<FormMessage[]>([]);
     const successMessage = ref('');
     const errorMessage = ref('');
@@ -55,7 +53,7 @@ export function useFormMessages(
 
         if (autoCloseDelay) {
             setTimeout(() => {
-                const index = messages.value.findIndex(m => m.timestamp === msg.timestamp);
+                const index = messages.value.findIndex((m) => m.timestamp === msg.timestamp);
                 if (index > -1) {
                     messages.value.splice(index, 1);
                     // Clear simple message refs if this was the message
@@ -83,12 +81,12 @@ export function useFormMessages(
 
     function clearSuccess() {
         successMessage.value = '';
-        messages.value = messages.value.filter(m => m.type !== 'success');
+        messages.value = messages.value.filter((m) => m.type !== 'success');
     }
 
     function clearError() {
         errorMessage.value = '';
-        messages.value = messages.value.filter(m => m.type !== 'error');
+        messages.value = messages.value.filter((m) => m.type !== 'error');
     }
 
     return {

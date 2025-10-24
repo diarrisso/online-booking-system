@@ -1,28 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { Head, useForm, router } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import {
-    Accordion,
-    AccordionContent,
-    AccordionItem,
-    AccordionTrigger,
-} from '@/components/ui/accordion';
-import { CheckCircle, XCircle, ArrowLeft, User, FileText, Heart, Briefcase, Phone, Shield } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { ArrowLeft, Briefcase, CheckCircle, FileText, Heart, Phone, Shield, User, XCircle } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface Props {
     form: any;
@@ -88,56 +76,50 @@ const formatDate = (dateString: string) => {
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-4">
-                    <Button
-                        variant="ghost"
-                        size="sm"
-                        @click="router.visit(route('admin.intake-forms.index'))"
-                    >
+                    <Button variant="ghost" size="sm" @click="router.visit(route('admin.intake-forms.index'))">
                         <ArrowLeft class="h-4 w-4" />
                     </Button>
                     <div>
-                        <h1 class="text-3xl font-bold tracking-tight">
-                            {{ form.first_name }} {{ form.last_name }}
-                        </h1>
-                        <p class="text-muted-foreground mt-1">
-                            Formulaire #{{ form.id }} - Reçu le {{ formatDate(form.created_at) }}
-                        </p>
+                        <h1 class="text-3xl font-bold tracking-tight">{{ form.first_name }} {{ form.last_name }}</h1>
+                        <p class="mt-1 text-muted-foreground">Formulaire #{{ form.id }} - Reçu le {{ formatDate(form.created_at) }}</p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <Badge :variant="getStatusColor(form.status) as any" class="text-sm px-3 py-1">
-                        {{ form.status === 'pending' ? 'En attente' : form.status === 'approved' ? 'Approuvé' : form.status === 'rejected' ? 'Rejeté' : 'Révisé' }}
+                    <Badge :variant="getStatusColor(form.status) as any" class="px-3 py-1 text-sm">
+                        {{
+                            form.status === 'pending'
+                                ? 'En attente'
+                                : form.status === 'approved'
+                                  ? 'Approuvé'
+                                  : form.status === 'rejected'
+                                    ? 'Rejeté'
+                                    : 'Révisé'
+                        }}
                     </Badge>
-                    <Badge :variant="form.is_completed ? 'success' : 'secondary'" class="text-sm px-3 py-1">
+                    <Badge :variant="form.is_completed ? 'success' : 'secondary'" class="px-3 py-1 text-sm">
                         {{ form.is_completed ? 'Complété' : 'Non complété' }}
                     </Badge>
                 </div>
             </div>
 
             <!-- Actions (si pending) -->
-            <Card v-if="form.status === 'pending' && form.is_completed" class="border-orange-200 bg-orange-50 dark:bg-orange-950 dark:border-orange-800">
+            <Card
+                v-if="form.status === 'pending' && form.is_completed"
+                class="border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-950"
+            >
                 <CardHeader>
-                    <CardTitle class="text-orange-900 dark:text-orange-100">
-                        Action Requise
-                    </CardTitle>
+                    <CardTitle class="text-orange-900 dark:text-orange-100"> Action Requise </CardTitle>
                     <CardDescription class="text-orange-800 dark:text-orange-200">
                         Ce formulaire attend votre révision. Veuillez l'approuver ou le rejeter.
                     </CardDescription>
                 </CardHeader>
                 <CardContent class="flex gap-3">
-                    <Button
-                        @click="showApproveDialog = true"
-                        class="flex-1"
-                    >
+                    <Button @click="showApproveDialog = true" class="flex-1">
                         <CheckCircle class="mr-2 h-4 w-4" />
                         Approuver et Créer le Patient
                     </Button>
-                    <Button
-                        variant="destructive"
-                        @click="showRejectDialog = true"
-                        class="flex-1"
-                    >
+                    <Button variant="destructive" @click="showRejectDialog = true" class="flex-1">
                         <XCircle class="mr-2 h-4 w-4" />
                         Rejeter le Formulaire
                     </Button>
@@ -184,8 +166,8 @@ const formatDate = (dateString: string) => {
                         <div v-if="form.address">
                             <Label class="text-muted-foreground">Adresse</Label>
                             <p class="font-medium">
-                                {{ form.address }}<br>
-                                {{ form.postal_code }} {{ form.city }}<br>
+                                {{ form.address }}<br />
+                                {{ form.postal_code }} {{ form.city }}<br />
                                 {{ form.country }}
                             </p>
                         </div>
@@ -207,15 +189,15 @@ const formatDate = (dateString: string) => {
                         </div>
                         <div v-if="form.allergies">
                             <Label class="text-muted-foreground">Allergies</Label>
-                            <p class="font-medium whitespace-pre-wrap">{{ form.allergies }}</p>
+                            <p class="whitespace-pre-wrap font-medium">{{ form.allergies }}</p>
                         </div>
                         <div v-if="form.current_medications">
                             <Label class="text-muted-foreground">Médicaments actuels</Label>
-                            <p class="font-medium whitespace-pre-wrap">{{ form.current_medications }}</p>
+                            <p class="whitespace-pre-wrap font-medium">{{ form.current_medications }}</p>
                         </div>
                         <div v-if="form.chronic_conditions">
                             <Label class="text-muted-foreground">Maladies chroniques</Label>
-                            <p class="font-medium whitespace-pre-wrap">{{ form.chronic_conditions }}</p>
+                            <p class="whitespace-pre-wrap font-medium">{{ form.chronic_conditions }}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -278,15 +260,15 @@ const formatDate = (dateString: string) => {
                 <CardContent class="space-y-4">
                     <div v-if="form.chief_complaint">
                         <Label class="text-muted-foreground">Motif principal</Label>
-                        <p class="font-medium mt-1">{{ form.chief_complaint }}</p>
+                        <p class="mt-1 font-medium">{{ form.chief_complaint }}</p>
                     </div>
                     <div v-if="form.symptoms">
                         <Label class="text-muted-foreground">Symptômes</Label>
-                        <p class="font-medium mt-1 whitespace-pre-wrap">{{ form.symptoms }}</p>
+                        <p class="mt-1 whitespace-pre-wrap font-medium">{{ form.symptoms }}</p>
                     </div>
                     <div v-if="form.symptoms_start_date">
                         <Label class="text-muted-foreground">Début des symptômes</Label>
-                        <p class="font-medium mt-1">{{ formatDate(form.symptoms_start_date) }}</p>
+                        <p class="mt-1 font-medium">{{ formatDate(form.symptoms_start_date) }}</p>
                     </div>
                 </CardContent>
             </Card>
@@ -307,11 +289,29 @@ const formatDate = (dateString: string) => {
                         </div>
                         <div v-if="form.smoking_status">
                             <Label class="text-muted-foreground">Tabagisme</Label>
-                            <p class="font-medium">{{ form.smoking_status === 'never' ? 'Jamais fumé' : form.smoking_status === 'former' ? 'Ancien fumeur' : 'Fumeur actuel' }}</p>
+                            <p class="font-medium">
+                                {{
+                                    form.smoking_status === 'never'
+                                        ? 'Jamais fumé'
+                                        : form.smoking_status === 'former'
+                                          ? 'Ancien fumeur'
+                                          : 'Fumeur actuel'
+                                }}
+                            </p>
                         </div>
                         <div v-if="form.alcohol_consumption">
                             <Label class="text-muted-foreground">Alcool</Label>
-                            <p class="font-medium">{{ form.alcohol_consumption === 'never' ? 'Jamais' : form.alcohol_consumption === 'occasional' ? 'Occasionnel' : form.alcohol_consumption === 'regular' ? 'Régulier' : 'Important' }}</p>
+                            <p class="font-medium">
+                                {{
+                                    form.alcohol_consumption === 'never'
+                                        ? 'Jamais'
+                                        : form.alcohol_consumption === 'occasional'
+                                          ? 'Occasionnel'
+                                          : form.alcohol_consumption === 'regular'
+                                            ? 'Régulier'
+                                            : 'Important'
+                                }}
+                            </p>
                         </div>
                     </CardContent>
                 </Card>
@@ -357,7 +357,7 @@ const formatDate = (dateString: string) => {
                         <Checkbox :checked="form.data_sharing_consent" disabled />
                         <Label>Consentement de partage de données</Label>
                     </div>
-                    <div class="pt-4 border-t text-sm text-muted-foreground">
+                    <div class="border-t pt-4 text-sm text-muted-foreground">
                         <p>IP: {{ form.ip_address || 'N/A' }}</p>
                         <p>User Agent: {{ form.user_agent || 'N/A' }}</p>
                     </div>
@@ -370,17 +370,12 @@ const formatDate = (dateString: string) => {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Approuver le Formulaire</DialogTitle>
-                    <DialogDescription>
-                        Confirmez l'approbation et la création du compte patient
-                    </DialogDescription>
+                    <DialogDescription> Confirmez l'approbation et la création du compte patient </DialogDescription>
                 </DialogHeader>
 
                 <div class="space-y-4 py-4">
                     <div class="flex items-center space-x-2">
-                        <Checkbox
-                            id="create_account"
-                            v-model:checked="approveForm.create_patient_account"
-                        />
+                        <Checkbox id="create_account" v-model:checked="approveForm.create_patient_account" />
                         <Label for="create_account" class="text-sm font-normal">
                             Créer automatiquement le compte patient et le dossier médical
                         </Label>
@@ -388,19 +383,12 @@ const formatDate = (dateString: string) => {
 
                     <div class="space-y-2">
                         <Label for="notes">Notes internes (optionnel)</Label>
-                        <Textarea
-                            id="notes"
-                            v-model="approveForm.notes"
-                            placeholder="Ajoutez des notes pour référence future..."
-                            rows="3"
-                        />
+                        <Textarea id="notes" v-model="approveForm.notes" placeholder="Ajoutez des notes pour référence future..." rows="3" />
                     </div>
                 </div>
 
                 <DialogFooter>
-                    <Button variant="outline" @click="showApproveDialog = false">
-                        Annuler
-                    </Button>
+                    <Button variant="outline" @click="showApproveDialog = false"> Annuler </Button>
                     <Button @click="handleApprove" :disabled="approveForm.processing">
                         {{ approveForm.processing ? 'Traitement...' : 'Approuver' }}
                     </Button>
@@ -413,9 +401,7 @@ const formatDate = (dateString: string) => {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Rejeter le Formulaire</DialogTitle>
-                    <DialogDescription>
-                        Veuillez indiquer la raison du rejet
-                    </DialogDescription>
+                    <DialogDescription> Veuillez indiquer la raison du rejet </DialogDescription>
                 </DialogHeader>
 
                 <div class="space-y-4 py-4">
@@ -428,21 +414,13 @@ const formatDate = (dateString: string) => {
                             rows="4"
                             required
                         />
-                        <p class="text-sm text-muted-foreground">
-                            Cette raison sera enregistrée dans le système
-                        </p>
+                        <p class="text-sm text-muted-foreground">Cette raison sera enregistrée dans le système</p>
                     </div>
                 </div>
 
                 <DialogFooter>
-                    <Button variant="outline" @click="showRejectDialog = false">
-                        Annuler
-                    </Button>
-                    <Button
-                        variant="destructive"
-                        @click="handleReject"
-                        :disabled="rejectForm.processing || !rejectForm.reason"
-                    >
+                    <Button variant="outline" @click="showRejectDialog = false"> Annuler </Button>
+                    <Button variant="destructive" @click="handleReject" :disabled="rejectForm.processing || !rejectForm.reason">
                         {{ rejectForm.processing ? 'Traitement...' : 'Rejeter' }}
                     </Button>
                 </DialogFooter>

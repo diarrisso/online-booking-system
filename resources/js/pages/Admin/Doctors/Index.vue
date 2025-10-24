@@ -1,43 +1,29 @@
 <script setup>
-import axios from 'axios'
-import { ref, computed } from 'vue'
-import { router, usePage } from '@inertiajs/vue3'
-import AppLayout from '@/layouts/AppLayout.vue'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
-import {
-    Stethoscope,
-    Plus,
-    Trash2,
-    Edit,
-    Search,
-    Filter,
-    Eye,
-    Mail,
-    Phone,
-    UserCheck,
-    UserX,
-    Upload,
-    X
-} from 'lucide-vue-next'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { router } from '@inertiajs/vue3';
+import axios from 'axios';
+import { Edit, Eye, Filter, Mail, Phone, Plus, Search, Stethoscope, Trash2, Upload, UserCheck, UserX, X } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 const props = defineProps({
     doctors: Object,
     specializations: Array,
     filters: Object,
-})
+});
 
-const showCreateModal = ref(false)
-const showEditModal = ref(false)
-const showViewModal = ref(false)
-const selectedDoctor = ref(null)
-const photoPreview = ref(null)
+const showCreateModal = ref(false);
+const showEditModal = ref(false);
+const showViewModal = ref(false);
+const selectedDoctor = ref(null);
+const photoPreview = ref(null);
 
 // Form data
 const createForm = ref({
@@ -51,7 +37,7 @@ const createForm = ref({
     bio: '',
     consultation_fee: '',
     profile_photo: null,
-})
+});
 
 const editForm = ref({
     email: '',
@@ -64,38 +50,38 @@ const editForm = ref({
     consultation_fee: '',
     profile_photo: null,
     is_active: true,
-})
+});
 
 const filterForm = ref({
     search: props.filters?.search || '',
     specialization_id: props.filters?.specialization_id || '',
     is_active: props.filters?.is_active || '',
-})
+});
 
 // Create doctor
 const createDoctor = async () => {
     try {
-        const formData = new FormData()
-        Object.keys(createForm.value).forEach(key => {
+        const formData = new FormData();
+        Object.keys(createForm.value).forEach((key) => {
             if (createForm.value[key] !== null && createForm.value[key] !== '') {
-                formData.append(key, createForm.value[key])
+                formData.append(key, createForm.value[key]);
             }
-        })
+        });
 
         await axios.post(route('admin.doctors.store'), formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-        })
-        showCreateModal.value = false
-        router.reload()
-        resetCreateForm()
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        showCreateModal.value = false;
+        router.reload();
+        resetCreateForm();
     } catch (error) {
-        console.error('Error creating doctor:', error)
+        console.error('Error creating doctor:', error);
     }
-}
+};
 
 // Update doctor
 const openEditModal = (doctor) => {
-    selectedDoctor.value = doctor
+    selectedDoctor.value = doctor;
     editForm.value = {
         email: doctor.user?.email || '',
         first_name: doctor.first_name,
@@ -107,89 +93,89 @@ const openEditModal = (doctor) => {
         consultation_fee: doctor.consultation_fee || '',
         profile_photo: null,
         is_active: doctor.user?.is_active ?? true,
-    }
-    photoPreview.value = doctor.profile_photo_url
-    showEditModal.value = true
-}
+    };
+    photoPreview.value = doctor.profile_photo_url;
+    showEditModal.value = true;
+};
 
 const updateDoctor = async () => {
     try {
-        const formData = new FormData()
-        Object.keys(editForm.value).forEach(key => {
+        const formData = new FormData();
+        Object.keys(editForm.value).forEach((key) => {
             if (editForm.value[key] !== null && editForm.value[key] !== '') {
-                formData.append(key, editForm.value[key])
+                formData.append(key, editForm.value[key]);
             }
-        })
-        formData.append('_method', 'PUT')
+        });
+        formData.append('_method', 'PUT');
 
         await axios.post(route('admin.doctors.update', selectedDoctor.value.id), formData, {
-            headers: { 'Content-Type': 'multipart/form-data' }
-        })
-        showEditModal.value = false
-        router.reload()
+            headers: { 'Content-Type': 'multipart/form-data' },
+        });
+        showEditModal.value = false;
+        router.reload();
     } catch (error) {
-        console.error('Error updating doctor:', error)
+        console.error('Error updating doctor:', error);
     }
-}
+};
 
 // Delete doctor
 const deleteDoctor = async (id) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer ce médecin ?')) return
+    if (!confirm('Êtes-vous sûr de vouloir supprimer ce médecin ?')) return;
 
     try {
-        await axios.delete(route('admin.doctors.destroy', id))
-        router.reload()
+        await axios.delete(route('admin.doctors.destroy', id));
+        router.reload();
     } catch (error) {
-        console.error('Error deleting doctor:', error)
+        console.error('Error deleting doctor:', error);
     }
-}
+};
 
 // View doctor details
 const viewDoctor = (doctor) => {
-    selectedDoctor.value = doctor
-    showViewModal.value = true
-}
+    selectedDoctor.value = doctor;
+    showViewModal.value = true;
+};
 
 // Handle photo upload
 const handlePhotoChange = (event, formType) => {
-    const file = event.target.files[0]
+    const file = event.target.files[0];
     if (file) {
         if (formType === 'create') {
-            createForm.value.profile_photo = file
+            createForm.value.profile_photo = file;
         } else {
-            editForm.value.profile_photo = file
+            editForm.value.profile_photo = file;
         }
 
         // Preview
-        const reader = new FileReader()
+        const reader = new FileReader();
         reader.onload = (e) => {
-            photoPreview.value = e.target.result
-        }
-        reader.readAsDataURL(file)
+            photoPreview.value = e.target.result;
+        };
+        reader.readAsDataURL(file);
     }
-}
+};
 
 const removePhoto = () => {
-    photoPreview.value = null
-    createForm.value.profile_photo = null
-    editForm.value.profile_photo = null
-}
+    photoPreview.value = null;
+    createForm.value.profile_photo = null;
+    editForm.value.profile_photo = null;
+};
 
 // Apply filters
 const applyFilters = () => {
     router.get(route('admin.doctors.index'), filterForm.value, {
         preserveState: true,
-    })
-}
+    });
+};
 
 const resetFilters = () => {
     filterForm.value = {
         search: '',
         specialization_id: '',
         is_active: '',
-    }
-    router.get(route('admin.doctors.index'))
-}
+    };
+    router.get(route('admin.doctors.index'));
+};
 
 const resetCreateForm = () => {
     createForm.value = {
@@ -203,43 +189,43 @@ const resetCreateForm = () => {
         bio: '',
         consultation_fee: '',
         profile_photo: null,
-    }
-    photoPreview.value = null
-}
+    };
+    photoPreview.value = null;
+};
 
 const getInitials = (doctor) => {
     // Try display_name first
     if (doctor.display_name) {
-        const parts = doctor.display_name.split(' ')
+        const parts = doctor.display_name.split(' ');
         if (parts.length >= 2) {
-            return `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+            return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
         }
-        return doctor.display_name.substring(0, 2).toUpperCase()
+        return doctor.display_name.substring(0, 2).toUpperCase();
     }
 
     // Fallback to first_name + last_name
-    const first = doctor.first_name?.[0] || ''
-    const last = doctor.last_name?.[0] || ''
-    const initials = `${first}${last}`.toUpperCase()
+    const first = doctor.first_name?.[0] || '';
+    const last = doctor.last_name?.[0] || '';
+    const initials = `${first}${last}`.toUpperCase();
 
-    return initials || 'DR'
-}
+    return initials || 'DR';
+};
 </script>
 
 <template>
     <AppLayout>
-        <div class="p-6 space-y-6">
+        <div class="space-y-6 p-6">
             <!-- Header -->
-            <div class="flex justify-between items-center">
+            <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold flex items-center gap-3">
-                        <Stethoscope class="w-8 h-8 text-primary" />
+                    <h1 class="flex items-center gap-3 text-3xl font-bold">
+                        <Stethoscope class="h-8 w-8 text-primary" />
                         Gestion des Médecins
                     </h1>
-                    <p class="text-muted-foreground mt-1">Gérez les médecins du cabinet médical</p>
+                    <p class="mt-1 text-muted-foreground">Gérez les médecins du cabinet médical</p>
                 </div>
                 <Button @click="showCreateModal = true" size="lg">
-                    <Plus class="w-5 h-5 mr-2" />
+                    <Plus class="mr-2 h-5 w-5" />
                     Nouveau Médecin
                 </Button>
             </div>
@@ -251,17 +237,17 @@ const getInitials = (doctor) => {
                         <div class="flex-1">
                             <Label>Rechercher</Label>
                             <div class="relative">
-                                <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                                <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
                                     v-model="filterForm.search"
                                     placeholder="Nom, email, téléphone..."
-                                    class="pl-10 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                                    class="border-gray-300 bg-white pl-10 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                 />
                             </div>
                         </div>
                         <div class="flex-1">
                             <Label>Spécialité</Label>
-                            <select v-model="filterForm.specialization_id" class="w-full border rounded-md px-3 py-2">
+                            <select v-model="filterForm.specialization_id" class="w-full rounded-md border px-3 py-2">
                                 <option value="">Toutes les spécialités</option>
                                 <option v-for="spec in specializations" :key="spec.id" :value="spec.id">
                                     {{ spec.name }}
@@ -270,7 +256,7 @@ const getInitials = (doctor) => {
                         </div>
                         <div class="flex-1">
                             <Label>Statut</Label>
-                            <select v-model="filterForm.is_active" class="w-full border rounded-md px-3 py-2">
+                            <select v-model="filterForm.is_active" class="w-full rounded-md border px-3 py-2">
                                 <option value="">Tous</option>
                                 <option value="1">Actif</option>
                                 <option value="0">Inactif</option>
@@ -278,24 +264,22 @@ const getInitials = (doctor) => {
                         </div>
                         <div class="flex gap-2">
                             <Button @click="applyFilters">
-                                <Filter class="w-4 h-4 mr-2" />
+                                <Filter class="mr-2 h-4 w-4" />
                                 Filtrer
                             </Button>
-                            <Button @click="resetFilters" variant="outline">
-                                Réinitialiser
-                            </Button>
+                            <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
                         </div>
                     </div>
                 </CardContent>
             </Card>
 
             <!-- Doctors Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <Card v-for="doctor in doctors.data" :key="doctor.id" class="hover:shadow-lg transition-shadow">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <Card v-for="doctor in doctors.data" :key="doctor.id" class="transition-shadow hover:shadow-lg">
                     <CardHeader>
                         <div class="flex items-start justify-between">
                             <div class="flex items-center gap-4">
-                                <Avatar class="w-16 h-16">
+                                <Avatar class="h-16 w-16">
                                     <AvatarImage :src="doctor.profile_photo_url" :alt="doctor.first_name" />
                                     <AvatarFallback>{{ getInitials(doctor) }}</AvatarFallback>
                                 </Avatar>
@@ -303,23 +287,25 @@ const getInitials = (doctor) => {
                                     <CardTitle class="text-lg">
                                         Dr. {{ doctor.display_name || `${doctor.first_name || ''} ${doctor.last_name || ''}`.trim() || 'Médecin' }}
                                     </CardTitle>
-                                    <CardDescription>{{ doctor.specialization?.name || doctor.specialty || 'Spécialité non définie' }}</CardDescription>
+                                    <CardDescription>{{
+                                        doctor.specialization?.name || doctor.specialty || 'Spécialité non définie'
+                                    }}</CardDescription>
                                 </div>
                             </div>
                             <Badge :variant="doctor.user?.is_active ? 'default' : 'secondary'">
-                                <UserCheck v-if="doctor.user?.is_active" class="w-3 h-3 mr-1" />
-                                <UserX v-else class="w-3 h-3 mr-1" />
+                                <UserCheck v-if="doctor.user?.is_active" class="mr-1 h-3 w-3" />
+                                <UserX v-else class="mr-1 h-3 w-3" />
                                 {{ doctor.user?.is_active ? 'Actif' : 'Inactif' }}
                             </Badge>
                         </div>
                     </CardHeader>
                     <CardContent class="space-y-3">
                         <div class="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Mail class="w-4 h-4" />
+                            <Mail class="h-4 w-4" />
                             <span>{{ doctor.user?.email }}</span>
                         </div>
                         <div class="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Phone class="w-4 h-4" />
+                            <Phone class="h-4 w-4" />
                             <span>{{ doctor.phone }}</span>
                         </div>
                         <div v-if="doctor.consultation_fee" class="text-sm font-semibold text-primary">
@@ -328,14 +314,14 @@ const getInitials = (doctor) => {
 
                         <div class="flex gap-2 pt-3">
                             <Button @click="viewDoctor(doctor)" size="sm" variant="outline" class="flex-1">
-                                <Eye class="w-4 h-4 mr-1" />
+                                <Eye class="mr-1 h-4 w-4" />
                                 Voir
                             </Button>
                             <Button @click="openEditModal(doctor)" size="sm" variant="outline">
-                                <Edit class="w-4 h-4" />
+                                <Edit class="h-4 w-4" />
                             </Button>
                             <Button @click="deleteDoctor(doctor.id)" size="sm" variant="destructive">
-                                <Trash2 class="w-4 h-4" />
+                                <Trash2 class="h-4 w-4" />
                             </Button>
                         </div>
                     </CardContent>
@@ -343,10 +329,8 @@ const getInitials = (doctor) => {
             </div>
 
             <!-- Pagination -->
-            <div v-if="doctors.data.length > 0" class="flex justify-between items-center">
-                <div class="text-sm text-muted-foreground">
-                    Affichage de {{ doctors.from }} à {{ doctors.to }} sur {{ doctors.total }} médecins
-                </div>
+            <div v-if="doctors.data.length > 0" class="flex items-center justify-between">
+                <div class="text-sm text-muted-foreground">Affichage de {{ doctors.from }} à {{ doctors.to }} sur {{ doctors.total }} médecins</div>
                 <div class="flex gap-2">
                     <Button
                         v-for="link in doctors.links"
@@ -363,11 +347,11 @@ const getInitials = (doctor) => {
             <!-- Empty State -->
             <Card v-if="doctors.data.length === 0">
                 <CardContent class="py-12 text-center">
-                    <Stethoscope class="w-16 h-16 mx-auto text-muted-foreground mb-4" />
-                    <h3 class="text-lg font-semibold mb-2">Aucun médecin trouvé</h3>
-                    <p class="text-muted-foreground mb-4">Commencez par ajouter un nouveau médecin</p>
+                    <Stethoscope class="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
+                    <h3 class="mb-2 text-lg font-semibold">Aucun médecin trouvé</h3>
+                    <p class="mb-4 text-muted-foreground">Commencez par ajouter un nouveau médecin</p>
                     <Button @click="showCreateModal = true">
-                        <Plus class="w-4 h-4 mr-2" />
+                        <Plus class="mr-2 h-4 w-4" />
                         Ajouter un Médecin
                     </Button>
                 </CardContent>
@@ -375,7 +359,7 @@ const getInitials = (doctor) => {
 
             <!-- Create Modal -->
             <Dialog v-model:open="showCreateModal">
-                <DialogContent class="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogContent class="max-h-[90vh] max-w-2xl overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>Créer un Nouveau Médecin</DialogTitle>
                         <DialogDescription>Ajoutez un nouveau médecin au cabinet médical</DialogDescription>
@@ -384,10 +368,10 @@ const getInitials = (doctor) => {
                         <!-- Photo -->
                         <div>
                             <Label>Photo de Profil</Label>
-                            <div class="flex items-center gap-4 mt-2">
-                                <Avatar class="w-20 h-20">
+                            <div class="mt-2 flex items-center gap-4">
+                                <Avatar class="h-20 w-20">
                                     <AvatarImage v-if="photoPreview" :src="photoPreview" />
-                                    <AvatarFallback><Upload class="w-8 h-8" /></AvatarFallback>
+                                    <AvatarFallback><Upload class="h-8 w-8" /></AvatarFallback>
                                 </Avatar>
                                 <div class="flex-1">
                                     <input
@@ -398,22 +382,12 @@ const getInitials = (doctor) => {
                                         id="photo-upload-create"
                                     />
                                     <div class="flex gap-2">
-                                        <Button
-                                            as="label"
-                                            for="photo-upload-create"
-                                            variant="outline"
-                                            size="sm"
-                                        >
-                                            <Upload class="w-4 h-4 mr-2" />
+                                        <Button as="label" for="photo-upload-create" variant="outline" size="sm">
+                                            <Upload class="mr-2 h-4 w-4" />
                                             Choisir une photo
                                         </Button>
-                                        <Button
-                                            v-if="photoPreview"
-                                            @click="removePhoto"
-                                            variant="destructive"
-                                            size="sm"
-                                        >
-                                            <X class="w-4 h-4" />
+                                        <Button v-if="photoPreview" @click="removePhoto" variant="destructive" size="sm">
+                                            <X class="h-4 w-4" />
                                         </Button>
                                     </div>
                                 </div>
@@ -449,7 +423,7 @@ const getInitials = (doctor) => {
                             </div>
                             <div>
                                 <Label>Spécialité *</Label>
-                                <select v-model="createForm.specialization_id" required class="w-full border rounded-md px-3 py-2">
+                                <select v-model="createForm.specialization_id" required class="w-full rounded-md border px-3 py-2">
                                     <option value="">Sélectionner</option>
                                     <option v-for="spec in specializations" :key="spec.id" :value="spec.id">
                                         {{ spec.name }}
@@ -483,7 +457,7 @@ const getInitials = (doctor) => {
 
             <!-- Edit Modal -->
             <Dialog v-model:open="showEditModal">
-                <DialogContent class="max-w-2xl max-h-[90vh] overflow-y-auto">
+                <DialogContent class="max-h-[90vh] max-w-2xl overflow-y-auto">
                     <DialogHeader>
                         <DialogTitle>Modifier le Médecin</DialogTitle>
                     </DialogHeader>
@@ -491,8 +465,8 @@ const getInitials = (doctor) => {
                         <!-- Photo -->
                         <div>
                             <Label>Photo de Profil</Label>
-                            <div class="flex items-center gap-4 mt-2">
-                                <Avatar class="w-20 h-20">
+                            <div class="mt-2 flex items-center gap-4">
+                                <Avatar class="h-20 w-20">
                                     <AvatarImage v-if="photoPreview" :src="photoPreview" />
                                     <AvatarFallback>{{ getInitials(selectedDoctor) }}</AvatarFallback>
                                 </Avatar>
@@ -505,22 +479,12 @@ const getInitials = (doctor) => {
                                         id="photo-upload-edit"
                                     />
                                     <div class="flex gap-2">
-                                        <Button
-                                            as="label"
-                                            for="photo-upload-edit"
-                                            variant="outline"
-                                            size="sm"
-                                        >
-                                            <Upload class="w-4 h-4 mr-2" />
+                                        <Button as="label" for="photo-upload-edit" variant="outline" size="sm">
+                                            <Upload class="mr-2 h-4 w-4" />
                                             Changer la photo
                                         </Button>
-                                        <Button
-                                            v-if="photoPreview"
-                                            @click="removePhoto"
-                                            variant="destructive"
-                                            size="sm"
-                                        >
-                                            <X class="w-4 h-4" />
+                                        <Button v-if="photoPreview" @click="removePhoto" variant="destructive" size="sm">
+                                            <X class="h-4 w-4" />
                                         </Button>
                                     </div>
                                 </div>
@@ -552,7 +516,7 @@ const getInitials = (doctor) => {
                         <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <Label>Spécialité</Label>
-                                <select v-model="editForm.specialization_id" class="w-full border rounded-md px-3 py-2">
+                                <select v-model="editForm.specialization_id" class="w-full rounded-md border px-3 py-2">
                                     <option v-for="spec in specializations" :key="spec.id" :value="spec.id">
                                         {{ spec.name }}
                                     </option>
@@ -594,15 +558,22 @@ const getInitials = (doctor) => {
                     </DialogHeader>
                     <div v-if="selectedDoctor" class="space-y-6">
                         <div class="flex items-center gap-6">
-                            <Avatar class="w-24 h-24">
+                            <Avatar class="h-24 w-24">
                                 <AvatarImage :src="selectedDoctor.profile_photo_url" />
                                 <AvatarFallback>{{ getInitials(selectedDoctor) }}</AvatarFallback>
                             </Avatar>
                             <div>
                                 <h3 class="text-2xl font-bold">
-                                    Dr. {{ selectedDoctor.display_name || `${selectedDoctor.first_name || ''} ${selectedDoctor.last_name || ''}`.trim() || 'Médecin' }}
+                                    Dr.
+                                    {{
+                                        selectedDoctor.display_name ||
+                                        `${selectedDoctor.first_name || ''} ${selectedDoctor.last_name || ''}`.trim() ||
+                                        'Médecin'
+                                    }}
                                 </h3>
-                                <p class="text-muted-foreground">{{ selectedDoctor.specialization?.name || selectedDoctor.specialty || 'Spécialité non définie' }}</p>
+                                <p class="text-muted-foreground">
+                                    {{ selectedDoctor.specialization?.name || selectedDoctor.specialty || 'Spécialité non définie' }}
+                                </p>
                                 <Badge :variant="selectedDoctor.user?.is_active ? 'default' : 'secondary'" class="mt-2">
                                     {{ selectedDoctor.user?.is_active ? 'Actif' : 'Inactif' }}
                                 </Badge>

@@ -1,59 +1,59 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
-import { router, useForm } from '@inertiajs/vue3'
-import AppLayout from '@/layouts/AppLayout.vue'
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Calendar, User, Clock, FileText, ArrowLeft, Save, Loader2 } from 'lucide-vue-next'
-import axios from 'axios'
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { router, useForm } from '@inertiajs/vue3';
+import axios from 'axios';
+import { ArrowLeft, Calendar, Clock, FileText, Loader2, Save, User } from 'lucide-vue-next';
+import { ref, watch } from 'vue';
 
 interface Patient {
-    id: number
-    first_name: string
-    last_name: string
-    email?: string
-    phone?: string
+    id: number;
+    first_name: string;
+    last_name: string;
+    email?: string;
+    phone?: string;
     user?: {
-        email: string
-    }
+        email: string;
+    };
 }
 
 interface Doctor {
-    id: number
-    first_name: string
-    last_name: string
+    id: number;
+    first_name: string;
+    last_name: string;
 }
 
 interface AppointmentType {
-    id: number
-    name: string
-    duration: number
+    id: number;
+    name: string;
+    duration: number;
 }
 
 interface Insurance {
-    id: number
-    name: string
+    id: number;
+    name: string;
 }
 
 interface TimeSlot {
-    id: number
-    doctor_id: number
-    start_time: string
-    end_time: string
-    date: string
-    is_available: boolean
-    doctor?: Doctor
+    id: number;
+    doctor_id: number;
+    start_time: string;
+    end_time: string;
+    date: string;
+    is_available: boolean;
+    doctor?: Doctor;
 }
 
 const props = defineProps<{
-    patients: Patient[]
-    doctors: Doctor[]
-    appointmentTypes: AppointmentType[]
-    insurances: Insurance[]
-}>()
+    patients: Patient[];
+    doctors: Doctor[];
+    appointmentTypes: AppointmentType[];
+    insurances: Insurance[];
+}>();
 
 const form = useForm({
     patient_id: '',
@@ -63,82 +63,82 @@ const form = useForm({
     insurance_id: '',
     note: '',
     status: 'bestätigt',
-})
+});
 
-const selectedDoctor = ref<number | null>(null)
-const loadingSlots = ref(false)
-const availableSlots = ref<any[]>([])
+const selectedDoctor = ref<number | null>(null);
+const loadingSlots = ref(false);
+const availableSlots = ref<any[]>([]);
 
 // Fetch time slots by doctor and date via API
 const fetchTimeSlots = async () => {
     if (!selectedDoctor.value || !form.appointment_date) {
-        availableSlots.value = []
-        return
+        availableSlots.value = [];
+        return;
     }
 
-    loadingSlots.value = true
+    loadingSlots.value = true;
     try {
-        const response = await axios.get('/doctor-date-slots', {
+        const response = await axios.get(route('doctor-date-slots'), {
             params: {
                 doctorId: selectedDoctor.value,
-                date: form.appointment_date
-            }
-        })
+                date: form.appointment_date,
+            },
+        });
 
-        availableSlots.value = response.data || []
+        availableSlots.value = response.data || [];
     } catch (error) {
-        console.error('Error fetching time slots:', error)
-        availableSlots.value = []
+        console.error('Error fetching time slots:', error);
+        availableSlots.value = [];
     } finally {
-        loadingSlots.value = false
+        loadingSlots.value = false;
     }
-}
+};
 
 // Watch for doctor and date changes
 watch([selectedDoctor, () => form.appointment_date], () => {
-    form.time_slot_id = ''
-    fetchTimeSlots()
-})
+    form.time_slot_id = '';
+    fetchTimeSlots();
+});
 
 const formatSlotTime = (slot: any) => {
     // The API returns time in format "HH:mm Uhr"
     if (slot.time) {
-        return slot.time
+        return slot.time;
     }
-    return ''
-}
+    return '';
+};
 
 const submit = () => {
     form.post(route('admin.appointments.store'), {
         onSuccess: () => {
-            router.visit(route('admin.appointments.index'))
+            router.visit(route('admin.appointments.index'));
         },
         onError: (errors) => {
-            console.error('Validation errors:', errors)
-        }
-    })
-}
+            console.error('Validation errors:', errors);
+        },
+    });
+};
 
 const getPatientDisplay = (patient: Patient) => {
-    const email = patient.user?.email || patient.email || ''
-    return `${patient.first_name} ${patient.last_name}${email ? ' - ' + email : ''}`
-}
+    const email = patient.user?.email || patient.email || '';
+    return `${patient.first_name} ${patient.last_name}${email ? ' - ' + email : ''}`;
+};
 </script>
 
 <template>
     <AppLayout>
-        <div class="p-6 space-y-6">
+        <div class="space-y-6 p-6">
             <!-- Header -->
-            <div class="flex justify-between items-center">
+            <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold flex items-center gap-3">
-                        <Calendar class="w-8 h-8 text-primary" />
+                    <h1 class="flex items-center gap-3 text-3xl font-bold">
+                        <Calendar class="h-8 w-8 text-primary" />
                         Nouveau Rendez-vous
                     </h1>
-                    <p class="text-muted-foreground mt-1">Créer un nouveau rendez-vous pour un patient</p>
+                    <p class="mt-1 text-muted-foreground">Créer un nouveau rendez-vous pour un patient</p>
                 </div>
                 <Button @click="router.visit(route('admin.appointments.index'))" variant="outline">
-                    <ArrowLeft class="w-4 h-4 mr-2" />
+                    <ArrowLeft class="mr-2 h-4 w-4" />
                     Retour
                 </Button>
             </div>
@@ -154,13 +154,13 @@ const getPatientDisplay = (patient: Patient) => {
                         <!-- Patient Selection -->
                         <div class="space-y-2">
                             <Label for="patient_id">
-                                <User class="w-4 h-4 inline mr-1" />
+                                <User class="mr-1 inline h-4 w-4" />
                                 Patient <span class="text-destructive">*</span>
                             </Label>
                             <select
                                 id="patient_id"
                                 v-model="form.patient_id"
-                                class="w-full border rounded-md px-3 py-2 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                                class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
                                 :class="{ 'border-destructive': form.errors.patient_id }"
                                 required
                             >
@@ -177,13 +177,13 @@ const getPatientDisplay = (patient: Patient) => {
                         <!-- Appointment Type -->
                         <div class="space-y-2">
                             <Label for="appointment_type_id">
-                                <FileText class="w-4 h-4 inline mr-1" />
+                                <FileText class="mr-1 inline h-4 w-4" />
                                 Type de Rendez-vous <span class="text-destructive">*</span>
                             </Label>
                             <select
                                 id="appointment_type_id"
                                 v-model="form.appointment_type_id"
-                                class="w-full border rounded-md px-3 py-2 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                                class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
                                 :class="{ 'border-destructive': form.errors.appointment_type_id }"
                                 required
                             >
@@ -198,16 +198,14 @@ const getPatientDisplay = (patient: Patient) => {
                         </div>
 
                         <!-- Doctor and Date Row -->
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <!-- Doctor Selection -->
                             <div class="space-y-2">
-                                <Label for="doctor_id">
-                                    Médecin <span class="text-destructive">*</span>
-                                </Label>
+                                <Label for="doctor_id"> Médecin <span class="text-destructive">*</span> </Label>
                                 <select
                                     id="doctor_id"
                                     v-model="selectedDoctor"
-                                    class="w-full border rounded-md px-3 py-2 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                                    class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
                                     required
                                 >
                                     <option :value="null">Sélectionner un médecin</option>
@@ -220,7 +218,7 @@ const getPatientDisplay = (patient: Patient) => {
                             <!-- Date -->
                             <div class="space-y-2">
                                 <Label for="appointment_date">
-                                    <Calendar class="w-4 h-4 inline mr-1" />
+                                    <Calendar class="mr-1 inline h-4 w-4" />
                                     Date <span class="text-destructive">*</span>
                                 </Label>
                                 <Input
@@ -239,33 +237,33 @@ const getPatientDisplay = (patient: Patient) => {
                         <!-- Time Slot Selection -->
                         <div class="space-y-2">
                             <Label for="time_slot_id">
-                                <Clock class="w-4 h-4 inline mr-1" />
+                                <Clock class="mr-1 inline h-4 w-4" />
                                 Créneau Horaire <span class="text-destructive">*</span>
                             </Label>
 
                             <div v-if="loadingSlots" class="flex items-center justify-center py-8">
-                                <Loader2 class="w-6 h-6 animate-spin text-primary" />
+                                <Loader2 class="h-6 w-6 animate-spin text-primary" />
                                 <span class="ml-2">Chargement des créneaux...</span>
                             </div>
 
-                            <div v-else-if="!selectedDoctor || !form.appointment_date" class="text-sm text-muted-foreground py-4">
+                            <div v-else-if="!selectedDoctor || !form.appointment_date" class="py-4 text-sm text-muted-foreground">
                                 Veuillez d'abord sélectionner un médecin et une date
                             </div>
 
-                            <div v-else-if="availableSlots.length === 0" class="text-sm text-muted-foreground py-4">
+                            <div v-else-if="availableSlots.length === 0" class="py-4 text-sm text-muted-foreground">
                                 Aucun créneau disponible pour cette date
                             </div>
 
-                            <div v-else class="grid grid-cols-2 md:grid-cols-4 gap-3">
+                            <div v-else class="grid grid-cols-2 gap-3 md:grid-cols-4">
                                 <Button
                                     v-for="slot in availableSlots"
                                     :key="slot.id"
                                     type="button"
                                     @click="form.time_slot_id = slot.id"
                                     :variant="form.time_slot_id === slot.id ? 'default' : 'outline'"
-                                    class="h-auto py-3 flex flex-col items-center"
+                                    class="flex h-auto flex-col items-center py-3"
                                 >
-                                    <Clock class="w-4 h-4 mb-1" />
+                                    <Clock class="mb-1 h-4 w-4" />
                                     <span class="text-sm font-medium">{{ formatSlotTime(slot) }}</span>
                                 </Button>
                             </div>
@@ -281,7 +279,7 @@ const getPatientDisplay = (patient: Patient) => {
                             <select
                                 id="insurance_id"
                                 v-model="form.insurance_id"
-                                class="w-full border rounded-md px-3 py-2 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                                class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
                             >
                                 <option value="">Aucune assurance</option>
                                 <option v-for="insurance in insurances" :key="insurance.id" :value="insurance.id">
@@ -296,7 +294,7 @@ const getPatientDisplay = (patient: Patient) => {
                             <select
                                 id="status"
                                 v-model="form.status"
-                                class="w-full border rounded-md px-3 py-2 bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                                class="w-full rounded-md border border-gray-300 bg-white px-3 py-2 dark:border-gray-600 dark:bg-gray-800"
                                 required
                             >
                                 <option value="ausstehend">En Attente</option>
@@ -309,12 +307,7 @@ const getPatientDisplay = (patient: Patient) => {
                         <!-- Note -->
                         <div class="space-y-2">
                             <Label for="note">Note / Remarques</Label>
-                            <Textarea
-                                id="note"
-                                v-model="form.note"
-                                placeholder="Ajoutez une note ou des remarques..."
-                                rows="4"
-                            />
+                            <Textarea id="note" v-model="form.note" placeholder="Ajoutez une note ou des remarques..." rows="4" />
                         </div>
 
                         <!-- Actions -->
@@ -328,8 +321,8 @@ const getPatientDisplay = (patient: Patient) => {
                                 Annuler
                             </Button>
                             <Button type="submit" :disabled="form.processing">
-                                <Loader2 v-if="form.processing" class="w-4 h-4 mr-2 animate-spin" />
-                                <Save v-else class="w-4 h-4 mr-2" />
+                                <Loader2 v-if="form.processing" class="mr-2 h-4 w-4 animate-spin" />
+                                <Save v-else class="mr-2 h-4 w-4" />
                                 Créer le Rendez-vous
                             </Button>
                         </div>

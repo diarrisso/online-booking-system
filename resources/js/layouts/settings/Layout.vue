@@ -2,17 +2,17 @@
 import Heading from '@/components/Heading.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
+import { useActiveRoute } from '@/composables/useActiveRoute';
 import { type NavItem } from '@/types';
 import { Link, usePage } from '@inertiajs/vue3';
-import { useActiveRoute } from '@/composables/useActiveRoute';
 import { computed } from 'vue';
 
 const page = usePage();
 
 // Get settings menu from shared data (role-based)
 const sidebarNavItems = computed<NavItem[]>(() => {
-    const menuItems = page.props.settingsMenu as any[] || [];
-    return menuItems.map(item => ({
+    const menuItems = (page.props.settingsMenu as any[]) || [];
+    return menuItems.map((item) => ({
         title: item.title,
         href: item.href,
     }));

@@ -4,11 +4,11 @@ import TextLink from '@/components/TextLink.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useTranslation } from '@/composables/features/useI18n';
 import AuthBase from '@/layouts/AuthLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { LoaderCircle } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
-import { useTranslation } from '@/composables/features/useI18n';
 
 const { t } = useTranslation();
 
@@ -61,26 +61,47 @@ watch(
                     {{ t('ui.auth.password_requirements.min', { min: props.appliedRules.min }) }}
                 </li>
 
-                <li v-if="props.appliedRules.mixedCase" :class="passwordRules.mixedCase ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'">
+                <li
+                    v-if="props.appliedRules.mixedCase"
+                    :class="passwordRules.mixedCase ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'"
+                >
                     {{ t('ui.auth.password_requirements.mixed_case') }}
                 </li>
 
-                <li v-if="props.appliedRules.numbers" :class="passwordRules.numbers ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'">
+                <li
+                    v-if="props.appliedRules.numbers"
+                    :class="passwordRules.numbers ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'"
+                >
                     {{ t('ui.auth.password_requirements.numbers') }}
                 </li>
 
-                <li v-if="props.appliedRules.symbols" :class="passwordRules.symbols ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'">
+                <li
+                    v-if="props.appliedRules.symbols"
+                    :class="passwordRules.symbols ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'"
+                >
                     {{ t('ui.auth.password_requirements.symbols') }}
                 </li>
 
-                <li v-if="props.appliedRules.uncompromised" :class="passwordRules.uncompromised ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'">
+                <li
+                    v-if="props.appliedRules.uncompromised"
+                    :class="passwordRules.uncompromised ? 'text-gray-900 dark:text-white' : 'text-gray-700 dark:text-gray-400'"
+                >
                     {{ t('ui.auth.password_requirements.uncompromised') }}
                 </li>
             </ul>
             <div class="grid gap-6">
                 <div class="grid gap-2">
                     <Label for="name">{{ t('ui.auth.name') }}</Label>
-                    <Input id="name" type="text" required autofocus :tabindex="1" autocomplete="name" v-model="form.name" :placeholder="t('ui.auth.full_name')" />
+                    <Input
+                        id="name"
+                        type="text"
+                        required
+                        autofocus
+                        :tabindex="1"
+                        autocomplete="name"
+                        v-model="form.name"
+                        :placeholder="t('ui.auth.full_name')"
+                    />
                     <InputError :message="form.errors.name" />
                 </div>
 

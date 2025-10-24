@@ -1,5 +1,5 @@
-import { computed, type Ref, type ComputedRef } from 'vue';
 import type { User } from '@/types';
+import { computed, type ComputedRef, type Ref } from 'vue';
 
 export interface AvatarOptions {
     size?: number;
@@ -37,11 +37,7 @@ const DEFAULT_OPTIONS: AvatarOptions = {
  * const { avatarUrl } = useAvatar(computed(() => user), avatarPreview);
  * ```
  */
-export function useAvatar(
-    user: Ref<User | null> | ComputedRef<User | null>,
-    previewUrl?: Ref<string | null>,
-    options: AvatarOptions = {}
-) {
+export function useAvatar(user: Ref<User | null> | ComputedRef<User | null>, previewUrl?: Ref<string | null>, options: AvatarOptions = {}) {
     const opts = { ...DEFAULT_OPTIONS, ...options };
 
     /**
@@ -105,11 +101,7 @@ function generateAvatarUrl(name: string, options: AvatarOptions): string {
  * const url = getAvatarUrl(user, null, { size: 100 });
  * ```
  */
-export function getAvatarUrl(
-    user: User | null,
-    previewUrl?: string | null,
-    options: AvatarOptions = {}
-): string {
+export function getAvatarUrl(user: User | null, previewUrl?: string | null, options: AvatarOptions = {}): string {
     const opts = { ...DEFAULT_OPTIONS, ...options };
 
     if (previewUrl) return previewUrl;

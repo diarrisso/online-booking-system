@@ -35,6 +35,25 @@
         }
     </style>
 
+    {{-- Dynamic color scheme from database settings --}}
+    @php
+        try {
+            $appSettings = \App\Models\AppSetting::get();
+        } catch (\Exception $e) {
+            // Fallback if settings table doesn't exist yet
+            $appSettings = null;
+        }
+    @endphp
+
+    @if($appSettings)
+    <style>
+        :root {
+            --primary: {{ $appSettings->primary_color }};
+            --secondary: {{ $appSettings->secondary_color }};
+        }
+    </style>
+    @endif
+
     <title inertia>{{ config('app.name', 'Laravel') }}</title>
     <!-- <link rel="stylesheet" href="https://online-booking-system-nkey.onrender.com/build/assets/app-BSpGZ5MG.css">
      <script src="https://online-booking-system-nkey.onrender.com/build/assets/app-ZiAdcm4c.js" defer></script>-->

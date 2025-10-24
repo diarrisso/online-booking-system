@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nouveau Document Médical</title>
+    <title>{{ __('emails.document.uploaded.title') }}</title>
     <style>
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
@@ -114,7 +114,7 @@
 <body>
     <div class="container">
         <div class="header">
-            <h1>📄 Nouveau Document Médical</h1>
+            <h1>📄 {{ __('emails.document.uploaded.title') }}</h1>
         </div>
 
         <div class="content">
@@ -140,31 +140,31 @@
                 @endswitch
             </div>
 
-            <p>Bonjour <strong>{{ $patient->user->name }}</strong>,</p>
+            <p>{{ __('emails.greeting', ['name' => $patient->user->name]) }}</p>
 
-            <p>Un nouveau document médical a été ajouté à votre dossier et est maintenant disponible sur votre compte.</p>
+            <p>{{ __('emails.document.uploaded.intro') }}</p>
 
             <div class="info-box">
-                <h3>📌 Détails du Document</h3>
+                <h3>📌 {{ __('emails.appointment.confirmation.details') }}</h3>
                 <div class="info-row">
-                    <span class="info-label">Titre :</span>
+                    <span class="info-label">{{ __('pdfs.certificate.title') }} :</span>
                     <span class="info-value">{{ $document->title }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Type :</span>
+                    <span class="info-label">{{ __('pdfs.appointment.confirmation.type') }} :</span>
                     <span class="info-value">{{ $document->file_type_label }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Date :</span>
-                    <span class="info-value">{{ \Carbon\Carbon::parse($document->document_date)->format('d/m/Y') }}</span>
+                    <span class="info-label">{{ __('pdfs.appointment.confirmation.date') }} :</span>
+                    <span class="info-value">{{ \Carbon\Carbon::parse($document->document_date)->locale(app()->getLocale())->format('d/m/Y') }}</span>
                 </div>
                 <div class="info-row">
-                    <span class="info-label">Téléchargé par :</span>
-                    <span class="info-value">{{ $uploadedBy->name ?? 'Cabinet médical' }}</span>
+                    <span class="info-label">{{ __('emails.document.uploaded.uploaded_by') }} :</span>
+                    <span class="info-value">{{ $uploadedBy->name ?? config('app.name') }}</span>
                 </div>
                 @if($document->description)
                 <div class="info-row">
-                    <span class="info-label">Description :</span>
+                    <span class="info-label">{{ __('pdfs.invoice.description') }} :</span>
                     <span class="info-value">{{ $document->description }}</span>
                 </div>
                 @endif
@@ -172,26 +172,26 @@
 
             <div style="text-align: center;">
                 <a href="{{ url('/auth/patients/documents') }}" class="btn">
-                    Voir mes documents
+                    {{ __('emails.action.view_document') }}
                 </a>
             </div>
 
             <div class="notice">
-                <strong>ℹ️ Information :</strong> Vous pouvez consulter et télécharger ce document à tout moment depuis votre espace personnel sécurisé.
+                <strong>ℹ️ {{ __('ui.information') }} :</strong> {{ __('emails.document.uploaded.secure_access') }}
             </div>
 
-            <p>Pour toute question concernant ce document, n'hésitez pas à nous contacter.</p>
+            <p>{{ __('emails.footer') }}</p>
 
-            <p>Cordialement,<br>
-            <strong>L'équipe du cabinet médical</strong></p>
+            <p>{{ __('emails.regards') }}<br>
+            <strong>{{ __('emails.signature', ['app' => config('app.name')]) }}</strong></p>
         </div>
 
         <div class="footer">
-            <p><strong>Cabinet Médical</strong></p>
-            <p>Cet email a été envoyé automatiquement, merci de ne pas y répondre.</p>
-            <p>Pour nous contacter, utilisez les coordonnées disponibles sur notre site.</p>
+            <p><strong>{{ config('app.name') }}</strong></p>
+            <p>{{ __('ui.automated_email') }}</p>
+            <p>{{ __('emails.footer') }}</p>
             <p style="margin-top: 15px; color: #999;">
-                © {{ date('Y') }} Cabinet Médical. Tous droits réservés.
+                {{ __('emails.copyright', ['year' => date('Y'), 'app' => config('app.name')]) }}
             </p>
         </div>
     </div>

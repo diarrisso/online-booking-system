@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, Save, Plus, Trash2 } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-vue-next';
 
 interface Props {
     prescription: any;
@@ -37,7 +37,7 @@ const addMedication = () => {
         dosage: '',
         frequency: '',
         duration: '',
-        instructions: ''
+        instructions: '',
     });
 };
 
@@ -139,18 +139,8 @@ const submit = () => {
                         </div>
                     </CardHeader>
                     <CardContent class="space-y-4">
-                        <div
-                            v-for="(med, idx) in form.medications"
-                            :key="idx"
-                            class="border rounded-lg p-4 space-y-3 relative"
-                        >
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                class="absolute top-2 right-2"
-                                @click="removeMedication(idx)"
-                            >
+                        <div v-for="(med, idx) in form.medications" :key="idx" class="relative space-y-3 rounded-lg border p-4">
+                            <Button type="button" variant="ghost" size="sm" class="absolute right-2 top-2" @click="removeMedication(idx)">
                                 <Trash2 class="h-4 w-4" />
                             </Button>
 
@@ -182,9 +172,7 @@ const submit = () => {
                             </div>
                         </div>
 
-                        <div v-if="form.medications.length === 0" class="text-center py-8 text-muted-foreground">
-                            Aucun médicament ajouté
-                        </div>
+                        <div v-if="form.medications.length === 0" class="py-8 text-center text-muted-foreground">Aucun médicament ajouté</div>
                     </CardContent>
                 </Card>
 

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-
 interface Props {
     id: string;
     label?: string;
@@ -37,7 +36,7 @@ const handleChange = (event: Event) => {
             :value="modelValue"
             @change="handleChange"
             :disabled="disabled"
-            class="mt-1 h-14 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white p-3 focus:border-orange-500 focus:ring-orange-500"
+            class="mt-1 h-14 w-full rounded-md border border-gray-300 bg-white p-3 text-gray-900 focus:border-orange-500 focus:ring-orange-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white"
         >
             <option value="" disabled selected hidden>{{ placeholder }}</option>
             <option v-for="option in options" :key="option.id" :value="option.id">

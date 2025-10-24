@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useForm } from '@inertiajs/vue3';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
 import { useTranslation } from '@/composables/features/useI18n';
+import { useForm } from '@inertiajs/vue3';
 
 const { t } = useTranslation();
 
@@ -128,19 +127,14 @@ const submitForm = () => {
                 rows="6"
                 :placeholder="t('ui.marketing.contact.form.message_placeholder')"
                 :class="{ 'border-destructive': form.errors.message }"
-                class="bg-background dark:bg-background resize-none"
+                class="resize-none bg-background dark:bg-background"
             />
             <p v-if="form.errors.message" class="text-sm text-destructive dark:text-destructive">
                 {{ form.errors.message }}
             </p>
         </div>
 
-        <Button
-            type="submit"
-            size="lg"
-            :disabled="form.processing"
-            class="w-full sm:w-auto"
-        >
+        <Button type="submit" size="lg" :disabled="form.processing" class="w-full sm:w-auto">
             {{ form.processing ? t('ui.marketing.contact.form.sending') : t('ui.marketing.contact.form.send') }}
         </Button>
     </form>

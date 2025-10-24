@@ -1,7 +1,7 @@
 <!DOCTYPE html>
-<html>
+<html lang="{{ app()->getLocale() }}">
 <head>
-    <title>Welcome to Masinga-Tech</title>
+    <title>{{ __('emails.welcome.subject', ['app' => config('app.name')]) }}</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -42,20 +42,18 @@
 </head>
 <body>
 <div class="email-container">
-    <h1>Hello, {{ $name }}!</h1>
+    <h1>{{ __('emails.greeting', ['name' => $name]) }}</h1>
     <p>
-        Thank you for signing up to my Praxis We're excited to have
-        you on board.
+        {{ __('emails.welcome.intro', ['app' => config('app.name')]) }}
     </p>
     <p>
-        Feel free to explore our features, and let us know if you need
-        any assistance.
+        {{ __('emails.welcome.explore') }}
     </p>
-    <p>Best regards,<br />{{ config('app.name') }} Team</p>
+    <p>{{ __('emails.regards') }}<br />{{ __('emails.signature', ['app' => config('app.name')]) }}</p>
 
     <div class="footer">
         <p>
-            &copy; {{ date('Y') }} {{ config('app.name') }}. All rights reserved.
+            {{ __('emails.copyright', ['year' => date('Y'), 'app' => config('app.name')]) }}
         </p>
     </div>
 </div>

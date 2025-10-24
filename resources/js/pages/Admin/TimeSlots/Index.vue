@@ -1,27 +1,26 @@
 <script setup>
-import axios from 'axios'
-import { ref, computed } from 'vue'
-import { router, usePage } from '@inertiajs/vue3'
-import AppLayout from '@/layouts/AppLayout.vue'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { Badge } from '@/components/ui/badge'
-import { Calendar, Clock, Plus, Trash2, Edit, Filter, Download } from 'lucide-vue-next'
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { router, usePage } from '@inertiajs/vue3';
+import axios from 'axios';
+import { Calendar, Clock, Download, Edit, Filter, Plus, Trash2 } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 const props = defineProps({
     timeSlots: Object,
     doctors: Array,
     filters: Object,
-})
+});
 
-const page = usePage()
-const showCreateModal = ref(false)
-const showBulkModal = ref(false)
-const showEditModal = ref(false)
-const selectedSlot = ref(null)
+const page = usePage();
+const showCreateModal = ref(false);
+const showBulkModal = ref(false);
+const showEditModal = ref(false);
+const selectedSlot = ref(null);
 
 // Form data
 const createForm = ref({
@@ -30,7 +29,7 @@ const createForm = ref({
     start_time: '',
     end_time: '',
     is_available: true,
-})
+});
 
 const bulkForm = ref({
     doctor_id: '',
@@ -55,54 +54,54 @@ const bulkForm = ref({
         { start_time: '17:00', end_time: '17:30' },
         { start_time: '17:30', end_time: '18:00' },
     ],
-})
+});
 
 const filterForm = ref({
     doctor_id: props.filters?.doctor_id || '',
     date: props.filters?.date || '',
     is_available: props.filters?.is_available || '',
-})
+});
 
 // Create time slot
 const createTimeSlot = async () => {
     try {
-        await axios.post(route('admin.time-slots.store'), createForm.value)
-        showCreateModal.value = false
-        router.reload()
-        resetCreateForm()
+        await axios.post(route('admin.time-slots.store'), createForm.value);
+        showCreateModal.value = false;
+        router.reload();
+        resetCreateForm();
     } catch (error) {
-        console.error('Error creating time slot:', error)
+        console.error('Error creating time slot:', error);
     }
-}
+};
 
 // Bulk create
 const bulkCreate = async () => {
     try {
-        await axios.post(route('admin.time-slots.bulk'), bulkForm.value)
-        showBulkModal.value = false
-        router.reload()
+        await axios.post(route('admin.time-slots.bulk'), bulkForm.value);
+        showBulkModal.value = false;
+        router.reload();
     } catch (error) {
-        console.error('Error bulk creating:', error)
+        console.error('Error bulk creating:', error);
     }
-}
+};
 
 // Delete time slot
 const deleteSlot = async (id) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer ce créneau ?')) return
+    if (!confirm('Êtes-vous sûr de vouloir supprimer ce créneau ?')) return;
 
     try {
-        await axios.delete(route('admin.time-slots.destroy', id))
-        router.reload()
+        await axios.delete(route('admin.time-slots.destroy', id));
+        router.reload();
     } catch (error) {
-        console.error('Error deleting:', error)
+        console.error('Error deleting:', error);
     }
-}
+};
 
 // Edit time slot
 const openEditModal = (slot) => {
-    selectedSlot.value = { ...slot }
-    showEditModal.value = true
-}
+    selectedSlot.value = { ...slot };
+    showEditModal.value = true;
+};
 
 const updateTimeSlot = async () => {
     try {
@@ -110,29 +109,29 @@ const updateTimeSlot = async () => {
             is_available: selectedSlot.value.is_available,
             start_time: selectedSlot.value.start_time,
             end_time: selectedSlot.value.end_time,
-        })
-        showEditModal.value = false
-        router.reload()
+        });
+        showEditModal.value = false;
+        router.reload();
     } catch (error) {
-        console.error('Error updating:', error)
+        console.error('Error updating:', error);
     }
-}
+};
 
 // Apply filters
 const applyFilters = () => {
     router.get(route('admin.time-slots.index'), filterForm.value, {
         preserveState: true,
-    })
-}
+    });
+};
 
 const resetFilters = () => {
     filterForm.value = {
         doctor_id: '',
         date: '',
         is_available: '',
-    }
-    router.get(route('admin.time-slots.index'))
-}
+    };
+    router.get(route('admin.time-slots.index'));
+};
 
 const resetCreateForm = () => {
     createForm.value = {
@@ -141,8 +140,8 @@ const resetCreateForm = () => {
         start_time: '',
         end_time: '',
         is_available: true,
-    }
-}
+    };
+};
 
 const weekDays = [
     { value: 0, label: 'Dimanche' },
@@ -152,45 +151,48 @@ const weekDays = [
     { value: 4, label: 'Jeudi' },
     { value: 5, label: 'Vendredi' },
     { value: 6, label: 'Samedi' },
-]
+];
 
 const toggleWorkingDay = (day) => {
-    const index = bulkForm.value.working_days.indexOf(day)
+    const index = bulkForm.value.working_days.indexOf(day);
     if (index > -1) {
-        bulkForm.value.working_days.splice(index, 1)
+        bulkForm.value.working_days.splice(index, 1);
     } else {
-        bulkForm.value.working_days.push(day)
+        bulkForm.value.working_days.push(day);
     }
-}
+};
 </script>
 
 <template>
     <AppLayout>
-        <div class="p-6 space-y-6">
+        <div class="space-y-6 p-6">
             <!-- Header -->
-            <div class="flex justify-between items-center">
+            <div class="flex items-center justify-between">
                 <div>
                     <h1 class="text-3xl font-bold text-foreground dark:text-foreground">Gestion des Créneaux Horaires</h1>
-                    <p class="text-muted-foreground dark:text-muted-foreground mt-1">Gérez les disponibilités des médecins</p>
+                    <p class="mt-1 text-muted-foreground dark:text-muted-foreground">Gérez les disponibilités des médecins</p>
                 </div>
                 <div class="flex gap-3">
                     <Button @click="showBulkModal = true" variant="outline">
-                        <Download class="w-4 h-4 mr-2" />
+                        <Download class="mr-2 h-4 w-4" />
                         Création en masse
                     </Button>
                     <Button @click="showCreateModal = true">
-                        <Plus class="w-4 h-4 mr-2" />
+                        <Plus class="mr-2 h-4 w-4" />
                         Nouveau Créneau
                     </Button>
                 </div>
             </div>
 
             <!-- Filters -->
-            <div class="bg-card dark:bg-card border dark:border-border rounded-lg p-4">
+            <div class="rounded-lg border bg-card p-4 dark:border-border dark:bg-card">
                 <div class="flex items-end gap-4">
                     <div class="flex-1">
                         <Label>Médecin</Label>
-                        <select v-model="filterForm.doctor_id" class="w-full border dark:border-input rounded px-3 py-2 bg-background dark:bg-background text-foreground dark:text-foreground">
+                        <select
+                            v-model="filterForm.doctor_id"
+                            class="w-full rounded border bg-background px-3 py-2 text-foreground dark:border-input dark:bg-background dark:text-foreground"
+                        >
                             <option value="">Tous les médecins</option>
                             <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
                                 {{ doctor.user?.name || (doctor.first_name ? 'Dr. ' + doctor.first_name : doctor.full_name || 'N/A') }}
@@ -203,7 +205,10 @@ const toggleWorkingDay = (day) => {
                     </div>
                     <div class="flex-1">
                         <Label>Disponibilité</Label>
-                        <select v-model="filterForm.is_available" class="w-full border dark:border-input rounded px-3 py-2 bg-background dark:bg-background text-foreground dark:text-foreground">
+                        <select
+                            v-model="filterForm.is_available"
+                            class="w-full rounded border bg-background px-3 py-2 text-foreground dark:border-input dark:bg-background dark:text-foreground"
+                        >
                             <option value="">Tous</option>
                             <option value="1">Disponible</option>
                             <option value="0">Occupé</option>
@@ -211,18 +216,16 @@ const toggleWorkingDay = (day) => {
                     </div>
                     <div class="flex gap-2">
                         <Button @click="applyFilters">
-                            <Filter class="w-4 h-4 mr-2" />
+                            <Filter class="mr-2 h-4 w-4" />
                             Filtrer
                         </Button>
-                        <Button @click="resetFilters" variant="outline">
-                            Réinitialiser
-                        </Button>
+                        <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
                     </div>
                 </div>
             </div>
 
             <!-- Time Slots Table -->
-            <div class="bg-card dark:bg-card border dark:border-border rounded-lg overflow-hidden">
+            <div class="overflow-hidden rounded-lg border bg-card dark:border-border dark:bg-card">
                 <div class="overflow-x-auto">
                     <table class="w-full">
                         <thead class="bg-muted dark:bg-muted">
@@ -236,19 +239,26 @@ const toggleWorkingDay = (day) => {
                             </tr>
                         </thead>
                         <tbody>
-                            <tr v-for="slot in timeSlots.data" :key="slot.id" class="border-t dark:border-border hover:bg-muted/50 dark:hover:bg-muted/50">
+                            <tr
+                                v-for="slot in timeSlots.data"
+                                :key="slot.id"
+                                class="border-t hover:bg-muted/50 dark:border-border dark:hover:bg-muted/50"
+                            >
                                 <td class="px-4 py-3 text-foreground dark:text-foreground">
-                                    {{ slot.doctor?.user?.name || (slot.doctor?.first_name ? 'Dr. ' + slot.doctor.first_name : slot.doctor?.full_name || 'Non assigné') }}
+                                    {{
+                                        slot.doctor?.user?.name ||
+                                        (slot.doctor?.first_name ? 'Dr. ' + slot.doctor.first_name : slot.doctor?.full_name || 'Non assigné')
+                                    }}
                                 </td>
                                 <td class="px-4 py-3 text-foreground dark:text-foreground">
                                     <div class="flex items-center gap-2">
-                                        <Calendar class="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
+                                        <Calendar class="h-4 w-4 text-muted-foreground dark:text-muted-foreground" />
                                         {{ new Date(slot.date).toLocaleDateString('fr-FR') }}
                                     </div>
                                 </td>
                                 <td class="px-4 py-3 text-foreground dark:text-foreground">
                                     <div class="flex items-center gap-2">
-                                        <Clock class="w-4 h-4 text-muted-foreground dark:text-muted-foreground" />
+                                        <Clock class="h-4 w-4 text-muted-foreground dark:text-muted-foreground" />
                                         {{ slot.start_time }}
                                     </div>
                                 </td>
@@ -261,10 +271,10 @@ const toggleWorkingDay = (day) => {
                                 <td class="px-4 py-3 text-right">
                                     <div class="flex justify-end gap-2">
                                         <Button @click="openEditModal(slot)" size="sm" variant="outline">
-                                            <Edit class="w-4 h-4" />
+                                            <Edit class="h-4 w-4" />
                                         </Button>
                                         <Button @click="deleteSlot(slot.id)" size="sm" variant="destructive">
-                                            <Trash2 class="w-4 h-4" />
+                                            <Trash2 class="h-4 w-4" />
                                         </Button>
                                     </div>
                                 </td>
@@ -274,7 +284,7 @@ const toggleWorkingDay = (day) => {
                 </div>
 
                 <!-- Pagination -->
-                <div v-if="timeSlots.data.length > 0" class="px-4 py-3 border-t dark:border-border flex justify-between items-center">
+                <div v-if="timeSlots.data.length > 0" class="flex items-center justify-between border-t px-4 py-3 dark:border-border">
                     <div class="text-sm text-muted-foreground dark:text-muted-foreground">
                         Affichage de {{ timeSlots.from }} à {{ timeSlots.to }} sur {{ timeSlots.total }} créneaux
                     </div>
@@ -302,7 +312,11 @@ const toggleWorkingDay = (day) => {
                     <div class="space-y-4 py-4">
                         <div>
                             <Label>Médecin *</Label>
-                            <select v-model="createForm.doctor_id" required class="w-full border dark:border-input rounded px-3 py-2 bg-background dark:bg-background text-foreground dark:text-foreground">
+                            <select
+                                v-model="createForm.doctor_id"
+                                required
+                                class="w-full rounded border bg-background px-3 py-2 text-foreground dark:border-input dark:bg-background dark:text-foreground"
+                            >
                                 <option value="">Sélectionner un médecin</option>
                                 <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
                                     {{ doctor.user?.name || (doctor.first_name ? 'Dr. ' + doctor.first_name : doctor.full_name || 'N/A') }}
@@ -345,7 +359,11 @@ const toggleWorkingDay = (day) => {
                     <div class="space-y-4 py-4">
                         <div>
                             <Label>Médecin *</Label>
-                            <select v-model="bulkForm.doctor_id" required class="w-full border dark:border-input rounded px-3 py-2 bg-background dark:bg-background text-foreground dark:text-foreground">
+                            <select
+                                v-model="bulkForm.doctor_id"
+                                required
+                                class="w-full rounded border bg-background px-3 py-2 text-foreground dark:border-input dark:bg-background dark:text-foreground"
+                            >
                                 <option value="">Sélectionner un médecin</option>
                                 <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
                                     {{ doctor.user?.name || (doctor.first_name ? 'Dr. ' + doctor.first_name : doctor.full_name || 'N/A') }}
@@ -364,7 +382,7 @@ const toggleWorkingDay = (day) => {
                         </div>
                         <div>
                             <Label>Jours de Travail</Label>
-                            <div class="flex flex-wrap gap-2 mt-2">
+                            <div class="mt-2 flex flex-wrap gap-2">
                                 <Button
                                     v-for="day in weekDays"
                                     :key="day.value"

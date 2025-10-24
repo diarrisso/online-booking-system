@@ -10,11 +10,7 @@ enum Gender: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::MALE => 'Homme',
-            self::FEMALE => 'Femme',
-            self::OTHER => 'Autre',
-        };
+        return __('enums.gender.'.$this->value);
     }
 
     public static function values(): array

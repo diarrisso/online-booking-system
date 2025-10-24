@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft, Download, CreditCard, User, Calendar, FileText, DollarSign } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { ArrowLeft, Calendar, CreditCard, DollarSign, Download, FileText, User } from 'lucide-vue-next';
 
 interface Payment {
     id: number;
@@ -71,7 +70,7 @@ const getMethodLabel = (method: string) => {
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount);
 };
 
@@ -81,7 +80,7 @@ const formatDate = (date: string) => {
         month: 'long',
         day: 'numeric',
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
     });
 };
 
@@ -89,7 +88,7 @@ const formatDateShort = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 
@@ -231,7 +230,7 @@ const downloadInvoice = () => {
                             <Separator />
 
                             <div>
-                                <p class="text-sm font-medium text-muted-foreground mb-1">Statut</p>
+                                <p class="mb-1 text-sm font-medium text-muted-foreground">Statut</p>
                                 <Badge :class="getStatusBadge(payment.payment_status).class">
                                     {{ getStatusBadge(payment.payment_status).label }}
                                 </Badge>
@@ -239,7 +238,7 @@ const downloadInvoice = () => {
 
                             <div v-if="payment.notes">
                                 <Separator class="my-2" />
-                                <p class="text-sm font-medium text-muted-foreground mb-1">Notes</p>
+                                <p class="mb-1 text-sm font-medium text-muted-foreground">Notes</p>
                                 <p class="text-sm">{{ payment.notes }}</p>
                             </div>
                         </div>
@@ -258,7 +257,10 @@ const downloadInvoice = () => {
                                 <User class="h-5 w-5 text-muted-foreground" />
                                 <div>
                                     <p class="text-sm font-medium text-muted-foreground">Patient</p>
-                                    <Link :href="`/admin/patients/${payment.appointment.patient.id}`" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+                                    <Link
+                                        :href="`/admin/patients/${payment.appointment.patient.id}`"
+                                        class="text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                                    >
                                         {{ payment.appointment.patient.user.name }}
                                     </Link>
                                     <p class="text-xs text-muted-foreground">{{ payment.appointment.patient.user.email }}</p>
@@ -300,9 +302,7 @@ const downloadInvoice = () => {
 
                             <div>
                                 <Link :href="`/admin/appointments/${payment.appointment.id}`">
-                                    <Button variant="outline" class="w-full">
-                                        Voir le rendez-vous
-                                    </Button>
+                                    <Button variant="outline" class="w-full"> Voir le rendez-vous </Button>
                                 </Link>
                             </div>
                         </div>
@@ -319,14 +319,14 @@ const downloadInvoice = () => {
                 <CardContent>
                     <div class="space-y-4">
                         <div class="flex items-start gap-4">
-                            <div class="h-2 w-2 rounded-full bg-green-500 dark:bg-green-600 mt-2"></div>
+                            <div class="mt-2 h-2 w-2 rounded-full bg-green-500 dark:bg-green-600"></div>
                             <div>
                                 <p class="text-sm font-medium">Paiement créé</p>
                                 <p class="text-xs text-muted-foreground">{{ formatDate(payment.created_at) }}</p>
                             </div>
                         </div>
                         <div class="flex items-start gap-4">
-                            <div class="h-2 w-2 rounded-full bg-blue-500 dark:bg-blue-600 mt-2"></div>
+                            <div class="mt-2 h-2 w-2 rounded-full bg-blue-500 dark:bg-blue-600"></div>
                             <div>
                                 <p class="text-sm font-medium">Dernière mise à jour</p>
                                 <p class="text-xs text-muted-foreground">{{ formatDate(payment.updated_at) }}</p>

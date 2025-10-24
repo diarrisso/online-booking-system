@@ -1,23 +1,12 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import {
-    Settings,
-    Save,
-    Building,
-    Mail,
-    Phone,
-    Globe,
-    Clock,
-    Calendar,
-    Bell
-} from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { Bell, Building, Calendar, Clock, Globe, Mail, Phone, Save } from 'lucide-vue-next';
 
 const form = useForm({
     clinic_name: '',
@@ -65,67 +54,43 @@ const submit = () => {
                             <Building class="h-5 w-5 text-blue-500" />
                             <CardTitle>Informations de la Clinique</CardTitle>
                         </div>
-                        <CardDescription>
-                            Informations générales sur votre établissement
-                        </CardDescription>
+                        <CardDescription> Informations générales sur votre établissement </CardDescription>
                     </CardHeader>
                     <CardContent class="space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div class="space-y-2">
                                 <Label for="clinic_name">Nom de la Clinique</Label>
-                                <Input
-                                    id="clinic_name"
-                                    v-model="form.clinic_name"
-                                    placeholder="Centre Médical..."
-                                />
+                                <Input id="clinic_name" v-model="form.clinic_name" placeholder="Centre Médical..." />
                             </div>
                             <div class="space-y-2">
                                 <Label for="clinic_email">
-                                    <Mail class="inline h-4 w-4 mr-1" />
+                                    <Mail class="mr-1 inline h-4 w-4" />
                                     Email
                                 </Label>
-                                <Input
-                                    id="clinic_email"
-                                    v-model="form.clinic_email"
-                                    type="email"
-                                    placeholder="contact@clinic.com"
-                                />
+                                <Input id="clinic_email" v-model="form.clinic_email" type="email" placeholder="contact@clinic.com" />
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div class="space-y-2">
                                 <Label for="clinic_phone">
-                                    <Phone class="inline h-4 w-4 mr-1" />
+                                    <Phone class="mr-1 inline h-4 w-4" />
                                     Téléphone
                                 </Label>
-                                <Input
-                                    id="clinic_phone"
-                                    v-model="form.clinic_phone"
-                                    placeholder="+33 1 23 45 67 89"
-                                />
+                                <Input id="clinic_phone" v-model="form.clinic_phone" placeholder="+33 1 23 45 67 89" />
                             </div>
                             <div class="space-y-2">
                                 <Label for="clinic_website">
-                                    <Globe class="inline h-4 w-4 mr-1" />
+                                    <Globe class="mr-1 inline h-4 w-4" />
                                     Site Web
                                 </Label>
-                                <Input
-                                    id="clinic_website"
-                                    v-model="form.clinic_website"
-                                    placeholder="https://www.clinic.com"
-                                />
+                                <Input id="clinic_website" v-model="form.clinic_website" placeholder="https://www.clinic.com" />
                             </div>
                         </div>
 
                         <div class="space-y-2">
                             <Label for="clinic_address">Adresse</Label>
-                            <Textarea
-                                id="clinic_address"
-                                v-model="form.clinic_address"
-                                placeholder="123 Rue de la Santé, 75001 Paris"
-                                rows="3"
-                            />
+                            <Textarea id="clinic_address" v-model="form.clinic_address" placeholder="123 Rue de la Santé, 75001 Paris" rows="3" />
                         </div>
 
                         <div class="space-y-2">
@@ -147,60 +112,31 @@ const submit = () => {
                             <Calendar class="h-5 w-5 text-green-500" />
                             <CardTitle>Paramètres des Rendez-vous</CardTitle>
                         </div>
-                        <CardDescription>
-                            Configuration des créneaux et délais de réservation
-                        </CardDescription>
+                        <CardDescription> Configuration des créneaux et délais de réservation </CardDescription>
                     </CardHeader>
                     <CardContent class="space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div class="space-y-2">
                                 <Label for="appointment_duration">
-                                    <Clock class="inline h-4 w-4 mr-1" />
+                                    <Clock class="mr-1 inline h-4 w-4" />
                                     Durée par défaut (minutes)
                                 </Label>
-                                <Input
-                                    id="appointment_duration"
-                                    v-model.number="form.appointment_duration"
-                                    type="number"
-                                    min="15"
-                                    step="15"
-                                />
+                                <Input id="appointment_duration" v-model.number="form.appointment_duration" type="number" min="15" step="15" />
                             </div>
                             <div class="space-y-2">
-                                <Label for="booking_advance_days">
-                                    Réservation à l'avance (jours)
-                                </Label>
-                                <Input
-                                    id="booking_advance_days"
-                                    v-model.number="form.booking_advance_days"
-                                    type="number"
-                                    min="1"
-                                />
+                                <Label for="booking_advance_days"> Réservation à l'avance (jours) </Label>
+                                <Input id="booking_advance_days" v-model.number="form.booking_advance_days" type="number" min="1" />
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div class="space-y-2">
-                                <Label for="cancel_hours_before">
-                                    Annulation minimale (heures avant)
-                                </Label>
-                                <Input
-                                    id="cancel_hours_before"
-                                    v-model.number="form.cancel_hours_before"
-                                    type="number"
-                                    min="1"
-                                />
+                                <Label for="cancel_hours_before"> Annulation minimale (heures avant) </Label>
+                                <Input id="cancel_hours_before" v-model.number="form.cancel_hours_before" type="number" min="1" />
                             </div>
                             <div class="space-y-2">
-                                <Label for="reminder_hours_before">
-                                    Rappel (heures avant)
-                                </Label>
-                                <Input
-                                    id="reminder_hours_before"
-                                    v-model.number="form.reminder_hours_before"
-                                    type="number"
-                                    min="1"
-                                />
+                                <Label for="reminder_hours_before"> Rappel (heures avant) </Label>
+                                <Input id="reminder_hours_before" v-model.number="form.reminder_hours_before" type="number" min="1" />
                             </div>
                         </div>
                     </CardContent>
@@ -213,54 +149,31 @@ const submit = () => {
                             <Bell class="h-5 w-5 text-purple-500" />
                             <CardTitle>Notifications</CardTitle>
                         </div>
-                        <CardDescription>
-                            Configuration des notifications
-                        </CardDescription>
+                        <CardDescription> Configuration des notifications </CardDescription>
                     </CardHeader>
                     <CardContent class="space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="space-y-0.5">
                                 <Label>Notifications Email</Label>
-                                <p class="text-sm text-muted-foreground">
-                                    Envoyer des notifications par email
-                                </p>
+                                <p class="text-sm text-muted-foreground">Envoyer des notifications par email</p>
                             </div>
-                            <input
-                                type="checkbox"
-                                v-model="form.email_notifications"
-                                class="h-4 w-4"
-                            />
+                            <input type="checkbox" v-model="form.email_notifications" class="h-4 w-4" />
                         </div>
 
                         <div class="flex items-center justify-between">
                             <div class="space-y-0.5">
                                 <Label>Notifications SMS</Label>
-                                <p class="text-sm text-muted-foreground">
-                                    Envoyer des notifications par SMS
-                                </p>
+                                <p class="text-sm text-muted-foreground">Envoyer des notifications par SMS</p>
                             </div>
-                            <input
-                                type="checkbox"
-                                v-model="form.sms_notifications"
-                                class="h-4 w-4"
-                            />
+                            <input type="checkbox" v-model="form.sms_notifications" class="h-4 w-4" />
                         </div>
                     </CardContent>
                 </Card>
 
                 <!-- Actions -->
                 <div class="flex justify-end gap-4">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        @click="router.visit(route('admin.dashboard'))"
-                    >
-                        Annuler
-                    </Button>
-                    <Button
-                        type="submit"
-                        :disabled="form.processing"
-                    >
+                    <Button type="button" variant="outline" @click="router.visit(route('admin.dashboard'))"> Annuler </Button>
+                    <Button type="submit" :disabled="form.processing">
                         <Save class="mr-2 h-4 w-4" />
                         {{ form.processing ? 'Enregistrement...' : 'Enregistrer' }}
                     </Button>

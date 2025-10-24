@@ -1,28 +1,28 @@
 <script setup lang="ts">
-import { Head, useForm, router } from '@inertiajs/vue3';
-import { ref, onMounted } from 'vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import axios from 'axios';
+import { onMounted, ref } from 'vue';
 
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import InputError from '@/components/InputError.vue';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslation } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { type BreadcrumbItem } from '@/types';
-import { Shield, ShieldCheck, Copy, RefreshCw, Key } from 'lucide-vue-next';
-import { useTranslation } from '@/composables/features/useI18n';
+import { Copy, Key, RefreshCw, Shield, ShieldCheck } from 'lucide-vue-next';
 
 // ✨ Wayfinder imports
 import {
+    confirm as twoFactorConfirm,
+    disable as twoFactorDisable,
     enable as twoFactorEnable,
     qrCode as twoFactorQrCode,
     recoveryCodes as twoFactorRecoveryCodes,
-    confirm as twoFactorConfirm,
     regenerate as twoFactorRegenerate,
-    disable as twoFactorDisable
 } from '@/actions/App/Http/Controllers/Api/Settings/TwoFactorController';
 
 interface Props {
@@ -55,13 +55,18 @@ const disableForm = useForm({
 });
 
 const enable = () => {
-    router.post(twoFactorEnable.url(), {}, { // ✨ Wayfinder
-        preserveScroll: true,
-        onSuccess: () => {
-            loadQrCode();
-            showingQrCode.value = true;
+    router.post(
+        twoFactorEnable.url(),
+        {},
+        {
+            // ✨ Wayfinder
+            preserveScroll: true,
+            onSuccess: () => {
+                loadQrCode();
+                showingQrCode.value = true;
+            },
         },
-    });
+    );
 };
 
 const loadQrCode = async () => {
@@ -76,7 +81,8 @@ const loadRecoveryCodes = async () => {
 };
 
 const confirmTwoFactor = () => {
-    confirmForm.post(twoFactorConfirm.url(), { // ✨ Wayfinder
+    confirmForm.post(twoFactorConfirm.url(), {
+        // ✨ Wayfinder
         preserveScroll: true,
         onSuccess: () => {
             loadRecoveryCodes();
@@ -87,16 +93,22 @@ const confirmTwoFactor = () => {
 };
 
 const regenerateRecoveryCodes = () => {
-    router.post(twoFactorRegenerate.url(), {}, { // ✨ Wayfinder
-        preserveScroll: true,
-        onSuccess: () => {
-            loadRecoveryCodes();
+    router.post(
+        twoFactorRegenerate.url(),
+        {},
+        {
+            // ✨ Wayfinder
+            preserveScroll: true,
+            onSuccess: () => {
+                loadRecoveryCodes();
+            },
         },
-    });
+    );
 };
 
 const disableTwoFactor = () => {
-    disableForm.delete(twoFactorDisable.url(), { // ✨ Wayfinder
+    disableForm.delete(twoFactorDisable.url(), {
+        // ✨ Wayfinder
         preserveScroll: true,
         onSuccess: () => {
             showingQrCode.value = false;
@@ -124,10 +136,7 @@ onMounted(() => {
 
         <SettingsLayout>
             <div class="flex flex-col space-y-6">
-                <HeadingSmall
-                    :title="t('ui.two_factor.title')"
-                    :description="t('ui.two_factor.description')"
-                />
+                <HeadingSmall :title="t('ui.two_factor.title')" :description="t('ui.two_factor.description')" />
 
                 <!-- Not Enabled -->
                 <div v-if="!twoFactorEnabled">
@@ -144,7 +153,7 @@ onMounted(() => {
                             </div>
                         </CardHeader>
                         <CardContent>
-                            <p class="text-sm text-muted-foreground mb-4">
+                            <p class="mb-4 text-sm text-muted-foreground">
                                 {{ t('ui.two_factor.enable_info') }}
                             </p>
                             <Button @click="enable">
@@ -172,10 +181,10 @@ onMounted(() => {
                         <CardContent class="space-y-6">
                             <!-- QR Code -->
                             <div v-if="showingQrCode && qrCode">
-                                <p class="text-sm text-muted-foreground mb-4">
+                                <p class="mb-4 text-sm text-muted-foreground">
                                     {{ t('ui.two_factor.scan_qr_description') }}
                                 </p>
-                                <div class="flex justify-center bg-white p-4 rounded-lg border" v-html="qrCode"></div>
+                                <div class="flex justify-center rounded-lg border bg-white p-4" v-html="qrCode"></div>
                             </div>
 
                             <!-- Confirm Code -->
@@ -217,13 +226,15 @@ onMounted(() => {
                             </div>
                         </CardHeader>
                         <CardContent class="space-y-6">
-                            <div class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400">
+                            <div
+                                class="rounded-lg border border-green-200 bg-green-50 p-4 text-sm text-green-800 dark:border-green-800 dark:bg-green-900/20 dark:text-green-400"
+                            >
                                 {{ t('ui.two_factor.enabled_notice') }}
                             </div>
 
                             <!-- Recovery Codes -->
                             <div>
-                                <div class="flex items-center justify-between mb-4">
+                                <div class="mb-4 flex items-center justify-between">
                                     <div>
                                         <h3 class="text-lg font-semibold">{{ t('ui.two_factor.recovery_codes') }}</h3>
                                         <p class="text-sm text-muted-foreground">
@@ -237,7 +248,7 @@ onMounted(() => {
                                 </div>
 
                                 <div v-if="showingRecoveryCodes && recoveryCodes.length > 0" class="space-y-4">
-                                    <div class="bg-muted p-4 rounded-lg font-mono text-sm space-y-2">
+                                    <div class="space-y-2 rounded-lg bg-muted p-4 font-mono text-sm">
                                         <div v-for="(code, index) in recoveryCodes" :key="index">
                                             {{ code }}
                                         </div>
@@ -257,8 +268,8 @@ onMounted(() => {
 
                             <!-- Disable 2FA -->
                             <div class="border-t pt-6">
-                                <h3 class="text-lg font-semibold mb-2">{{ t('ui.two_factor.disable_title') }}</h3>
-                                <p class="text-sm text-muted-foreground mb-4">
+                                <h3 class="mb-2 text-lg font-semibold">{{ t('ui.two_factor.disable_title') }}</h3>
+                                <p class="mb-4 text-sm text-muted-foreground">
                                     {{ t('ui.two_factor.disable_description') }}
                                 </p>
                                 <form @submit.prevent="disableTwoFactor" class="space-y-4">

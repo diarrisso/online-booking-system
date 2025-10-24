@@ -25,6 +25,19 @@ return [
         'print' => 'Imprimer',
     ],
 
+    // Encrypted field component
+    'encrypted_field' => [
+        'badge_label' => 'Chiffré',
+        'no_data' => 'Aucune donnée disponible',
+        'show_full' => 'Afficher les données complètes',
+        'hide' => 'Masquer',
+        'copy' => 'Copier',
+        'copied' => 'Copié',
+        'chars_count' => ':count car.',
+        'tooltip_length' => 'Longueur des données chiffrées : :count caractères',
+        'security_notice' => 'Ces données sont chiffrées pour des raisons de sécurité. Si vous voyez ce message, le déchiffrement a peut-être échoué. Contactez votre administrateur système si vous avez besoin d\'accéder à ces informations.',
+    ],
+
     // Navigation
     'nav' => [
         'dashboard' => 'Tableau de bord',
@@ -55,6 +68,7 @@ return [
         'manage_doctors' => 'Gestion Médecins',
         'time_slots' => 'Créneaux Horaires',
         'patient_documents' => 'Documents Patients',
+        'intake_forms' => 'Formulaires d\'Admission',
         'administration' => 'Administration',
         'medical_records' => 'Dossiers Médicaux',
         'prescriptions' => 'Ordonnances',
@@ -220,6 +234,25 @@ return [
         'no_file_chosen' => 'Aucun fichier choisi',
     ],
 
+    // Status values
+    'status' => [
+        'valid' => 'Valide',
+        'expired' => 'Expiré',
+        'pending' => 'En attente',
+        'approved' => 'Approuvé',
+        'rejected' => 'Refusé',
+        'none' => 'Aucun',
+    ],
+
+    // Common UI strings
+    'important' => 'Important',
+    'information' => 'Information',
+    'automated_email' => 'Cet email a été envoyé automatiquement, merci de ne pas y répondre.',
+    'to_confirm' => 'À confirmer',
+    'not_specified' => 'Non spécifié',
+    'first_visit' => 'Première visite',
+    'general_consultation' => 'Consultation générale',
+
     // Homepage
     'homepage' => [
         // Hero section
@@ -316,7 +349,7 @@ return [
             'legal_privacy' => 'Politique de Confidentialité',
             'legal_terms' => 'Conditions d\'Utilisation',
             'legal_gdpr' => 'Conformité RGPD',
-            'copyright' => '© {year} Masinga Medical. Tous droits réservés.',
+            'copyright' => '© {year} MASINGA TECH. Tous droits réservés.',
         ],
     ],
 
@@ -614,9 +647,32 @@ return [
         'confirm_password' => 'Confirmer le mot de passe',
         'save_password' => 'Enregistrer le mot de passe',
         'saved' => 'Enregistré.',
-        'appearance_settings_description' => 'Mettre à jour les paramètres d\'apparence de votre compte',
+        'appearance_settings_description' => 'Gérer les paramètres de langue, couleurs et apparence de l\'application',
         'delete_account' => 'Supprimer le compte',
         'delete_account_description' => 'Supprimer définitivement votre compte',
+
+        // Color & Theme Settings
+        'color_scheme' => 'Couleurs du thème',
+        'color_scheme_description' => 'Personnalisez les couleurs principale et secondaire de l\'application',
+        'primary_color' => 'Couleur principale',
+        'secondary_color' => 'Couleur secondaire',
+        'preview' => 'Aperçu',
+        'app_name' => 'Nom de l\'application',
+        'app_name_description' => 'Le nom affiché dans l\'application',
+        'app_name_placeholder' => 'Cabinet Médical',
+        'default_language' => 'Langue par défaut',
+        'default_language_description' => 'Langue utilisée dans toute l\'application',
+        'fallback_language' => 'Langue de secours',
+        'default_theme' => 'Thème par défaut',
+        'default_theme_description' => 'Thème appliqué pour les nouveaux utilisateurs',
+        'theme' => 'Thème',
+        'theme_light' => 'Clair',
+        'theme_dark' => 'Sombre',
+        'theme_system' => 'Système',
+        'select_theme' => 'Sélectionner un thème',
+        'timezone_description' => 'Fuseau horaire utilisé pour les dates et heures',
+        'confirm_reset' => 'Êtes-vous sûr de vouloir réinitialiser les paramètres par défaut ?',
+        'settings_reset' => 'Paramètres réinitialisés avec succès',
     ],
 
     // Auth
@@ -1221,7 +1277,7 @@ return [
 
             'mission' => [
                 'title' => 'Notre Mission',
-                'paragraph1' => 'Masinga Medical est né d\'une vision simple : rendre la gestion des cabinets médicaux plus simple, plus efficace et plus humaine. Nous croyons que la technologie doit servir les professionnels de santé, pas les compliquer.',
+                'paragraph1' => 'MASINGA TECH est né d\'une vision simple : rendre la gestion des cabinets médicaux plus simple, plus efficace et plus humaine. Nous croyons que la technologie doit servir les professionnels de santé, pas les compliquer.',
                 'paragraph2' => 'Notre plateforme combine des années d\'expérience dans le domaine médical avec les dernières technologies pour créer un système qui répond vraiment aux besoins des cabinets médicaux modernes.',
                 'paragraph3' => 'Nous sommes engagés dans la protection des données de santé et le respect de la vie privée, tout en offrant une expérience utilisateur exceptionnelle pour les médecins et leurs patients.',
             ],

@@ -1,4 +1,4 @@
-import { ref, computed, type Ref } from 'vue';
+import { computed, type Ref } from 'vue';
 
 export interface TimeSlot {
     id: string | number;
@@ -34,14 +34,11 @@ export interface AvailabilityCalendarOptions {
  *   useAvailabilityCalendar(timeSlots);
  * ```
  */
-export function useAvailabilityCalendar(
-    slots: Ref<TimeSlot[]>,
-    options: AvailabilityCalendarOptions = {}
-) {
+export function useAvailabilityCalendar(slots: Ref<TimeSlot[]>, options: AvailabilityCalendarOptions = {}) {
     const {
         minDate = new Date(),
         maxDate = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000), // 90 days
-        daysToShow = 30
+        daysToShow = 30,
     } = options;
 
     /**
@@ -65,12 +62,12 @@ export function useAvailabilityCalendar(
                 date: dateStr,
                 count: 0,
                 slots: [],
-                hasSlots: false
+                hasSlots: false,
             });
         }
 
         // Fill with actual slots
-        slots.value.forEach(slot => {
+        slots.value.forEach((slot) => {
             const existing = daysMap.get(slot.date);
             if (existing) {
                 existing.slots.push(slot);
@@ -87,12 +84,12 @@ export function useAvailabilityCalendar(
      */
     const nextAvailableDates = computed(() => {
         return availableDays.value
-            .filter(day => day.hasSlots)
+            .filter((day) => day.hasSlots)
             .slice(0, 5)
-            .map(day => ({
+            .map((day) => ({
                 date: day.date,
                 count: day.count,
-                label: formatDateLabel(day.date)
+                label: formatDateLabel(day.date),
             }));
     });
 
@@ -100,7 +97,7 @@ export function useAvailabilityCalendar(
      * Get availability for a specific date
      */
     function getAvailabilityForDate(date: string): DayAvailability | null {
-        return availableDays.value.find(day => day.date === date) || null;
+        return availableDays.value.find((day) => day.date === date) || null;
     }
 
     /**
@@ -151,7 +148,7 @@ export function useAvailabilityCalendar(
      * Filter slots by time period
      */
     function filterSlotsByPeriod(slots: TimeSlot[], period: 'morning' | 'afternoon' | 'evening'): TimeSlot[] {
-        return slots.filter(slot => {
+        return slots.filter((slot) => {
             const hour = parseInt(slot.time.split(':')[0]);
 
             switch (period) {
@@ -177,16 +174,16 @@ export function useAvailabilityCalendar(
         return {
             morning: {
                 count: filterSlotsByPeriod(day.slots, 'morning').length,
-                hasSlots: filterSlotsByPeriod(day.slots, 'morning').length > 0
+                hasSlots: filterSlotsByPeriod(day.slots, 'morning').length > 0,
             },
             afternoon: {
                 count: filterSlotsByPeriod(day.slots, 'afternoon').length,
-                hasSlots: filterSlotsByPeriod(day.slots, 'afternoon').length > 0
+                hasSlots: filterSlotsByPeriod(day.slots, 'afternoon').length > 0,
             },
             evening: {
                 count: filterSlotsByPeriod(day.slots, 'evening').length,
-                hasSlots: filterSlotsByPeriod(day.slots, 'evening').length > 0
-            }
+                hasSlots: filterSlotsByPeriod(day.slots, 'evening').length > 0,
+            },
         };
     }
 
@@ -233,6 +230,6 @@ function formatDateLabel(dateStr: string): string {
     return date.toLocaleDateString('de-DE', {
         weekday: 'short',
         day: 'numeric',
-        month: 'short'
+        month: 'short',
     });
 }

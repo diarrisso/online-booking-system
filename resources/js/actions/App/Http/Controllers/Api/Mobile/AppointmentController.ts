@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::index
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:14
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:63
 * @route '/api/mobile/v1/appointments'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::index
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:14
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:63
 * @route '/api/mobile/v1/appointments'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::index
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:14
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:63
 * @route '/api/mobile/v1/appointments'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::index
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:14
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:63
 * @route '/api/mobile/v1/appointments'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::store
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:42
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:132
 * @route '/api/mobile/v1/appointments'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -60,7 +60,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::store
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:42
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:132
 * @route '/api/mobile/v1/appointments'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::store
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:42
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:132
 * @route '/api/mobile/v1/appointments'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -79,7 +79,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::show
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:89
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:179
 * @route '/api/mobile/v1/appointments/{id}'
 */
 export const show = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::show
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:89
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:179
 * @route '/api/mobile/v1/appointments/{id}'
 */
 show.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -121,7 +121,7 @@ show.url = (args: { id: string | number } | [id: string | number ] | string | nu
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::show
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:89
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:179
 * @route '/api/mobile/v1/appointments/{id}'
 */
 show.get = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -131,7 +131,7 @@ show.get = (args: { id: string | number } | [id: string | number ] | string | nu
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::show
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:89
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:179
 * @route '/api/mobile/v1/appointments/{id}'
 */
 show.head = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -141,7 +141,7 @@ show.head = (args: { id: string | number } | [id: string | number ] | string | n
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::cancel
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:103
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:239
 * @route '/api/mobile/v1/appointments/{id}/cancel'
 */
 export const cancel = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -156,7 +156,7 @@ cancel.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::cancel
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:103
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:239
 * @route '/api/mobile/v1/appointments/{id}/cancel'
 */
 cancel.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -183,7 +183,7 @@ cancel.url = (args: { id: string | number } | [id: string | number ] | string | 
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::cancel
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:103
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:239
 * @route '/api/mobile/v1/appointments/{id}/cancel'
 */
 cancel.post = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -193,7 +193,7 @@ cancel.post = (args: { id: string | number } | [id: string | number ] | string |
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::availableSlots
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:138
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:322
 * @route '/api/mobile/v1/appointments/available-slots'
 */
 export const availableSlots = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -208,7 +208,7 @@ availableSlots.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::availableSlots
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:138
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:322
 * @route '/api/mobile/v1/appointments/available-slots'
 */
 availableSlots.url = (options?: RouteQueryOptions) => {
@@ -217,7 +217,7 @@ availableSlots.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::availableSlots
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:138
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:322
 * @route '/api/mobile/v1/appointments/available-slots'
 */
 availableSlots.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -227,7 +227,7 @@ availableSlots.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::availableSlots
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:138
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:322
 * @route '/api/mobile/v1/appointments/available-slots'
 */
 availableSlots.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -237,7 +237,7 @@ availableSlots.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::doctors
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:187
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:371
 * @route '/api/mobile/v1/doctors'
 */
 export const doctors = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -252,7 +252,7 @@ doctors.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::doctors
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:187
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:371
 * @route '/api/mobile/v1/doctors'
 */
 doctors.url = (options?: RouteQueryOptions) => {
@@ -261,7 +261,7 @@ doctors.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::doctors
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:187
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:371
 * @route '/api/mobile/v1/doctors'
 */
 doctors.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -271,7 +271,7 @@ doctors.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\AppointmentController::doctors
-* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:187
+* @see app/Http/Controllers/Api/Mobile/AppointmentController.php:371
 * @route '/api/mobile/v1/doctors'
 */
 doctors.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

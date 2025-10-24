@@ -1,24 +1,24 @@
 <script setup lang="ts">
-import { Head, Link, useForm, usePage, router } from '@inertiajs/vue3';
+import { Head, Link, router, useForm, usePage } from '@inertiajs/vue3';
 import { ref } from 'vue';
 
 import DeleteUser from '@/components/DeleteUser.vue';
 import HeadingSmall from '@/components/HeadingSmall.vue';
 import InputError from '@/components/InputError.vue';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { useTranslation } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import SettingsLayout from '@/layouts/settings/Layout.vue';
 import { type BreadcrumbItem, type SharedData, type User } from '@/types';
 import { Camera, Trash2 } from 'lucide-vue-next';
-import { useTranslation } from '@/composables/features/useI18n';
 
 // ✨ Wayfinder imports
-import { update as profileUpdate, deleteAvatar as profileDeleteAvatar } from '@/actions/App/Http/Controllers/Api/Settings/ProfileController';
+import { deleteAvatar as profileDeleteAvatar, update as profileUpdate } from '@/actions/App/Http/Controllers/Api/Settings/ProfileController';
 
 const { t } = useTranslation();
 
@@ -55,7 +55,8 @@ const form = useForm({
 });
 
 const submit = () => {
-    form.patch(profileUpdate(), { // ✨ Wayfinder
+    form.patch(profileUpdate(), {
+        // ✨ Wayfinder
         preserveScroll: true,
         onSuccess: () => {
             avatarPreview.value = null;
@@ -81,7 +82,8 @@ const updateAvatarPreview = (event: Event) => {
 };
 
 const deleteAvatar = () => {
-    router.delete(profileDeleteAvatar.url(), { // ✨ Wayfinder
+    router.delete(profileDeleteAvatar.url(), {
+        // ✨ Wayfinder
         preserveScroll: true,
         onSuccess: () => {
             avatarPreview.value = null;
@@ -98,7 +100,11 @@ const getAvatarUrl = () => {
 
 const getUserInitials = () => {
     const names = user.name.split(' ');
-    return names.map(n => n[0]).join('').substring(0, 2).toUpperCase();
+    return names
+        .map((n) => n[0])
+        .join('')
+        .substring(0, 2)
+        .toUpperCase();
 };
 </script>
 
@@ -117,23 +123,12 @@ const getUserInitials = () => {
                             <AvatarFallback>{{ getUserInitials() }}</AvatarFallback>
                         </Avatar>
                         <div class="flex gap-3">
-                            <input
-                                ref="avatarInput"
-                                type="file"
-                                class="hidden"
-                                accept="image/*"
-                                @change="updateAvatarPreview"
-                            />
+                            <input ref="avatarInput" type="file" class="hidden" accept="image/*" @change="updateAvatarPreview" />
                             <Button type="button" variant="outline" @click="selectAvatar">
                                 <Camera class="mr-2 h-4 w-4" />
                                 {{ t('ui.settings.change_photo') }}
                             </Button>
-                            <Button
-                                v-if="(user as any).avatar"
-                                type="button"
-                                variant="outline"
-                                @click="deleteAvatar"
-                            >
+                            <Button v-if="(user as any).avatar" type="button" variant="outline" @click="deleteAvatar">
                                 <Trash2 class="mr-2 h-4 w-4" />
                                 {{ t('ui.settings.remove') }}
                             </Button>
@@ -156,14 +151,7 @@ const getUserInitials = () => {
 
                             <div class="grid gap-2">
                                 <Label for="email">{{ t('ui.settings.email_address') }}</Label>
-                                <Input
-                                    id="email"
-                                    type="email"
-                                    v-model="form.email"
-                                    required
-                                    autocomplete="username"
-                                    placeholder="john@example.com"
-                                />
+                                <Input id="email" type="email" v-model="form.email" required autocomplete="username" placeholder="john@example.com" />
                                 <InputError :message="form.errors.email" />
                             </div>
 

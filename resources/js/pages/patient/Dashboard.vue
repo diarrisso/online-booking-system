@@ -1,28 +1,15 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
-import PatientLayout from '@/layouts/patient/PatientLayout.vue';
-import HealthMetricsCard from '@/components/patient/HealthMetricsCard.vue';
 import ConsultationTimeline from '@/components/patient/ConsultationTimeline.vue';
-import MedicationAlerts from '@/components/patient/MedicationAlerts.vue';
 import HealthChart from '@/components/patient/HealthChart.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import HealthMetricsCard from '@/components/patient/HealthMetricsCard.vue';
+import MedicationAlerts from '@/components/patient/MedicationAlerts.vue';
 import { Badge } from '@/components/ui/badge';
-import {
-    Activity,
-    Heart,
-    Weight,
-    Calendar,
-    FileText,
-    MessageSquare,
-    TrendingUp,
-    AlertCircle,
-    Pill,
-    User,
-    ChevronRight,
-    Droplet
-} from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import PatientLayout from '@/layouts/patient/PatientLayout.vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { Activity, Calendar, ChevronRight, FileText, Heart, MessageSquare, Pill, User, Weight } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 interface HealthMetrics {
     weight: Array<{ date: string; value: number }>;
@@ -75,26 +62,28 @@ const props = defineProps<Props>();
 
 // Weight chart data
 const weightChartData = computed(() => {
-    const labels = props.healthMetrics.weight.map(w => {
+    const labels = props.healthMetrics.weight.map((w) => {
         const date = new Date(w.date);
         return date.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' });
     });
 
     return {
         labels,
-        datasets: [{
-            label: 'Poids (kg)',
-            data: props.healthMetrics.weight.map(w => w.value),
-            borderColor: 'rgb(59, 130, 246)',
-            backgroundColor: 'rgba(59, 130, 246, 0.1)',
-            fill: true,
-        }]
+        datasets: [
+            {
+                label: 'Poids (kg)',
+                data: props.healthMetrics.weight.map((w) => w.value),
+                borderColor: 'rgb(59, 130, 246)',
+                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                fill: true,
+            },
+        ],
     };
 });
 
 // Blood pressure chart data
 const bloodPressureChartData = computed(() => {
-    const labels = props.healthMetrics.bloodPressure.map(bp => {
+    const labels = props.healthMetrics.bloodPressure.map((bp) => {
         const date = new Date(bp.date);
         return date.toLocaleDateString('fr-FR', { month: 'short', day: 'numeric' });
     });
@@ -104,19 +93,19 @@ const bloodPressureChartData = computed(() => {
         datasets: [
             {
                 label: 'Systolique (mmHg)',
-                data: props.healthMetrics.bloodPressure.map(bp => bp.systolic),
+                data: props.healthMetrics.bloodPressure.map((bp) => bp.systolic),
                 borderColor: 'rgb(239, 68, 68)',
                 backgroundColor: 'rgba(239, 68, 68, 0.1)',
                 fill: false,
             },
             {
                 label: 'Diastolique (mmHg)',
-                data: props.healthMetrics.bloodPressure.map(bp => bp.diastolic),
+                data: props.healthMetrics.bloodPressure.map((bp) => bp.diastolic),
                 borderColor: 'rgb(16, 185, 129)',
                 backgroundColor: 'rgba(16, 185, 129, 0.1)',
                 fill: false,
-            }
-        ]
+            },
+        ],
     };
 });
 
@@ -162,7 +151,7 @@ const bloodPressureStatus = computed(() => {
 const medicationAdherence = computed(() => {
     const total = props.healthMetrics.medications.length;
     if (total === 0) return 100;
-    const taken = props.healthMetrics.medications.filter(m => m.taken).length;
+    const taken = props.healthMetrics.medications.filter((m) => m.taken).length;
     return Math.round((taken / total) * 100);
 });
 
@@ -191,19 +180,15 @@ const handleDismissReminder = (id: number) => {
     <Head title="Mon Tableau de Bord Santé" />
 
     <PatientLayout>
-        <div class="p-4 sm:p-6 max-w-7xl mx-auto">
+        <div class="mx-auto max-w-7xl p-4 sm:p-6">
             <!-- Header -->
             <div class="mb-6">
-                <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 dark:text-white">
-                    Tableau de Bord Santé
-                </h1>
-                <p class="mt-2 text-sm sm:text-base text-gray-600 dark:text-gray-400">
-                    Vue d'ensemble de votre santé et de vos rendez-vous
-                </p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">Tableau de Bord Santé</h1>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 sm:text-base">Vue d'ensemble de votre santé et de vos rendez-vous</p>
             </div>
 
             <!-- Key Health Metrics -->
-            <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 mb-6">
+            <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <HealthMetricsCard
                     title="Dernier contrôle"
                     :value="formatDate(lastCheckup)"
@@ -250,7 +235,7 @@ const handleDismissReminder = (id: number) => {
             </div>
 
             <!-- Health Evolution Charts -->
-            <div class="grid gap-6 grid-cols-1 lg:grid-cols-2 mb-6">
+            <div class="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <!-- Weight Chart -->
                 <HealthChart
                     title="Évolution du poids"
@@ -277,7 +262,7 @@ const handleDismissReminder = (id: number) => {
             </div>
 
             <!-- Current Health Stats Cards -->
-            <div class="grid gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 mb-6">
+            <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <HealthMetricsCard
                     v-if="latestWeight"
                     title="Poids actuel"
@@ -310,14 +295,10 @@ const handleDismissReminder = (id: number) => {
             </div>
 
             <!-- Two Column Layout -->
-            <div class="grid gap-6 grid-cols-1 lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
                 <!-- Left Column (2/3) - Consultation Timeline -->
                 <div class="lg:col-span-2">
-                    <ConsultationTimeline
-                        :consultations="consultations"
-                        :max-items="5"
-                        :show-view-all="true"
-                    />
+                    <ConsultationTimeline :consultations="consultations" :max-items="5" :show-view-all="true" />
                 </div>
 
                 <!-- Right Column (1/3) - Upcoming Appointments & Quick Actions -->
@@ -329,18 +310,14 @@ const handleDismissReminder = (id: number) => {
                                 <Calendar class="h-5 w-5" />
                                 Rendez-vous à venir
                             </CardTitle>
-                            <CardDescription>
-                                Vos {{ upcomingAppointments.length }} prochains rendez-vous
-                            </CardDescription>
+                            <CardDescription> Vos {{ upcomingAppointments.length }} prochains rendez-vous </CardDescription>
                         </CardHeader>
                         <CardContent>
-                            <div v-if="upcomingAppointments.length === 0" class="text-center py-8">
-                                <Calendar class="mx-auto h-12 w-12 text-muted-foreground mb-4" />
+                            <div v-if="upcomingAppointments.length === 0" class="py-8 text-center">
+                                <Calendar class="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
                                 <p class="text-muted-foreground">Aucun rendez-vous prévu</p>
                                 <Link href="/appointments">
-                                    <Button class="mt-4" size="sm">
-                                        Prendre rendez-vous
-                                    </Button>
+                                    <Button class="mt-4" size="sm"> Prendre rendez-vous </Button>
                                 </Link>
                             </div>
 
@@ -348,15 +325,13 @@ const handleDismissReminder = (id: number) => {
                                 <div
                                     v-for="appointment in upcomingAppointments.slice(0, 3)"
                                     :key="appointment.id"
-                                    class="p-3 border rounded-lg hover:bg-accent/50 transition-colors"
+                                    class="rounded-lg border p-3 transition-colors hover:bg-accent/50"
                                 >
                                     <div class="flex items-start justify-between gap-2">
-                                        <div class="flex-1 min-w-0">
+                                        <div class="min-w-0 flex-1">
                                             <p class="text-sm font-medium">{{ appointment.type }}</p>
-                                            <p class="text-xs text-muted-foreground mt-0.5">
-                                                Dr. {{ appointment.doctor }}
-                                            </p>
-                                            <div class="flex items-center gap-2 mt-2">
+                                            <p class="mt-0.5 text-xs text-muted-foreground">Dr. {{ appointment.doctor }}</p>
+                                            <div class="mt-2 flex items-center gap-2">
                                                 <Badge variant="outline" class="text-xs">
                                                     {{ new Date(appointment.date).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short' }) }}
                                                 </Badge>
@@ -365,12 +340,12 @@ const handleDismissReminder = (id: number) => {
                                                 </Badge>
                                             </div>
                                         </div>
-                                        <Calendar class="h-4 w-4 text-muted-foreground flex-shrink-0" />
+                                        <Calendar class="h-4 w-4 flex-shrink-0 text-muted-foreground" />
                                     </div>
                                 </div>
 
                                 <Link href="/patient/profile#appointments">
-                                    <Button variant="ghost" size="sm" class="w-full mt-2">
+                                    <Button variant="ghost" size="sm" class="mt-2 w-full">
                                         Voir tous les rendez-vous
                                         <ChevronRight class="ml-1 h-4 w-4" />
                                     </Button>
@@ -418,7 +393,7 @@ const handleDismissReminder = (id: number) => {
                     <!-- Health Tips -->
                     <Card class="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/20 dark:to-indigo-950/20">
                         <CardHeader>
-                            <CardTitle class="text-base flex items-center gap-2">
+                            <CardTitle class="flex items-center gap-2 text-base">
                                 <Activity class="h-5 w-5 text-blue-600 dark:text-blue-400" />
                                 Conseil santé du jour
                             </CardTitle>

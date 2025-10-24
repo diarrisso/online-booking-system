@@ -212,11 +212,7 @@ export function useValidation(schema: ValidationSchema) {
     /**
      * Validate a single field
      */
-    function validateField(
-        field: string,
-        value: any,
-        formData?: Record<string, any>
-    ): boolean {
+    function validateField(field: string, value: any, formData?: Record<string, any>): boolean {
         const rules = schema[field];
         if (!rules || rules.length === 0) {
             delete errors.value[field];

@@ -106,15 +106,14 @@ const formatAddress = (patient) => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-gray-50 dark:bg-gray-900 py-8">
+    <div class="min-h-screen bg-gray-50 py-8 dark:bg-gray-900">
         <div class="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-
-            <div class="mb-8 overflow-hidden rounded-lg bg-white dark:bg-gray-800 shadow-md">
+            <div class="mb-8 overflow-hidden rounded-lg bg-white shadow-md dark:bg-gray-800">
                 <div class="bg-gradient-to-r from-blue-500 to-indigo-600 px-6 py-4">
                     <h1 class="text-2xl font-bold text-white">Patient</h1>
                 </div>
-        
-                <div v-if="!hasProfile" class="border-l-4 border-yellow-400 bg-yellow-50 dark:bg-yellow-900/20 p-6">
+
+                <div v-if="!hasProfile" class="border-l-4 border-yellow-400 bg-yellow-50 p-6 dark:bg-yellow-900/20">
                     <div class="flex">
                         <div class="flex-shrink-0">
                             <svg class="h-5 w-5 text-yellow-400" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20" fill="currentColor">
@@ -131,20 +130,16 @@ const formatAddress = (patient) => {
                             </p>
                             <div class="mt-4">
                                 <Link
-        
                                     :href="route('patient-profile.create')"
                                     class="rounded-md bg-blue-500 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-600"
                                 >
-                                    
                                 </Link>
                             </div>
                         </div>
                     </div>
                 </div>
 
-
                 <div v-else class="divide-y divide-gray-200 dark:divide-gray-700">
-
                     <div class="p-6">
                         <h2 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">Private Information</h2>
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
@@ -174,7 +169,9 @@ const formatAddress = (patient) => {
                                     </div>
                                     <div class="flex">
                                         <span class="w-32 text-sm font-medium text-gray-800 dark:text-gray-300">Old:</span>
-                                        <span class="text-sm text-gray-900 dark:text-white">{{ calculateAge(patientProfile.date_of_birth) }} ans</span>
+                                        <span class="text-sm text-gray-900 dark:text-white"
+                                            >{{ calculateAge(patientProfile.date_of_birth) }} ans</span
+                                        >
                                     </div>
                                     <div class="flex" v-if="patientProfile.blood_type">
                                         <span class="w-32 text-sm font-medium text-gray-800 dark:text-gray-300">Groupe sanguine:</span>
@@ -202,7 +199,6 @@ const formatAddress = (patient) => {
                         </div>
                     </div>
 
-        
                     <div class="p-6" v-if="hasAnyMedicalInfo">
                         <h2 class="mb-4 text-lg font-medium text-gray-900 dark:text-white">Information medicals</h2>
                         <div class="space-y-4">
@@ -218,7 +214,7 @@ const formatAddress = (patient) => {
 
                             <div v-if="patientProfile.allergies">
                                 <span class="text-sm font-medium text-gray-800 dark:text-gray-300">Allergies:</span>
-                                <div class="mt-1 rounded-md bg-red-50 dark:bg-red-900/20 p-3">
+                                <div class="mt-1 rounded-md bg-red-50 p-3 dark:bg-red-900/20">
                                     <p class="text-sm text-red-700 dark:text-red-400">{{ patientProfile.allergies }}</p>
                                 </div>
                             </div>
@@ -236,7 +232,7 @@ const formatAddress = (patient) => {
                         <div class="flex space-x-3">
                             <Link
                                 :href="route('patient-profile.edit', patientProfile.id)"
-                                class="inline-flex items-center rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-sm font-medium text-gray-700 dark:text-gray-300 shadow-sm hover:bg-gray-50 dark:hover:bg-gray-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                class="inline-flex items-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
                             >
                                 <svg
                                     class="-ml-1 mr-2 h-5 w-5 text-gray-700 dark:text-gray-300"

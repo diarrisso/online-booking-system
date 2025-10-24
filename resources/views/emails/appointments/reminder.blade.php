@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rappel de Rendez-vous</title>
+    <title>{{ __('emails.appointment.reminder.title') }}</title>
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -78,83 +78,83 @@
 </head>
 <body>
     <div class="header">
-        <h1>🔔 Rappel de Rendez-vous</h1>
+        <h1>🔔 {{ __('emails.appointment.reminder.title') }}</h1>
     </div>
 
     <div class="content">
         @if($daysUntil === 0)
             <div class="urgent">
-                <strong>⚠️ Important:</strong> Votre rendez-vous est <strong>aujourd'hui</strong> !
+                <strong>⚠️ {{ __('ui.important') }}:</strong> {{ __('emails.appointment.reminder.today', ['time' => $timeSlot->start_time ?? 'À confirmer']) }} !
             </div>
         @else
-            <p>Bonjour {{ $patient->first_name }},</p>
-            <p>Nous vous rappelons que vous avez un rendez-vous prévu <strong>dans {{ $daysUntil }} jour(s)</strong>.</p>
+            <p>{{ __('emails.greeting', ['name' => $patient->first_name]) }}</p>
+            <p>{{ __('emails.appointment.reminder.intro') }} <strong>{{ $daysUntil }}</strong> {{ __('pdfs.certificate.sick_leave.total_days') }}.</p>
         @endif
 
         <div class="card">
-            <h3 style="margin-top: 0; color: #667eea;">📅 Détails du Rendez-vous</h3>
+            <h3 style="margin-top: 0; color: #667eea;">📅 {{ __('emails.appointment.confirmation.details') }}</h3>
 
             <div class="info-row">
-                <span class="label">Date:</span>
-                <span class="value">{{ \Carbon\Carbon::parse($appointment->appointment_date)->format('d/m/Y') }}</span>
+                <span class="label">{{ __('emails.appointment.confirmation.date') }}:</span>
+                <span class="value">{{ \Carbon\Carbon::parse($appointment->appointment_date)->locale(app()->getLocale())->format('d/m/Y') }}</span>
             </div>
 
             <div class="info-row">
-                <span class="label">Heure:</span>
-                <span class="value">{{ $timeSlot->start_time ?? 'À confirmer' }}</span>
+                <span class="label">{{ __('emails.appointment.confirmation.time') }}:</span>
+                <span class="value">{{ $timeSlot->start_time ?? __('ui.to_confirm') }}</span>
             </div>
 
             <div class="info-row">
-                <span class="label">Type de consultation:</span>
-                <span class="value">{{ $appointmentType->name ?? 'Non spécifié' }}</span>
+                <span class="label">{{ __('emails.appointment.confirmation.type') }}:</span>
+                <span class="value">{{ $appointmentType->name ?? __('ui.not_specified') }}</span>
             </div>
 
             @if($appointment->note)
             <div class="info-row">
-                <span class="label">Note:</span>
+                <span class="label">{{ __('pdfs.certificate.sick_leave.notes') }}:</span>
                 <span class="value">{{ $appointment->note }}</span>
             </div>
             @endif
 
             <div class="info-row">
-                <span class="label">Numéro de référence:</span>
+                <span class="label">{{ __('pdfs.appointment.confirmation.reference') }}:</span>
                 <span class="value"><strong>{{ $appointment->appointment_reference_number }}</strong></span>
             </div>
         </div>
 
         <div style="text-align: center; margin: 30px 0;">
             <a href="{{ config('app.url') }}/dashboard" class="button">
-                Voir mes rendez-vous
+                {{ __('emails.action.view_appointment') }}
             </a>
         </div>
 
         <div class="card" style="background: #e7f3ff;">
-            <h4 style="margin-top: 0; color: #0056b3;">💡 Conseils avant votre rendez-vous:</h4>
+            <h4 style="margin-top: 0; color: #0056b3;">💡 {{ __('emails.appointment.confirmation.what_to_bring') }}</h4>
             <ul style="margin: 10px 0; padding-left: 20px;">
-                <li>Arrivez 10 minutes avant l'heure prévue</li>
-                <li>Apportez votre carte d'identité et votre carte d'assurance</li>
-                <li>Préparez la liste de vos médicaments actuels</li>
+                @foreach(__('emails.appointment.confirmation.items_to_bring') as $item)
+                    <li>{{ $item }}</li>
+                @endforeach
                 @if($appointment->is_first_visit)
-                <li><strong>Première visite:</strong> Pensez à apporter vos anciens dossiers médicaux si disponibles</li>
+                <li><strong>{{ __('ui.first_visit') }}:</strong> {{ __('emails.appointment.reminder.prepare') }}</li>
                 @endif
             </ul>
         </div>
 
         @if($daysUntil > 0)
         <p style="margin-top: 30px;">
-            Si vous ne pouvez pas honorer ce rendez-vous, merci de nous prévenir au plus tôt afin que nous puissions le proposer à un autre patient.
+            {{ __('emails.appointment.confirmation.cancellation_policy') }}
         </p>
         @endif
 
         <p style="margin-top: 20px;">
-            Cordialement,<br>
+            {{ __('emails.regards') }}<br>
             <strong>{{ config('app.name') }}</strong>
         </p>
     </div>
 
     <div class="footer">
-        <p>Cet email est un rappel automatique. Merci de ne pas y répondre.</p>
-        <p>&copy; {{ date('Y') }} {{ config('app.name') }}. Tous droits réservés.</p>
+        <p>{{ __('ui.automated_email') }}</p>
+        <p>&copy; {{ date('Y') }} {{ config('app.name') }}. {{ __('emails.copyright', ['year' => date('Y'), 'app' => config('app.name')]) }}</p>
     </div>
 </body>
 </html>

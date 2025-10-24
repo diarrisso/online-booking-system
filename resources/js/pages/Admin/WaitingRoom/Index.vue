@@ -1,16 +1,10 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { ref, onMounted, onUnmounted } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import {
-    Users,
-    Clock,
-    CheckCircle,
-    AlertCircle,
-    UserCheck
-} from 'lucide-vue-next';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { AlertCircle, CheckCircle, Clock, UserCheck, Users } from 'lucide-vue-next';
+import { onMounted, onUnmounted, ref } from 'vue';
 
 interface WaitingPatient {
     id: number;
@@ -48,7 +42,7 @@ const getStatusBadge = (status: string) => {
         waiting: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
         in_consultation: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
         completed: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
     };
     return badges[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
 };
@@ -58,7 +52,7 @@ const getStatusLabel = (status: string) => {
         waiting: 'En attente',
         in_consultation: 'En consultation',
         completed: 'Terminé',
-        cancelled: 'Annulé'
+        cancelled: 'Annulé',
     };
     return labels[status] || status;
 };
@@ -68,7 +62,7 @@ const getPriorityBadge = (priority: string) => {
         urgent: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
         high: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
         normal: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-        low: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200'
+        low: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200',
     };
     return badges[priority] || 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
 };
@@ -86,7 +80,7 @@ const markAsInConsultation = (patientId: number) => {
 const formatTime = (date: string) => {
     return new Date(date).toLocaleTimeString('fr-FR', {
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
     });
 };
 
@@ -138,20 +132,20 @@ onUnmounted(() => {
                 <div class="flex items-center gap-4">
                     <div class="text-right">
                         <p class="text-sm text-muted-foreground">Patients en attente</p>
-                        <p class="text-2xl font-bold">{{ waitingPatients.filter(p => p.status === 'waiting').length }}</p>
+                        <p class="text-2xl font-bold">{{ waitingPatients.filter((p) => p.status === 'waiting').length }}</p>
                     </div>
                 </div>
             </div>
 
             <!-- Statistics Cards -->
-            <div class="grid grid-cols-1 md:grid-cols-4 gap-4">
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
                 <Card>
                     <CardHeader class="pb-2">
                         <CardTitle class="text-sm font-medium">En Attente</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
-                            {{ waitingPatients.filter(p => p.status === 'waiting').length }}
+                            {{ waitingPatients.filter((p) => p.status === 'waiting').length }}
                         </div>
                     </CardContent>
                 </Card>
@@ -162,7 +156,7 @@ onUnmounted(() => {
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
-                            {{ waitingPatients.filter(p => p.status === 'in_consultation').length }}
+                            {{ waitingPatients.filter((p) => p.status === 'in_consultation').length }}
                         </div>
                     </CardContent>
                 </Card>
@@ -173,7 +167,7 @@ onUnmounted(() => {
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold text-green-600 dark:text-green-400">
-                            {{ waitingPatients.filter(p => p.status === 'completed').length }}
+                            {{ waitingPatients.filter((p) => p.status === 'completed').length }}
                         </div>
                     </CardContent>
                 </Card>
@@ -183,9 +177,7 @@ onUnmounted(() => {
                         <CardTitle class="text-sm font-medium">Temps d'Attente Moyen</CardTitle>
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold">
-                            ~15 min
-                        </div>
+                        <div class="text-2xl font-bold">~15 min</div>
                     </CardContent>
                 </Card>
             </div>
@@ -197,32 +189,27 @@ onUnmounted(() => {
                         <Users class="h-5 w-5 text-blue-500 dark:text-blue-400" />
                         <CardTitle>Patients en Attente</CardTitle>
                     </div>
-                    <CardDescription>
-                        Liste des patients enregistrés
-                    </CardDescription>
+                    <CardDescription> Liste des patients enregistrés </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
                         <div
-                            v-for="patient in waitingPatients.filter(p => p.status === 'waiting')"
+                            v-for="patient in waitingPatients.filter((p) => p.status === 'waiting')"
                             :key="patient.id"
-                            class="flex items-center justify-between border rounded-lg p-4 hover:bg-accent transition-colors"
+                            class="flex items-center justify-between rounded-lg border p-4 transition-colors hover:bg-accent"
                         >
-                            <div class="space-y-1 flex-1">
+                            <div class="flex-1 space-y-1">
                                 <div class="flex items-center gap-2">
                                     <UserCheck class="h-5 w-5 text-blue-500 dark:text-blue-400" />
                                     <p class="text-sm font-medium leading-none">
                                         {{ patient.patient.user.name }}
                                     </p>
-                                    <span
-                                        class="px-2 py-1 text-xs rounded-full"
-                                        :class="getStatusBadge(patient.status)"
-                                    >
+                                    <span class="rounded-full px-2 py-1 text-xs" :class="getStatusBadge(patient.status)">
                                         {{ getStatusLabel(patient.status) }}
                                     </span>
                                     <span
                                         v-if="patient.priority !== 'normal'"
-                                        class="px-2 py-1 text-xs rounded-full"
+                                        class="rounded-full px-2 py-1 text-xs"
                                         :class="getPriorityBadge(patient.priority)"
                                     >
                                         {{ patient.priority === 'urgent' ? 'URGENT' : patient.priority }}
@@ -232,39 +219,29 @@ onUnmounted(() => {
                                     <span class="font-medium">Médecin:</span> Dr. {{ patient.doctor.user.name }}
                                 </p>
                                 <p class="text-sm text-muted-foreground">
-                                    <Clock class="inline h-4 w-4 mr-1" />
+                                    <Clock class="mr-1 inline h-4 w-4" />
                                     <span class="font-medium">Arrivée:</span> {{ formatTime(patient.check_in_time) }}
-                                    <span class="ml-2 text-orange-600 font-medium dark:text-orange-400">
+                                    <span class="ml-2 font-medium text-orange-600 dark:text-orange-400">
                                         ({{ getWaitingTime(patient.check_in_time) }} min)
                                     </span>
                                 </p>
                             </div>
                             <div class="flex gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="callPatient(patient.id)"
-                                >
+                                <Button variant="outline" size="sm" @click="callPatient(patient.id)">
                                     <AlertCircle class="mr-2 h-4 w-4" />
                                     Appeler
                                 </Button>
-                                <Button
-                                    variant="default"
-                                    size="sm"
-                                    @click="markAsInConsultation(patient.id)"
-                                >
+                                <Button variant="default" size="sm" @click="markAsInConsultation(patient.id)">
                                     <CheckCircle class="mr-2 h-4 w-4" />
                                     Commencer
                                 </Button>
                             </div>
                         </div>
 
-                        <div v-if="waitingPatients.filter(p => p.status === 'waiting').length === 0" class="text-center py-12">
+                        <div v-if="waitingPatients.filter((p) => p.status === 'waiting').length === 0" class="py-12 text-center">
                             <Users class="mx-auto h-12 w-12 text-muted-foreground" />
                             <h3 class="mt-4 text-lg font-semibold">Aucun patient en attente</h3>
-                            <p class="mt-2 text-sm text-muted-foreground">
-                                La salle d'attente est vide pour le moment
-                            </p>
+                            <p class="mt-2 text-sm text-muted-foreground">La salle d'attente est vide pour le moment</p>
                         </div>
                     </div>
                 </CardContent>
@@ -278,25 +255,23 @@ onUnmounted(() => {
                 <CardContent>
                     <div class="space-y-4">
                         <div
-                            v-for="patient in waitingPatients.filter(p => p.status === 'in_consultation')"
+                            v-for="patient in waitingPatients.filter((p) => p.status === 'in_consultation')"
                             :key="patient.id"
-                            class="flex items-center justify-between border rounded-lg p-4 bg-blue-50 dark:bg-blue-950"
+                            class="flex items-center justify-between rounded-lg border bg-blue-50 p-4 dark:bg-blue-950"
                         >
-                            <div class="space-y-1 flex-1">
+                            <div class="flex-1 space-y-1">
                                 <div class="flex items-center gap-2">
                                     <UserCheck class="h-5 w-5 text-blue-500 dark:text-blue-400" />
                                     <p class="text-sm font-medium">{{ patient.patient.user.name }}</p>
-                                    <span class="px-2 py-1 text-xs rounded-full bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
+                                    <span class="rounded-full bg-blue-100 px-2 py-1 text-xs text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                                         En consultation
                                     </span>
                                 </div>
-                                <p class="text-sm text-muted-foreground">
-                                    Dr. {{ patient.doctor.user.name }}
-                                </p>
+                                <p class="text-sm text-muted-foreground">Dr. {{ patient.doctor.user.name }}</p>
                             </div>
                         </div>
 
-                        <div v-if="waitingPatients.filter(p => p.status === 'in_consultation').length === 0" class="text-center py-6">
+                        <div v-if="waitingPatients.filter((p) => p.status === 'in_consultation').length === 0" class="py-6 text-center">
                             <p class="text-sm text-muted-foreground">Aucune consultation en cours</p>
                         </div>
                     </div>

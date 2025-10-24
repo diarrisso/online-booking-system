@@ -1,14 +1,8 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
 import { Button } from '@/components/ui/button';
-import { Languages, Check } from 'lucide-vue-next';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { useTranslation } from '@/composables/features/useI18n';
+import { Check, Languages } from 'lucide-vue-next';
 
 const { locale, availableLocales, currentLocaleInfo, switchLocale } = useTranslation();
 
@@ -36,16 +30,13 @@ const handleLocaleChange = async (newLocale: string) => {
                 v-for="lang in availableLocales"
                 :key="lang.code"
                 @click="handleLocaleChange(lang.code)"
-                class="cursor-pointer flex items-center justify-between hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent dark:hover:text-accent-foreground"
+                class="flex cursor-pointer items-center justify-between hover:bg-accent hover:text-accent-foreground dark:hover:bg-accent dark:hover:text-accent-foreground"
             >
                 <div class="flex items-center gap-2">
                     <span class="text-lg">{{ lang.flag }}</span>
                     <span class="text-foreground dark:text-foreground">{{ lang.name }}</span>
                 </div>
-                <Check
-                    v-if="locale === lang.code"
-                    class="h-4 w-4 text-primary dark:text-primary"
-                />
+                <Check v-if="locale === lang.code" class="h-4 w-4 text-primary dark:text-primary" />
             </DropdownMenuItem>
         </DropdownMenuContent>
     </DropdownMenu>

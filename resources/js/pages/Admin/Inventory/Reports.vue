@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
 import BarChart from '@/components/charts/BarChart.vue';
 import DoughnutChart from '@/components/charts/DoughnutChart.vue';
 import LineChart from '@/components/charts/LineChart.vue';
-import { ArrowLeft, Download, TrendingUp, TrendingDown, Package, DollarSign } from 'lucide-vue-next';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { ArrowLeft, DollarSign, Download, Package, TrendingDown, TrendingUp } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 interface CategoryStat {
     category: string;
@@ -50,36 +50,38 @@ const props = defineProps<Props>();
 
 // Prepare chart data
 const categoryChartData = computed(() => {
-    const labels = props.categoryStats.map(stat => stat.category);
-    const data = props.categoryStats.map(stat => stat.count);
+    const labels = props.categoryStats.map((stat) => stat.category);
+    const data = props.categoryStats.map((stat) => stat.count);
     return { labels, data };
 });
 
 const categoryValueChartData = computed(() => {
-    const labels = props.categoryStats.map(stat => stat.category);
-    const datasets = [{
-        label: 'Valeur par catégorie (EUR)',
-        data: props.categoryStats.map(stat => stat.total_value),
-        backgroundColor: 'rgba(59, 130, 246, 0.8)',
-    }];
+    const labels = props.categoryStats.map((stat) => stat.category);
+    const datasets = [
+        {
+            label: 'Valeur par catégorie (EUR)',
+            data: props.categoryStats.map((stat) => stat.total_value),
+            backgroundColor: 'rgba(59, 130, 246, 0.8)',
+        },
+    ];
     return { labels, datasets };
 });
 
 const transactionChartData = computed(() => {
-    const labels = props.monthlyTransactions.map(trans => {
+    const labels = props.monthlyTransactions.map((trans) => {
         const [year, month] = trans.month.split('-');
         return new Date(parseInt(year), parseInt(month) - 1).toLocaleDateString('fr-FR', { month: 'short', year: 'numeric' });
     });
     const datasets = [
         {
             label: 'Entrées',
-            data: props.monthlyTransactions.map(trans => trans.in),
+            data: props.monthlyTransactions.map((trans) => trans.in),
             borderColor: 'rgb(16, 185, 129)',
             backgroundColor: 'rgba(16, 185, 129, 0.1)',
         },
         {
             label: 'Sorties',
-            data: props.monthlyTransactions.map(trans => trans.out),
+            data: props.monthlyTransactions.map((trans) => trans.out),
             borderColor: 'rgb(239, 68, 68)',
             backgroundColor: 'rgba(239, 68, 68, 0.1)',
         },
@@ -90,7 +92,7 @@ const transactionChartData = computed(() => {
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount);
 };
 
@@ -198,9 +200,7 @@ const exportReport = () => {
                             :data="categoryChartData.data"
                             :height="300"
                         />
-                        <div v-else class="flex h-[300px] items-center justify-center text-muted-foreground">
-                            Aucune donnée disponible
-                        </div>
+                        <div v-else class="flex h-[300px] items-center justify-center text-muted-foreground">Aucune donnée disponible</div>
                     </CardContent>
                 </Card>
 
@@ -217,9 +217,7 @@ const exportReport = () => {
                             :datasets="categoryValueChartData.datasets"
                             :height="300"
                         />
-                        <div v-else class="flex h-[300px] items-center justify-center text-muted-foreground">
-                            Aucune donnée disponible
-                        </div>
+                        <div v-else class="flex h-[300px] items-center justify-center text-muted-foreground">Aucune donnée disponible</div>
                     </CardContent>
                 </Card>
             </div>
@@ -237,9 +235,7 @@ const exportReport = () => {
                         :datasets="transactionChartData.datasets"
                         :height="300"
                     />
-                    <div v-else class="flex h-[300px] items-center justify-center text-muted-foreground">
-                        Aucune donnée disponible
-                    </div>
+                    <div v-else class="flex h-[300px] items-center justify-center text-muted-foreground">Aucune donnée disponible</div>
                 </CardContent>
             </Card>
 
@@ -259,7 +255,7 @@ const exportReport = () => {
                                 class="flex items-center justify-between border-b pb-3 last:border-0"
                             >
                                 <div class="flex items-center gap-3">
-                                    <Badge variant="outline" class="h-8 w-8 rounded-full p-0 flex items-center justify-center">
+                                    <Badge variant="outline" class="flex h-8 w-8 items-center justify-center rounded-full p-0">
                                         {{ index + 1 }}
                                     </Badge>
                                     <div>
@@ -272,7 +268,7 @@ const exportReport = () => {
                                     <p class="text-xs text-muted-foreground">transactions</p>
                                 </div>
                             </div>
-                            <div v-if="topMovingItems.length === 0" class="text-center text-sm text-muted-foreground py-8">
+                            <div v-if="topMovingItems.length === 0" class="py-8 text-center text-sm text-muted-foreground">
                                 Aucune donnée disponible
                             </div>
                         </div>
@@ -301,7 +297,7 @@ const exportReport = () => {
                                     <p class="text-xs text-muted-foreground">transactions</p>
                                 </div>
                             </div>
-                            <div v-if="lowTurnoverItems.length === 0" class="text-center text-sm text-muted-foreground py-8">
+                            <div v-if="lowTurnoverItems.length === 0" class="py-8 text-center text-sm text-muted-foreground">
                                 Aucune donnée disponible
                             </div>
                         </div>

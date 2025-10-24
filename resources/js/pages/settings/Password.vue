@@ -9,8 +9,8 @@ import HeadingSmall from '@/components/HeadingSmall.vue';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { type BreadcrumbItem } from '@/types';
 import { useTranslation } from '@/composables/features/useI18n';
+import { type BreadcrumbItem } from '@/types';
 
 // ✨ Wayfinder imports
 import { update as passwordUpdate } from '@/actions/App/Http/Controllers/Api/Settings/PasswordController';
@@ -34,7 +34,8 @@ const form = useForm({
 });
 
 const updatePassword = () => {
-    form.put(passwordUpdate.url(), { // ✨ Wayfinder
+    form.put(passwordUpdate.url(), {
+        // ✨ Wayfinder
         preserveScroll: true,
         onSuccess: () => form.reset(),
         onError: (errors: any) => {

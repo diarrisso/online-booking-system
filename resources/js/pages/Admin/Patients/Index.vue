@@ -1,59 +1,58 @@
 <script setup>
-import { ref, computed } from 'vue'
-import { router, usePage, useForm } from '@inertiajs/vue3'
-import AppLayout from '@/layouts/AppLayout.vue'
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from '@/components/ui/dialog'
-import DialogScrollContent from '@/components/ui/dialog/DialogScrollContent.vue'
-import FormSteps from '@/components/ui/FormSteps.vue'
-import { Button } from '@/components/ui/button'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
-import { Textarea } from '@/components/ui/textarea'
-import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar'
-import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/components/ui/card'
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select'
-import { useFormSteps } from '@/composables/utils/useFormSteps'
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import DialogScrollContent from '@/components/ui/dialog/DialogScrollContent.vue';
+import FormSteps from '@/components/ui/FormSteps.vue';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { useFormSteps } from '@/composables/utils/useFormSteps';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { router, useForm } from '@inertiajs/vue3';
 import {
-    Users,
-    Plus,
-    Trash2,
-    Edit,
-    Search,
-    Filter,
-    Eye,
-    Mail,
-    Phone,
-    MapPin,
-    Calendar,
-    Droplet,
     AlertCircle,
-    UserPlus,
-    Heart,
+    Calendar,
     ChevronLeft,
-    ChevronRight
-} from 'lucide-vue-next'
+    ChevronRight,
+    Droplet,
+    Edit,
+    Eye,
+    Filter,
+    Heart,
+    Mail,
+    MapPin,
+    Phone,
+    Search,
+    Trash2,
+    UserPlus,
+    Users,
+} from 'lucide-vue-next';
+import { ref } from 'vue';
 
 const props = defineProps({
     patients: Object,
     doctors: Array,
     filters: Object,
-})
+});
 
-const showCreateModal = ref(false)
-const showEditModal = ref(false)
-const showViewModal = ref(false)
-const selectedPatient = ref(null)
+const showCreateModal = ref(false);
+const showEditModal = ref(false);
+const showViewModal = ref(false);
+const selectedPatient = ref(null);
 
 // Form steps for create/edit modals
-const createSteps = useFormSteps(3)
-const editSteps = useFormSteps(3)
+const createSteps = useFormSteps(3);
+const editSteps = useFormSteps(3);
 
 const formSteps = [
     { label: 'Informations', description: 'Données personnelles' },
     { label: 'Contact', description: 'Urgence' },
-    { label: 'Médical', description: 'Santé' }
-]
+    { label: 'Médical', description: 'Santé' },
+];
 
 // Form data using Inertia useForm
 const createForm = useForm({
@@ -72,7 +71,7 @@ const createForm = useForm({
     allergies: '',
     chronic_diseases: '',
     primary_doctor_id: '',
-})
+});
 
 const editForm = useForm({
     email: '',
@@ -89,138 +88,138 @@ const editForm = useForm({
     allergies: '',
     chronic_diseases: '',
     primary_doctor_id: '',
-})
+});
 
 const filterForm = ref({
     search: props.filters?.search || '',
     gender: props.filters?.gender || '',
     blood_type: props.filters?.blood_type || '',
-})
+});
 
-const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-']
+const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
 
 // Create patient
 const createPatient = () => {
     createForm.post(route('admin.patients.store'), {
         preserveScroll: true,
         onSuccess: () => {
-            showCreateModal.value = false
-            createForm.reset()
-            createSteps.reset()
+            showCreateModal.value = false;
+            createForm.reset();
+            createSteps.reset();
         },
-    })
-}
+    });
+};
 
 // Update patient
 const openEditModal = (patient) => {
-    selectedPatient.value = patient
-    editForm.clearErrors()
-    editForm.email = patient.user?.email || ''
-    editForm.first_name = patient.first_name
-    editForm.last_name = patient.last_name
-    editForm.phone = patient.phone
-    editForm.date_of_birth = patient.date_of_birth
-    editForm.gender = patient.gender
-    editForm.national_id = patient.national_id || ''
-    editForm.blood_type = patient.blood_type || ''
-    editForm.address = patient.address || ''
-    editForm.emergency_contact_name = patient.emergency_contact_name || ''
-    editForm.emergency_contact_phone = patient.emergency_contact_phone || ''
-    editForm.allergies = patient.allergies || ''
-    editForm.chronic_diseases = patient.chronic_diseases || ''
-    editForm.primary_doctor_id = patient.primary_doctor_id ? String(patient.primary_doctor_id) : ''
-    showEditModal.value = true
-}
+    selectedPatient.value = patient;
+    editForm.clearErrors();
+    editForm.email = patient.user?.email || '';
+    editForm.first_name = patient.first_name;
+    editForm.last_name = patient.last_name;
+    editForm.phone = patient.phone;
+    editForm.date_of_birth = patient.date_of_birth;
+    editForm.gender = patient.gender;
+    editForm.national_id = patient.national_id || '';
+    editForm.blood_type = patient.blood_type || '';
+    editForm.address = patient.address || '';
+    editForm.emergency_contact_name = patient.emergency_contact_name || '';
+    editForm.emergency_contact_phone = patient.emergency_contact_phone || '';
+    editForm.allergies = patient.allergies || '';
+    editForm.chronic_diseases = patient.chronic_diseases || '';
+    editForm.primary_doctor_id = patient.primary_doctor_id ? String(patient.primary_doctor_id) : '';
+    showEditModal.value = true;
+};
 
 const updatePatient = () => {
     editForm.put(route('admin.patients.update', selectedPatient.value.id), {
         preserveScroll: true,
         onSuccess: () => {
-            showEditModal.value = false
-            editSteps.reset()
+            showEditModal.value = false;
+            editSteps.reset();
         },
-    })
-}
+    });
+};
 
 // Delete patient
 const deletePatient = (id) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer ce patient ?')) return
+    if (!confirm('Êtes-vous sûr de vouloir supprimer ce patient ?')) return;
 
     router.delete(route('admin.patients.destroy', id), {
         preserveScroll: true,
-    })
-}
+    });
+};
 
 // View patient details
 const viewPatient = (patient) => {
-    selectedPatient.value = patient
-    showViewModal.value = true
-}
+    selectedPatient.value = patient;
+    showViewModal.value = true;
+};
 
 // Apply filters
 const applyFilters = () => {
     router.get(route('admin.patients.index'), filterForm.value, {
         preserveState: true,
-    })
-}
+    });
+};
 
 const resetFilters = () => {
     filterForm.value = {
         search: '',
         gender: '',
         blood_type: '',
-    }
-    router.get(route('admin.patients.index'))
-}
+    };
+    router.get(route('admin.patients.index'));
+};
 
 const getInitials = (patient) => {
-    return `${patient.first_name?.[0] || ''}${patient.last_name?.[0] || ''}`.toUpperCase()
-}
+    return `${patient.first_name?.[0] || ''}${patient.last_name?.[0] || ''}`.toUpperCase();
+};
 
 const getGenderLabel = (gender) => {
     const labels = {
-        'male': 'Homme',
-        'female': 'Femme',
-        'other': 'Autre'
-    }
-    return labels[gender] || gender
-}
+        male: 'Homme',
+        female: 'Femme',
+        other: 'Autre',
+    };
+    return labels[gender] || gender;
+};
 
 const getGenderColor = (gender) => {
     const colors = {
-        'male': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-        'female': 'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200',
-        'other': 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200'
-    }
-    return colors[gender] || 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200'
-}
+        male: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        female: 'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200',
+        other: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',
+    };
+    return colors[gender] || 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-200';
+};
 
 const calculateAge = (dob) => {
-    const today = new Date()
-    const birthDate = new Date(dob)
-    let age = today.getFullYear() - birthDate.getFullYear()
-    const monthDiff = today.getMonth() - birthDate.getMonth()
+    const today = new Date();
+    const birthDate = new Date(dob);
+    let age = today.getFullYear() - birthDate.getFullYear();
+    const monthDiff = today.getMonth() - birthDate.getMonth();
     if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birthDate.getDate())) {
-        age--
+        age--;
     }
-    return age
-}
+    return age;
+};
 </script>
 
 <template>
     <AppLayout>
-        <div class="p-6 space-y-6">
+        <div class="space-y-6 p-6">
             <!-- Header -->
-            <div class="flex justify-between items-center">
+            <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold flex items-center gap-3">
-                        <Users class="w-8 h-8 text-primary" />
+                    <h1 class="flex items-center gap-3 text-3xl font-bold">
+                        <Users class="h-8 w-8 text-primary" />
                         Gestion des Patients
                     </h1>
-                    <p class="text-muted-foreground mt-1">Gérez les dossiers patients du cabinet médical</p>
+                    <p class="mt-1 text-muted-foreground">Gérez les dossiers patients du cabinet médical</p>
                 </div>
                 <Button @click="showCreateModal = true" size="lg">
-                    <UserPlus class="w-5 h-5 mr-2" />
+                    <UserPlus class="mr-2 h-5 w-5" />
                     Nouveau Patient
                 </Button>
             </div>
@@ -232,11 +231,11 @@ const calculateAge = (dob) => {
                         <div class="flex-1">
                             <Label>Rechercher</Label>
                             <div class="relative">
-                                <Search class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
+                                <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
                                     v-model="filterForm.search"
                                     placeholder="Nom, email, téléphone, ID national..."
-                                    class="pl-10 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                                    class="border-gray-300 bg-white pl-10 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                 />
                             </div>
                         </div>
@@ -268,34 +267,30 @@ const calculateAge = (dob) => {
                         </div>
                         <div class="flex gap-2">
                             <Button @click="applyFilters">
-                                <Filter class="w-4 h-4 mr-2" />
+                                <Filter class="mr-2 h-4 w-4" />
                                 Filtrer
                             </Button>
-                            <Button @click="resetFilters" variant="outline">
-                                Réinitialiser
-                            </Button>
+                            <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
                         </div>
                     </div>
                 </CardContent>
             </Card>
 
             <!-- Patients Grid -->
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <Card v-for="patient in patients.data" :key="patient.id" class="hover:shadow-lg transition-shadow">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+                <Card v-for="patient in patients.data" :key="patient.id" class="transition-shadow hover:shadow-lg">
                     <CardHeader>
                         <div class="flex items-start justify-between">
                             <div class="flex items-center gap-4">
-                                <Avatar class="w-16 h-16">
+                                <Avatar class="h-16 w-16">
                                     <AvatarFallback class="bg-gradient-to-br from-blue-500 to-purple-600 text-white">
                                         {{ getInitials(patient) }}
                                     </AvatarFallback>
                                 </Avatar>
                                 <div>
-                                    <CardTitle class="text-lg">
-                                        {{ patient.first_name }} {{ patient.last_name }}
-                                    </CardTitle>
-                                    <CardDescription class="flex items-center gap-2 mt-1">
-                                        <Calendar class="w-3 h-3" />
+                                    <CardTitle class="text-lg"> {{ patient.first_name }} {{ patient.last_name }} </CardTitle>
+                                    <CardDescription class="mt-1 flex items-center gap-2">
+                                        <Calendar class="h-3 w-3" />
                                         {{ calculateAge(patient.date_of_birth) }} ans
                                     </CardDescription>
                                 </div>
@@ -307,34 +302,34 @@ const calculateAge = (dob) => {
                     </CardHeader>
                     <CardContent class="space-y-3">
                         <div class="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Mail class="w-4 h-4" />
+                            <Mail class="h-4 w-4" />
                             <span class="truncate">{{ patient.user?.email }}</span>
                         </div>
                         <div class="flex items-center gap-2 text-sm text-muted-foreground">
-                            <Phone class="w-4 h-4" />
+                            <Phone class="h-4 w-4" />
                             <span>{{ patient.phone }}</span>
                         </div>
                         <div v-if="patient.blood_type" class="flex items-center gap-2">
-                            <Droplet class="w-4 h-4 text-red-500 dark:text-red-400" />
-                            <Badge variant="outline" class="text-red-600 border-red-300 dark:text-red-400 dark:border-red-700">
+                            <Droplet class="h-4 w-4 text-red-500 dark:text-red-400" />
+                            <Badge variant="outline" class="border-red-300 text-red-600 dark:border-red-700 dark:text-red-400">
                                 {{ patient.blood_type }}
                             </Badge>
                         </div>
                         <div v-if="patient.allergies || patient.chronic_diseases" class="flex items-center gap-2">
-                            <AlertCircle class="w-4 h-4 text-orange-500 dark:text-orange-400" />
+                            <AlertCircle class="h-4 w-4 text-orange-500 dark:text-orange-400" />
                             <span class="text-xs text-orange-600 dark:text-orange-400">Informations médicales</span>
                         </div>
 
                         <div class="flex gap-2 pt-3">
                             <Button @click="viewPatient(patient)" size="sm" variant="outline" class="flex-1">
-                                <Eye class="w-4 h-4 mr-1" />
+                                <Eye class="mr-1 h-4 w-4" />
                                 Dossier
                             </Button>
                             <Button @click="openEditModal(patient)" size="sm" variant="outline">
-                                <Edit class="w-4 h-4" />
+                                <Edit class="h-4 w-4" />
                             </Button>
                             <Button @click="deletePatient(patient.id)" size="sm" variant="destructive">
-                                <Trash2 class="w-4 h-4" />
+                                <Trash2 class="h-4 w-4" />
                             </Button>
                         </div>
                     </CardContent>
@@ -342,7 +337,7 @@ const calculateAge = (dob) => {
             </div>
 
             <!-- Pagination -->
-            <div v-if="patients.data.length > 0" class="flex justify-between items-center">
+            <div v-if="patients.data.length > 0" class="flex items-center justify-between">
                 <div class="text-sm text-muted-foreground">
                     Affichage de {{ patients.from }} à {{ patients.to }} sur {{ patients.total }} patients
                 </div>
@@ -362,11 +357,11 @@ const calculateAge = (dob) => {
             <!-- Empty State -->
             <Card v-if="patients.data.length === 0">
                 <CardContent class="py-12 text-center">
-                    <Users class="w-16 h-16 mx-auto text-muted-foreground mb-4" />
-                    <h3 class="text-lg font-semibold mb-2">Aucun patient trouvé</h3>
-                    <p class="text-muted-foreground mb-4">Commencez par ajouter un nouveau patient</p>
+                    <Users class="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
+                    <h3 class="mb-2 text-lg font-semibold">Aucun patient trouvé</h3>
+                    <p class="mb-4 text-muted-foreground">Commencez par ajouter un nouveau patient</p>
                     <Button @click="showCreateModal = true">
-                        <UserPlus class="w-4 h-4 mr-2" />
+                        <UserPlus class="mr-2 h-4 w-4" />
                         Ajouter un Patient
                     </Button>
                 </CardContent>
@@ -386,8 +381,8 @@ const calculateAge = (dob) => {
                     <div class="space-y-6 py-4">
                         <!-- Step 1: Personal Information -->
                         <div v-if="createSteps.currentStep.value === 1" class="space-y-4">
-                            <h3 class="font-semibold text-lg flex items-center gap-2">
-                                <Users class="w-5 h-5" />
+                            <h3 class="flex items-center gap-2 text-lg font-semibold">
+                                <Users class="h-5 w-5" />
                                 Informations Personnelles
                             </h3>
 
@@ -395,12 +390,14 @@ const calculateAge = (dob) => {
                                 <div>
                                     <Label>Prénom *</Label>
                                     <Input v-model="createForm.first_name" required />
-                                    <p v-if="createForm.errors.first_name" class="text-sm text-destructive mt-1">{{ createForm.errors.first_name }}</p>
+                                    <p v-if="createForm.errors.first_name" class="mt-1 text-sm text-destructive">
+                                        {{ createForm.errors.first_name }}
+                                    </p>
                                 </div>
                                 <div>
                                     <Label>Nom *</Label>
                                     <Input v-model="createForm.last_name" required />
-                                    <p v-if="createForm.errors.last_name" class="text-sm text-destructive mt-1">{{ createForm.errors.last_name }}</p>
+                                    <p v-if="createForm.errors.last_name" class="mt-1 text-sm text-destructive">{{ createForm.errors.last_name }}</p>
                                 </div>
                             </div>
 
@@ -408,12 +405,12 @@ const calculateAge = (dob) => {
                                 <div>
                                     <Label>Email *</Label>
                                     <Input v-model="createForm.email" type="email" required />
-                                    <p v-if="createForm.errors.email" class="text-sm text-destructive mt-1">{{ createForm.errors.email }}</p>
+                                    <p v-if="createForm.errors.email" class="mt-1 text-sm text-destructive">{{ createForm.errors.email }}</p>
                                 </div>
                                 <div>
                                     <Label>Mot de Passe *</Label>
                                     <Input v-model="createForm.password" type="password" required />
-                                    <p v-if="createForm.errors.password" class="text-sm text-destructive mt-1">{{ createForm.errors.password }}</p>
+                                    <p v-if="createForm.errors.password" class="mt-1 text-sm text-destructive">{{ createForm.errors.password }}</p>
                                 </div>
                             </div>
 
@@ -421,12 +418,14 @@ const calculateAge = (dob) => {
                                 <div>
                                     <Label>Téléphone *</Label>
                                     <Input v-model="createForm.phone" required />
-                                    <p v-if="createForm.errors.phone" class="text-sm text-destructive mt-1">{{ createForm.errors.phone }}</p>
+                                    <p v-if="createForm.errors.phone" class="mt-1 text-sm text-destructive">{{ createForm.errors.phone }}</p>
                                 </div>
                                 <div>
                                     <Label>Date de Naissance *</Label>
                                     <Input v-model="createForm.date_of_birth" type="date" required />
-                                    <p v-if="createForm.errors.date_of_birth" class="text-sm text-destructive mt-1">{{ createForm.errors.date_of_birth }}</p>
+                                    <p v-if="createForm.errors.date_of_birth" class="mt-1 text-sm text-destructive">
+                                        {{ createForm.errors.date_of_birth }}
+                                    </p>
                                 </div>
                                 <div>
                                     <Label>Genre *</Label>
@@ -440,7 +439,7 @@ const calculateAge = (dob) => {
                                             <SelectItem value="other">Autre</SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    <p v-if="createForm.errors.gender" class="text-sm text-destructive mt-1">{{ createForm.errors.gender }}</p>
+                                    <p v-if="createForm.errors.gender" class="mt-1 text-sm text-destructive">{{ createForm.errors.gender }}</p>
                                 </div>
                             </div>
 
@@ -448,7 +447,9 @@ const calculateAge = (dob) => {
                                 <div>
                                     <Label>ID National</Label>
                                     <Input v-model="createForm.national_id" />
-                                    <p v-if="createForm.errors.national_id" class="text-sm text-destructive mt-1">{{ createForm.errors.national_id }}</p>
+                                    <p v-if="createForm.errors.national_id" class="mt-1 text-sm text-destructive">
+                                        {{ createForm.errors.national_id }}
+                                    </p>
                                 </div>
                                 <div>
                                     <Label>Groupe Sanguin</Label>
@@ -462,7 +463,9 @@ const calculateAge = (dob) => {
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    <p v-if="createForm.errors.blood_type" class="text-sm text-destructive mt-1">{{ createForm.errors.blood_type }}</p>
+                                    <p v-if="createForm.errors.blood_type" class="mt-1 text-sm text-destructive">
+                                        {{ createForm.errors.blood_type }}
+                                    </p>
                                 </div>
                             </div>
 
@@ -483,14 +486,16 @@ const calculateAge = (dob) => {
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
-                                <p v-if="createForm.errors.primary_doctor_id" class="text-sm text-destructive mt-1">{{ createForm.errors.primary_doctor_id }}</p>
+                                <p v-if="createForm.errors.primary_doctor_id" class="mt-1 text-sm text-destructive">
+                                    {{ createForm.errors.primary_doctor_id }}
+                                </p>
                             </div>
                         </div>
 
                         <!-- Step 2: Emergency Contact -->
                         <div v-if="createSteps.currentStep.value === 2" class="space-y-4">
-                            <h3 class="font-semibold text-lg flex items-center gap-2">
-                                <Phone class="w-5 h-5" />
+                            <h3 class="flex items-center gap-2 text-lg font-semibold">
+                                <Phone class="h-5 w-5" />
                                 Contact d'Urgence
                             </h3>
 
@@ -508,8 +513,8 @@ const calculateAge = (dob) => {
 
                         <!-- Step 3: Medical Information -->
                         <div v-if="createSteps.currentStep.value === 3" class="space-y-4">
-                            <h3 class="font-semibold text-lg flex items-center gap-2">
-                                <Heart class="w-5 h-5" />
+                            <h3 class="flex items-center gap-2 text-lg font-semibold">
+                                <Heart class="h-5 w-5" />
                                 Informations Médicales
                             </h3>
 
@@ -526,38 +531,23 @@ const calculateAge = (dob) => {
                     </div>
 
                     <!-- Navigation Buttons -->
-                    <div class="flex justify-between gap-2 pt-4 border-t">
+                    <div class="flex justify-between gap-2 border-t pt-4">
                         <Button
                             v-if="!createSteps.isFirstStep.value"
                             @click="createSteps.previousStep"
                             variant="outline"
                             :disabled="createForm.processing"
                         >
-                            <ChevronLeft class="w-4 h-4 mr-2" />
+                            <ChevronLeft class="mr-2 h-4 w-4" />
                             Précédent
                         </Button>
-                        <Button
-                            v-else
-                            @click="showCreateModal = false"
-                            variant="outline"
-                            :disabled="createForm.processing"
-                        >
-                            Annuler
-                        </Button>
+                        <Button v-else @click="showCreateModal = false" variant="outline" :disabled="createForm.processing"> Annuler </Button>
 
-                        <Button
-                            v-if="!createSteps.isLastStep.value"
-                            @click="createSteps.nextStep"
-                            :disabled="createForm.processing"
-                        >
+                        <Button v-if="!createSteps.isLastStep.value" @click="createSteps.nextStep" :disabled="createForm.processing">
                             Suivant
-                            <ChevronRight class="w-4 h-4 ml-2" />
+                            <ChevronRight class="ml-2 h-4 w-4" />
                         </Button>
-                        <Button
-                            v-else
-                            @click="createPatient"
-                            :disabled="createForm.processing"
-                        >
+                        <Button v-else @click="createPatient" :disabled="createForm.processing">
                             <span v-if="createForm.processing">Création en cours...</span>
                             <span v-else>Créer le Patient</span>
                         </Button>
@@ -579,18 +569,18 @@ const calculateAge = (dob) => {
                     <div v-if="selectedPatient" class="space-y-6 py-4">
                         <!-- Step 1: Personal Information -->
                         <div v-if="editSteps.currentStep.value === 1" class="space-y-4">
-                            <h3 class="font-semibold text-lg">Informations Personnelles</h3>
+                            <h3 class="text-lg font-semibold">Informations Personnelles</h3>
 
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
                                     <Label>Prénom</Label>
                                     <Input v-model="editForm.first_name" />
-                                    <p v-if="editForm.errors.first_name" class="text-sm text-destructive mt-1">{{ editForm.errors.first_name }}</p>
+                                    <p v-if="editForm.errors.first_name" class="mt-1 text-sm text-destructive">{{ editForm.errors.first_name }}</p>
                                 </div>
                                 <div>
                                     <Label>Nom</Label>
                                     <Input v-model="editForm.last_name" />
-                                    <p v-if="editForm.errors.last_name" class="text-sm text-destructive mt-1">{{ editForm.errors.last_name }}</p>
+                                    <p v-if="editForm.errors.last_name" class="mt-1 text-sm text-destructive">{{ editForm.errors.last_name }}</p>
                                 </div>
                             </div>
 
@@ -598,12 +588,12 @@ const calculateAge = (dob) => {
                                 <div>
                                     <Label>Email</Label>
                                     <Input v-model="editForm.email" type="email" />
-                                    <p v-if="editForm.errors.email" class="text-sm text-destructive mt-1">{{ editForm.errors.email }}</p>
+                                    <p v-if="editForm.errors.email" class="mt-1 text-sm text-destructive">{{ editForm.errors.email }}</p>
                                 </div>
                                 <div>
                                     <Label>Téléphone</Label>
                                     <Input v-model="editForm.phone" />
-                                    <p v-if="editForm.errors.phone" class="text-sm text-destructive mt-1">{{ editForm.errors.phone }}</p>
+                                    <p v-if="editForm.errors.phone" class="mt-1 text-sm text-destructive">{{ editForm.errors.phone }}</p>
                                 </div>
                             </div>
 
@@ -611,7 +601,9 @@ const calculateAge = (dob) => {
                                 <div>
                                     <Label>Date de Naissance</Label>
                                     <Input v-model="editForm.date_of_birth" type="date" />
-                                    <p v-if="editForm.errors.date_of_birth" class="text-sm text-destructive mt-1">{{ editForm.errors.date_of_birth }}</p>
+                                    <p v-if="editForm.errors.date_of_birth" class="mt-1 text-sm text-destructive">
+                                        {{ editForm.errors.date_of_birth }}
+                                    </p>
                                 </div>
                                 <div>
                                     <Label>Genre</Label>
@@ -625,7 +617,7 @@ const calculateAge = (dob) => {
                                             <SelectItem value="other">Autre</SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    <p v-if="editForm.errors.gender" class="text-sm text-destructive mt-1">{{ editForm.errors.gender }}</p>
+                                    <p v-if="editForm.errors.gender" class="mt-1 text-sm text-destructive">{{ editForm.errors.gender }}</p>
                                 </div>
                                 <div>
                                     <Label>Groupe Sanguin</Label>
@@ -639,14 +631,14 @@ const calculateAge = (dob) => {
                                             </SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    <p v-if="editForm.errors.blood_type" class="text-sm text-destructive mt-1">{{ editForm.errors.blood_type }}</p>
+                                    <p v-if="editForm.errors.blood_type" class="mt-1 text-sm text-destructive">{{ editForm.errors.blood_type }}</p>
                                 </div>
                             </div>
 
                             <div>
                                 <Label>ID National</Label>
                                 <Input v-model="editForm.national_id" />
-                                <p v-if="editForm.errors.national_id" class="text-sm text-destructive mt-1">{{ editForm.errors.national_id }}</p>
+                                <p v-if="editForm.errors.national_id" class="mt-1 text-sm text-destructive">{{ editForm.errors.national_id }}</p>
                             </div>
 
                             <div>
@@ -666,13 +658,15 @@ const calculateAge = (dob) => {
                                         </SelectItem>
                                     </SelectContent>
                                 </Select>
-                                <p v-if="editForm.errors.primary_doctor_id" class="text-sm text-destructive mt-1">{{ editForm.errors.primary_doctor_id }}</p>
+                                <p v-if="editForm.errors.primary_doctor_id" class="mt-1 text-sm text-destructive">
+                                    {{ editForm.errors.primary_doctor_id }}
+                                </p>
                             </div>
                         </div>
 
                         <!-- Step 2: Emergency Contact -->
                         <div v-if="editSteps.currentStep.value === 2" class="space-y-4">
-                            <h3 class="font-semibold text-lg">Contact d'Urgence</h3>
+                            <h3 class="text-lg font-semibold">Contact d'Urgence</h3>
 
                             <div class="grid grid-cols-2 gap-4">
                                 <div>
@@ -688,7 +682,7 @@ const calculateAge = (dob) => {
 
                         <!-- Step 3: Medical Information -->
                         <div v-if="editSteps.currentStep.value === 3" class="space-y-4">
-                            <h3 class="font-semibold text-lg">Informations Médicales</h3>
+                            <h3 class="text-lg font-semibold">Informations Médicales</h3>
 
                             <div>
                                 <Label>Allergies</Label>
@@ -703,38 +697,18 @@ const calculateAge = (dob) => {
                     </div>
 
                     <!-- Navigation Buttons -->
-                    <div class="flex justify-between gap-2 pt-4 border-t">
-                        <Button
-                            v-if="!editSteps.isFirstStep.value"
-                            @click="editSteps.previousStep"
-                            variant="outline"
-                            :disabled="editForm.processing"
-                        >
-                            <ChevronLeft class="w-4 h-4 mr-2" />
+                    <div class="flex justify-between gap-2 border-t pt-4">
+                        <Button v-if="!editSteps.isFirstStep.value" @click="editSteps.previousStep" variant="outline" :disabled="editForm.processing">
+                            <ChevronLeft class="mr-2 h-4 w-4" />
                             Précédent
                         </Button>
-                        <Button
-                            v-else
-                            @click="showEditModal = false"
-                            variant="outline"
-                            :disabled="editForm.processing"
-                        >
-                            Annuler
-                        </Button>
+                        <Button v-else @click="showEditModal = false" variant="outline" :disabled="editForm.processing"> Annuler </Button>
 
-                        <Button
-                            v-if="!editSteps.isLastStep.value"
-                            @click="editSteps.nextStep"
-                            :disabled="editForm.processing"
-                        >
+                        <Button v-if="!editSteps.isLastStep.value" @click="editSteps.nextStep" :disabled="editForm.processing">
                             Suivant
-                            <ChevronRight class="w-4 h-4 ml-2" />
+                            <ChevronRight class="ml-2 h-4 w-4" />
                         </Button>
-                        <Button
-                            v-else
-                            @click="updatePatient"
-                            :disabled="editForm.processing"
-                        >
+                        <Button v-else @click="updatePatient" :disabled="editForm.processing">
                             <span v-if="editForm.processing">Enregistrement en cours...</span>
                             <span v-else>Enregistrer</span>
                         </Button>
@@ -750,26 +724,24 @@ const calculateAge = (dob) => {
                     </DialogHeader>
                     <div v-if="selectedPatient" class="space-y-6">
                         <!-- Header -->
-                        <div class="flex items-center gap-6 p-4 bg-gradient-to-br from-blue-50 to-purple-50 rounded-lg">
-                            <Avatar class="w-24 h-24">
-                                <AvatarFallback class="bg-gradient-to-br from-blue-500 to-purple-600 text-white text-2xl">
+                        <div class="flex items-center gap-6 rounded-lg bg-gradient-to-br from-blue-50 to-purple-50 p-4">
+                            <Avatar class="h-24 w-24">
+                                <AvatarFallback class="bg-gradient-to-br from-blue-500 to-purple-600 text-2xl text-white">
                                     {{ getInitials(selectedPatient) }}
                                 </AvatarFallback>
                             </Avatar>
                             <div class="flex-1">
-                                <h3 class="text-2xl font-bold">
-                                    {{ selectedPatient.first_name }} {{ selectedPatient.last_name }}
-                                </h3>
-                                <div class="flex items-center gap-4 mt-2">
+                                <h3 class="text-2xl font-bold">{{ selectedPatient.first_name }} {{ selectedPatient.last_name }}</h3>
+                                <div class="mt-2 flex items-center gap-4">
                                     <Badge :class="getGenderColor(selectedPatient.gender)">
                                         {{ getGenderLabel(selectedPatient.gender) }}
                                     </Badge>
-                                    <span class="text-sm text-muted-foreground flex items-center gap-1">
-                                        <Calendar class="w-3 h-3" />
+                                    <span class="flex items-center gap-1 text-sm text-muted-foreground">
+                                        <Calendar class="h-3 w-3" />
                                         {{ calculateAge(selectedPatient.date_of_birth) }} ans
                                     </span>
-                                    <Badge v-if="selectedPatient.blood_type" variant="outline" class="text-red-600 border-red-300">
-                                        <Droplet class="w-3 h-3 mr-1" />
+                                    <Badge v-if="selectedPatient.blood_type" variant="outline" class="border-red-300 text-red-600">
+                                        <Droplet class="mr-1 h-3 w-3" />
                                         {{ selectedPatient.blood_type }}
                                     </Badge>
                                 </div>
@@ -778,19 +750,19 @@ const calculateAge = (dob) => {
 
                         <!-- Contact Info -->
                         <div class="space-y-3">
-                            <h4 class="font-semibold text-lg">Coordonnées</h4>
+                            <h4 class="text-lg font-semibold">Coordonnées</h4>
                             <div class="grid grid-cols-2 gap-4">
                                 <div class="flex items-center gap-2">
-                                    <Mail class="w-4 h-4 text-muted-foreground" />
+                                    <Mail class="h-4 w-4 text-muted-foreground" />
                                     <span class="text-sm">{{ selectedPatient.user?.email }}</span>
                                 </div>
                                 <div class="flex items-center gap-2">
-                                    <Phone class="w-4 h-4 text-muted-foreground" />
+                                    <Phone class="h-4 w-4 text-muted-foreground" />
                                     <span class="text-sm">{{ selectedPatient.phone }}</span>
                                 </div>
                             </div>
                             <div v-if="selectedPatient.address" class="flex items-start gap-2">
-                                <MapPin class="w-4 h-4 text-muted-foreground mt-1" />
+                                <MapPin class="mt-1 h-4 w-4 text-muted-foreground" />
                                 <span class="text-sm">{{ selectedPatient.address }}</span>
                             </div>
                             <div v-if="selectedPatient.national_id" class="text-sm">
@@ -800,8 +772,8 @@ const calculateAge = (dob) => {
 
                         <!-- Emergency Contact -->
                         <div v-if="selectedPatient.emergency_contact_name" class="space-y-3">
-                            <h4 class="font-semibold text-lg flex items-center gap-2">
-                                <AlertCircle class="w-5 h-5 text-orange-500" />
+                            <h4 class="flex items-center gap-2 text-lg font-semibold">
+                                <AlertCircle class="h-5 w-5 text-orange-500" />
                                 Contact d'Urgence
                             </h4>
                             <div class="grid grid-cols-2 gap-4">
@@ -818,18 +790,24 @@ const calculateAge = (dob) => {
 
                         <!-- Medical Information -->
                         <div v-if="selectedPatient.allergies || selectedPatient.chronic_diseases" class="space-y-3">
-                            <h4 class="font-semibold text-lg flex items-center gap-2">
-                                <Heart class="w-5 h-5 text-red-500" />
+                            <h4 class="flex items-center gap-2 text-lg font-semibold">
+                                <Heart class="h-5 w-5 text-red-500" />
                                 Informations Médicales
                             </h4>
 
-                            <div v-if="selectedPatient.allergies" class="p-4 bg-orange-50 border border-orange-200 rounded-lg dark:bg-orange-950 dark:border-orange-800">
-                                <Label class="text-orange-800 font-semibold dark:text-orange-200">Allergies</Label>
+                            <div
+                                v-if="selectedPatient.allergies"
+                                class="rounded-lg border border-orange-200 bg-orange-50 p-4 dark:border-orange-800 dark:bg-orange-950"
+                            >
+                                <Label class="font-semibold text-orange-800 dark:text-orange-200">Allergies</Label>
                                 <p class="mt-2 text-sm">{{ selectedPatient.allergies }}</p>
                             </div>
 
-                            <div v-if="selectedPatient.chronic_diseases" class="p-4 bg-red-50 border border-red-200 rounded-lg dark:bg-red-950 dark:border-red-800">
-                                <Label class="text-red-800 font-semibold dark:text-red-200">Maladies Chroniques</Label>
+                            <div
+                                v-if="selectedPatient.chronic_diseases"
+                                class="rounded-lg border border-red-200 bg-red-50 p-4 dark:border-red-800 dark:bg-red-950"
+                            >
+                                <Label class="font-semibold text-red-800 dark:text-red-200">Maladies Chroniques</Label>
                                 <p class="mt-2 text-sm">{{ selectedPatient.chronic_diseases }}</p>
                             </div>
                         </div>

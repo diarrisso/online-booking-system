@@ -1,55 +1,53 @@
 <script setup lang="ts">
+import AppAppointmentLogo from '@/components/appointment/AppAppointmentLogo.vue';
 import NavFooter from '@/components/NavFooter.vue';
 import NavMain from '@/components/NavMain.vue';
 import NavUser from '@/components/NavUser.vue';
 import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, SidebarMenuButton, SidebarMenuItem } from '@/components/ui/sidebar';
+import { useTranslation } from '@/composables/features/useI18n';
+import { usePermissions } from '@/composables/features/usePermissions';
 import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
 import {
-    LayoutDashboard,
-    Users,
-    UserCog,
-    Clock,
-    FileText,
-    Settings,
-    BarChart3,
-    Stethoscope,
-    UserPlus,
-    ClipboardList,
-    FileHeart,
-    Receipt,
-    FileCheck,
-    Package,
-    History,
-    FileStack,
-    UserCheck,
-    Shield,
     Activity,
-    Pill,
-    User,
+    BarChart3,
+    ClipboardList,
+    Clock,
+    FileCheck,
+    FileHeart,
+    FileStack,
+    FileText,
+    History,
+    LayoutDashboard,
     MessageSquare,
-    Video
+    Package,
+    Pill,
+    Receipt,
+    Settings,
+    Shield,
+    Stethoscope,
+    User,
+    UserCheck,
+    UserCog,
+    Users,
+    Video,
 } from 'lucide-vue-next';
-import AppAppointmentLogo from '@/components/appointment/AppAppointmentLogo.vue';
-import { usePermissions } from '@/composables/features/usePermissions';
-import { useTranslation } from '@/composables/features/useI18n';
 import { computed } from 'vue';
 
 // ✨ Wayfinder imports - Type-safe routes
-import { index as dashboardIndex } from '@/actions/App/Http/Controllers/Admin/DashboardController';
-import { index as patientDashboardIndex } from '@/actions/App/Http/Controllers/Patient/PatientDashboardController';
 import { index as appointmentsIndex } from '@/actions/App/Http/Controllers/Admin/AppointmentController';
-import { index as patientsIndex } from '@/actions/App/Http/Controllers/Admin/PatientController';
+import { index as dashboardIndex } from '@/actions/App/Http/Controllers/Admin/DashboardController';
 import { index as doctorsIndex } from '@/actions/App/Http/Controllers/Admin/DoctorController';
-import { index as timeSlotsIndex } from '@/actions/App/Http/Controllers/Admin/TimeSlotController';
-import { index as documentsIndex } from '@/actions/App/Http/Controllers/Api/PatientDocumentController';
-import { index as medicalRecordsIndex } from '@/actions/App/Http/Controllers/Admin/MedicalRecordController';
-import { index as prescriptionsIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionController';
-import { index as certificatesIndex } from '@/actions/App/Http/Controllers/Admin/MedicalCertificateController';
-import { index as prescriptionTemplatesIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionTemplateController';
 import { index as invoicesIndex } from '@/actions/App/Http/Controllers/Admin/InvoiceController';
+import { index as certificatesIndex } from '@/actions/App/Http/Controllers/Admin/MedicalCertificateController';
 import { index as inventoryIndex } from '@/actions/App/Http/Controllers/Admin/MedicalInventoryController';
+import { index as medicalRecordsIndex } from '@/actions/App/Http/Controllers/Admin/MedicalRecordController';
+import { index as patientsIndex } from '@/actions/App/Http/Controllers/Admin/PatientController';
+import { index as prescriptionsIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionController';
+import { index as prescriptionTemplatesIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionTemplateController';
+import { index as timeSlotsIndex } from '@/actions/App/Http/Controllers/Admin/TimeSlotController';
 import { index as waitingRoomIndex } from '@/actions/App/Http/Controllers/Admin/WaitingRoomController';
+import { index as documentsIndex } from '@/actions/App/Http/Controllers/Api/PatientDocumentController';
 
 const { hasPermission, hasAnyPermission, isAdmin, hasRole } = usePermissions();
 const { t } = useTranslation();
@@ -299,7 +297,7 @@ const mainNavItems = computed<NavItem[]>(() => {
 
         // Doctor Waiting Room
         items.push({
-            title: 'Salle d\'attente',
+            title: "Salle d'attente",
             href: route('doctor.waiting-room'),
             icon: UserCheck,
         });
@@ -358,7 +356,7 @@ const mainNavItems = computed<NavItem[]>(() => {
                     icon: Pill,
                 },
                 {
-                    title: 'Résultats d\'analyse',
+                    title: "Résultats d'analyse",
                     href: route('patient.profile') + '#documents',
                     icon: FileHeart,
                 },

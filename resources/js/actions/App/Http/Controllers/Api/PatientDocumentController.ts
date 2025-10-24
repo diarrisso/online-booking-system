@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::store
-* @see app/Http/Controllers/Api/PatientDocumentController.php:78
+* @see app/Http/Controllers/Api/PatientDocumentController.php:75
 * @route '/api/documents'
 */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -60,7 +60,7 @@ store.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::store
-* @see app/Http/Controllers/Api/PatientDocumentController.php:78
+* @see app/Http/Controllers/Api/PatientDocumentController.php:75
 * @route '/api/documents'
 */
 store.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::store
-* @see app/Http/Controllers/Api/PatientDocumentController.php:78
+* @see app/Http/Controllers/Api/PatientDocumentController.php:75
 * @route '/api/documents'
 */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -79,7 +79,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::statistics
-* @see app/Http/Controllers/Api/PatientDocumentController.php:279
+* @see app/Http/Controllers/Api/PatientDocumentController.php:265
 * @route '/api/documents/statistics'
 */
 export const statistics = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ statistics.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::statistics
-* @see app/Http/Controllers/Api/PatientDocumentController.php:279
+* @see app/Http/Controllers/Api/PatientDocumentController.php:265
 * @route '/api/documents/statistics'
 */
 statistics.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ statistics.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::statistics
-* @see app/Http/Controllers/Api/PatientDocumentController.php:279
+* @see app/Http/Controllers/Api/PatientDocumentController.php:265
 * @route '/api/documents/statistics'
 */
 statistics.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -113,7 +113,7 @@ statistics.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::statistics
-* @see app/Http/Controllers/Api/PatientDocumentController.php:279
+* @see app/Http/Controllers/Api/PatientDocumentController.php:265
 * @route '/api/documents/statistics'
 */
 statistics.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -123,7 +123,7 @@ statistics.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::show
-* @see app/Http/Controllers/Api/PatientDocumentController.php:168
+* @see app/Http/Controllers/Api/PatientDocumentController.php:160
 * @route '/api/documents/{id}'
 */
 export const show = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -138,7 +138,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::show
-* @see app/Http/Controllers/Api/PatientDocumentController.php:168
+* @see app/Http/Controllers/Api/PatientDocumentController.php:160
 * @route '/api/documents/{id}'
 */
 show.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -165,7 +165,7 @@ show.url = (args: { id: string | number } | [id: string | number ] | string | nu
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::show
-* @see app/Http/Controllers/Api/PatientDocumentController.php:168
+* @see app/Http/Controllers/Api/PatientDocumentController.php:160
 * @route '/api/documents/{id}'
 */
 show.get = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -175,7 +175,7 @@ show.get = (args: { id: string | number } | [id: string | number ] | string | nu
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::show
-* @see app/Http/Controllers/Api/PatientDocumentController.php:168
+* @see app/Http/Controllers/Api/PatientDocumentController.php:160
 * @route '/api/documents/{id}'
 */
 show.head = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -185,7 +185,7 @@ show.head = (args: { id: string | number } | [id: string | number ] | string | n
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::download
-* @see app/Http/Controllers/Api/PatientDocumentController.php:195
+* @see app/Http/Controllers/Api/PatientDocumentController.php:184
 * @route '/api/documents/{id}/download'
 */
 export const download = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -200,7 +200,7 @@ download.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::download
-* @see app/Http/Controllers/Api/PatientDocumentController.php:195
+* @see app/Http/Controllers/Api/PatientDocumentController.php:184
 * @route '/api/documents/{id}/download'
 */
 download.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -227,7 +227,7 @@ download.url = (args: { id: string | number } | [id: string | number ] | string 
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::download
-* @see app/Http/Controllers/Api/PatientDocumentController.php:195
+* @see app/Http/Controllers/Api/PatientDocumentController.php:184
 * @route '/api/documents/{id}/download'
 */
 download.get = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -237,7 +237,7 @@ download.get = (args: { id: string | number } | [id: string | number ] | string 
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::download
-* @see app/Http/Controllers/Api/PatientDocumentController.php:195
+* @see app/Http/Controllers/Api/PatientDocumentController.php:184
 * @route '/api/documents/{id}/download'
 */
 download.head = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -247,7 +247,7 @@ download.head = (args: { id: string | number } | [id: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::destroy
-* @see app/Http/Controllers/Api/PatientDocumentController.php:233
+* @see app/Http/Controllers/Api/PatientDocumentController.php:221
 * @route '/api/documents/{id}'
 */
 export const destroy = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -262,7 +262,7 @@ destroy.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::destroy
-* @see app/Http/Controllers/Api/PatientDocumentController.php:233
+* @see app/Http/Controllers/Api/PatientDocumentController.php:221
 * @route '/api/documents/{id}'
 */
 destroy.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -289,7 +289,7 @@ destroy.url = (args: { id: string | number } | [id: string | number ] | string |
 
 /**
 * @see \App\Http\Controllers\Api\PatientDocumentController::destroy
-* @see app/Http/Controllers/Api/PatientDocumentController.php:233
+* @see app/Http/Controllers/Api/PatientDocumentController.php:221
 * @route '/api/documents/{id}'
 */
 destroy.delete = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({

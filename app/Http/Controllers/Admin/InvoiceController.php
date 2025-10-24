@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreInvoiceRequest;
+use App\Http\Requests\UpdateInvoiceRequest;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Insurance;
@@ -81,21 +83,9 @@ class InvoiceController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreInvoiceRequest $request)
     {
-        $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'doctor_id' => 'required|exists:doctors,id',
-            'appointment_id' => 'nullable|exists:appointments,id',
-            'subtotal' => 'required|numeric|min:0',
-            'tax_rate' => 'required|numeric|min:0|max:100',
-            'discount' => 'nullable|numeric|min:0',
-            'issue_date' => 'required|date',
-            'due_date' => 'required|date|after:issue_date',
-            'insurance_id' => 'nullable|exists:insurances,id',
-            'insurance_coverage' => 'nullable|numeric|min:0',
-            'notes' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         DB::beginTransaction();
         try {
@@ -149,21 +139,9 @@ class InvoiceController extends Controller
         ]);
     }
 
-    public function update(Request $request, Invoice $invoice)
+    public function update(UpdateInvoiceRequest $request, Invoice $invoice)
     {
-        $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'doctor_id' => 'required|exists:doctors,id',
-            'appointment_id' => 'nullable|exists:appointments,id',
-            'subtotal' => 'required|numeric|min:0',
-            'tax_rate' => 'required|numeric|min:0|max:100',
-            'discount' => 'nullable|numeric|min:0',
-            'issue_date' => 'required|date',
-            'due_date' => 'required|date',
-            'insurance_id' => 'nullable|exists:insurances,id',
-            'insurance_coverage' => 'nullable|numeric|min:0',
-            'notes' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         DB::beginTransaction();
         try {

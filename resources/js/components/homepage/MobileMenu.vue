@@ -1,16 +1,16 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { Link } from '@inertiajs/vue3';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import { Menu, X } from 'lucide-vue-next';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { useTranslation } from '@/composables/features/useI18n';
+import { Link } from '@inertiajs/vue3';
+import { Menu } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 // ✨ Wayfinder imports
-import { index as patientDashboardIndex } from '@/actions/App/Http/Controllers/Patient/PatientDashboardController';
 import { create as loginCreate } from '@/actions/App/Http/Controllers/Api/Auth/AuthenticatedSessionController';
 import { create as registerCreate } from '@/actions/App/Http/Controllers/Api/Auth/RegisteredUserController';
+import { index as patientDashboardIndex } from '@/actions/App/Http/Controllers/Patient/PatientDashboardController';
 
 interface Props {
     isAuthenticated: boolean;
@@ -49,15 +49,15 @@ const scrollToSection = (href: string) => {
             <Button
                 variant="outline"
                 size="icon"
-                class="lg:hidden border-border bg-background/80 backdrop-blur-sm hover:bg-accent hover:text-accent-foreground dark:border-border dark:bg-background/80 dark:hover:bg-accent dark:hover:text-accent-foreground"
+                class="border-border bg-background/80 backdrop-blur-sm hover:bg-accent hover:text-accent-foreground dark:border-border dark:bg-background/80 dark:hover:bg-accent dark:hover:text-accent-foreground lg:hidden"
             >
                 <Menu class="h-5 w-5 text-foreground dark:text-foreground" aria-hidden="true" />
                 <span class="sr-only">Open menu</span>
             </Button>
         </SheetTrigger>
-        <SheetContent side="right" class="w-[300px] sm:w-[400px] bg-background dark:bg-background border-border dark:border-border">
+        <SheetContent side="right" class="w-[300px] border-border bg-background dark:border-border dark:bg-background sm:w-[400px]">
             <nav class="flex flex-col gap-4" aria-label="Mobile navigation">
-                <div class="flex items-center justify-between mb-4">
+                <div class="mb-4 flex items-center justify-between">
                     <span class="text-lg font-semibold text-foreground dark:text-foreground">Menu</span>
                 </div>
 
@@ -66,7 +66,7 @@ const scrollToSection = (href: string) => {
                         v-for="link in navLinks"
                         :key="link.href"
                         @click="scrollToSection(link.href)"
-                        class="w-full text-left px-4 py-3 rounded-md text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground"
+                        class="w-full rounded-md px-4 py-3 text-left text-sm font-medium text-foreground transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground"
                     >
                         {{ t(link.label) }}
                     </button>
@@ -79,7 +79,7 @@ const scrollToSection = (href: string) => {
                         <Link
                             :href="patientDashboardIndex.url()"
                             @click="closeMenu"
-                            class="inline-flex items-center justify-center rounded-md px-4 py-3 text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 focus:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
+                            class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
                         >
                             Dashboard
                         </Link>
@@ -95,7 +95,7 @@ const scrollToSection = (href: string) => {
                         <Link
                             :href="registerCreate.url()"
                             @click="closeMenu"
-                            class="inline-flex items-center justify-center rounded-md px-4 py-3 text-sm font-medium transition-colors bg-primary text-primary-foreground hover:bg-primary/90 focus:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
+                            class="inline-flex items-center justify-center rounded-md bg-primary px-4 py-3 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90 focus:bg-primary/90 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:bg-primary dark:text-primary-foreground dark:hover:bg-primary/90"
                         >
                             {{ t('homepage.nav.register') }}
                         </Link>

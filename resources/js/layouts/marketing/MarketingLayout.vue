@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
-import { Link } from '@inertiajs/vue3';
+import AppLogoIcon from '@/components/AppLogoIcon.vue';
+import MobileMenu from '@/components/homepage/MobileMenu.vue';
+import ThemeToggle from '@/components/homepage/ThemeToggle.vue';
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
-import AppLogoIcon from '@/components/AppLogoIcon.vue';
-import ThemeToggle from '@/components/homepage/ThemeToggle.vue';
-import MobileMenu from '@/components/homepage/MobileMenu.vue';
 import { useTranslation } from '@/composables/features/useI18n';
-import { Heart, Zap, Shield } from 'lucide-vue-next';
+import { Link } from '@inertiajs/vue3';
+import { Heart, Shield, Zap } from 'lucide-vue-next';
+import { onMounted, onUnmounted, ref } from 'vue';
 
 const { t } = useTranslation();
 
@@ -67,7 +67,9 @@ const footerSections = [
             <div class="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                 <!-- Logo -->
                 <Link :href="route('home')" class="flex items-center gap-2 transition-opacity hover:opacity-80">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground dark:bg-primary dark:text-primary-foreground">
+                    <div
+                        class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground dark:bg-primary dark:text-primary-foreground"
+                    >
                         <AppLogoIcon class="h-5 w-5 fill-current" />
                     </div>
                     <span class="hidden text-lg font-semibold text-foreground dark:text-foreground sm:inline-block">Masinga Medical</span>
@@ -77,25 +79,25 @@ const footerSections = [
                 <nav class="hidden items-center gap-6 lg:flex" aria-label="Main navigation">
                     <Link
                         :href="route('features')"
-                        class="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-2 py-1 dark:text-gray-300 dark:hover:text-white"
+                        class="rounded-sm px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:text-gray-300 dark:hover:text-white"
                     >
                         {{ t('ui.homepage.nav.features') }}
                     </Link>
                     <Link
                         :href="route('about')"
-                        class="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-2 py-1 dark:text-gray-300 dark:hover:text-white"
+                        class="rounded-sm px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:text-gray-300 dark:hover:text-white"
                     >
                         {{ t('ui.homepage.nav.about') }}
                     </Link>
                     <Link
                         :href="route('pricing')"
-                        class="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-2 py-1 dark:text-gray-300 dark:hover:text-white"
+                        class="rounded-sm px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:text-gray-300 dark:hover:text-white"
                     >
                         {{ t('ui.homepage.nav.pricing') }}
                     </Link>
                     <Link
                         :href="route('contact')"
-                        class="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-2 py-1 dark:text-gray-300 dark:hover:text-white"
+                        class="rounded-sm px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:text-gray-300 dark:hover:text-white"
                     >
                         {{ t('ui.homepage.nav.contact') }}
                     </Link>
@@ -115,7 +117,10 @@ const footerSections = [
                         </template>
                         <template v-else>
                             <Link :href="route('login')">
-                                <Button variant="ghost" class="text-foreground hover:bg-accent hover:text-accent-foreground dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground">
+                                <Button
+                                    variant="ghost"
+                                    class="text-foreground hover:bg-accent hover:text-accent-foreground dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground"
+                                >
                                     {{ t('ui.homepage.nav.login') }}
                                 </Button>
                             </Link>
@@ -143,7 +148,9 @@ const footerSections = [
                     <!-- Brand Column -->
                     <div class="lg:col-span-1">
                         <Link :href="route('home')" class="mb-4 flex items-center gap-2">
-                            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground dark:bg-primary dark:text-primary-foreground">
+                            <div
+                                class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground dark:bg-primary dark:text-primary-foreground"
+                            >
                                 <AppLogoIcon class="h-5 w-5 fill-current" />
                             </div>
                             <span class="text-lg font-semibold text-foreground dark:text-foreground">Masinga Medical</span>
@@ -159,11 +166,7 @@ const footerSections = [
                     </div>
 
                     <!-- Links Columns -->
-                    <div
-                        v-for="(section, index) in footerSections"
-                        :key="index"
-                        class="grid gap-4"
-                    >
+                    <div v-for="(section, index) in footerSections" :key="index" class="grid gap-4">
                         <h3 class="text-sm font-semibold text-foreground dark:text-foreground">
                             {{ t(section.titleKey) }}
                         </h3>
@@ -171,7 +174,7 @@ const footerSections = [
                             <li v-for="(link, linkIndex) in section.links" :key="linkIndex">
                                 <Link
                                     :href="link.href"
-                                    class="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm dark:text-muted-foreground dark:hover:text-foreground"
+                                    class="rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-muted-foreground dark:hover:text-foreground"
                                 >
                                     {{ t(link.labelKey) }}
                                 </Link>

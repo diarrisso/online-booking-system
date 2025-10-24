@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { router, useForm } from '@inertiajs/vue3';
-import { Head, Link } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Save } from 'lucide-vue-next';
 
 interface Supplier {
@@ -90,11 +89,7 @@ const submit = () => {
 
                                 <div class="space-y-2">
                                     <Label for="contact_person">Personne de contact</Label>
-                                    <Input
-                                        id="contact_person"
-                                        v-model="form.contact_person"
-                                        placeholder="Ex: Jean Dupont"
-                                    />
+                                    <Input id="contact_person" v-model="form.contact_person" placeholder="Ex: Jean Dupont" />
                                 </div>
                             </div>
 
@@ -126,32 +121,17 @@ const submit = () => {
 
                             <div class="space-y-2">
                                 <Label for="address">Adresse</Label>
-                                <Textarea
-                                    id="address"
-                                    v-model="form.address"
-                                    placeholder="Adresse complète du fournisseur..."
-                                    rows="3"
-                                />
+                                <Textarea id="address" v-model="form.address" placeholder="Adresse complète du fournisseur..." rows="3" />
                             </div>
 
                             <div class="space-y-2">
                                 <Label for="notes">Notes</Label>
-                                <Textarea
-                                    id="notes"
-                                    v-model="form.notes"
-                                    placeholder="Notes supplémentaires..."
-                                    rows="3"
-                                />
+                                <Textarea id="notes" v-model="form.notes" placeholder="Notes supplémentaires..." rows="3" />
                             </div>
 
                             <div class="flex items-center space-x-2">
-                                <Checkbox
-                                    id="is_active"
-                                    v-model:checked="form.is_active"
-                                />
-                                <Label for="is_active" class="cursor-pointer">
-                                    Fournisseur actif
-                                </Label>
+                                <Checkbox id="is_active" v-model:checked="form.is_active" />
+                                <Label for="is_active" class="cursor-pointer"> Fournisseur actif </Label>
                             </div>
                         </CardContent>
                     </Card>

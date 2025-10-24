@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::show
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:22
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:21
 * @route '/settings/two-factor'
 */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::show
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:22
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:21
 * @route '/settings/two-factor'
 */
 show.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ show.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::show
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:22
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:21
 * @route '/settings/two-factor'
 */
 show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::show
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:22
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:21
 * @route '/settings/two-factor'
 */
 show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::enable
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:35
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:34
 * @route '/settings/two-factor'
 */
 export const enable = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -60,7 +60,7 @@ enable.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::enable
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:35
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:34
 * @route '/settings/two-factor'
 */
 enable.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ enable.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::enable
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:35
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:34
 * @route '/settings/two-factor'
 */
 enable.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -79,7 +79,7 @@ enable.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::qrCode
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:45
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:44
 * @route '/settings/two-factor/qr-code'
 */
 export const qrCode = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -94,7 +94,7 @@ qrCode.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::qrCode
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:45
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:44
 * @route '/settings/two-factor/qr-code'
 */
 qrCode.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ qrCode.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::qrCode
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:45
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:44
 * @route '/settings/two-factor/qr-code'
 */
 qrCode.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -113,7 +113,7 @@ qrCode.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::qrCode
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:45
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:44
 * @route '/settings/two-factor/qr-code'
 */
 qrCode.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -123,7 +123,7 @@ qrCode.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::recoveryCodes
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:61
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:60
 * @route '/settings/two-factor/recovery-codes'
 */
 export const recoveryCodes = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -138,7 +138,7 @@ recoveryCodes.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::recoveryCodes
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:61
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:60
 * @route '/settings/two-factor/recovery-codes'
 */
 recoveryCodes.url = (options?: RouteQueryOptions) => {
@@ -147,7 +147,7 @@ recoveryCodes.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::recoveryCodes
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:61
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:60
 * @route '/settings/two-factor/recovery-codes'
 */
 recoveryCodes.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -157,7 +157,7 @@ recoveryCodes.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::recoveryCodes
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:61
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:60
 * @route '/settings/two-factor/recovery-codes'
 */
 recoveryCodes.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -167,7 +167,7 @@ recoveryCodes.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => (
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::confirm
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:77
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:76
 * @route '/settings/two-factor/confirm'
 */
 export const confirm = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -182,7 +182,7 @@ confirm.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::confirm
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:77
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:76
 * @route '/settings/two-factor/confirm'
 */
 confirm.url = (options?: RouteQueryOptions) => {
@@ -191,7 +191,7 @@ confirm.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::confirm
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:77
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:76
 * @route '/settings/two-factor/confirm'
 */
 confirm.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -201,7 +201,7 @@ confirm.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::regenerate
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:91
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:90
 * @route '/settings/two-factor/regenerate'
 */
 export const regenerate = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -216,7 +216,7 @@ regenerate.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::regenerate
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:91
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:90
 * @route '/settings/two-factor/regenerate'
 */
 regenerate.url = (options?: RouteQueryOptions) => {
@@ -225,7 +225,7 @@ regenerate.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::regenerate
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:91
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:90
 * @route '/settings/two-factor/regenerate'
 */
 regenerate.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -235,7 +235,7 @@ regenerate.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::disable
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:101
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:100
 * @route '/settings/two-factor'
 */
 export const disable = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -250,7 +250,7 @@ disable.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::disable
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:101
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:100
 * @route '/settings/two-factor'
 */
 disable.url = (options?: RouteQueryOptions) => {
@@ -259,7 +259,7 @@ disable.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Settings\TwoFactorController::disable
-* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:101
+* @see app/Http/Controllers/Api/Settings/TwoFactorController.php:100
 * @route '/settings/two-factor'
 */
 disable.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({

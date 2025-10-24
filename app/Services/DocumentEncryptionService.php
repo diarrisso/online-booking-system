@@ -17,7 +17,6 @@ class DocumentEncryptionService
      * Encrypt and store a file
      *
      * @param  \Illuminate\Http\UploadedFile  $file
-     * @param  string  $directory
      * @return array ['path' => string, 'encrypted_name' => string]
      */
     public function encryptAndStore($file, string $directory = 'patient_documents'): array
@@ -49,8 +48,6 @@ class DocumentEncryptionService
     /**
      * Decrypt a file and return its contents
      *
-     * @param  string  $path
-     * @return string
      *
      * @throws \Illuminate\Contracts\Encryption\DecryptException
      */
@@ -68,9 +65,6 @@ class DocumentEncryptionService
     /**
      * Decrypt and serve a file for download
      *
-     * @param  string  $path
-     * @param  string  $originalName
-     * @param  string  $mimeType
      * @return \Symfony\Component\HttpFoundation\StreamedResponse
      */
     public function decryptAndDownload(string $path, string $originalName, string $mimeType)
@@ -88,8 +82,6 @@ class DocumentEncryptionService
     /**
      * Decrypt and display a file inline (for viewing)
      *
-     * @param  string  $path
-     * @param  string  $mimeType
      * @return \Illuminate\Http\Response
      */
     public function decryptAndView(string $path, string $mimeType)
@@ -104,9 +96,6 @@ class DocumentEncryptionService
 
     /**
      * Delete an encrypted file
-     *
-     * @param  string  $path
-     * @return bool
      */
     public function deleteEncrypted(string $path): bool
     {
@@ -119,9 +108,6 @@ class DocumentEncryptionService
 
     /**
      * Check if a file is encrypted
-     *
-     * @param  string  $path
-     * @return bool
      */
     public function isEncrypted(string $path): bool
     {
@@ -131,8 +117,6 @@ class DocumentEncryptionService
     /**
      * Migrate an unencrypted file to encrypted format
      *
-     * @param  string  $oldPath
-     * @param  string  $directory
      * @return array ['path' => string, 'encrypted_name' => string]
      */
     public function migrateToEncrypted(string $oldPath, string $directory = 'patient_documents'): array
@@ -169,14 +153,141 @@ class DocumentEncryptionService
 
     /**
      * Get file size of encrypted file (original size before encryption)
-     *
-     * @param  string  $path
-     * @return int
      */
     public function getDecryptedSize(string $path): int
     {
         $decryptedContents = $this->decrypt($path);
 
         return strlen($decryptedContents);
+    }
+
+    /**
+     * Check if user has access to document based on role
+     *
+     * @param  \App\Models\User  $user
+     */
+    public function canAccessDocument($user, string $documentType = 'medical'): bool
+    {
+        // Admin and doctors have full access to all medical documents
+        if ($user->hasAnyRole(['admin', 'doctor'])) {
+            return true;
+        }
+
+        // Patients can only access their own documents
+        // This should be checked at the controller level
+        return false;
+    }
+
+    /**
+     * Log document access for audit trail
+     */
+    public function logAccess(int $userId, string $documentPath, string $documentType, string $action = 'view'): void
+    {
+        \Illuminate\Support\Facades\Log::channel('single')->info('Document Access', [
+            'user_id' => $userId,
+            'document_path' => $documentPath,
+            'document_type' => $documentType,
+            'action' => $action,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'timestamp' => now()->toDateTimeString(),
+        ]);
+
+        // Also log to database for better querying
+        \Illuminate\Support\Facades\DB::table('document_access_logs')->insert([
+            'user_id' => $userId,
+            'document_path' => $documentPath,
+            'document_type' => $documentType,
+            'action' => $action,
+            'ip_address' => request()->ip(),
+            'user_agent' => request()->userAgent(),
+            'created_at' => now(),
+        ]);
+    }
+
+    /**
+     * Encrypt PDF file that's already been generated
+     *
+     * @param  string  $pdfPath  Path to PDF file in storage
+     * @param  string  $disk  Storage disk name
+     * @return string New encrypted path
+     */
+    public function encryptPdf(string $pdfPath, string $disk = 'public'): string
+    {
+        if (! Storage::disk($disk)->exists($pdfPath)) {
+            throw new \Exception('PDF file not found: '.$pdfPath);
+        }
+
+        // Read PDF content
+        $pdfContent = Storage::disk($disk)->get($pdfPath);
+
+        // Encrypt content
+        $encryptedContent = Crypt::encryptString($pdfContent);
+
+        // Generate encrypted path
+        $pathInfo = pathinfo($pdfPath);
+        $directory = $pathInfo['dirname'];
+        $filename = $pathInfo['filename'];
+        $extension = $pathInfo['extension'] ?? 'pdf';
+
+        $encryptedPath = $directory.'/'.$filename.'_encrypted.'.$extension.'.enc';
+
+        // Store encrypted file
+        Storage::disk($disk)->put($encryptedPath, $encryptedContent);
+
+        // Delete original unencrypted PDF
+        Storage::disk($disk)->delete($pdfPath);
+
+        return $encryptedPath;
+    }
+
+    /**
+     * Decrypt PDF and return file path for streaming
+     *
+     * @return string Decrypted content
+     */
+    public function decryptPdf(string $encryptedPath, string $disk = 'public'): string
+    {
+        if (! Storage::disk($disk)->exists($encryptedPath)) {
+            throw new \Exception('Encrypted PDF not found: '.$encryptedPath);
+        }
+
+        // Read encrypted content
+        $encryptedContent = Storage::disk($disk)->get($encryptedPath);
+
+        // Decrypt and return
+        return Crypt::decryptString($encryptedContent);
+    }
+
+    /**
+     * Stream decrypted PDF for download
+     *
+     * @return \Symfony\Component\HttpFoundation\StreamedResponse
+     */
+    public function downloadDecryptedPdf(string $encryptedPath, string $originalFilename, string $disk = 'public')
+    {
+        $decryptedContent = $this->decryptPdf($encryptedPath, $disk);
+
+        return response()->streamDownload(function () use ($decryptedContent) {
+            echo $decryptedContent;
+        }, $originalFilename, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$originalFilename.'"',
+        ]);
+    }
+
+    /**
+     * Display decrypted PDF inline in browser
+     *
+     * @return \Illuminate\Http\Response
+     */
+    public function viewDecryptedPdf(string $encryptedPath, string $disk = 'public')
+    {
+        $decryptedContent = $this->decryptPdf($encryptedPath, $disk);
+
+        return response($decryptedContent, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'inline',
+        ]);
     }
 }

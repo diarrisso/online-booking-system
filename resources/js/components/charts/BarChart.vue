@@ -1,15 +1,6 @@
 <script setup lang="ts">
+import { BarElement, CategoryScale, Chart as ChartJS, Legend, LinearScale, Title, Tooltip, type ChartOptions } from 'chart.js';
 import { computed } from 'vue';
-import {
-    Chart as ChartJS,
-    CategoryScale,
-    LinearScale,
-    BarElement,
-    Title,
-    Tooltip,
-    Legend,
-    type ChartOptions
-} from 'chart.js';
 import { Bar } from 'vue-chartjs';
 
 // Detect dark mode
@@ -20,14 +11,7 @@ const isDarkMode = computed(() => {
     return false;
 });
 
-ChartJS.register(
-    CategoryScale,
-    LinearScale,
-    BarElement,
-    Title,
-    Tooltip,
-    Legend
-);
+ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 interface Props {
     labels: string[];
@@ -110,13 +94,13 @@ const chartOptions = computed<ChartOptions<'bar'>>(() => ({
 
 function getDefaultColors(count: number, alpha: number = 1): string[] {
     const baseColors = [
-        `rgba(59, 130, 246, ${alpha})`,   // Blue
-        `rgba(16, 185, 129, ${alpha})`,   // Green
-        `rgba(245, 158, 11, ${alpha})`,   // Amber
-        `rgba(239, 68, 68, ${alpha})`,    // Red
-        `rgba(139, 92, 246, ${alpha})`,   // Purple
-        `rgba(236, 72, 153, ${alpha})`,   // Pink
-        `rgba(6, 182, 212, ${alpha})`,    // Cyan
+        `rgba(59, 130, 246, ${alpha})`, // Blue
+        `rgba(16, 185, 129, ${alpha})`, // Green
+        `rgba(245, 158, 11, ${alpha})`, // Amber
+        `rgba(239, 68, 68, ${alpha})`, // Red
+        `rgba(139, 92, 246, ${alpha})`, // Purple
+        `rgba(236, 72, 153, ${alpha})`, // Pink
+        `rgba(6, 182, 212, ${alpha})`, // Cyan
     ];
 
     const colors: string[] = [];

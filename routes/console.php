@@ -36,3 +36,22 @@ Schedule::job(new GenerateRecurringInvoices)
 // Schedule::command('appointments:send-reminders --days=0')
 //     ->dailyAt('08:00')
 //     ->description('Send appointment reminders for today');
+
+// ===== SCHEDULING SYSTEM =====
+
+// Generate time slots daily at 2:00 AM
+Schedule::command('slots:generate')
+    ->dailyAt('02:00')
+    ->description('Generate time slots for all doctors');
+
+// Sync holidays monthly (1st day at 3:00 AM)
+Schedule::command('holidays:sync')
+    ->monthlyOn(1, '03:00')
+    ->description('Sync public holidays from API');
+
+// Cleanup old slots weekly (Sunday at 4:00 AM)
+Schedule::command('slots:cleanup')
+    ->weekly()
+    ->sundays()
+    ->at('04:00')
+    ->description('Clean up old time slots');

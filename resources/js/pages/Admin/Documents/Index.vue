@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { FileText, Search, Filter, Download, Eye, Trash2 } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { Download, Eye, FileText, Filter, Search, Trash2 } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface Document {
     id: number;
@@ -50,14 +50,18 @@ const selectedPatient = ref(props.filters?.patient_id || '');
 const selectedFileType = ref(props.filters?.file_type || '');
 
 const search = () => {
-    router.get(route('admin.documents.index'), {
-        search: searchQuery.value,
-        patient_id: selectedPatient.value,
-        file_type: selectedFileType.value,
-    }, {
-        preserveState: true,
-        preserveScroll: true,
-    });
+    router.get(
+        route('admin.documents.index'),
+        {
+            search: searchQuery.value,
+            patient_id: selectedPatient.value,
+            file_type: selectedFileType.value,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        },
+    );
 };
 
 const downloadDocument = (id: number) => {
@@ -86,7 +90,7 @@ const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 </script>
@@ -113,17 +117,12 @@ const formatDate = (date: string) => {
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <div class="space-y-2">
                             <label class="text-sm font-medium">Recherche</label>
                             <div class="relative">
-                                <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                                <Input
-                                    v-model="searchQuery"
-                                    placeholder="Titre, description..."
-                                    class="pl-10"
-                                    @keyup.enter="search"
-                                />
+                                <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                                <Input v-model="searchQuery" placeholder="Titre, description..." class="pl-10" @keyup.enter="search" />
                             </div>
                         </div>
                         <div class="space-y-2">
@@ -157,24 +156,25 @@ const formatDate = (date: string) => {
             <!-- Documents List -->
             <Card>
                 <CardHeader>
-                    <CardTitle>
-                        Documents ({{ documents.total }})
-                    </CardTitle>
+                    <CardTitle> Documents ({{ documents.total }}) </CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <div v-if="documents.data.length === 0" class="text-center py-12">
+                    <div v-if="documents.data.length === 0" class="py-12 text-center">
                         <FileText class="mx-auto h-12 w-12 text-muted-foreground" />
                         <p class="mt-4 text-muted-foreground">Aucun document trouvé</p>
                     </div>
 
                     <div v-else class="space-y-4">
-                        <div v-for="doc in documents.data" :key="doc.id"
-                             class="flex items-center justify-between p-4 border rounded-lg hover:bg-accent/50 transition">
-                            <div class="flex items-center gap-4 flex-1">
+                        <div
+                            v-for="doc in documents.data"
+                            :key="doc.id"
+                            class="flex items-center justify-between rounded-lg border p-4 transition hover:bg-accent/50"
+                        >
+                            <div class="flex flex-1 items-center gap-4">
                                 <FileText class="h-10 w-10 text-primary" />
                                 <div class="flex-1">
                                     <h3 class="font-semibold">{{ doc.title }}</h3>
-                                    <div class="flex flex-wrap gap-2 mt-1 text-sm text-muted-foreground">
+                                    <div class="mt-1 flex flex-wrap gap-2 text-sm text-muted-foreground">
                                         <span>Patient: {{ doc.patient.user.name }}</span>
                                         <span>•</span>
                                         <span>{{ doc.file_name }}</span>
@@ -183,12 +183,14 @@ const formatDate = (date: string) => {
                                         <span>•</span>
                                         <span>{{ formatDate(doc.created_at) }}</span>
                                     </div>
-                                    <div class="flex gap-2 mt-1">
-                                        <span class="text-xs px-2 py-1 rounded bg-primary/10 text-primary">
+                                    <div class="mt-1 flex gap-2">
+                                        <span class="rounded bg-primary/10 px-2 py-1 text-xs text-primary">
                                             {{ fileTypes?.[doc.file_type] || doc.file_type }}
                                         </span>
-                                        <span v-if="doc.is_shared_with_patient"
-                                              class="text-xs px-2 py-1 rounded bg-green-100 text-green-700 dark:bg-green-900 dark:text-green-200">
+                                        <span
+                                            v-if="doc.is_shared_with_patient"
+                                            class="rounded bg-green-100 px-2 py-1 text-xs text-green-700 dark:bg-green-900 dark:text-green-200"
+                                        >
                                             Partagé avec patient
                                         </span>
                                     </div>

@@ -1,21 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
-import { Head, Link } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { ArrowLeft, Edit, Trash2, Package, Mail, Phone, MapPin, User } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ArrowLeft, Edit, Mail, MapPin, Package, Phone, Trash2, User } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface InventoryItem {
     id: number;
@@ -60,15 +52,19 @@ const confirmDelete = () => {
 };
 
 const toggleStatus = () => {
-    router.post(`/admin/suppliers/${props.supplier.id}/toggle`, {}, {
-        preserveScroll: true,
-    });
+    router.post(
+        `/admin/suppliers/${props.supplier.id}/toggle`,
+        {},
+        {
+            preserveScroll: true,
+        },
+    );
 };
 
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount);
 };
 
@@ -76,7 +72,7 @@ const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 
@@ -100,7 +96,13 @@ const getStatusBadge = (status: string) => {
                 <div>
                     <div class="flex items-center gap-3">
                         <h1 class="text-3xl font-bold tracking-tight">{{ supplier.name }}</h1>
-                        <Badge :class="supplier.is_active ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'">
+                        <Badge
+                            :class="
+                                supplier.is_active
+                                    ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                                    : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'
+                            "
+                        >
                             {{ supplier.is_active ? 'Actif' : 'Inactif' }}
                         </Badge>
                     </div>
@@ -148,7 +150,13 @@ const getStatusBadge = (status: string) => {
                         <Package class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <Badge :class="supplier.is_active ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400' : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'">
+                        <Badge
+                            :class="
+                                supplier.is_active
+                                    ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400'
+                                    : 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300'
+                            "
+                        >
                             {{ supplier.is_active ? 'Actif' : 'Inactif' }}
                         </Badge>
                     </CardContent>
@@ -182,9 +190,9 @@ const getStatusBadge = (status: string) => {
                     <CardDescription>Coordonnées du fournisseur</CardDescription>
                 </CardHeader>
                 <CardContent class="grid gap-4">
-                    <div class="grid md:grid-cols-2 gap-4">
+                    <div class="grid gap-4 md:grid-cols-2">
                         <div class="flex items-start gap-3">
-                            <Mail class="h-5 w-5 text-muted-foreground mt-0.5" />
+                            <Mail class="mt-0.5 h-5 w-5 text-muted-foreground" />
                             <div>
                                 <p class="text-sm font-medium text-muted-foreground">Email</p>
                                 <a :href="`mailto:${supplier.email}`" class="text-sm font-semibold text-blue-600 hover:underline">
@@ -194,7 +202,7 @@ const getStatusBadge = (status: string) => {
                         </div>
 
                         <div class="flex items-start gap-3">
-                            <Phone class="h-5 w-5 text-muted-foreground mt-0.5" />
+                            <Phone class="mt-0.5 h-5 w-5 text-muted-foreground" />
                             <div>
                                 <p class="text-sm font-medium text-muted-foreground">Téléphone</p>
                                 <a :href="`tel:${supplier.phone}`" class="text-sm font-semibold text-blue-600 hover:underline">
@@ -204,7 +212,7 @@ const getStatusBadge = (status: string) => {
                         </div>
 
                         <div v-if="supplier.contact_person" class="flex items-start gap-3">
-                            <User class="h-5 w-5 text-muted-foreground mt-0.5" />
+                            <User class="mt-0.5 h-5 w-5 text-muted-foreground" />
                             <div>
                                 <p class="text-sm font-medium text-muted-foreground">Personne de contact</p>
                                 <p class="text-sm font-semibold">{{ supplier.contact_person }}</p>
@@ -212,7 +220,7 @@ const getStatusBadge = (status: string) => {
                         </div>
 
                         <div v-if="supplier.address" class="flex items-start gap-3">
-                            <MapPin class="h-5 w-5 text-muted-foreground mt-0.5" />
+                            <MapPin class="mt-0.5 h-5 w-5 text-muted-foreground" />
                             <div>
                                 <p class="text-sm font-medium text-muted-foreground">Adresse</p>
                                 <p class="text-sm font-semibold">{{ supplier.address }}</p>
@@ -220,8 +228,8 @@ const getStatusBadge = (status: string) => {
                         </div>
                     </div>
 
-                    <div v-if="supplier.notes" class="pt-4 border-t">
-                        <p class="text-sm font-medium text-muted-foreground mb-2">Notes</p>
+                    <div v-if="supplier.notes" class="border-t pt-4">
+                        <p class="mb-2 text-sm font-medium text-muted-foreground">Notes</p>
                         <p class="text-sm">{{ supplier.notes }}</p>
                     </div>
                 </CardContent>
@@ -260,14 +268,12 @@ const getStatusBadge = (status: string) => {
                                 </TableCell>
                                 <TableCell class="text-right">
                                     <Link :href="`/admin/inventory/${item.id}`">
-                                        <Button variant="ghost" size="sm">
-                                            Voir
-                                        </Button>
+                                        <Button variant="ghost" size="sm"> Voir </Button>
                                     </Link>
                                 </TableCell>
                             </TableRow>
                             <TableRow v-if="items.length === 0">
-                                <TableCell colspan="7" class="text-center text-muted-foreground py-8">
+                                <TableCell colspan="7" class="py-8 text-center text-muted-foreground">
                                     Aucun article fourni par ce fournisseur
                                 </TableCell>
                             </TableRow>
@@ -282,9 +288,7 @@ const getStatusBadge = (status: string) => {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Confirmer la suppression</DialogTitle>
-                    <DialogDescription>
-                        Êtes-vous sûr de vouloir supprimer "{{ supplier.name }}" ? Cette action est irréversible.
-                    </DialogDescription>
+                    <DialogDescription> Êtes-vous sûr de vouloir supprimer "{{ supplier.name }}" ? Cette action est irréversible. </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                     <Button variant="outline" @click="deleteDialog = false">Annuler</Button>

@@ -1,20 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { router, useForm } from '@inertiajs/vue3';
-import { Head, Link } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Save } from 'lucide-vue-next';
 
 interface Supplier {
@@ -110,12 +102,7 @@ const submit = () => {
 
                                 <div class="space-y-2">
                                     <Label for="sku">SKU *</Label>
-                                    <Input
-                                        id="sku"
-                                        v-model="form.sku"
-                                        placeholder="Ex: MED-GLV-001"
-                                        :class="{ 'border-red-500': form.errors.sku }"
-                                    />
+                                    <Input id="sku" v-model="form.sku" placeholder="Ex: MED-GLV-001" :class="{ 'border-red-500': form.errors.sku }" />
                                     <p v-if="form.errors.sku" class="text-sm text-red-500">{{ form.errors.sku }}</p>
                                 </div>
                             </div>
@@ -153,12 +140,7 @@ const submit = () => {
 
                             <div class="space-y-2">
                                 <Label for="description">Description</Label>
-                                <Textarea
-                                    id="description"
-                                    v-model="form.description"
-                                    placeholder="Description détaillée de l'article..."
-                                    rows="3"
-                                />
+                                <Textarea id="description" v-model="form.description" placeholder="Description détaillée de l'article..." rows="3" />
                             </div>
                         </CardContent>
                     </Card>
@@ -212,20 +194,12 @@ const submit = () => {
                             <div class="grid grid-cols-2 gap-4">
                                 <div class="space-y-2">
                                     <Label for="expiry_date">Date d'expiration</Label>
-                                    <Input
-                                        id="expiry_date"
-                                        v-model="form.expiry_date"
-                                        type="date"
-                                    />
+                                    <Input id="expiry_date" v-model="form.expiry_date" type="date" />
                                 </div>
 
                                 <div class="space-y-2">
                                     <Label for="location">Emplacement</Label>
-                                    <Input
-                                        id="location"
-                                        v-model="form.location"
-                                        placeholder="Ex: Étagère A-3"
-                                    />
+                                    <Input id="location" v-model="form.location" placeholder="Ex: Étagère A-3" />
                                 </div>
                             </div>
                         </CardContent>

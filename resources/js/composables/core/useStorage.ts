@@ -15,11 +15,7 @@ import { useEnvironment } from './useEnvironment';
  * theme.value = 'dark'; // Automatically saved to localStorage
  * ```
  */
-export function useStorage<T>(
-    key: string,
-    defaultValue: T,
-    storage: 'local' | 'session' = 'local'
-): Ref<T> {
+export function useStorage<T>(key: string, defaultValue: T, storage: 'local' | 'session' = 'local'): Ref<T> {
     const { onClient } = useEnvironment();
 
     const data = ref<T>(defaultValue) as Ref<T>;
@@ -52,7 +48,7 @@ export function useStorage<T>(
                 }
             });
         },
-        { deep: true }
+        { deep: true },
     );
 
     return data;

@@ -1,29 +1,15 @@
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue';
-import { Head, Link } from '@inertiajs/vue3';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
-import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
 import AppLogoIcon from '@/components/AppLogoIcon.vue';
 import FeatureCard from '@/components/homepage/FeatureCard.vue';
-import ThemeToggle from '@/components/homepage/ThemeToggle.vue';
 import MobileMenu from '@/components/homepage/MobileMenu.vue';
+import ThemeToggle from '@/components/homepage/ThemeToggle.vue';
+import LanguageSwitcher from '@/components/LanguageSwitcher.vue';
+import { Button } from '@/components/ui/button';
+import { Separator } from '@/components/ui/separator';
 import { useTranslation } from '@/composables/features/useI18n';
-import {
-    Users,
-    Calendar,
-    FileText,
-    Pill,
-    Receipt,
-    Clock,
-    Package,
-    Languages,
-    ArrowRight,
-    Shield,
-    Zap,
-    Heart,
-} from 'lucide-vue-next';
+import { Head, Link } from '@inertiajs/vue3';
+import { ArrowRight, Calendar, Clock, FileText, Heart, Languages, Package, Pill, Receipt, Shield, Users, Zap } from 'lucide-vue-next';
+import { onMounted, onUnmounted, ref } from 'vue';
 
 const { t } = useTranslation();
 
@@ -131,10 +117,7 @@ const footerSections = [
 
 <template>
     <Head title="Welcome">
-        <meta
-            name="description"
-            :content="t('ui.homepage.hero.subtitle')"
-        />
+        <meta name="description" :content="t('ui.homepage.hero.subtitle')" />
     </Head>
 
     <div class="min-h-screen bg-background dark:bg-background">
@@ -150,7 +133,9 @@ const footerSections = [
             <div class="container mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
                 <!-- Logo -->
                 <Link :href="route('home')" class="flex items-center gap-2 transition-opacity hover:opacity-80">
-                    <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground dark:bg-primary dark:text-primary-foreground">
+                    <div
+                        class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground dark:bg-primary dark:text-primary-foreground"
+                    >
                         <AppLogoIcon class="h-5 w-5 fill-current" />
                     </div>
                     <span class="hidden text-lg font-semibold text-foreground dark:text-foreground sm:inline-block">Masinga Medical</span>
@@ -160,25 +145,25 @@ const footerSections = [
                 <nav class="hidden items-center gap-6 lg:flex" aria-label="Main navigation">
                     <a
                         href="#features"
-                        class="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-2 py-1 dark:text-gray-300 dark:hover:text-white"
+                        class="rounded-sm px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:text-gray-300 dark:hover:text-white"
                     >
                         {{ t('ui.homepage.nav.features') }}
                     </a>
                     <a
                         href="#about"
-                        class="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-2 py-1 dark:text-gray-300 dark:hover:text-white"
+                        class="rounded-sm px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:text-gray-300 dark:hover:text-white"
                     >
                         {{ t('ui.homepage.nav.about') }}
                     </a>
                     <a
                         href="#pricing"
-                        class="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-2 py-1 dark:text-gray-300 dark:hover:text-white"
+                        class="rounded-sm px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:text-gray-300 dark:hover:text-white"
                     >
                         {{ t('ui.homepage.nav.pricing') }}
                     </a>
                     <a
                         href="#contact"
-                        class="text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 rounded-sm px-2 py-1 dark:text-gray-300 dark:hover:text-white"
+                        class="rounded-sm px-2 py-1 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 dark:text-gray-300 dark:hover:text-white"
                     >
                         {{ t('ui.homepage.nav.contact') }}
                     </a>
@@ -198,7 +183,10 @@ const footerSections = [
                         </template>
                         <template v-else>
                             <Link :href="route('login')">
-                                <Button variant="ghost" class="text-foreground hover:bg-accent hover:text-accent-foreground dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground">
+                                <Button
+                                    variant="ghost"
+                                    class="text-foreground hover:bg-accent hover:text-accent-foreground dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground"
+                                >
                                     {{ t('ui.homepage.nav.login') }}
                                 </Button>
                             </Link>
@@ -216,21 +204,27 @@ const footerSections = [
 
         <main>
             <!-- Hero Section -->
-            <section class="relative overflow-hidden bg-gradient-to-b from-primary/5 via-background to-background py-20 sm:py-32 lg:py-40 dark:from-primary/10 dark:via-background dark:to-background">
-                <div class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] dark:opacity-20"></div>
+            <section
+                class="relative overflow-hidden bg-gradient-to-b from-primary/5 via-background to-background py-20 dark:from-primary/10 dark:via-background dark:to-background sm:py-32 lg:py-40"
+            >
+                <div
+                    class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] dark:opacity-20"
+                ></div>
 
                 <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="mx-auto max-w-3xl text-center">
-                        <div class="mb-8 inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-4 py-1.5 text-sm dark:border-border dark:bg-muted/30">
+                        <div
+                            class="mb-8 inline-flex items-center gap-2 rounded-full border border-border bg-muted/50 px-4 py-1.5 text-sm dark:border-border dark:bg-muted/30"
+                        >
                             <Shield class="h-4 w-4 text-primary dark:text-primary" aria-hidden="true" />
                             <span class="text-foreground dark:text-foreground">GDPR Compliant & Secure</span>
                         </div>
 
-                        <h1 class="mb-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-7xl dark:text-foreground">
+                        <h1 class="mb-6 text-4xl font-bold tracking-tight text-foreground dark:text-foreground sm:text-5xl md:text-6xl lg:text-7xl">
                             {{ t('ui.homepage.hero.title') }}
                         </h1>
 
-                        <p class="mb-10 text-lg text-muted-foreground sm:text-xl dark:text-muted-foreground">
+                        <p class="mb-10 text-lg text-muted-foreground dark:text-muted-foreground sm:text-xl">
                             {{ t('ui.homepage.hero.subtitle') }}
                         </p>
 
@@ -250,7 +244,11 @@ const footerSections = [
                                         <ArrowRight class="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                                     </Button>
                                 </Link>
-                                <Button size="lg" variant="outline" class="border-border text-foreground hover:bg-accent hover:text-accent-foreground dark:border-border dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground">
+                                <Button
+                                    size="lg"
+                                    variant="outline"
+                                    class="border-border text-foreground hover:bg-accent hover:text-accent-foreground dark:border-border dark:text-foreground dark:hover:bg-accent dark:hover:text-accent-foreground"
+                                >
                                     {{ t('ui.homepage.hero.cta_secondary') }}
                                 </Button>
                             </template>
@@ -265,18 +263,14 @@ const footerSections = [
             </section>
 
             <!-- Stats Section -->
-            <section class="border-y border-border bg-muted/30 py-12 sm:py-16 dark:border-border dark:bg-muted/10">
+            <section class="border-y border-border bg-muted/30 py-12 dark:border-border dark:bg-muted/10 sm:py-16">
                 <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="grid grid-cols-2 gap-8 md:grid-cols-4">
-                        <div
-                            v-for="(stat, index) in stats"
-                            :key="index"
-                            class="text-center"
-                        >
-                            <div class="mb-2 text-3xl font-bold text-foreground sm:text-4xl lg:text-5xl dark:text-foreground">
+                        <div v-for="(stat, index) in stats" :key="index" class="text-center">
+                            <div class="mb-2 text-3xl font-bold text-foreground dark:text-foreground sm:text-4xl lg:text-5xl">
                                 {{ stat.value }}
                             </div>
-                            <div class="text-sm text-muted-foreground sm:text-base dark:text-muted-foreground">
+                            <div class="text-sm text-muted-foreground dark:text-muted-foreground sm:text-base">
                                 {{ t(stat.labelKey) }}
                             </div>
                         </div>
@@ -285,10 +279,10 @@ const footerSections = [
             </section>
 
             <!-- Features Section -->
-            <section id="features" class="scroll-mt-16 py-20 sm:py-32 bg-background dark:bg-background">
+            <section id="features" class="scroll-mt-16 bg-background py-20 dark:bg-background sm:py-32">
                 <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="mx-auto mb-16 max-w-2xl text-center">
-                        <h2 class="mb-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl md:text-5xl dark:text-foreground">
+                        <h2 class="mb-4 text-3xl font-bold tracking-tight text-foreground dark:text-foreground sm:text-4xl md:text-5xl">
                             {{ t('ui.homepage.features.title') }}
                         </h2>
                         <p class="text-lg text-muted-foreground dark:text-muted-foreground">
@@ -309,23 +303,21 @@ const footerSections = [
             </section>
 
             <!-- CTA Section -->
-            <section class="relative overflow-hidden bg-primary py-20 text-primary-foreground sm:py-32 dark:bg-primary">
-                <div class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#ffffff12_1px,transparent_1px),linear-gradient(to_bottom,#ffffff12_1px,transparent_1px)] bg-[size:24px_24px] dark:opacity-20"></div>
+            <section class="relative overflow-hidden bg-primary py-20 text-primary-foreground dark:bg-primary sm:py-32">
+                <div
+                    class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#ffffff12_1px,transparent_1px),linear-gradient(to_bottom,#ffffff12_1px,transparent_1px)] bg-[size:24px_24px] dark:opacity-20"
+                ></div>
 
                 <div class="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                     <div class="mx-auto max-w-2xl text-center">
-                        <h2 class="mb-6 text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl text-primary-foreground">
+                        <h2 class="mb-6 text-3xl font-bold tracking-tight text-primary-foreground sm:text-4xl md:text-5xl">
                             {{ t('ui.homepage.cta.title') }}
                         </h2>
-                        <p class="mb-10 text-lg opacity-90 text-primary-foreground">
+                        <p class="mb-10 text-lg text-primary-foreground opacity-90">
                             {{ t('ui.homepage.cta.subtitle') }}
                         </p>
                         <Link :href="route('register')">
-                            <Button
-                                size="lg"
-                                variant="secondary"
-                                class="group"
-                            >
+                            <Button size="lg" variant="secondary" class="group">
                                 {{ t('ui.homepage.cta.button') }}
                                 <ArrowRight class="ml-2 h-4 w-4 transition-transform group-hover:translate-x-1" aria-hidden="true" />
                             </Button>
@@ -342,7 +334,9 @@ const footerSections = [
                     <!-- Brand Column -->
                     <div class="lg:col-span-2">
                         <Link :href="route('home')" class="mb-4 flex items-center gap-2">
-                            <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground dark:bg-primary dark:text-primary-foreground">
+                            <div
+                                class="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-primary-foreground dark:bg-primary dark:text-primary-foreground"
+                            >
                                 <AppLogoIcon class="h-5 w-5 fill-current" />
                             </div>
                             <span class="text-lg font-semibold text-foreground dark:text-foreground">Masinga Medical</span>
@@ -358,11 +352,7 @@ const footerSections = [
                     </div>
 
                     <!-- Links Columns -->
-                    <div
-                        v-for="(section, index) in footerSections"
-                        :key="index"
-                        class="grid gap-4"
-                    >
+                    <div v-for="(section, index) in footerSections" :key="index" class="grid gap-4">
                         <h3 class="text-sm font-semibold text-foreground dark:text-foreground">
                             {{ t(section.titleKey) }}
                         </h3>
@@ -370,7 +360,7 @@ const footerSections = [
                             <li v-for="(link, linkIndex) in section.links" :key="linkIndex">
                                 <a
                                     :href="link.href"
-                                    class="text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded-sm dark:text-muted-foreground dark:hover:text-foreground"
+                                    class="rounded-sm text-sm text-muted-foreground transition-colors hover:text-foreground focus:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring dark:text-muted-foreground dark:hover:text-foreground"
                                 >
                                     {{ t(link.labelKey) }}
                                 </a>

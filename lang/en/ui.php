@@ -25,6 +25,19 @@ return [
         'print' => 'Print',
     ],
 
+    // Encrypted field component
+    'encrypted_field' => [
+        'badge_label' => 'Encrypted',
+        'no_data' => 'No data available',
+        'show_full' => 'Show Full Data',
+        'hide' => 'Hide',
+        'copy' => 'Copy',
+        'copied' => 'Copied',
+        'chars_count' => ':count chars',
+        'tooltip_length' => 'Encrypted data length: :count characters',
+        'security_notice' => 'This data is encrypted for security. If you see this message, decryption may have failed. Contact your system administrator if you need access to this information.',
+    ],
+
     // Navigation
     'nav' => [
         'dashboard' => 'Dashboard',
@@ -55,6 +68,7 @@ return [
         'manage_doctors' => 'Manage Doctors',
         'time_slots' => 'Time Slots',
         'patient_documents' => 'Patient Documents',
+        'intake_forms' => 'Intake Forms',
         'administration' => 'Administration',
         'medical_records' => 'Medical Records',
         'prescriptions' => 'Prescriptions',
@@ -211,6 +225,25 @@ return [
         'no_file_chosen' => 'No file chosen',
     ],
 
+    // Status values
+    'status' => [
+        'valid' => 'Valid',
+        'expired' => 'Expired',
+        'pending' => 'Pending',
+        'approved' => 'Approved',
+        'rejected' => 'Rejected',
+        'none' => 'None',
+    ],
+
+    // Common UI strings
+    'important' => 'Important',
+    'information' => 'Information',
+    'automated_email' => 'This email was sent automatically, please do not reply.',
+    'to_confirm' => 'To confirm',
+    'not_specified' => 'Not specified',
+    'first_visit' => 'First visit',
+    'general_consultation' => 'General consultation',
+
     // Homepage
     'homepage' => [
         // Hero section
@@ -307,7 +340,7 @@ return [
             'legal_privacy' => 'Privacy Policy',
             'legal_terms' => 'Terms of Service',
             'legal_gdpr' => 'GDPR Compliance',
-            'copyright' => '© {year} Masinga Medical. All rights reserved.',
+            'copyright' => '© {year} MASINGA TECH. All rights reserved.',
         ],
     ],
 
@@ -605,9 +638,32 @@ return [
         'confirm_password' => 'Confirm password',
         'save_password' => 'Save password',
         'saved' => 'Saved.',
-        'appearance_settings_description' => 'Update your account\'s appearance settings',
+        'appearance_settings_description' => 'Manage language, colors and appearance settings of the application',
         'delete_account' => 'Delete Account',
         'delete_account_description' => 'Permanently delete your account',
+
+        // Color & Theme Settings
+        'color_scheme' => 'Color Scheme',
+        'color_scheme_description' => 'Customize the primary and secondary colors of the application',
+        'primary_color' => 'Primary Color',
+        'secondary_color' => 'Secondary Color',
+        'preview' => 'Preview',
+        'app_name' => 'Application Name',
+        'app_name_description' => 'The name displayed in the application',
+        'app_name_placeholder' => 'Medical Practice',
+        'default_language' => 'Default Language',
+        'default_language_description' => 'Language used throughout the application',
+        'fallback_language' => 'Fallback Language',
+        'default_theme' => 'Default Theme',
+        'default_theme_description' => 'Theme applied for new users',
+        'theme' => 'Theme',
+        'theme_light' => 'Light',
+        'theme_dark' => 'Dark',
+        'theme_system' => 'System',
+        'select_theme' => 'Select theme',
+        'timezone_description' => 'Timezone used for dates and times',
+        'confirm_reset' => 'Are you sure you want to reset settings to defaults?',
+        'settings_reset' => 'Settings reset successfully',
     ],
 
     // Auth
@@ -1103,9 +1159,8 @@ return [
             'message_max_length' => 'Message must not exceed 1000 characters',
         ],
     ],
-];
 
-    // Marketing Pages - Copy from German and translate to English
+    // Marketing Pages
     'marketing' => [
         'features' => [
             'page_title' => 'Features',

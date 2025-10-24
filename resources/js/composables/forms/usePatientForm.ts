@@ -1,6 +1,6 @@
 import { useForm } from '@inertiajs/vue3';
-import { useValidation, validationRules } from './useValidation';
 import { useFormMessages } from './useFormMessages';
+import { useValidation, validationRules } from './useValidation';
 
 export interface PatientFormData {
     first_name: string;
@@ -62,24 +62,14 @@ export function usePatientForm(initialData?: Partial<PatientFormData>) {
     const { validate, errors, setErrors } = useValidation({
         first_name: [validationRules.required('First name is required')],
         last_name: [validationRules.required('Last name is required')],
-        date_of_birth: [
-            validationRules.required('Date of birth is required'),
-            validationRules.pastDate('Date of birth must be in the past'),
-        ],
+        date_of_birth: [validationRules.required('Date of birth is required'), validationRules.pastDate('Date of birth must be in the past')],
         gender: [validationRules.required('Gender is required')],
-        email: [
-            validationRules.required('Email is required'),
-            validationRules.email(),
-        ],
-        phone: [
-            validationRules.required('Phone is required'),
-            validationRules.phone(),
-        ],
+        email: [validationRules.required('Email is required'), validationRules.email()],
+        phone: [validationRules.required('Phone is required'), validationRules.phone()],
     });
 
     // Messages
-    const { successMessage, errorMessage, showSuccess, showError, clearMessages } =
-        useFormMessages(5000);
+    const { successMessage, errorMessage, showSuccess, showError, clearMessages } = useFormMessages(5000);
 
     /**
      * Save patient profile

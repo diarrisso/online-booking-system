@@ -69,7 +69,7 @@ export function useDashboardCharts(data: DashboardChartsData): DashboardChartsRe
             const date = new Date(item.date);
             return date.toLocaleDateString('fr-FR', {
                 month: 'short',
-                day: 'numeric'
+                day: 'numeric',
             });
         });
 
@@ -94,7 +94,7 @@ export function useDashboardCharts(data: DashboardChartsData): DashboardChartsRe
                 const [year, month] = item.month.split('-');
                 return new Date(parseInt(year), parseInt(month) - 1).toLocaleDateString('fr-FR', {
                     month: 'short',
-                    year: 'numeric'
+                    year: 'numeric',
                 });
             })
             .filter((label) => label !== '');
@@ -114,9 +114,7 @@ export function useDashboardCharts(data: DashboardChartsData): DashboardChartsRe
             return { labels: [], data: [] };
         }
 
-        const labels = Object.keys(data.appointmentsByStatus).map((key) =>
-            t(`ui.appointment_status.${key}`)
-        );
+        const labels = Object.keys(data.appointmentsByStatus).map((key) => t(`ui.appointment_status.${key}`));
 
         const chartData = Object.values(data.appointmentsByStatus);
 

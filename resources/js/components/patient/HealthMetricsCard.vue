@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LucideIcon } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 interface Props {
     title: string;
@@ -57,9 +57,9 @@ const trendIcon = computed(() => {
                 <p v-if="description" class="text-xs text-muted-foreground">
                     {{ description }}
                 </p>
-                <span v-if="trend !== undefined" :class="['text-xs font-semibold ml-auto', trendColor]">
+                <span v-if="trend !== undefined" :class="['ml-auto text-xs font-semibold', trendColor]">
                     {{ trendIcon }} {{ Math.abs(trend) }}%
-                    <span v-if="trendLabel" class="font-normal text-muted-foreground ml-1">{{ trendLabel }}</span>
+                    <span v-if="trendLabel" class="ml-1 font-normal text-muted-foreground">{{ trendLabel }}</span>
                 </span>
             </div>
         </CardContent>

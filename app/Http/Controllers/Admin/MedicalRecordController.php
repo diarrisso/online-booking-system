@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StoreMedicalRecordRequest;
+use App\Http\Requests\UpdateMedicalRecordRequest;
 use App\Models\Doctor;
 use App\Models\MedicalRecord;
 use App\Models\Patient;
@@ -66,34 +68,9 @@ class MedicalRecordController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StoreMedicalRecordRequest $request)
     {
-        $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'doctor_id' => 'required|exists:doctors,id',
-            'appointment_id' => 'nullable|exists:appointments,id',
-            'visit_date' => 'required|date',
-            'chief_complaint' => 'nullable|string',
-            'history_of_present_illness' => 'nullable|string',
-            'physical_examination' => 'nullable|string',
-            'diagnosis' => 'nullable|string',
-            'diagnosis_code' => 'nullable|string',
-            'treatment_plan' => 'nullable|string',
-            'follow_up_date' => 'nullable|date',
-            'follow_up_instructions' => 'nullable|string',
-            'referral_needed' => 'boolean',
-            'referral_specialty' => 'nullable|string',
-            'referral_notes' => 'nullable|string',
-            'lab_tests_ordered' => 'nullable|string',
-            'imaging_ordered' => 'nullable|string',
-            'vital_signs' => 'nullable|array',
-            'height' => 'nullable|numeric',
-            'weight' => 'nullable|numeric',
-            'allergies_noted' => 'nullable|string',
-            'current_medications' => 'nullable|string',
-            'private_notes' => 'nullable|string',
-            'patient_consent_given' => 'boolean',
-        ]);
+        $validated = $request->validated();
 
         DB::beginTransaction();
         try {
@@ -146,33 +123,9 @@ class MedicalRecordController extends Controller
         ]);
     }
 
-    public function update(Request $request, MedicalRecord $medicalRecord)
+    public function update(UpdateMedicalRecordRequest $request, MedicalRecord $medicalRecord)
     {
-        $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'doctor_id' => 'required|exists:doctors,id',
-            'appointment_id' => 'nullable|exists:appointments,id',
-            'visit_date' => 'required|date',
-            'chief_complaint' => 'nullable|string',
-            'history_of_present_illness' => 'nullable|string',
-            'physical_examination' => 'nullable|string',
-            'diagnosis' => 'nullable|string',
-            'diagnosis_code' => 'nullable|string',
-            'treatment_plan' => 'nullable|string',
-            'follow_up_date' => 'nullable|date',
-            'follow_up_instructions' => 'nullable|string',
-            'referral_needed' => 'boolean',
-            'referral_specialty' => 'nullable|string',
-            'referral_notes' => 'nullable|string',
-            'lab_tests_ordered' => 'nullable|string',
-            'imaging_ordered' => 'nullable|string',
-            'vital_signs' => 'nullable|array',
-            'height' => 'nullable|numeric',
-            'weight' => 'nullable|numeric',
-            'allergies_noted' => 'nullable|string',
-            'current_medications' => 'nullable|string',
-            'private_notes' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         DB::beginTransaction();
         try {

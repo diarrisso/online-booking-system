@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Ordonnance - {{ $prescription->prescription_number }}</title>
+    <title>{{ __('pdfs.prescription.title') }} - {{ $prescription->prescription_number }}</title>
     <style>
         @page {
             margin: 2cm;
@@ -184,51 +184,51 @@
 <body>
     <div class="header">
         <div class="clinic-info">
-            <h1>Cabinet Médical</h1>
-            <p>Adresse du cabinet • Téléphone • Email</p>
+            <h1>{{ config('app.name', __('pdfs.footer.clinic_name')) }}</h1>
+            <p>{{ config('app.address', __('pdfs.footer.address')) }} • {{ config('app.phone', __('pdfs.footer.phone')) }} • {{ config('app.email', __('pdfs.footer.email')) }}</p>
         </div>
     </div>
 
     <div class="doctor-info">
-        <h2 style="margin-top: 0; color: #2563eb;">Médecin Prescripteur</h2>
+        <h2 style="margin-top: 0; color: #2563eb;">{{ __('pdfs.prescription.prescriber_info') }}</h2>
         <div class="info-row">
             <span class="info-label">Dr.</span> {{ $prescription->doctor->user->first_name }} {{ $prescription->doctor->user->last_name }}
         </div>
         <div class="info-row">
-            <span class="info-label">Spécialité:</span> {{ $prescription->doctor->specialization }}
+            <span class="info-label">{{ __('pdfs.certificate.doctor_specialty') }}:</span> {{ $prescription->doctor->specialization }}
         </div>
         <div class="info-row">
-            <span class="info-label">N° RPPS:</span> {{ $prescription->doctor->license_number }}
+            <span class="info-label">{{ __('pdfs.prescription.prescriber_license') }}:</span> {{ $prescription->doctor->license_number }}
         </div>
     </div>
 
     <div class="patient-info">
-        <h2 style="margin-top: 0; color: #2563eb;">Informations Patient</h2>
+        <h2 style="margin-top: 0; color: #2563eb;">{{ __('pdfs.prescription.patient_info') }}</h2>
         <div class="info-row">
-            <span class="info-label">Nom:</span> {{ $prescription->patient->user->first_name }} {{ $prescription->patient->user->last_name }}
+            <span class="info-label">{{ __('pdfs.prescription.patient_name') }}:</span> {{ $prescription->patient->user->first_name }} {{ $prescription->patient->user->last_name }}
         </div>
         <div class="info-row">
-            <span class="info-label">Date de naissance:</span> {{ \Carbon\Carbon::parse($prescription->patient->date_of_birth)->format('d/m/Y') }}
+            <span class="info-label">{{ __('pdfs.prescription.patient_dob') }}:</span> {{ \Carbon\Carbon::parse($prescription->patient->date_of_birth)->format('d/m/Y') }}
         </div>
         <div class="info-row">
-            <span class="info-label">N° Sécurité Sociale:</span> {{ $prescription->patient->social_security_number ?? 'N/A' }}
+            <span class="info-label">{{ __('pdfs.patient_history.insurance_info') }}:</span> {{ $prescription->patient->social_security_number ?? 'N/A' }}
         </div>
     </div>
 
     <div class="prescription-header">
-        Ordonnance Médicale
+        {{ __('pdfs.prescription.title') }}
         @if($prescription->is_renewable)
-            <span class="renewable-badge">Renouvelable</span>
+            <span class="renewable-badge">{{ __('pdfs.prescription.refills') }}</span>
         @endif
         @if($prescription->is_narcotic)
-            <span class="narcotic-badge">Stupéfiant</span>
+            <span class="narcotic-badge">{{ __('pdfs.prescription.controlled_substance') }}</span>
         @endif
     </div>
 
     <div style="text-align: center; margin-bottom: 20px;">
-        <strong>N° {{ $prescription->prescription_number }}</strong><br>
-        Date: {{ $prescription->prescription_date->format('d/m/Y') }}<br>
-        Valide jusqu'au: {{ $prescription->valid_until->format('d/m/Y') }}
+        <strong>{{ __('pdfs.prescription.prescription_number') }} {{ $prescription->prescription_number }}</strong><br>
+        {{ __('pdfs.prescription.issue_date') }}: {{ $prescription->prescription_date->format('d/m/Y') }}<br>
+        {{ __('pdfs.prescription.expiry_date') }}: {{ $prescription->valid_until->format('d/m/Y') }}
     </div>
 
     <div class="medications">
@@ -237,19 +237,19 @@
                 <div class="medication-name">{{ $index + 1 }}. {{ $medication['name'] }}</div>
 
                 @if(isset($medication['dosage']))
-                    <div class="medication-details"><strong>Dosage:</strong> {{ $medication['dosage'] }}</div>
+                    <div class="medication-details"><strong>{{ __('pdfs.prescription.dosage') }}:</strong> {{ $medication['dosage'] }}</div>
                 @endif
 
                 @if(isset($medication['frequency']))
-                    <div class="medication-details"><strong>Fréquence:</strong> {{ $medication['frequency'] }}</div>
+                    <div class="medication-details"><strong>{{ __('pdfs.prescription.frequency') }}:</strong> {{ $medication['frequency'] }}</div>
                 @endif
 
                 @if(isset($medication['duration']))
-                    <div class="medication-details"><strong>Durée:</strong> {{ $medication['duration'] }}</div>
+                    <div class="medication-details"><strong>{{ __('pdfs.prescription.duration') }}:</strong> {{ $medication['duration'] }}</div>
                 @endif
 
                 @if(isset($medication['instructions']))
-                    <div class="medication-details"><strong>Instructions:</strong> {{ $medication['instructions'] }}</div>
+                    <div class="medication-details"><strong>{{ __('pdfs.prescription.instructions') }}:</strong> {{ $medication['instructions'] }}</div>
                 @endif
             </div>
         @endforeach
@@ -257,38 +257,38 @@
 
     @if($prescription->general_instructions)
         <div class="instructions">
-            <h3>Instructions Générales</h3>
+            <h3>{{ __('pdfs.prescription.instructions') }}</h3>
             <p>{{ $prescription->general_instructions }}</p>
         </div>
     @endif
 
     @if($prescription->warnings)
         <div class="warnings">
-            <h3>⚠️ Mises en Garde</h3>
+            <h3>⚠️ {{ __('pdfs.prescription.warnings') }}</h3>
             <p>{{ $prescription->warnings }}</p>
         </div>
     @endif
 
     @if($prescription->requires_id_verification)
         <div style="background: #fef3c7; padding: 10px; border-radius: 5px; text-align: center; margin: 20px 0;">
-            <strong>⚠️ Vérification d'identité requise pour la délivrance</strong>
+            <strong>⚠️ {{ __('pdfs.prescription.legal_notice') }}</strong>
         </div>
     @endif
 
     <div class="qr-code">
         <img src="{{ $qrCodeUrl }}" alt="QR Code">
-        <div class="verification-code">Code: {{ $prescription->prescription_number }}</div>
-        <p style="font-size: 9pt; color: #666;">Scannez pour vérifier l'authenticité</p>
+        <div class="verification-code">{{ __('pdfs.prescription.prescription_number') }}: {{ $prescription->prescription_number }}</div>
+        <p style="font-size: 9pt; color: #666;">{{ __('pdfs.certificate.verification') }}</p>
     </div>
 
     <div class="footer">
         <div class="signature-section">
             <div class="signature-box">
-                <p>Date et Cachet</p>
+                <p>{{ __('pdfs.date') }} {{ __('pdfs.stamp') }}</p>
                 <p style="margin-top: 40px;">{{ $prescription->prescription_date->format('d/m/Y') }}</p>
             </div>
             <div class="signature-box">
-                <p>Signature du Médecin</p>
+                <p>{{ __('pdfs.prescription.prescriber_signature') }}</p>
                 <p style="margin-top: 40px; border-top: 1px solid #333; padding-top: 5px;">
                     Dr. {{ $prescription->doctor->user->last_name }}
                 </p>
@@ -296,8 +296,8 @@
         </div>
 
         <div style="text-align: center; margin-top: 30px; font-size: 8pt; color: #666;">
-            <p>Document généré le {{ now()->format('d/m/Y à H:i') }}</p>
-            <p>Ce document est confidentiel et destiné uniquement au patient et aux professionnels de santé autorisés.</p>
+            <p>{{ __('pdfs.generated_on', ['date' => now()->format('d/m/Y à H:i')]) }}</p>
+            <p>{{ __('pdfs.footer.confidential_notice') }} {{ __('pdfs.footer.unauthorized_access') }}</p>
         </div>
     </div>
 </body>

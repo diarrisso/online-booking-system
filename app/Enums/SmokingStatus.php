@@ -10,10 +10,6 @@ enum SmokingStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Never => __('Jamais fumé'),
-            self::Former => __('Ancien fumeur'),
-            self::Current => __('Fumeur actuel'),
-        };
+        return __('enums.smoking_status.'.strtolower($this->name));
     }
 }

@@ -1,14 +1,17 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ArrowLeft, Save, Plus } from 'lucide-vue-next';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { ArrowLeft, Plus, Save } from 'lucide-vue-next';
 
-interface UserRef { id: number; user?: { name?: string | null } | null; }
+interface UserRef {
+    id: number;
+    user?: { name?: string | null } | null;
+}
 
 const props = defineProps<{ patients: UserRef[]; doctors: UserRef[] }>();
 
@@ -17,9 +20,13 @@ const form = useForm({
     doctor_id: '' as number | string,
     prescription_date: new Date().toISOString().split('T')[0],
     prescription_type: 'initial',
-    medications: [
-        { name: '', dosage: '', frequency: '', duration: '', instructions: '' }
-    ] as Array<{ name: string; dosage: string; frequency: string; duration?: string; instructions?: string }>,
+    medications: [{ name: '', dosage: '', frequency: '', duration: '', instructions: '' }] as Array<{
+        name: string;
+        dosage: string;
+        frequency: string;
+        duration?: string;
+        instructions?: string;
+    }>,
     general_instructions: '',
     is_renewable: false,
 });
@@ -49,7 +56,7 @@ const submit = (): void => {
                 <Card>
                     <CardHeader><CardTitle>Informations</CardTitle></CardHeader>
                     <CardContent class="grid gap-4">
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3">
                             <div class="space-y-2">
                                 <Label>Patient *</Label>
                                 <Select v-model="form.patient_id">
@@ -57,7 +64,9 @@ const submit = (): void => {
                                         <SelectValue placeholder="Sélectionner un patient" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem v-for="p in patients" :key="p.id" :value="p.id">{{ p.user?.name ?? `Patient #${p.id}` }}</SelectItem>
+                                        <SelectItem v-for="p in patients" :key="p.id" :value="p.id">{{
+                                            p.user?.name ?? `Patient #${p.id}`
+                                        }}</SelectItem>
                                     </SelectContent>
                                 </Select>
                                 <div v-if="form.errors.patient_id" class="text-sm text-red-500">{{ form.errors.patient_id }}</div>
@@ -69,7 +78,9 @@ const submit = (): void => {
                                         <SelectValue placeholder="Sélectionner un médecin" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem v-for="d in doctors" :key="d.id" :value="d.id">{{ d.user?.name ?? `Médecin #${d.id}` }}</SelectItem>
+                                        <SelectItem v-for="d in doctors" :key="d.id" :value="d.id">{{
+                                            d.user?.name ?? `Médecin #${d.id}`
+                                        }}</SelectItem>
                                     </SelectContent>
                                 </Select>
                                 <div v-if="form.errors.doctor_id" class="text-sm text-red-500">{{ form.errors.doctor_id }}</div>
@@ -87,7 +98,7 @@ const submit = (): void => {
                 <Card>
                     <CardHeader><CardTitle>Médicaments</CardTitle></CardHeader>
                     <CardContent class="space-y-4">
-                        <div v-for="(med, idx) in form.medications" :key="idx" class="border p-4 rounded space-y-2">
+                        <div v-for="(med, idx) in form.medications" :key="idx" class="space-y-2 rounded border p-4">
                             <div class="grid grid-cols-2 gap-4">
                                 <div class="space-y-2">
                                     <Label>Nom du médicament *</Label>

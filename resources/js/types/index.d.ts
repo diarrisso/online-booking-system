@@ -1,8 +1,8 @@
 import type { PageProps } from '@inertiajs/core';
-import type { LucideIcon } from 'lucide-vue-next';
-import type { Config } from 'ziggy-js';
 import type Echo from 'laravel-echo';
+import type { LucideIcon } from 'lucide-vue-next';
 import type Pusher from 'pusher-js';
+import type { Config } from 'ziggy-js';
 
 declare global {
     interface Window {
@@ -27,6 +27,15 @@ export interface NavItem {
     isActive?: boolean;
 }
 
+export interface AppSettings {
+    primary_color: string;
+    secondary_color: string;
+    default_locale: 'en' | 'fr' | 'de';
+    app_name: string;
+    timezone: string;
+    default_theme: 'light' | 'dark' | 'system';
+}
+
 export interface SharedData extends PageProps {
     name: string;
     quote: { message: string; author: string };
@@ -39,6 +48,7 @@ export interface SharedData extends PageProps {
         name: string;
         flag: string;
     }>;
+    appSettings: AppSettings;
 }
 
 export interface User {

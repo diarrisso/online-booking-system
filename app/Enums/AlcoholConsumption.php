@@ -11,11 +11,6 @@ enum AlcoholConsumption: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Never => __('Jamais'),
-            self::Occasional => __('Occasionnel'),
-            self::Regular => __('Régulier'),
-            self::Heavy => __('Important'),
-        };
+        return __('enums.alcohol_consumption.'.strtolower($this->name));
     }
 }

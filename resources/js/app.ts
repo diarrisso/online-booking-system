@@ -10,14 +10,14 @@ import { ZiggyVue } from 'ziggy-js';
 import { initializeTheme } from './composables/features/useTheme';
 import { i18n, loadLocaleMessages } from './i18n';
 
-import PrimeVue from 'primevue/config';
 import Aura from '@primeuix/themes/aura';
+import PrimeVue from 'primevue/config';
 import ToastService from 'primevue/toastservice';
 
-import Calendar from 'primevue/calendar'
-import InputText from 'primevue/inputtext'
-import Button from 'primevue/button'
 import 'primeicons/primeicons.css';
+import Button from 'primevue/button';
+import Calendar from 'primevue/calendar';
+import InputText from 'primevue/inputtext';
 
 // ------------------------------------------------
 
@@ -25,17 +25,13 @@ const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
 
 createInertiaApp({
     title: (title) => `${title} - ${appName}`,
-    resolve: (name) =>
-        resolvePageComponent(`./pages/${name}.vue`, import.meta.glob<DefineComponent>('./pages/**/*.vue')),
+    resolve: (name) => resolvePageComponent(`./pages/${name}.vue`, import.meta.glob<DefineComponent>('./pages/**/*.vue')),
     setup({ el, App, props, plugin }) {
         const vueApp = createApp({ render: () => h(App, props) });
 
         // Load translations from Inertia props
         if (props.initialPage.props.translations && props.initialPage.props.locale) {
-            loadLocaleMessages(
-                props.initialPage.props.locale as string,
-                props.initialPage.props.translations as Record<string, any>
-            );
+            loadLocaleMessages(props.initialPage.props.locale as string, props.initialPage.props.translations as Record<string, any>);
         }
 
         vueApp.use(i18n);
@@ -51,7 +47,6 @@ createInertiaApp({
             },
         });
 
-
         vueApp.component('Calendar', Calendar);
         vueApp.component('InputText', InputText);
         vueApp.component('Button', Button);
@@ -65,10 +60,7 @@ createInertiaApp({
         router.on('success', (event) => {
             const page = event.detail.page;
             if (page.props.translations && page.props.locale) {
-                loadLocaleMessages(
-                    page.props.locale as string,
-                    page.props.translations as Record<string, any>
-                );
+                loadLocaleMessages(page.props.locale as string, page.props.translations as Record<string, any>);
             }
         });
     },

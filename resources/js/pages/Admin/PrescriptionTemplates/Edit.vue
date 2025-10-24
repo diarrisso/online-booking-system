@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, Save, Plus, Trash2 } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
+import { ArrowLeft, Plus, Save, Trash2 } from 'lucide-vue-next';
 
 interface Props {
     prescriptionTemplate: any;
@@ -24,15 +24,18 @@ const form = useForm({
     is_renewable: props.prescriptionTemplate.is_renewable || false,
     is_public: props.prescriptionTemplate.is_public !== undefined ? props.prescriptionTemplate.is_public : true,
     is_active: props.prescriptionTemplate.is_active !== undefined ? props.prescriptionTemplate.is_active : true,
-    medications: props.prescriptionTemplate.medications && props.prescriptionTemplate.medications.length > 0
-        ? props.prescriptionTemplate.medications
-        : [{
-            name: '',
-            dosage: '',
-            frequency: '',
-            duration: '',
-            instructions: ''
-        }],
+    medications:
+        props.prescriptionTemplate.medications && props.prescriptionTemplate.medications.length > 0
+            ? props.prescriptionTemplate.medications
+            : [
+                  {
+                      name: '',
+                      dosage: '',
+                      frequency: '',
+                      duration: '',
+                      instructions: '',
+                  },
+              ],
     general_instructions: props.prescriptionTemplate.general_instructions || '',
     warnings: props.prescriptionTemplate.warnings || '',
 });
@@ -43,7 +46,7 @@ const addMedication = () => {
         dosage: '',
         frequency: '',
         duration: '',
-        instructions: ''
+        instructions: '',
     });
 };
 
@@ -117,7 +120,7 @@ const submit = () => {
 
                 <Card>
                     <CardHeader>
-                        <div class="flex justify-between items-center">
+                        <div class="flex items-center justify-between">
                             <CardTitle>Médicaments</CardTitle>
                             <Button type="button" variant="outline" size="sm" @click="addMedication">
                                 <Plus class="mr-2 h-4 w-4" />
@@ -126,14 +129,8 @@ const submit = () => {
                         </div>
                     </CardHeader>
                     <CardContent class="space-y-4">
-                        <div v-for="(med, idx) in form.medications" :key="idx" class="border rounded p-4 relative">
-                            <Button
-                                type="button"
-                                variant="ghost"
-                                size="sm"
-                                class="absolute top-2 right-2"
-                                @click="removeMedication(idx)"
-                            >
+                        <div v-for="(med, idx) in form.medications" :key="idx" class="relative rounded border p-4">
+                            <Button type="button" variant="ghost" size="sm" class="absolute right-2 top-2" @click="removeMedication(idx)">
                                 <Trash2 class="h-4 w-4" />
                             </Button>
                             <div class="grid grid-cols-2 gap-4">
@@ -146,7 +143,7 @@ const submit = () => {
                                     <Input v-model="med.dosage" required />
                                 </div>
                             </div>
-                            <div class="grid grid-cols-2 gap-4 mt-3">
+                            <div class="mt-3 grid grid-cols-2 gap-4">
                                 <div class="space-y-2">
                                     <Label>Fréquence *</Label>
                                     <Input v-model="med.frequency" required />

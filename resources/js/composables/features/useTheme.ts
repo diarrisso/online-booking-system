@@ -1,6 +1,6 @@
-import { onMounted, ref } from 'vue';
-import { useEnvironment } from '@/composables/core/useEnvironment';
 import { useCookie } from '@/composables/core/useCookie';
+import { useEnvironment } from '@/composables/core/useEnvironment';
+import { onMounted, ref } from 'vue';
 
 type Appearance = 'light' | 'dark' | 'system';
 

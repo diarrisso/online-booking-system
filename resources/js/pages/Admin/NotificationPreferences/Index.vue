@@ -1,15 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useForm } from '@inertiajs/vue3';
-import { Head } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Checkbox } from '@/components/ui/checkbox';
-import { Separator } from '@/components/ui/separator';
-import { Save, Bell, Mail, MessageSquare, Clock } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, useForm } from '@inertiajs/vue3';
+import { Bell, Clock, Mail, MessageSquare, Save } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface NotificationPreferences {
     email_enabled: boolean;
@@ -80,8 +78,8 @@ const savePreferences = () => {
             </div>
 
             <!-- Success Message -->
-            <div v-if="successMessage" class="p-4 bg-green-50 border border-green-200 rounded-lg dark:bg-green-950 dark:border-green-800">
-                <p class="text-sm text-green-800 font-medium dark:text-green-200">Préférences enregistrées avec succès!</p>
+            <div v-if="successMessage" class="rounded-lg border border-green-200 bg-green-50 p-4 dark:border-green-800 dark:bg-green-950">
+                <p class="text-sm font-medium text-green-800 dark:text-green-200">Préférences enregistrées avec succès!</p>
             </div>
 
             <form @submit.prevent="savePreferences">
@@ -93,7 +91,7 @@ const savePreferences = () => {
                             <CardDescription>Choisissez vos méthodes de notification préférées</CardDescription>
                         </CardHeader>
                         <CardContent class="grid gap-4">
-                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg border p-4">
                                 <div class="flex items-center gap-3">
                                     <Mail class="h-5 w-5 text-muted-foreground" />
                                     <div>
@@ -101,13 +99,10 @@ const savePreferences = () => {
                                         <p class="text-xs text-muted-foreground">Recevoir les notifications par email</p>
                                     </div>
                                 </div>
-                                <Checkbox
-                                    v-model:checked="form.email_enabled"
-                                    id="email_enabled"
-                                />
+                                <Checkbox v-model:checked="form.email_enabled" id="email_enabled" />
                             </div>
 
-                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg border p-4">
                                 <div class="flex items-center gap-3">
                                     <MessageSquare class="h-5 w-5 text-muted-foreground" />
                                     <div>
@@ -115,10 +110,7 @@ const savePreferences = () => {
                                         <p class="text-xs text-muted-foreground">Recevoir les notifications par SMS</p>
                                     </div>
                                 </div>
-                                <Checkbox
-                                    v-model:checked="form.sms_enabled"
-                                    id="sms_enabled"
-                                />
+                                <Checkbox v-model:checked="form.sms_enabled" id="sms_enabled" />
                             </div>
                         </CardContent>
                     </Card>
@@ -130,7 +122,7 @@ const savePreferences = () => {
                             <CardDescription>Configurez les notifications liées aux rendez-vous</CardDescription>
                         </CardHeader>
                         <CardContent class="grid gap-4">
-                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg border p-4">
                                 <div class="flex items-center gap-3">
                                     <Bell class="h-5 w-5 text-muted-foreground" />
                                     <div>
@@ -138,13 +130,10 @@ const savePreferences = () => {
                                         <p class="text-xs text-muted-foreground">Recevoir des rappels avant les rendez-vous</p>
                                     </div>
                                 </div>
-                                <Checkbox
-                                    v-model:checked="form.appointment_reminders"
-                                    id="appointment_reminders"
-                                />
+                                <Checkbox v-model:checked="form.appointment_reminders" id="appointment_reminders" />
                             </div>
 
-                            <div v-if="form.appointment_reminders" class="ml-8 p-4 bg-muted/50 rounded-lg">
+                            <div v-if="form.appointment_reminders" class="ml-8 rounded-lg bg-muted/50 p-4">
                                 <Label for="reminder_hours_before" class="text-sm">Envoyer le rappel (heures avant)</Label>
                                 <Input
                                     id="reminder_hours_before"
@@ -154,10 +143,10 @@ const savePreferences = () => {
                                     max="168"
                                     class="mt-2 w-32"
                                 />
-                                <p class="text-xs text-muted-foreground mt-1">Par défaut: 24 heures</p>
+                                <p class="mt-1 text-xs text-muted-foreground">Par défaut: 24 heures</p>
                             </div>
 
-                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg border p-4">
                                 <div class="flex items-center gap-3">
                                     <Bell class="h-5 w-5 text-muted-foreground" />
                                     <div>
@@ -165,13 +154,10 @@ const savePreferences = () => {
                                         <p class="text-xs text-muted-foreground">Recevoir une confirmation lors de la création d'un rendez-vous</p>
                                     </div>
                                 </div>
-                                <Checkbox
-                                    v-model:checked="form.appointment_confirmations"
-                                    id="appointment_confirmations"
-                                />
+                                <Checkbox v-model:checked="form.appointment_confirmations" id="appointment_confirmations" />
                             </div>
 
-                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg border p-4">
                                 <div class="flex items-center gap-3">
                                     <Bell class="h-5 w-5 text-muted-foreground" />
                                     <div>
@@ -179,10 +165,7 @@ const savePreferences = () => {
                                         <p class="text-xs text-muted-foreground">Recevoir une notification lors de l'annulation d'un rendez-vous</p>
                                     </div>
                                 </div>
-                                <Checkbox
-                                    v-model:checked="form.appointment_cancellations"
-                                    id="appointment_cancellations"
-                                />
+                                <Checkbox v-model:checked="form.appointment_cancellations" id="appointment_cancellations" />
                             </div>
                         </CardContent>
                     </Card>
@@ -194,7 +177,7 @@ const savePreferences = () => {
                             <CardDescription>Configurez les notifications liées aux paiements</CardDescription>
                         </CardHeader>
                         <CardContent class="grid gap-4">
-                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg border p-4">
                                 <div class="flex items-center gap-3">
                                     <Bell class="h-5 w-5 text-muted-foreground" />
                                     <div>
@@ -202,10 +185,7 @@ const savePreferences = () => {
                                         <p class="text-xs text-muted-foreground">Recevoir une confirmation après chaque paiement</p>
                                     </div>
                                 </div>
-                                <Checkbox
-                                    v-model:checked="form.payment_confirmations"
-                                    id="payment_confirmations"
-                                />
+                                <Checkbox v-model:checked="form.payment_confirmations" id="payment_confirmations" />
                             </div>
                         </CardContent>
                     </Card>
@@ -217,7 +197,7 @@ const savePreferences = () => {
                             <CardDescription>Configurez les alertes liées à l'inventaire</CardDescription>
                         </CardHeader>
                         <CardContent class="grid gap-4">
-                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg border p-4">
                                 <div class="flex items-center gap-3">
                                     <Bell class="h-5 w-5 text-muted-foreground" />
                                     <div>
@@ -225,13 +205,10 @@ const savePreferences = () => {
                                         <p class="text-xs text-muted-foreground">Recevoir des alertes générales d'inventaire</p>
                                     </div>
                                 </div>
-                                <Checkbox
-                                    v-model:checked="form.inventory_alerts"
-                                    id="inventory_alerts"
-                                />
+                                <Checkbox v-model:checked="form.inventory_alerts" id="inventory_alerts" />
                             </div>
 
-                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg border p-4">
                                 <div class="flex items-center gap-3">
                                     <Bell class="h-5 w-5 text-muted-foreground" />
                                     <div>
@@ -239,13 +216,10 @@ const savePreferences = () => {
                                         <p class="text-xs text-muted-foreground">Recevoir une alerte lorsqu'un article est en stock faible</p>
                                     </div>
                                 </div>
-                                <Checkbox
-                                    v-model:checked="form.low_stock_alerts"
-                                    id="low_stock_alerts"
-                                />
+                                <Checkbox v-model:checked="form.low_stock_alerts" id="low_stock_alerts" />
                             </div>
 
-                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg border p-4">
                                 <div class="flex items-center gap-3">
                                     <Bell class="h-5 w-5 text-muted-foreground" />
                                     <div>
@@ -253,10 +227,7 @@ const savePreferences = () => {
                                         <p class="text-xs text-muted-foreground">Recevoir une alerte pour les articles expirant bientôt</p>
                                     </div>
                                 </div>
-                                <Checkbox
-                                    v-model:checked="form.expiry_alerts"
-                                    id="expiry_alerts"
-                                />
+                                <Checkbox v-model:checked="form.expiry_alerts" id="expiry_alerts" />
                             </div>
                         </CardContent>
                     </Card>
@@ -268,7 +239,7 @@ const savePreferences = () => {
                             <CardDescription>Définissez une période pendant laquelle les notifications ne seront pas envoyées</CardDescription>
                         </CardHeader>
                         <CardContent class="grid gap-4">
-                            <div class="flex items-center justify-between p-4 border rounded-lg">
+                            <div class="flex items-center justify-between rounded-lg border p-4">
                                 <div class="flex items-center gap-3">
                                     <Clock class="h-5 w-5 text-muted-foreground" />
                                     <div>
@@ -276,30 +247,19 @@ const savePreferences = () => {
                                         <p class="text-xs text-muted-foreground">Désactiver les notifications pendant certaines heures</p>
                                     </div>
                                 </div>
-                                <Checkbox
-                                    v-model:checked="form.quiet_hours_enabled"
-                                    id="quiet_hours_enabled"
-                                />
+                                <Checkbox v-model:checked="form.quiet_hours_enabled" id="quiet_hours_enabled" />
                             </div>
 
-                            <div v-if="form.quiet_hours_enabled" class="ml-8 p-4 bg-muted/50 rounded-lg grid md:grid-cols-2 gap-4">
+                            <div v-if="form.quiet_hours_enabled" class="ml-8 grid gap-4 rounded-lg bg-muted/50 p-4 md:grid-cols-2">
                                 <div class="space-y-2">
                                     <Label for="quiet_hours_start" class="text-sm">Début</Label>
-                                    <Input
-                                        id="quiet_hours_start"
-                                        v-model="form.quiet_hours_start"
-                                        type="time"
-                                    />
+                                    <Input id="quiet_hours_start" v-model="form.quiet_hours_start" type="time" />
                                 </div>
                                 <div class="space-y-2">
                                     <Label for="quiet_hours_end" class="text-sm">Fin</Label>
-                                    <Input
-                                        id="quiet_hours_end"
-                                        v-model="form.quiet_hours_end"
-                                        type="time"
-                                    />
+                                    <Input id="quiet_hours_end" v-model="form.quiet_hours_end" type="time" />
                                 </div>
-                                <p class="text-xs text-muted-foreground col-span-2">
+                                <p class="col-span-2 text-xs text-muted-foreground">
                                     Les notifications ne seront pas envoyées entre {{ form.quiet_hours_start }} et {{ form.quiet_hours_end }}
                                 </p>
                             </div>

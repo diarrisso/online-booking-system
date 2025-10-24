@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { Button } from '@/components/ui/button';
 import AvailabilityCalendar from '@/components/appointment/AvailabilityCalendar.vue';
 import QuickDatePicker from '@/components/appointment/QuickDatePicker.vue';
 import SelectInput from '@/components/appointment/form/appointment/SelectInput.vue';
+import { Button } from '@/components/ui/button';
+import { ref } from 'vue';
 
 interface Props {
     doctor: string;
@@ -19,7 +19,7 @@ const props = withDefaults(defineProps<Props>(), {
     doctorError: '',
     noSlots: false,
     formSubmitted: false,
-    availableSlots: () => []
+    availableSlots: () => [],
 });
 
 const emit = defineEmits<{
@@ -65,18 +65,10 @@ function handleDoctorChange(value: string) {
         <div v-if="doctor" class="space-y-4">
             <!-- Tab Buttons -->
             <div class="flex gap-2 rounded-lg border border-gray-200 bg-gray-50 p-1 dark:border-gray-700 dark:bg-gray-900">
-                <Button
-                    @click="selectedTab = 'quick'"
-                    :variant="selectedTab === 'quick' ? 'default' : 'ghost'"
-                    class="flex-1"
-                >
+                <Button @click="selectedTab = 'quick'" :variant="selectedTab === 'quick' ? 'default' : 'ghost'" class="flex-1">
                     Schnellauswahl
                 </Button>
-                <Button
-                    @click="selectedTab = 'calendar'"
-                    :variant="selectedTab === 'calendar' ? 'default' : 'ghost'"
-                    class="flex-1"
-                >
+                <Button @click="selectedTab = 'calendar'" :variant="selectedTab === 'calendar' ? 'default' : 'ghost'" class="flex-1">
                     Kalenderansicht
                 </Button>
             </div>
@@ -92,10 +84,7 @@ function handleDoctorChange(value: string) {
                 />
 
                 <div class="text-center">
-                    <button
-                        @click="selectedTab = 'calendar'"
-                        class="text-sm text-primary hover:underline"
-                    >
+                    <button @click="selectedTab = 'calendar'" class="text-sm text-primary hover:underline">
                         Oder wählen Sie ein anderes Datum im Kalender
                     </button>
                 </div>
@@ -115,9 +104,7 @@ function handleDoctorChange(value: string) {
 
         <!-- Helper text when no doctor selected -->
         <div v-else class="rounded-lg border border-dashed border-gray-300 bg-gray-50 p-6 text-center dark:border-gray-700 dark:bg-gray-900">
-            <p class="text-sm text-gray-600 dark:text-gray-400">
-                Bitte wählen Sie zuerst einen Arzt aus
-            </p>
+            <p class="text-sm text-gray-600 dark:text-gray-400">Bitte wählen Sie zuerst einen Arzt aus</p>
         </div>
 
         <!-- No slots message -->
@@ -125,12 +112,8 @@ function handleDoctorChange(value: string) {
             v-if="noSlots && doctor && date"
             class="rounded-lg border border-yellow-200 bg-yellow-50 p-4 text-yellow-800 dark:border-yellow-800 dark:bg-yellow-900/20 dark:text-yellow-300"
         >
-            <p class="text-sm font-medium">
-                Keine Termine für diesen Tag verfügbar
-            </p>
-            <p class="mt-1 text-xs">
-                Bitte wählen Sie einen anderen Tag oder Arzt aus
-            </p>
+            <p class="text-sm font-medium">Keine Termine für diesen Tag verfügbar</p>
+            <p class="mt-1 text-xs">Bitte wählen Sie einen anderen Tag oder Arzt aus</p>
         </div>
     </div>
 </template>

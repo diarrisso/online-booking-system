@@ -1,19 +1,10 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import {
-    AlertTriangle,
-    Bell,
-    CheckCircle2,
-    Clock,
-    Pill,
-    Syringe,
-    XCircle,
-    ChevronRight
-} from 'lucide-vue-next';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { AlertTriangle, Bell, CheckCircle2, Clock, Pill, Syringe } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 interface MedicationReminder {
     id: number;
@@ -56,18 +47,18 @@ const sortedReminders = computed(() => {
 
 const overdueReminders = computed(() => {
     const now = new Date();
-    return sortedReminders.value.filter(r => !r.taken && new Date(r.dueDate) < now);
+    return sortedReminders.value.filter((r) => !r.taken && new Date(r.dueDate) < now);
 });
 
 const todayReminders = computed(() => {
     const today = new Date().toDateString();
-    return sortedReminders.value.filter(r => !r.taken && new Date(r.dueDate).toDateString() === today);
+    return sortedReminders.value.filter((r) => !r.taken && new Date(r.dueDate).toDateString() === today);
 });
 
 const upcomingReminders = computed(() => {
     const today = new Date();
     const nextWeek = new Date(today.getTime() + 7 * 24 * 60 * 60 * 1000);
-    return sortedReminders.value.filter(r => {
+    return sortedReminders.value.filter((r) => {
         const dueDate = new Date(r.dueDate);
         return !r.taken && dueDate > today && dueDate <= nextWeek;
     });
@@ -167,27 +158,21 @@ const formatTime = (timeString?: string): string => {
             </div>
         </CardHeader>
         <CardContent>
-            <div v-if="reminders.length === 0" class="text-center py-12">
-                <CheckCircle2 class="mx-auto h-12 w-12 text-green-500 mb-4" />
+            <div v-if="reminders.length === 0" class="py-12 text-center">
+                <CheckCircle2 class="mx-auto mb-4 h-12 w-12 text-green-500" />
                 <p class="text-lg font-medium text-gray-900 dark:text-white">Tout est à jour!</p>
-                <p class="text-sm text-muted-foreground mt-1">
-                    Aucun rappel médical en cours
-                </p>
+                <p class="mt-1 text-sm text-muted-foreground">Aucun rappel médical en cours</p>
             </div>
 
             <div v-else class="space-y-4">
                 <!-- Overdue reminders -->
                 <div v-if="overdueReminders.length > 0">
-                    <h3 class="text-sm font-semibold text-red-600 dark:text-red-400 mb-2 flex items-center gap-2">
+                    <h3 class="mb-2 flex items-center gap-2 text-sm font-semibold text-red-600 dark:text-red-400">
                         <AlertTriangle class="h-4 w-4" />
                         En retard ({{ overdueReminders.length }})
                     </h3>
                     <div class="space-y-2">
-                        <Alert
-                            v-for="reminder in overdueReminders"
-                            :key="reminder.id"
-                            variant="destructive"
-                        >
+                        <Alert v-for="reminder in overdueReminders" :key="reminder.id" variant="destructive">
                             <component :is="getTypeIcon(reminder.type)" class="h-4 w-4" />
                             <AlertTitle class="flex items-center justify-between">
                                 <span>{{ reminder.name }}</span>
@@ -199,30 +184,18 @@ const formatTime = (timeString?: string): string => {
                                 <div class="space-y-1">
                                     <p class="text-sm">{{ getTypeLabel(reminder.type) }} - {{ reminder.dosage }}</p>
                                     <p class="text-xs">
-                                        <Clock class="inline h-3 w-3 mr-1" />
+                                        <Clock class="mr-1 inline h-3 w-3" />
                                         Prévu le {{ formatDate(reminder.dueDate) }}
                                         <span v-if="reminder.dueTime"> à {{ formatTime(reminder.dueTime) }}</span>
                                     </p>
-                                    <p v-if="reminder.notes" class="text-xs mt-1 opacity-90">{{ reminder.notes }}</p>
+                                    <p v-if="reminder.notes" class="mt-1 text-xs opacity-90">{{ reminder.notes }}</p>
                                 </div>
-                                <div class="flex gap-2 mt-3">
-                                    <Button
-                                        size="sm"
-                                        variant="outline"
-                                        class="h-8 text-xs"
-                                        @click="emit('markAsTaken', reminder.id)"
-                                    >
-                                        <CheckCircle2 class="h-3 w-3 mr-1" />
+                                <div class="mt-3 flex gap-2">
+                                    <Button size="sm" variant="outline" class="h-8 text-xs" @click="emit('markAsTaken', reminder.id)">
+                                        <CheckCircle2 class="mr-1 h-3 w-3" />
                                         Marquer comme pris
                                     </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        class="h-8 text-xs"
-                                        @click="emit('dismiss', reminder.id)"
-                                    >
-                                        Reporter
-                                    </Button>
+                                    <Button size="sm" variant="ghost" class="h-8 text-xs" @click="emit('dismiss', reminder.id)"> Reporter </Button>
                                 </div>
                             </AlertDescription>
                         </Alert>
@@ -231,16 +204,12 @@ const formatTime = (timeString?: string): string => {
 
                 <!-- Today's reminders -->
                 <div v-if="todayReminders.length > 0">
-                    <h3 class="text-sm font-semibold text-blue-600 dark:text-blue-400 mb-2 flex items-center gap-2">
+                    <h3 class="mb-2 flex items-center gap-2 text-sm font-semibold text-blue-600 dark:text-blue-400">
                         <Bell class="h-4 w-4" />
                         Aujourd'hui ({{ todayReminders.length }})
                     </h3>
                     <div class="space-y-2">
-                        <Alert
-                            v-for="reminder in todayReminders"
-                            :key="reminder.id"
-                            class="border-blue-200 dark:border-blue-800"
-                        >
+                        <Alert v-for="reminder in todayReminders" :key="reminder.id" class="border-blue-200 dark:border-blue-800">
                             <component :is="getTypeIcon(reminder.type)" class="h-4 w-4 text-blue-600 dark:text-blue-400" />
                             <AlertTitle class="flex items-center justify-between">
                                 <span>{{ reminder.name }}</span>
@@ -252,30 +221,18 @@ const formatTime = (timeString?: string): string => {
                                 <div class="space-y-1">
                                     <p class="text-sm">{{ getTypeLabel(reminder.type) }} - {{ reminder.dosage }}</p>
                                     <p class="text-xs">
-                                        <Clock class="inline h-3 w-3 mr-1" />
+                                        <Clock class="mr-1 inline h-3 w-3" />
                                         <span v-if="reminder.dueTime">À prendre à {{ formatTime(reminder.dueTime) }}</span>
                                         <span v-else>À prendre aujourd'hui</span>
                                     </p>
-                                    <p v-if="reminder.notes" class="text-xs mt-1 opacity-75">{{ reminder.notes }}</p>
+                                    <p v-if="reminder.notes" class="mt-1 text-xs opacity-75">{{ reminder.notes }}</p>
                                 </div>
-                                <div class="flex gap-2 mt-3">
-                                    <Button
-                                        size="sm"
-                                        variant="default"
-                                        class="h-8 text-xs"
-                                        @click="emit('markAsTaken', reminder.id)"
-                                    >
-                                        <CheckCircle2 class="h-3 w-3 mr-1" />
+                                <div class="mt-3 flex gap-2">
+                                    <Button size="sm" variant="default" class="h-8 text-xs" @click="emit('markAsTaken', reminder.id)">
+                                        <CheckCircle2 class="mr-1 h-3 w-3" />
                                         Marquer comme pris
                                     </Button>
-                                    <Button
-                                        size="sm"
-                                        variant="ghost"
-                                        class="h-8 text-xs"
-                                        @click="emit('dismiss', reminder.id)"
-                                    >
-                                        Reporter
-                                    </Button>
+                                    <Button size="sm" variant="ghost" class="h-8 text-xs" @click="emit('dismiss', reminder.id)"> Reporter </Button>
                                 </div>
                             </AlertDescription>
                         </Alert>
@@ -284,16 +241,12 @@ const formatTime = (timeString?: string): string => {
 
                 <!-- Upcoming reminders -->
                 <div v-if="upcomingReminders.length > 0 && showAll">
-                    <h3 class="text-sm font-semibold text-gray-600 dark:text-gray-400 mb-2 flex items-center gap-2">
+                    <h3 class="mb-2 flex items-center gap-2 text-sm font-semibold text-gray-600 dark:text-gray-400">
                         <Clock class="h-4 w-4" />
                         Prochainement ({{ upcomingReminders.length }})
                     </h3>
                     <div class="space-y-2">
-                        <Alert
-                            v-for="reminder in upcomingReminders.slice(0, 3)"
-                            :key="reminder.id"
-                            class="border-gray-200 dark:border-gray-700"
-                        >
+                        <Alert v-for="reminder in upcomingReminders.slice(0, 3)" :key="reminder.id" class="border-gray-200 dark:border-gray-700">
                             <component :is="getTypeIcon(reminder.type)" class="h-4 w-4" />
                             <AlertTitle class="flex items-center justify-between">
                                 <span>{{ reminder.name }}</span>
@@ -301,7 +254,7 @@ const formatTime = (timeString?: string): string => {
                             </AlertTitle>
                             <AlertDescription class="mt-2">
                                 <p class="text-sm">{{ getTypeLabel(reminder.type) }} - {{ reminder.dosage }}</p>
-                                <p v-if="reminder.notes" class="text-xs mt-1 opacity-75">{{ reminder.notes }}</p>
+                                <p v-if="reminder.notes" class="mt-1 text-xs opacity-75">{{ reminder.notes }}</p>
                             </AlertDescription>
                         </Alert>
                     </div>

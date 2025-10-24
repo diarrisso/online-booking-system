@@ -1,21 +1,13 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
-import { Head, Link } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import {
-    Dialog,
-    DialogContent,
-    DialogDescription,
-    DialogFooter,
-    DialogHeader,
-    DialogTitle,
-} from '@/components/ui/dialog';
-import { ArrowLeft, Edit, Trash2, Package, TrendingUp, TrendingDown, Calendar } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { ArrowLeft, Edit, Package, Trash2, TrendingDown, TrendingUp } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface Transaction {
     id: number;
@@ -93,7 +85,7 @@ const getTransactionClass = (type: string) => {
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount);
 };
 
@@ -104,7 +96,7 @@ const formatDate = (date: string | null) => {
         month: 'long',
         day: 'numeric',
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
     });
 };
 
@@ -236,7 +228,10 @@ const totalValue = ref(props.item.quantity * props.item.unit_price);
                         <div v-if="item.supplier" class="grid gap-3">
                             <div>
                                 <p class="text-sm font-medium text-muted-foreground">Nom</p>
-                                <Link :href="`/admin/suppliers/${item.supplier.id}`" class="text-sm font-semibold text-blue-600 dark:text-blue-400 hover:underline">
+                                <Link
+                                    :href="`/admin/suppliers/${item.supplier.id}`"
+                                    class="text-sm font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                                >
                                     {{ item.supplier.name }}
                                 </Link>
                             </div>
@@ -249,9 +244,7 @@ const totalValue = ref(props.item.quantity * props.item.unit_price);
                                 <p class="text-sm">{{ item.supplier.phone }}</p>
                             </div>
                         </div>
-                        <div v-else class="text-sm text-muted-foreground">
-                            Aucun fournisseur associé
-                        </div>
+                        <div v-else class="text-sm text-muted-foreground">Aucun fournisseur associé</div>
                     </CardContent>
                 </Card>
             </div>
@@ -282,7 +275,9 @@ const totalValue = ref(props.item.quantity * props.item.unit_price);
                                             class="h-4 w-4"
                                             :class="getTransactionClass(transaction.type)"
                                         />
-                                        <span class="capitalize">{{ transaction.type === 'in' ? 'Entrée' : transaction.type === 'out' ? 'Sortie' : 'Ajustement' }}</span>
+                                        <span class="capitalize">{{
+                                            transaction.type === 'in' ? 'Entrée' : transaction.type === 'out' ? 'Sortie' : 'Ajustement'
+                                        }}</span>
                                     </div>
                                 </TableCell>
                                 <TableCell :class="getTransactionClass(transaction.type)">
@@ -293,9 +288,7 @@ const totalValue = ref(props.item.quantity * props.item.unit_price);
                                 <TableCell>{{ formatDate(transaction.created_at) }}</TableCell>
                             </TableRow>
                             <TableRow v-if="transactions.length === 0">
-                                <TableCell colspan="5" class="text-center text-muted-foreground py-8">
-                                    Aucune transaction enregistrée
-                                </TableCell>
+                                <TableCell colspan="5" class="py-8 text-center text-muted-foreground"> Aucune transaction enregistrée </TableCell>
                             </TableRow>
                         </TableBody>
                     </Table>
@@ -308,9 +301,7 @@ const totalValue = ref(props.item.quantity * props.item.unit_price);
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Confirmer la suppression</DialogTitle>
-                    <DialogDescription>
-                        Êtes-vous sûr de vouloir supprimer "{{ item.name }}" ? Cette action est irréversible.
-                    </DialogDescription>
+                    <DialogDescription> Êtes-vous sûr de vouloir supprimer "{{ item.name }}" ? Cette action est irréversible. </DialogDescription>
                 </DialogHeader>
                 <DialogFooter>
                     <Button variant="outline" @click="deleteDialog = false">Annuler</Button>

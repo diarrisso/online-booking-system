@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::index
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:15
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:64
 * @route '/api/mobile/v1/documents'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::index
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:15
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:64
 * @route '/api/mobile/v1/documents'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::index
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:15
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:64
 * @route '/api/mobile/v1/documents'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::index
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:15
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:64
 * @route '/api/mobile/v1/documents'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::show
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:39
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:88
 * @route '/api/mobile/v1/documents/{id}'
 */
 export const show = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::show
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:39
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:88
 * @route '/api/mobile/v1/documents/{id}'
 */
 show.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -87,7 +87,7 @@ show.url = (args: { id: string | number } | [id: string | number ] | string | nu
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::show
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:39
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:88
 * @route '/api/mobile/v1/documents/{id}'
 */
 show.get = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -97,7 +97,7 @@ show.get = (args: { id: string | number } | [id: string | number ] | string | nu
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::show
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:39
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:88
 * @route '/api/mobile/v1/documents/{id}'
 */
 show.head = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -107,7 +107,7 @@ show.head = (args: { id: string | number } | [id: string | number ] | string | n
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::download
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:52
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:130
 * @route '/api/mobile/v1/documents/{id}/download'
 */
 export const download = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -122,7 +122,7 @@ download.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::download
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:52
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:130
 * @route '/api/mobile/v1/documents/{id}/download'
 */
 download.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -149,7 +149,7 @@ download.url = (args: { id: string | number } | [id: string | number ] | string 
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::download
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:52
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:130
 * @route '/api/mobile/v1/documents/{id}/download'
 */
 download.get = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -159,7 +159,7 @@ download.get = (args: { id: string | number } | [id: string | number ] | string 
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::download
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:52
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:130
 * @route '/api/mobile/v1/documents/{id}/download'
 */
 download.head = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -169,7 +169,7 @@ download.head = (args: { id: string | number } | [id: string | number ] | string
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::statistics
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:174
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:257
 * @route '/api/mobile/v1/documents/statistics'
 */
 export const statistics = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -184,7 +184,7 @@ statistics.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::statistics
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:174
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:257
 * @route '/api/mobile/v1/documents/statistics'
 */
 statistics.url = (options?: RouteQueryOptions) => {
@@ -193,7 +193,7 @@ statistics.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::statistics
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:174
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:257
 * @route '/api/mobile/v1/documents/statistics'
 */
 statistics.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -203,7 +203,7 @@ statistics.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::statistics
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:174
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:257
 * @route '/api/mobile/v1/documents/statistics'
 */
 statistics.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -213,7 +213,7 @@ statistics.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::prescriptions
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:69
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:152
 * @route '/api/mobile/v1/prescriptions'
 */
 export const prescriptions = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -228,7 +228,7 @@ prescriptions.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::prescriptions
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:69
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:152
 * @route '/api/mobile/v1/prescriptions'
 */
 prescriptions.url = (options?: RouteQueryOptions) => {
@@ -237,7 +237,7 @@ prescriptions.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::prescriptions
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:69
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:152
 * @route '/api/mobile/v1/prescriptions'
 */
 prescriptions.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -247,7 +247,7 @@ prescriptions.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::prescriptions
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:69
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:152
 * @route '/api/mobile/v1/prescriptions'
 */
 prescriptions.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -257,7 +257,7 @@ prescriptions.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => (
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::prescriptionDownload
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:84
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:167
 * @route '/api/mobile/v1/prescriptions/{id}/download'
 */
 export const prescriptionDownload = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -272,7 +272,7 @@ prescriptionDownload.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::prescriptionDownload
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:84
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:167
 * @route '/api/mobile/v1/prescriptions/{id}/download'
 */
 prescriptionDownload.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -299,7 +299,7 @@ prescriptionDownload.url = (args: { id: string | number } | [id: string | number
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::prescriptionDownload
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:84
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:167
 * @route '/api/mobile/v1/prescriptions/{id}/download'
 */
 prescriptionDownload.get = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -309,7 +309,7 @@ prescriptionDownload.get = (args: { id: string | number } | [id: string | number
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::prescriptionDownload
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:84
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:167
 * @route '/api/mobile/v1/prescriptions/{id}/download'
 */
 prescriptionDownload.head = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -319,7 +319,7 @@ prescriptionDownload.head = (args: { id: string | number } | [id: string | numbe
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::certificates
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:104
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:187
 * @route '/api/mobile/v1/certificates'
 */
 export const certificates = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -334,7 +334,7 @@ certificates.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::certificates
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:104
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:187
 * @route '/api/mobile/v1/certificates'
 */
 certificates.url = (options?: RouteQueryOptions) => {
@@ -343,7 +343,7 @@ certificates.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::certificates
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:104
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:187
 * @route '/api/mobile/v1/certificates'
 */
 certificates.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -353,7 +353,7 @@ certificates.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::certificates
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:104
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:187
 * @route '/api/mobile/v1/certificates'
 */
 certificates.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -363,7 +363,7 @@ certificates.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::certificateDownload
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:119
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:202
 * @route '/api/mobile/v1/certificates/{id}/download'
 */
 export const certificateDownload = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -378,7 +378,7 @@ certificateDownload.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::certificateDownload
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:119
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:202
 * @route '/api/mobile/v1/certificates/{id}/download'
 */
 certificateDownload.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -405,7 +405,7 @@ certificateDownload.url = (args: { id: string | number } | [id: string | number 
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::certificateDownload
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:119
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:202
 * @route '/api/mobile/v1/certificates/{id}/download'
 */
 certificateDownload.get = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -415,7 +415,7 @@ certificateDownload.get = (args: { id: string | number } | [id: string | number 
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::certificateDownload
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:119
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:202
 * @route '/api/mobile/v1/certificates/{id}/download'
 */
 certificateDownload.head = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -425,7 +425,7 @@ certificateDownload.head = (args: { id: string | number } | [id: string | number
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::invoices
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:139
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:222
 * @route '/api/mobile/v1/invoices'
 */
 export const invoices = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -440,7 +440,7 @@ invoices.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::invoices
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:139
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:222
 * @route '/api/mobile/v1/invoices'
 */
 invoices.url = (options?: RouteQueryOptions) => {
@@ -449,7 +449,7 @@ invoices.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::invoices
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:139
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:222
 * @route '/api/mobile/v1/invoices'
 */
 invoices.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -459,7 +459,7 @@ invoices.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::invoices
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:139
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:222
 * @route '/api/mobile/v1/invoices'
 */
 invoices.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -469,7 +469,7 @@ invoices.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::invoiceDownload
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:154
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:237
 * @route '/api/mobile/v1/invoices/{id}/download'
 */
 export const invoiceDownload = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -484,7 +484,7 @@ invoiceDownload.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::invoiceDownload
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:154
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:237
 * @route '/api/mobile/v1/invoices/{id}/download'
 */
 invoiceDownload.url = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions) => {
@@ -511,7 +511,7 @@ invoiceDownload.url = (args: { id: string | number } | [id: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::invoiceDownload
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:154
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:237
 * @route '/api/mobile/v1/invoices/{id}/download'
 */
 invoiceDownload.get = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -521,7 +521,7 @@ invoiceDownload.get = (args: { id: string | number } | [id: string | number ] | 
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\DocumentController::invoiceDownload
-* @see app/Http/Controllers/Api/Mobile/DocumentController.php:154
+* @see app/Http/Controllers/Api/Mobile/DocumentController.php:237
 * @route '/api/mobile/v1/invoices/{id}/download'
 */
 invoiceDownload.head = (args: { id: string | number } | [id: string | number ] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({

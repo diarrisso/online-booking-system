@@ -1,23 +1,17 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { ref, computed } from 'vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import { Mail, Plus, Send, Search, MessageSquare } from 'lucide-vue-next';
-import axios from 'axios';
 import { useTranslation } from '@/composables/features/useI18n';
+import SettingsLayout from '@/layouts/settings/Layout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import axios from 'axios';
+import { Mail, MessageSquare, Plus, Search, Send } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 
 const { t } = useTranslation();
 
@@ -55,10 +49,7 @@ const filteredConversations = computed(() => {
     if (!searchQuery.value) return props.conversations;
 
     const query = searchQuery.value.toLowerCase();
-    return props.conversations.filter(conv =>
-        conv.user.name.toLowerCase().includes(query) ||
-        conv.user.email.toLowerCase().includes(query)
-    );
+    return props.conversations.filter((conv) => conv.user.name.toLowerCase().includes(query) || conv.user.email.toLowerCase().includes(query));
 });
 
 const loadDoctors = async () => {
@@ -170,11 +161,11 @@ const formatDate = (date: string) => {
             <Card>
                 <CardContent class="pt-6">
                     <div class="relative">
-                        <Search class="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                        <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                         <Input
                             v-model="searchQuery"
                             :placeholder="t('ui.messaging.search_placeholder')"
-                            class="pl-10 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                            class="border-gray-300 bg-white pl-10 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                         />
                     </div>
                 </CardContent>
@@ -192,26 +183,26 @@ const formatDate = (date: string) => {
                             v-for="conversation in filteredConversations"
                             :key="conversation.user.id"
                             @click="openConversation(conversation.user.id)"
-                            class="flex items-start gap-4 p-4 rounded-lg border cursor-pointer hover:bg-accent transition-colors"
+                            class="flex cursor-pointer items-start gap-4 rounded-lg border p-4 transition-colors hover:bg-accent"
                         >
                             <div class="flex-shrink-0">
-                                <div class="w-12 h-12 rounded-full bg-primary/10 flex items-center justify-center">
+                                <div class="flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
                                     <Mail class="h-6 w-6 text-primary" />
                                 </div>
                             </div>
-                            <div class="flex-1 min-w-0">
-                                <div class="flex items-center justify-between mb-1">
+                            <div class="min-w-0 flex-1">
+                                <div class="mb-1 flex items-center justify-between">
                                     <p class="text-sm font-semibold">{{ conversation.user.name }}</p>
                                     <span class="text-xs text-muted-foreground">
                                         {{ formatDate(conversation.latest_message.created_at) }}
                                     </span>
                                 </div>
-                                <p class="text-sm text-muted-foreground line-clamp-2">
+                                <p class="line-clamp-2 text-sm text-muted-foreground">
                                     {{ conversation.latest_message.message }}
                                 </p>
                             </div>
                             <div v-if="conversation.unread_count > 0" class="flex-shrink-0">
-                                <div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center">
+                                <div class="flex h-6 w-6 items-center justify-center rounded-full bg-primary">
                                     <span class="text-xs font-bold text-primary-foreground">
                                         {{ conversation.unread_count }}
                                     </span>
@@ -219,13 +210,19 @@ const formatDate = (date: string) => {
                             </div>
                         </div>
 
-                        <div v-if="filteredConversations.length === 0" class="text-center py-12">
+                        <div v-if="filteredConversations.length === 0" class="py-12 text-center">
                             <MessageSquare class="mx-auto h-12 w-12 text-muted-foreground" />
                             <h3 class="mt-4 text-lg font-semibold">{{ t('ui.messaging.no_conversations') }}</h3>
                             <p class="mt-2 text-sm text-muted-foreground">
                                 {{ t('ui.messaging.no_conversations_message') }}
                             </p>
-                            <Button class="mt-4" @click="showNewMessageDialog = true; loadDoctors()">
+                            <Button
+                                class="mt-4"
+                                @click="
+                                    showNewMessageDialog = true;
+                                    loadDoctors();
+                                "
+                            >
                                 <Plus class="mr-2 h-4 w-4" />
                                 {{ t('ui.messaging.new_message') }}
                             </Button>

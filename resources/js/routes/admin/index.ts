@@ -1,113 +1,114 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../wayfinder'
-import appointments from './appointments'
-import patients from './patients'
-import documents from './documents'
-import doctors from './doctors'
-import timeSlots from './time-slots'
-import settings from './settings'
-import medicalRecords from './medical-records'
-import invoices from './invoices'
-import recurringInvoices from './recurring-invoices'
-import prescriptions from './prescriptions'
-import medicalCertificates from './medical-certificates'
-import prescriptionTemplates from './prescription-templates'
-import accessLogs from './access-logs'
-import patientConsents from './patient-consents'
-import dataRetention from './data-retention'
-import waitingRoom from './waiting-room'
-import inventory from './inventory'
-import suppliers from './suppliers'
-import payments from './payments'
-import notificationPreferences from './notification-preferences'
-import gdpr from './gdpr'
-import accounting from './accounting'
+import { queryParams, type RouteDefinition, type RouteQueryOptions } from './../../wayfinder';
+import accessLogs from './access-logs';
+import accounting from './accounting';
+import appointments from './appointments';
+import dataRetention from './data-retention';
+import doctors from './doctors';
+import documents from './documents';
+import gdpr from './gdpr';
+import intakeForms from './intake-forms';
+import inventory from './inventory';
+import invoices from './invoices';
+import medicalCertificates from './medical-certificates';
+import medicalRecords from './medical-records';
+import notificationPreferences from './notification-preferences';
+import patientConsents from './patient-consents';
+import patients from './patients';
+import payments from './payments';
+import prescriptionTemplates from './prescription-templates';
+import prescriptions from './prescriptions';
+import recurringInvoices from './recurring-invoices';
+import settings from './settings';
+import suppliers from './suppliers';
+import timeSlots from './time-slots';
+import waitingRoom from './waiting-room';
 /**
-* @see \App\Http\Controllers\Admin\DashboardController::dashboard
-* @see app/Http/Controllers/Admin/DashboardController.php:29
-* @route '/admin/dashboard'
-*/
+ * @see \App\Http\Controllers\Admin\DashboardController::dashboard
+ * @see app/Http/Controllers/Admin/DashboardController.php:27
+ * @route '/admin/dashboard'
+ */
 export const dashboard = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: dashboard.url(options),
     method: 'get',
-})
+});
 
 dashboard.definition = {
-    methods: ["get","head"],
+    methods: ['get', 'head'],
     url: '/admin/dashboard',
-} satisfies RouteDefinition<["get","head"]>
+} satisfies RouteDefinition<['get', 'head']>;
 
 /**
-* @see \App\Http\Controllers\Admin\DashboardController::dashboard
-* @see app/Http/Controllers/Admin/DashboardController.php:29
-* @route '/admin/dashboard'
-*/
+ * @see \App\Http\Controllers\Admin\DashboardController::dashboard
+ * @see app/Http/Controllers/Admin/DashboardController.php:27
+ * @route '/admin/dashboard'
+ */
 dashboard.url = (options?: RouteQueryOptions) => {
-    return dashboard.definition.url + queryParams(options)
-}
+    return dashboard.definition.url + queryParams(options);
+};
 
 /**
-* @see \App\Http\Controllers\Admin\DashboardController::dashboard
-* @see app/Http/Controllers/Admin/DashboardController.php:29
-* @route '/admin/dashboard'
-*/
+ * @see \App\Http\Controllers\Admin\DashboardController::dashboard
+ * @see app/Http/Controllers/Admin/DashboardController.php:27
+ * @route '/admin/dashboard'
+ */
 dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: dashboard.url(options),
     method: 'get',
-})
+});
 
 /**
-* @see \App\Http\Controllers\Admin\DashboardController::dashboard
-* @see app/Http/Controllers/Admin/DashboardController.php:29
-* @route '/admin/dashboard'
-*/
+ * @see \App\Http\Controllers\Admin\DashboardController::dashboard
+ * @see app/Http/Controllers/Admin/DashboardController.php:27
+ * @route '/admin/dashboard'
+ */
 dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: dashboard.url(options),
     method: 'head',
-})
+});
 
 /**
-* @see \App\Http\Controllers\Admin\DashboardController::statistics
-* @see app/Http/Controllers/Admin/DashboardController.php:174
-* @route '/admin/statistics'
-*/
+ * @see \App\Http\Controllers\Admin\DashboardController::statistics
+ * @see app/Http/Controllers/Admin/DashboardController.php:261
+ * @route '/admin/statistics'
+ */
 export const statistics = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: statistics.url(options),
     method: 'get',
-})
+});
 
 statistics.definition = {
-    methods: ["get","head"],
+    methods: ['get', 'head'],
     url: '/admin/statistics',
-} satisfies RouteDefinition<["get","head"]>
+} satisfies RouteDefinition<['get', 'head']>;
 
 /**
-* @see \App\Http\Controllers\Admin\DashboardController::statistics
-* @see app/Http/Controllers/Admin/DashboardController.php:174
-* @route '/admin/statistics'
-*/
+ * @see \App\Http\Controllers\Admin\DashboardController::statistics
+ * @see app/Http/Controllers/Admin/DashboardController.php:261
+ * @route '/admin/statistics'
+ */
 statistics.url = (options?: RouteQueryOptions) => {
-    return statistics.definition.url + queryParams(options)
-}
+    return statistics.definition.url + queryParams(options);
+};
 
 /**
-* @see \App\Http\Controllers\Admin\DashboardController::statistics
-* @see app/Http/Controllers/Admin/DashboardController.php:174
-* @route '/admin/statistics'
-*/
+ * @see \App\Http\Controllers\Admin\DashboardController::statistics
+ * @see app/Http/Controllers/Admin/DashboardController.php:261
+ * @route '/admin/statistics'
+ */
 statistics.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: statistics.url(options),
     method: 'get',
-})
+});
 
 /**
-* @see \App\Http\Controllers\Admin\DashboardController::statistics
-* @see app/Http/Controllers/Admin/DashboardController.php:174
-* @route '/admin/statistics'
-*/
+ * @see \App\Http\Controllers\Admin\DashboardController::statistics
+ * @see app/Http/Controllers/Admin/DashboardController.php:261
+ * @route '/admin/statistics'
+ */
 statistics.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: statistics.url(options),
     method: 'head',
-})
+});
 
 const admin = {
     dashboard: Object.assign(dashboard, dashboard),
@@ -134,6 +135,7 @@ const admin = {
     notificationPreferences: Object.assign(notificationPreferences, notificationPreferences),
     gdpr: Object.assign(gdpr, gdpr),
     accounting: Object.assign(accounting, accounting),
-}
+    intakeForms: Object.assign(intakeForms, intakeForms),
+};
 
-export default admin
+export default admin;

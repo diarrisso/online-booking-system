@@ -3,20 +3,25 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Settings\StoreAppSettingsRequest;
+use App\Services\AppSettingsService;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Config;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class AppearanceSettingsController extends Controller
 {
+    public function __construct(
+        private readonly AppSettingsService $settingsService
+    ) {}
+
     /**
      * Display appearance settings page
      */
     public function index(): Response
     {
+        $settings = $this->settingsService->getSettings();
+
         return Inertia::render('Admin/Settings/Appearance', [
             'currentLocale' => app()->getLocale(),
             'availableLocales' => [
@@ -24,11 +29,28 @@ class AppearanceSettingsController extends Controller
                 ['code' => 'fr', 'name' => 'Français', 'flag' => '🇫🇷'],
                 ['code' => 'de', 'name' => 'Deutsch', 'flag' => '🇩🇪'],
             ],
+            'availableThemes' => [
+                ['value' => 'light', 'label' => __('ui.settings.theme_light')],
+                ['value' => 'dark', 'label' => __('ui.settings.theme_dark')],
+                ['value' => 'system', 'label' => __('ui.settings.theme_system')],
+            ],
             'appSettings' => [
-                'default_locale' => Config::get('app.locale'),
-                'fallback_locale' => Config::get('app.fallback_locale'),
-                'timezone' => Config::get('app.timezone'),
-                'app_name' => Config::get('app.name'),
+                'primary_color' => $settings->primary_color,
+                'secondary_color' => $settings->secondary_color,
+                'default_locale' => $settings->default_locale,
+                'fallback_locale' => $settings->fallback_locale,
+                'timezone' => $settings->timezone,
+                'app_name' => $settings->app_name,
+                'default_theme' => $settings->default_theme,
+            ],
+            'defaultSettings' => [
+                'primary_color' => '204 70% 57%',
+                'secondary_color' => '0 0% 92.1%',
+                'default_locale' => 'fr',
+                'fallback_locale' => 'en',
+                'timezone' => 'Europe/Paris',
+                'app_name' => 'Cabinet Médical',
+                'default_theme' => 'system',
             ],
         ]);
     }
@@ -36,23 +58,9 @@ class AppearanceSettingsController extends Controller
     /**
      * Update application appearance settings
      */
-    public function update(Request $request): RedirectResponse
+    public function update(StoreAppSettingsRequest $request): RedirectResponse
     {
-        $validated = $request->validate([
-            'default_locale' => 'required|in:en,fr,de',
-            'app_name' => 'required|string|max:255',
-            'timezone' => 'required|string|timezone',
-        ]);
-
-        // Update .env file (for production, use a settings table)
-        $this->updateEnvFile([
-            'APP_LOCALE' => $validated['default_locale'],
-            'APP_NAME' => '"'.$validated['app_name'].'"',
-            'APP_TIMEZONE' => $validated['timezone'],
-        ]);
-
-        // Clear config cache
-        Cache::forget('app.settings');
+        $this->settingsService->updateSettings($request->validated());
 
         return back()->with('toast', [
             'type' => 'success',
@@ -61,28 +69,15 @@ class AppearanceSettingsController extends Controller
     }
 
     /**
-     * Update environment file
+     * Reset settings to defaults
      */
-    private function updateEnvFile(array $data): void
+    public function reset(): RedirectResponse
     {
-        $envFile = base_path('.env');
-        $envContent = file_get_contents($envFile);
+        $this->settingsService->resetToDefaults();
 
-        foreach ($data as $key => $value) {
-            // Check if key exists
-            if (preg_match("/^{$key}=.*/m", $envContent)) {
-                // Replace existing value
-                $envContent = preg_replace(
-                    "/^{$key}=.*/m",
-                    "{$key}={$value}",
-                    $envContent
-                );
-            } else {
-                // Add new key-value pair
-                $envContent .= "\n{$key}={$value}";
-            }
-        }
-
-        file_put_contents($envFile, $envContent);
+        return back()->with('toast', [
+            'type' => 'success',
+            'message' => __('ui.messages.settings_reset'),
+        ]);
     }
 }

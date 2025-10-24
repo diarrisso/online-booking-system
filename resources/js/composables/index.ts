@@ -4,27 +4,27 @@
  */
 
 // Core utilities
-export { useEnvironment } from './core/useEnvironment';
 export { useCookie } from './core/useCookie';
-export { useStorage, removeStorageItem, clearStorage } from './core/useStorage';
+export { useEnvironment } from './core/useEnvironment';
+export { clearStorage, removeStorageItem, useStorage } from './core/useStorage';
 
 // Form management
 export { useFormMessages } from './forms/useFormMessages';
-export { useValidation, validationRules } from './forms/useValidation';
 export { usePatientForm } from './forms/usePatientForm';
+export { useValidation, validationRules } from './forms/useValidation';
 
 // Features
 export { useAuth } from './features/useAuth';
-export { useAvatar, getAvatarUrl } from './features/useAvatar';
-export { useTheme, useAppearance, updateTheme, initializeTheme } from './features/useTheme';
+export { getAvatarUrl, useAvatar } from './features/useAvatar';
 export { useI18n, useTranslation } from './features/useI18n';
-export { useUser } from './features/useUser';
 export { usePermissions } from './features/usePermissions';
+export { initializeTheme, updateTheme, useAppearance, useTheme } from './features/useTheme';
+export { useUser } from './features/useUser';
 
 // UI utilities
 export { useChartTheme } from './ui/useChartTheme';
-export { useLazyLoad } from './ui/useLazyLoad';
 export { useDashboardCharts } from './ui/useDashboardCharts';
+export { useLazyLoad } from './ui/useLazyLoad';
 
 // Utils
 export { getInitials, useInitials } from './utils/useInitials';
@@ -34,9 +34,9 @@ export { useAvailabilityCalendar } from './features/useAvailabilityCalendar';
 
 // Type exports
 export type { CookieOptions } from './core/useCookie';
-export type { FormMessage, UseFormMessagesReturn } from './forms/useFormMessages';
-export type { ValidationRule, ValidationSchema, ValidationErrors } from './forms/useValidation';
-export type { PatientFormData } from './forms/usePatientForm';
+export type { AvailabilityCalendarOptions, DayAvailability, TimeSlot } from './features/useAvailabilityCalendar';
 export type { AvatarOptions } from './features/useAvatar';
+export type { FormMessage, UseFormMessagesReturn } from './forms/useFormMessages';
+export type { PatientFormData } from './forms/usePatientForm';
+export type { ValidationErrors, ValidationRule, ValidationSchema } from './forms/useValidation';
 export type { ChartThemeColors } from './ui/useChartTheme';
-export type { TimeSlot, DayAvailability, AvailabilityCalendarOptions } from './features/useAvailabilityCalendar';

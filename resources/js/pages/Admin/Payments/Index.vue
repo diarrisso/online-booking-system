@@ -1,21 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
-import { Head, Link } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
-import { DollarSign, Plus, Search, Filter, Eye, CreditCard, Wallet } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, Link, router } from '@inertiajs/vue3';
+import { CreditCard, DollarSign, Eye, Filter, Plus, Search, Wallet } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface Payment {
     id: number;
@@ -67,14 +60,18 @@ const selectedStatus = ref(props.filters.status || 'all');
 const selectedMethod = ref(props.filters.method || 'all');
 
 const applyFilters = () => {
-    router.get('/admin/payments', {
-        search: searchQuery.value,
-        status: selectedStatus.value === 'all' ? '' : selectedStatus.value,
-        method: selectedMethod.value === 'all' ? '' : selectedMethod.value,
-    }, {
-        preserveState: true,
-        preserveScroll: true,
-    });
+    router.get(
+        '/admin/payments',
+        {
+            search: searchQuery.value,
+            status: selectedStatus.value === 'all' ? '' : selectedStatus.value,
+            method: selectedMethod.value === 'all' ? '' : selectedMethod.value,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        },
+    );
 };
 
 const resetFilters = () => {
@@ -109,7 +106,7 @@ const getMethodLabel = (method: string) => {
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount);
 };
 
@@ -117,7 +114,7 @@ const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'short',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 </script>
@@ -227,7 +224,7 @@ const formatDate = (date: string) => {
                                 <Input
                                     v-model="searchQuery"
                                     placeholder="Rechercher un paiement..."
-                                    class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                                    class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                     @keyup.enter="applyFilters"
                                 />
                             </div>
@@ -262,9 +259,7 @@ const formatDate = (date: string) => {
                             <Filter class="mr-2 h-4 w-4" />
                             Filtrer
                         </Button>
-                        <Button @click="resetFilters" variant="outline">
-                            Réinitialiser
-                        </Button>
+                        <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
                     </div>
                 </CardContent>
             </Card>
@@ -313,15 +308,13 @@ const formatDate = (date: string) => {
                                 </TableCell>
                             </TableRow>
                             <TableRow v-if="payments.data.length === 0">
-                                <TableCell colspan="7" class="text-center text-muted-foreground py-8">
-                                    Aucun paiement trouvé
-                                </TableCell>
+                                <TableCell colspan="7" class="py-8 text-center text-muted-foreground"> Aucun paiement trouvé </TableCell>
                             </TableRow>
                         </TableBody>
                     </Table>
 
                     <!-- Pagination -->
-                    <div v-if="payments.last_page > 1" class="flex items-center justify-center gap-2 mt-4">
+                    <div v-if="payments.last_page > 1" class="mt-4 flex items-center justify-center gap-2">
                         <Button
                             v-for="page in payments.last_page"
                             :key="page"

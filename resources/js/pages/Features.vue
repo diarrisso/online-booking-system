@@ -1,28 +1,27 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import MarketingLayout from '@/layouts/marketing/MarketingLayout.vue';
 import FeatureCard from '@/components/homepage/FeatureCard.vue';
 import { Button } from '@/components/ui/button';
 import { useTranslation } from '@/composables/features/useI18n';
+import MarketingLayout from '@/layouts/marketing/MarketingLayout.vue';
+import { Head } from '@inertiajs/vue3';
 import {
-    Users,
+    BarChart3,
+    Bell,
     Calendar,
+    Clock,
+    Database,
+    FileCheck,
     FileText,
+    HeartPulse,
+    Lock,
+    MessageSquare,
+    Package,
     Pill,
     Receipt,
-    Clock,
-    Package,
     Shield,
-    MessageSquare,
+    Users,
     Video,
-    BarChart3,
-    Lock,
-    Bell,
-    FileCheck,
-    HeartPulse,
-    Database,
     Zap,
-    Globe,
 } from 'lucide-vue-next';
 
 const { t } = useTranslation();
@@ -190,22 +189,23 @@ const featureCategories = [
 <template>
     <MarketingLayout>
         <Head :title="t('ui.marketing.features.page_title')">
-            <meta
-                name="description"
-                :content="t('ui.marketing.features.page_description')"
-            />
+            <meta name="description" :content="t('ui.marketing.features.page_description')" />
         </Head>
 
         <!-- Hero Section -->
-        <section class="relative overflow-hidden bg-gradient-to-b from-primary/5 via-background to-background py-20 sm:py-32 dark:from-primary/10 dark:via-background dark:to-background">
-            <div class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] dark:opacity-20"></div>
+        <section
+            class="relative overflow-hidden bg-gradient-to-b from-primary/5 via-background to-background py-20 dark:from-primary/10 dark:via-background dark:to-background sm:py-32"
+        >
+            <div
+                class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] dark:opacity-20"
+            ></div>
 
             <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto max-w-3xl text-center">
-                    <h1 class="mb-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl dark:text-foreground">
+                    <h1 class="mb-6 text-4xl font-bold tracking-tight text-foreground dark:text-foreground sm:text-5xl md:text-6xl">
                         {{ t('ui.marketing.features.hero_title') }}
                     </h1>
-                    <p class="mb-10 text-lg text-muted-foreground sm:text-xl dark:text-muted-foreground">
+                    <p class="mb-10 text-lg text-muted-foreground dark:text-muted-foreground sm:text-xl">
                         {{ t('ui.marketing.features.hero_subtitle') }}
                     </p>
                 </div>
@@ -216,14 +216,11 @@ const featureCategories = [
         <section
             v-for="(category, categoryIndex) in featureCategories"
             :key="categoryIndex"
-            :class="[
-                'py-20 sm:py-24',
-                categoryIndex % 2 === 0 ? 'bg-background dark:bg-background' : 'bg-muted/30 dark:bg-muted/10'
-            ]"
+            :class="['py-20 sm:py-24', categoryIndex % 2 === 0 ? 'bg-background dark:bg-background' : 'bg-muted/30 dark:bg-muted/10']"
         >
             <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto mb-16 max-w-2xl text-center">
-                    <h2 class="mb-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl dark:text-foreground">
+                    <h2 class="mb-4 text-3xl font-bold tracking-tight text-foreground dark:text-foreground sm:text-4xl">
                         {{ t(category.titleKey) }}
                     </h2>
                     <p class="text-lg text-muted-foreground dark:text-muted-foreground">
@@ -244,25 +241,21 @@ const featureCategories = [
         </section>
 
         <!-- CTA Section -->
-        <section class="relative overflow-hidden bg-primary py-20 text-primary-foreground sm:py-32 dark:bg-primary">
-            <div class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#ffffff12_1px,transparent_1px),linear-gradient(to_bottom,#ffffff12_1px,transparent_1px)] bg-[size:24px_24px] dark:opacity-20"></div>
+        <section class="relative overflow-hidden bg-primary py-20 text-primary-foreground dark:bg-primary sm:py-32">
+            <div
+                class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#ffffff12_1px,transparent_1px),linear-gradient(to_bottom,#ffffff12_1px,transparent_1px)] bg-[size:24px_24px] dark:opacity-20"
+            ></div>
 
             <div class="container relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto max-w-2xl text-center">
-                    <h2 class="mb-6 text-3xl font-bold tracking-tight sm:text-4xl md:text-5xl text-primary-foreground">
+                    <h2 class="mb-6 text-3xl font-bold tracking-tight text-primary-foreground sm:text-4xl md:text-5xl">
                         {{ t('ui.marketing.features.cta_title') }}
                     </h2>
-                    <p class="mb-10 text-lg opacity-90 text-primary-foreground">
+                    <p class="mb-10 text-lg text-primary-foreground opacity-90">
                         {{ t('ui.marketing.features.cta_subtitle') }}
                     </p>
                     <div class="flex flex-col items-center justify-center gap-4 sm:flex-row">
-                        <Button
-                            as="a"
-                            :href="route('register')"
-                            size="lg"
-                            variant="secondary"
-                            class="group"
-                        >
+                        <Button as="a" :href="route('register')" size="lg" variant="secondary" class="group">
                             {{ t('ui.marketing.features.cta_button') }}
                         </Button>
                         <Button

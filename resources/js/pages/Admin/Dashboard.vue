@@ -1,25 +1,14 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import { onMounted, computed } from 'vue';
-import { useI18n } from 'vue-i18n';
-import { useDashboardCharts } from '@/composables/ui/useDashboardCharts';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import LineChart from '@/components/charts/LineChart.vue';
 import BarChart from '@/components/charts/BarChart.vue';
 import DoughnutChart from '@/components/charts/DoughnutChart.vue';
-import {
-    Users,
-    Calendar,
-    FileText,
-    DollarSign,
-    Activity,
-    AlertTriangle,
-    Clock,
-    TrendingUp,
-    Package
-} from 'lucide-vue-next';
+import LineChart from '@/components/charts/LineChart.vue';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useDashboardCharts } from '@/composables/ui/useDashboardCharts';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head } from '@inertiajs/vue3';
+import { AlertTriangle, Calendar, Clock, DollarSign, FileText, Package, Users } from 'lucide-vue-next';
+import { computed, onMounted } from 'vue';
+import { useI18n } from 'vue-i18n';
 
 const { t } = useI18n();
 
@@ -100,7 +89,7 @@ onMounted(() => {
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount);
 };
 
@@ -110,7 +99,7 @@ const formatDate = (date: string) => {
         month: 'short',
         day: 'numeric',
         hour: '2-digit',
-        minute: '2-digit'
+        minute: '2-digit',
     });
 };
 </script>
@@ -119,27 +108,25 @@ const formatDate = (date: string) => {
     <Head :title="t('ui.dashboard.title')" />
 
     <AppLayout>
-        <div class="flex h-full flex-1 flex-col gap-4 sm:gap-6 p-4 sm:p-6">
+        <div class="flex h-full flex-1 flex-col gap-4 p-4 sm:gap-6 sm:p-6">
             <!-- Header -->
             <div>
-                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">{{ t('ui.dashboard.title') }}</h1>
-                <p class="text-sm sm:text-base text-muted-foreground">{{ t('ui.dashboard.subtitle') }}</p>
+                <h1 class="text-2xl font-bold tracking-tight sm:text-3xl">{{ t('ui.dashboard.title') }}</h1>
+                <p class="text-sm text-muted-foreground sm:text-base">{{ t('ui.dashboard.subtitle') }}</p>
             </div>
 
             <!-- Key Statistics -->
-            <div class="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4">
                 <!-- Patients -->
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-xs sm:text-sm font-medium">{{ t('ui.dashboard.total_patients') }}</CardTitle>
+                        <CardTitle class="text-xs font-medium sm:text-sm">{{ t('ui.dashboard.total_patients') }}</CardTitle>
                         <Users class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-xl sm:text-2xl font-bold">{{ stats.total_patients }}</div>
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                            <p class="text-xs text-muted-foreground">
-                                +{{ stats.new_patients_this_month }} {{ t('ui.dashboard.this_month') }}
-                            </p>
+                        <div class="text-xl font-bold sm:text-2xl">{{ stats.total_patients }}</div>
+                        <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+                            <p class="text-xs text-muted-foreground">+{{ stats.new_patients_this_month }} {{ t('ui.dashboard.this_month') }}</p>
                             <span v-if="stats.patients_trend !== 0" :class="['text-xs font-semibold', getTrendColor(stats.patients_trend)]">
                                 {{ getTrendIcon(stats.patients_trend) }} {{ Math.abs(stats.patients_trend) }}%
                             </span>
@@ -150,15 +137,13 @@ const formatDate = (date: string) => {
                 <!-- Appointments This Month -->
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-xs sm:text-sm font-medium">{{ t('ui.dashboard.appointments_this_month') }}</CardTitle>
+                        <CardTitle class="text-xs font-medium sm:text-sm">{{ t('ui.dashboard.appointments_this_month') }}</CardTitle>
                         <Calendar class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-xl sm:text-2xl font-bold">{{ stats.appointments_this_month }}</div>
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                            <p class="text-xs text-muted-foreground">
-                                {{ stats.attendance_rate }}% {{ t('ui.dashboard.attendance_rate') }}
-                            </p>
+                        <div class="text-xl font-bold sm:text-2xl">{{ stats.appointments_this_month }}</div>
+                        <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+                            <p class="text-xs text-muted-foreground">{{ stats.attendance_rate }}% {{ t('ui.dashboard.attendance_rate') }}</p>
                             <span v-if="stats.appointments_trend !== 0" :class="['text-xs font-semibold', getTrendColor(stats.appointments_trend)]">
                                 {{ getTrendIcon(stats.appointments_trend) }} {{ Math.abs(stats.appointments_trend) }}%
                             </span>
@@ -169,15 +154,13 @@ const formatDate = (date: string) => {
                 <!-- Revenue This Month -->
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-xs sm:text-sm font-medium">{{ t('ui.dashboard.revenue_this_month') }}</CardTitle>
+                        <CardTitle class="text-xs font-medium sm:text-sm">{{ t('ui.dashboard.revenue_this_month') }}</CardTitle>
                         <DollarSign class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-xl sm:text-2xl font-bold">{{ formatCurrency(stats.revenue_this_month) }}</div>
-                        <div class="flex flex-col sm:flex-row sm:items-center gap-1 sm:gap-2">
-                            <p class="text-xs text-muted-foreground">
-                                {{ formatCurrency(stats.pending_payments) }} {{ t('ui.dashboard.pending') }}
-                            </p>
+                        <div class="text-xl font-bold sm:text-2xl">{{ formatCurrency(stats.revenue_this_month) }}</div>
+                        <div class="flex flex-col gap-1 sm:flex-row sm:items-center sm:gap-2">
+                            <p class="text-xs text-muted-foreground">{{ formatCurrency(stats.pending_payments) }} {{ t('ui.dashboard.pending') }}</p>
                             <span v-if="stats.revenue_trend !== 0" :class="['text-xs font-semibold', getTrendColor(stats.revenue_trend)]">
                                 {{ getTrendIcon(stats.revenue_trend) }} {{ Math.abs(stats.revenue_trend) }}%
                             </span>
@@ -188,20 +171,21 @@ const formatDate = (date: string) => {
                 <!-- Waiting Room -->
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-xs sm:text-sm font-medium">{{ t('ui.dashboard.waiting_room') }}</CardTitle>
+                        <CardTitle class="text-xs font-medium sm:text-sm">{{ t('ui.dashboard.waiting_room') }}</CardTitle>
                         <Clock class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-xl sm:text-2xl font-bold">{{ stats.waiting_patients }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            {{ stats.today_appointments }} {{ t('ui.dashboard.appointments_today') }}
-                        </p>
+                        <div class="text-xl font-bold sm:text-2xl">{{ stats.waiting_patients }}</div>
+                        <p class="text-xs text-muted-foreground">{{ stats.today_appointments }} {{ t('ui.dashboard.appointments_today') }}</p>
                     </CardContent>
                 </Card>
             </div>
 
             <!-- Alerts -->
-            <div v-if="stats.low_stock_items > 0 || stats.expired_items > 0 || stats.overdue_invoices > 0 || flaggedAccess.length > 0" class="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+            <div
+                v-if="stats.low_stock_items > 0 || stats.expired_items > 0 || stats.overdue_invoices > 0 || flaggedAccess.length > 0"
+                class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-4"
+            >
                 <!-- Low Stock Alert -->
                 <Card v-if="stats.low_stock_items > 0" class="border-amber-500 dark:border-amber-600">
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
@@ -252,7 +236,7 @@ const formatDate = (date: string) => {
             </div>
 
             <!-- Charts Section -->
-            <div class="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-2">
+            <div class="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
                 <!-- Appointments by Day Chart -->
                 <Card>
                     <CardHeader>
@@ -269,7 +253,7 @@ const formatDate = (date: string) => {
                                     data: appointmentChartData.data,
                                     borderColor: 'rgb(59, 130, 246)',
                                     backgroundColor: 'rgba(59, 130, 246, 0.1)',
-                                }
+                                },
                             ]"
                             :height="300"
                         />
@@ -299,7 +283,7 @@ const formatDate = (date: string) => {
                                     label: t('ui.dashboard.pending_payments'),
                                     data: revenueChartData.pending,
                                     backgroundColor: 'rgba(245, 158, 11, 0.8)',
-                                }
+                                },
                             ]"
                             :height="300"
                         />
@@ -311,7 +295,7 @@ const formatDate = (date: string) => {
             </div>
 
             <!-- Status Distribution Chart -->
-            <div class="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-3">
+            <div class="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-3">
                 <Card class="lg:col-span-1">
                     <CardHeader>
                         <CardTitle class="text-base sm:text-lg">{{ t('ui.dashboard.appointments_distribution') }}</CardTitle>
@@ -372,43 +356,44 @@ const formatDate = (date: string) => {
             </div>
 
             <!-- Main Content Grid -->
-            <div class="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-7">
+            <div class="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-7">
                 <!-- Today's Appointments -->
                 <Card class="lg:col-span-4">
                     <CardHeader>
                         <CardTitle>{{ t('ui.dashboard.todays_appointments') }}</CardTitle>
-                        <CardDescription>
-                            {{ todayAppointments.length }} {{ t('ui.dashboard.scheduled_appointments') }}
-                        </CardDescription>
+                        <CardDescription> {{ todayAppointments.length }} {{ t('ui.dashboard.scheduled_appointments') }} </CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div class="space-y-3 sm:space-y-4">
                             <div
                                 v-for="appointment in todayAppointments.slice(0, 5)"
                                 :key="appointment.id"
-                                class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b pb-3 last:border-0"
+                                class="flex flex-col gap-2 border-b pb-3 last:border-0 sm:flex-row sm:items-center sm:justify-between"
                             >
                                 <div class="space-y-1">
                                     <p class="text-sm font-medium leading-none">
                                         {{ appointment.patient?.user?.name }}
                                     </p>
-                                    <p class="text-xs sm:text-sm text-muted-foreground">
+                                    <p class="text-xs text-muted-foreground sm:text-sm">
                                         {{ appointment.appointmentType?.name }} - {{ formatDate(appointment.appointment_date) }}
                                     </p>
                                 </div>
                                 <div class="font-medium">
                                     <span
                                         :class="{
-                                            'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200 text-xs px-2 py-1 rounded': appointment.status === 'bestätigt' || appointment.status === 'confirmed',
-                                            'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 text-xs px-2 py-1 rounded': appointment.status === 'ausstehend' || appointment.status === 'pending',
-                                            'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-xs px-2 py-1 rounded': appointment.status === 'abgeschlossen' || appointment.status === 'completed',
+                                            'rounded bg-green-100 px-2 py-1 text-xs text-green-800 dark:bg-green-900 dark:text-green-200':
+                                                appointment.status === 'bestätigt' || appointment.status === 'confirmed',
+                                            'rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200':
+                                                appointment.status === 'ausstehend' || appointment.status === 'pending',
+                                            'rounded bg-blue-100 px-2 py-1 text-xs text-blue-800 dark:bg-blue-900 dark:text-blue-200':
+                                                appointment.status === 'abgeschlossen' || appointment.status === 'completed',
                                         }"
                                     >
                                         {{ t(`ui.appointment_status.${appointment.status}`) }}
                                     </span>
                                 </div>
                             </div>
-                            <div v-if="todayAppointments.length === 0" class="text-center text-sm text-muted-foreground py-8">
+                            <div v-if="todayAppointments.length === 0" class="py-8 text-center text-sm text-muted-foreground">
                                 {{ t('ui.dashboard.no_appointments_today') }}
                             </div>
                         </div>
@@ -441,15 +426,17 @@ const formatDate = (date: string) => {
                                 <div class="ml-auto">
                                     <span
                                         :class="{
-                                            'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-xs px-2 py-1 rounded': waiting.status === 'checked_in',
-                                            'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200 text-xs px-2 py-1 rounded': waiting.status === 'waiting',
+                                            'rounded bg-blue-100 px-2 py-1 text-xs text-blue-800 dark:bg-blue-900 dark:text-blue-200':
+                                                waiting.status === 'checked_in',
+                                            'rounded bg-yellow-100 px-2 py-1 text-xs text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200':
+                                                waiting.status === 'waiting',
                                         }"
                                     >
                                         {{ t(`ui.waiting_status.${waiting.status}`) }}
                                     </span>
                                 </div>
                             </div>
-                            <div v-if="waitingRoom.length === 0" class="text-center text-sm text-muted-foreground py-8">
+                            <div v-if="waitingRoom.length === 0" class="py-8 text-center text-sm text-muted-foreground">
                                 {{ t('ui.dashboard.no_waiting_patients') }}
                             </div>
                         </div>
@@ -458,7 +445,7 @@ const formatDate = (date: string) => {
             </div>
 
             <!-- Recent Activity & Inventory -->
-            <div class="grid gap-3 sm:gap-4 grid-cols-1 lg:grid-cols-2">
+            <div class="grid grid-cols-1 gap-3 sm:gap-4 lg:grid-cols-2">
                 <!-- Recent Patients -->
                 <Card>
                     <CardHeader>
@@ -510,9 +497,7 @@ const formatDate = (date: string) => {
                                         <p class="text-sm font-medium leading-none">
                                             {{ type.appointment_type?.name || t('ui.dashboard.unknown_type') }}
                                         </p>
-                                        <p class="text-xs text-muted-foreground">
-                                            {{ type.appointment_type?.duration }} min
-                                        </p>
+                                        <p class="text-xs text-muted-foreground">{{ type.appointment_type?.duration }} min</p>
                                     </div>
                                 </div>
                                 <div class="ml-auto">
@@ -521,7 +506,10 @@ const formatDate = (date: string) => {
                                     </span>
                                 </div>
                             </div>
-                            <div v-if="!topAppointmentTypes || topAppointmentTypes.length === 0" class="text-center text-sm text-muted-foreground py-8">
+                            <div
+                                v-if="!topAppointmentTypes || topAppointmentTypes.length === 0"
+                                class="py-8 text-center text-sm text-muted-foreground"
+                            >
                                 {{ t('ui.dashboard.no_data_available') }}
                             </div>
                         </div>
@@ -538,12 +526,8 @@ const formatDate = (date: string) => {
                     </CardDescription>
                 </CardHeader>
                 <CardContent>
-                    <div class="grid gap-3 sm:gap-4 grid-cols-1 sm:grid-cols-2 lg:grid-cols-3">
-                        <div
-                            v-for="item in lowStockItems.slice(0, 6)"
-                            :key="item.id"
-                            class="flex items-center justify-between border rounded-lg p-3"
-                        >
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
+                        <div v-for="item in lowStockItems.slice(0, 6)" :key="item.id" class="flex items-center justify-between rounded-lg border p-3">
                             <div class="space-y-1">
                                 <p class="text-sm font-medium leading-none">
                                     {{ item.name }}
@@ -553,7 +537,10 @@ const formatDate = (date: string) => {
                                 </p>
                             </div>
                             <div class="ml-auto">
-                                <span class="text-xs sm:text-sm font-bold" :class="item.quantity === 0 ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'">
+                                <span
+                                    class="text-xs font-bold sm:text-sm"
+                                    :class="item.quantity === 0 ? 'text-red-600 dark:text-red-400' : 'text-amber-600 dark:text-amber-400'"
+                                >
                                     {{ item.quantity }} / {{ item.minimum_stock }}
                                 </span>
                             </div>

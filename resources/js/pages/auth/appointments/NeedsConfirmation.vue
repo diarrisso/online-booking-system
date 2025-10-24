@@ -1,7 +1,7 @@
 <script setup>
-import { ref } from 'vue';
 import { Link, router } from '@inertiajs/vue3';
 import { useToast } from 'primevue/usetoast';
+import { ref } from 'vue';
 
 const props = defineProps({
     appointment: Object,

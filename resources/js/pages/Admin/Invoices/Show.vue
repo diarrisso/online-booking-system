@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Edit, Download, Trash2, DollarSign, Send } from 'lucide-vue-next';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { ArrowLeft, DollarSign, Download, Edit, Send, Trash2 } from 'lucide-vue-next';
 
 interface Props {
     invoice: any;
@@ -15,14 +15,14 @@ const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount || 0);
 };
 
@@ -33,7 +33,7 @@ const getStatusBadge = (status: string) => {
         paid: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
         partial: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
         overdue: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200'
+        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
     };
     return badges[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
 };
@@ -86,7 +86,7 @@ const sendToInsurance = () => {
             </div>
 
             <!-- Invoice Info -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <Card>
                     <CardHeader>
                         <CardTitle>Informations Client</CardTitle>
@@ -122,7 +122,7 @@ const sendToInsurance = () => {
                         </div>
                         <div>
                             <p class="text-sm font-medium text-muted-foreground">Statut</p>
-                            <span class="inline-block px-3 py-1 text-sm rounded-full mt-1" :class="getStatusBadge(invoice.status)">
+                            <span class="mt-1 inline-block rounded-full px-3 py-1 text-sm" :class="getStatusBadge(invoice.status)">
                                 {{ invoice.status }}
                             </span>
                         </div>
@@ -140,7 +140,7 @@ const sendToInsurance = () => {
                         <div
                             v-for="(item, index) in invoice.items"
                             :key="index"
-                            class="flex justify-between items-center border-b pb-2 last:border-0"
+                            class="flex items-center justify-between border-b pb-2 last:border-0"
                         >
                             <div class="flex-1">
                                 <p class="font-medium">{{ item.description }}</p>
@@ -159,7 +159,7 @@ const sendToInsurance = () => {
                             <span class="text-muted-foreground">TVA ({{ invoice.tax_rate }}%)</span>
                             <span class="font-medium">{{ formatCurrency(invoice.tax_amount) }}</span>
                         </div>
-                        <div class="flex justify-between text-lg font-bold border-t pt-2">
+                        <div class="flex justify-between border-t pt-2 text-lg font-bold">
                             <span>Total</span>
                             <span>{{ formatCurrency(invoice.total) }}</span>
                         </div>
@@ -167,7 +167,7 @@ const sendToInsurance = () => {
                             <span>Montant payé</span>
                             <span class="font-semibold">{{ formatCurrency(invoice.paid_amount) }}</span>
                         </div>
-                        <div class="flex justify-between text-red-600 dark:text-red-400 font-semibold">
+                        <div class="flex justify-between font-semibold text-red-600 dark:text-red-400">
                             <span>Solde restant</span>
                             <span>{{ formatCurrency(invoice.balance) }}</span>
                         </div>
@@ -185,7 +185,7 @@ const sendToInsurance = () => {
                         <div
                             v-for="payment in invoice.payments"
                             :key="payment.id"
-                            class="flex justify-between items-center border-b pb-2 last:border-0"
+                            class="flex items-center justify-between border-b pb-2 last:border-0"
                         >
                             <div>
                                 <p class="font-medium">{{ formatDate(payment.payment_date) }}</p>
@@ -219,7 +219,7 @@ const sendToInsurance = () => {
                     </Button>
                     <Button variant="outline" @click="sendToInsurance" :disabled="invoice.sent_to_insurance">
                         <Send class="mr-2 h-4 w-4" />
-                        {{ invoice.sent_to_insurance ? 'Envoyé à l\'assurance' : 'Envoyer à l\'assurance' }}
+                        {{ invoice.sent_to_insurance ? "Envoyé à l'assurance" : "Envoyer à l'assurance" }}
                     </Button>
                 </CardContent>
             </Card>

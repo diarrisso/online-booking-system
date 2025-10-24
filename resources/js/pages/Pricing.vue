@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Head } from '@inertiajs/vue3';
-import MarketingLayout from '@/layouts/marketing/MarketingLayout.vue';
 import PricingCard from '@/components/marketing/PricingCard.vue';
 import { Card, CardContent } from '@/components/ui/card';
 import { useTranslation } from '@/composables/features/useI18n';
+import MarketingLayout from '@/layouts/marketing/MarketingLayout.vue';
+import { Head } from '@inertiajs/vue3';
 import { Check, HelpCircle } from 'lucide-vue-next';
 
 const { t } = useTranslation();
@@ -116,22 +116,23 @@ const faqs = [
 <template>
     <MarketingLayout>
         <Head :title="t('ui.marketing.pricing.page_title')">
-            <meta
-                name="description"
-                :content="t('ui.marketing.pricing.page_description')"
-            />
+            <meta name="description" :content="t('ui.marketing.pricing.page_description')" />
         </Head>
 
         <!-- Hero Section -->
-        <section class="relative overflow-hidden bg-gradient-to-b from-primary/5 via-background to-background py-20 sm:py-32 dark:from-primary/10 dark:via-background dark:to-background">
-            <div class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] dark:opacity-20"></div>
+        <section
+            class="relative overflow-hidden bg-gradient-to-b from-primary/5 via-background to-background py-20 dark:from-primary/10 dark:via-background dark:to-background sm:py-32"
+        >
+            <div
+                class="absolute inset-0 -z-10 bg-[linear-gradient(to_right,#80808012_1px,transparent_1px),linear-gradient(to_bottom,#80808012_1px,transparent_1px)] bg-[size:24px_24px] dark:opacity-20"
+            ></div>
 
             <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto max-w-3xl text-center">
-                    <h1 class="mb-6 text-4xl font-bold tracking-tight text-foreground sm:text-5xl md:text-6xl dark:text-foreground">
+                    <h1 class="mb-6 text-4xl font-bold tracking-tight text-foreground dark:text-foreground sm:text-5xl md:text-6xl">
                         {{ t('ui.marketing.pricing.hero_title') }}
                     </h1>
-                    <p class="mb-10 text-lg text-muted-foreground sm:text-xl dark:text-muted-foreground">
+                    <p class="mb-10 text-lg text-muted-foreground dark:text-muted-foreground sm:text-xl">
                         {{ t('ui.marketing.pricing.hero_subtitle') }}
                     </p>
                 </div>
@@ -139,7 +140,7 @@ const faqs = [
         </section>
 
         <!-- Pricing Tiers -->
-        <section class="py-20 sm:py-32 bg-background dark:bg-background">
+        <section class="bg-background py-20 dark:bg-background sm:py-32">
             <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="grid gap-8 lg:grid-cols-3">
                     <PricingCard
@@ -159,10 +160,10 @@ const faqs = [
         </section>
 
         <!-- Feature Comparison Table -->
-        <section class="py-20 sm:py-32 bg-muted/30 dark:bg-muted/10">
+        <section class="bg-muted/30 py-20 dark:bg-muted/10 sm:py-32">
             <div class="container mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto mb-16 max-w-2xl text-center">
-                    <h2 class="mb-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl dark:text-foreground">
+                    <h2 class="mb-4 text-3xl font-bold tracking-tight text-foreground dark:text-foreground sm:text-4xl">
                         {{ t('ui.marketing.pricing.comparison.title') }}
                     </h2>
                     <p class="text-lg text-muted-foreground dark:text-muted-foreground">
@@ -172,21 +173,17 @@ const faqs = [
 
                 <div class="overflow-x-auto">
                     <div class="min-w-[600px]">
-                        <div
-                            v-for="(category, catIndex) in comparisonFeatures"
-                            :key="catIndex"
-                            class="mb-8"
-                        >
+                        <div v-for="(category, catIndex) in comparisonFeatures" :key="catIndex" class="mb-8">
                             <h3 class="mb-4 text-lg font-semibold text-foreground dark:text-foreground">
                                 {{ category.category }}
                             </h3>
-                            <Card class="border-border/50 bg-card dark:bg-card dark:border-border/50">
+                            <Card class="border-border/50 bg-card dark:border-border/50 dark:bg-card">
                                 <CardContent class="p-0">
                                     <div class="divide-y divide-border dark:divide-border">
                                         <div
                                             v-for="(feature, featIndex) in category.features"
                                             :key="featIndex"
-                                            class="grid grid-cols-4 gap-4 p-4 items-center"
+                                            class="grid grid-cols-4 items-center gap-4 p-4"
                                         >
                                             <div class="col-span-1 text-sm font-medium text-foreground dark:text-foreground">
                                                 {{ feature.name }}
@@ -194,7 +191,7 @@ const faqs = [
                                             <div class="text-center">
                                                 <Check
                                                     v-if="feature.starter"
-                                                    class="h-5 w-5 mx-auto text-primary dark:text-primary"
+                                                    class="mx-auto h-5 w-5 text-primary dark:text-primary"
                                                     aria-label="Included"
                                                 />
                                                 <span v-else class="text-muted-foreground dark:text-muted-foreground">-</span>
@@ -202,7 +199,7 @@ const faqs = [
                                             <div class="text-center">
                                                 <Check
                                                     v-if="feature.professional"
-                                                    class="h-5 w-5 mx-auto text-primary dark:text-primary"
+                                                    class="mx-auto h-5 w-5 text-primary dark:text-primary"
                                                     aria-label="Included"
                                                 />
                                                 <span v-else class="text-muted-foreground dark:text-muted-foreground">-</span>
@@ -210,7 +207,7 @@ const faqs = [
                                             <div class="text-center">
                                                 <Check
                                                     v-if="feature.enterprise"
-                                                    class="h-5 w-5 mx-auto text-primary dark:text-primary"
+                                                    class="mx-auto h-5 w-5 text-primary dark:text-primary"
                                                     aria-label="Included"
                                                 />
                                                 <span v-else class="text-muted-foreground dark:text-muted-foreground">-</span>
@@ -226,10 +223,10 @@ const faqs = [
         </section>
 
         <!-- FAQ Section -->
-        <section class="py-20 sm:py-32 bg-background dark:bg-background">
+        <section class="bg-background py-20 dark:bg-background sm:py-32">
             <div class="container mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
                 <div class="mx-auto mb-16 max-w-2xl text-center">
-                    <h2 class="mb-4 text-3xl font-bold tracking-tight text-foreground sm:text-4xl dark:text-foreground">
+                    <h2 class="mb-4 text-3xl font-bold tracking-tight text-foreground dark:text-foreground sm:text-4xl">
                         {{ t('ui.marketing.pricing.faq.title') }}
                     </h2>
                     <p class="text-lg text-muted-foreground dark:text-muted-foreground">
@@ -238,14 +235,10 @@ const faqs = [
                 </div>
 
                 <div class="space-y-6">
-                    <Card
-                        v-for="(faq, index) in faqs"
-                        :key="index"
-                        class="border-border/50 bg-card dark:bg-card dark:border-border/50"
-                    >
+                    <Card v-for="(faq, index) in faqs" :key="index" class="border-border/50 bg-card dark:border-border/50 dark:bg-card">
                         <CardContent class="p-6">
                             <div class="flex items-start gap-4">
-                                <HelpCircle class="h-6 w-6 flex-shrink-0 text-primary dark:text-primary mt-0.5" aria-hidden="true" />
+                                <HelpCircle class="mt-0.5 h-6 w-6 flex-shrink-0 text-primary dark:text-primary" aria-hidden="true" />
                                 <div>
                                     <h3 class="mb-2 text-lg font-semibold text-foreground dark:text-foreground">
                                         {{ t(faq.questionKey) }}

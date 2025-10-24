@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import AppAppointmentHeader from '@/components/appointment/AppAppointmentHeader.vue';
 import NavFooterAppointment from '@/components/appointment/NavFooterAppointment.vue';
+import { usePage } from '@inertiajs/vue3';
 import Toast from 'primevue/toast';
 import { useToast } from 'primevue/usetoast';
 import { watch } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 
 interface FlashMessage {
     type: string;

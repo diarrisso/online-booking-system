@@ -1,19 +1,11 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import { ref } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import {
-    FileText,
-    Search,
-    Filter,
-    Plus,
-    Eye,
-    Download,
-    Lock
-} from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { Download, Eye, FileText, Filter, Lock, Plus, Search } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface MedicalRecord {
     id: number;
@@ -57,12 +49,16 @@ const props = defineProps<Props>();
 const searchQuery = ref(props.filters?.search || '');
 
 const search = () => {
-    router.get(route('admin.medical-records.index'), {
-        search: searchQuery.value
-    }, {
-        preserveState: true,
-        preserveScroll: true,
-    });
+    router.get(
+        route('admin.medical-records.index'),
+        {
+            search: searchQuery.value,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        },
+    );
 };
 
 const viewRecord = (recordId: number) => {
@@ -77,7 +73,7 @@ const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 </script>
@@ -112,7 +108,7 @@ const formatDate = (date: string) => {
                                 <Input
                                     v-model="searchQuery"
                                     placeholder="Rechercher par patient, diagnostic..."
-                                    class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                                    class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
                             </div>
@@ -133,56 +129,44 @@ const formatDate = (date: string) => {
             <Card>
                 <CardHeader>
                     <CardTitle>Liste des Dossiers</CardTitle>
-                    <CardDescription>
-                        {{ medicalRecords.total }} dossier(s) médical(aux)
-                    </CardDescription>
+                    <CardDescription> {{ medicalRecords.total }} dossier(s) médical(aux) </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
                         <div
                             v-for="record in medicalRecords.data"
                             :key="record.id"
-                            class="flex items-center justify-between border rounded-lg p-4 hover:bg-accent transition-colors overflow-hidden"
+                            class="flex items-center justify-between overflow-hidden rounded-lg border p-4 transition-colors hover:bg-accent"
                         >
-                            <div class="space-y-1 flex-1">
+                            <div class="flex-1 space-y-1">
                                 <div class="flex items-center gap-2">
                                     <FileText class="h-5 w-5 text-blue-500" />
-                                    <p class="text-sm font-medium leading-none truncate max-w-[40vw]">
+                                    <p class="max-w-[40vw] truncate text-sm font-medium leading-none">
                                         {{ record.patient.user.name }}
                                     </p>
                                     <Lock v-if="record.is_locked" class="h-4 w-4 text-amber-500" />
                                 </div>
-                                <p class="text-sm text-muted-foreground truncate break-words max-w-[60vw]">
+                                <p class="max-w-[60vw] truncate break-words text-sm text-muted-foreground">
                                     <span class="font-medium">Diagnostic:</span> {{ record.diagnosis || 'Non renseigné' }}
                                 </p>
-                                <p class="text-sm text-muted-foreground truncate max-w-[60vw]">
+                                <p class="max-w-[60vw] truncate text-sm text-muted-foreground">
                                     <span class="font-medium">Médecin:</span> Dr. {{ record.doctor.user.name }} - {{ formatDate(record.visit_date) }}
                                 </p>
                             </div>
                             <div class="flex gap-2">
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="viewRecord(record.id)"
-                                >
+                                <Button variant="outline" size="sm" @click="viewRecord(record.id)">
                                     <Eye class="h-4 w-4" />
                                 </Button>
-                                <Button
-                                    variant="outline"
-                                    size="sm"
-                                    @click="downloadRecord(record.id)"
-                                >
+                                <Button variant="outline" size="sm" @click="downloadRecord(record.id)">
                                     <Download class="h-4 w-4" />
                                 </Button>
                             </div>
                         </div>
 
-                        <div v-if="medicalRecords.data.length === 0" class="text-center py-12">
+                        <div v-if="medicalRecords.data.length === 0" class="py-12 text-center">
                             <FileText class="mx-auto h-12 w-12 text-muted-foreground" />
                             <h3 class="mt-4 text-lg font-semibold">Aucun dossier trouvé</h3>
-                            <p class="mt-2 text-sm text-muted-foreground">
-                                Créez votre premier dossier médical pour commencer
-                            </p>
+                            <p class="mt-2 text-sm text-muted-foreground">Créez votre premier dossier médical pour commencer</p>
                             <Button class="mt-4" @click="router.visit(route('admin.medical-records.create'))">
                                 <Plus class="mr-2 h-4 w-4" />
                                 Créer un Dossier
@@ -191,10 +175,8 @@ const formatDate = (date: string) => {
                     </div>
 
                     <!-- Pagination -->
-                    <div v-if="medicalRecords.last_page > 1" class="flex items-center justify-between mt-6">
-                        <div class="text-sm text-muted-foreground">
-                            Page {{ medicalRecords.current_page }} sur {{ medicalRecords.last_page }}
-                        </div>
+                    <div v-if="medicalRecords.last_page > 1" class="mt-6 flex items-center justify-between">
+                        <div class="text-sm text-muted-foreground">Page {{ medicalRecords.current_page }} sur {{ medicalRecords.last_page }}</div>
                         <div class="flex gap-2">
                             <Button
                                 variant="outline"

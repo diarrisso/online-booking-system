@@ -1,21 +1,14 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { Head, router } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
-import { Plus, Search, Filter, Eye, CheckCircle, XCircle, Clock, FileText } from 'lucide-vue-next';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { CheckCircle, Clock, Eye, FileText, Plus, Search, XCircle } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface IntakeForm {
     id: number;
@@ -64,13 +57,17 @@ const getStatusBadge = (status: string) => {
 };
 
 const applyFilters = () => {
-    router.get(route('admin.intake-forms.index'), {
-        status: statusFilter.value !== 'all' ? statusFilter.value : undefined,
-        show_all: statusFilter.value === 'all' ? true : undefined,
-    }, {
-        preserveState: true,
-        preserveScroll: true,
-    });
+    router.get(
+        route('admin.intake-forms.index'),
+        {
+            status: statusFilter.value !== 'all' ? statusFilter.value : undefined,
+            show_all: statusFilter.value === 'all' ? true : undefined,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        },
+    );
 };
 
 const viewForm = (formId: number) => {
@@ -96,12 +93,8 @@ const formatDate = (dateString: string) => {
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">
-                        Formulaires d'Admission
-                    </h1>
-                    <p class="text-muted-foreground mt-2">
-                        Gérez les formulaires d'admission des nouveaux patients
-                    </p>
+                    <h1 class="text-3xl font-bold tracking-tight">Formulaires d'Admission</h1>
+                    <p class="mt-2 text-muted-foreground">Gérez les formulaires d'admission des nouveaux patients</p>
                 </div>
 
                 <Button @click="router.visit(route('admin.intake-forms.create'))">
@@ -114,46 +107,34 @@ const formatDate = (dateString: string) => {
             <div class="grid gap-4 md:grid-cols-3">
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">
-                            En Attente de Révision
-                        </CardTitle>
+                        <CardTitle class="text-sm font-medium"> En Attente de Révision </CardTitle>
                         <Clock class="h-4 w-4 text-orange-500" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.pending }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            Nécessitent votre attention
-                        </p>
+                        <p class="text-xs text-muted-foreground">Nécessitent votre attention</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">
-                            Reçus Aujourd'hui
-                        </CardTitle>
+                        <CardTitle class="text-sm font-medium"> Reçus Aujourd'hui </CardTitle>
                         <FileText class="h-4 w-4 text-blue-500" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.total_today }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            Nouveaux formulaires
-                        </p>
+                        <p class="text-xs text-muted-foreground">Nouveaux formulaires</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">
-                            Approuvés cette Semaine
-                        </CardTitle>
+                        <CardTitle class="text-sm font-medium"> Approuvés cette Semaine </CardTitle>
                         <CheckCircle class="h-4 w-4 text-green-500" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.approved_this_week }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            Patients créés
-                        </p>
+                        <p class="text-xs text-muted-foreground">Patients créés</p>
                     </CardContent>
                 </Card>
             </div>
@@ -164,9 +145,9 @@ const formatDate = (dateString: string) => {
                     <CardTitle class="text-lg">Filtres</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-4">
-                    <div class="flex gap-4 flex-wrap">
-                        <div class="flex-1 min-w-[200px]">
-                            <label class="text-sm font-medium mb-2 block">Statut</label>
+                    <div class="flex flex-wrap gap-4">
+                        <div class="min-w-[200px] flex-1">
+                            <label class="mb-2 block text-sm font-medium">Statut</label>
                             <Select v-model="statusFilter" @update:model-value="applyFilters">
                                 <SelectTrigger>
                                     <SelectValue placeholder="Tous les statuts" />
@@ -181,15 +162,11 @@ const formatDate = (dateString: string) => {
                             </Select>
                         </div>
 
-                        <div class="flex-1 min-w-[200px]">
-                            <label class="text-sm font-medium mb-2 block">Recherche</label>
+                        <div class="min-w-[200px] flex-1">
+                            <label class="mb-2 block text-sm font-medium">Recherche</label>
                             <div class="relative">
                                 <Search class="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                                <Input
-                                    v-model="searchQuery"
-                                    placeholder="Nom, email, téléphone..."
-                                    class="pl-9"
-                                />
+                                <Input v-model="searchQuery" placeholder="Nom, email, téléphone..." class="pl-9" />
                             </div>
                         </div>
                     </div>
@@ -200,9 +177,7 @@ const formatDate = (dateString: string) => {
             <Card>
                 <CardHeader>
                     <CardTitle>Liste des Formulaires</CardTitle>
-                    <CardDescription>
-                        {{ forms.meta.total }} formulaire(s) au total
-                    </CardDescription>
+                    <CardDescription> {{ forms.meta.total }} formulaire(s) au total </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="rounded-md border">
@@ -219,9 +194,7 @@ const formatDate = (dateString: string) => {
                             </TableHeader>
                             <TableBody>
                                 <TableRow v-if="forms.data.length === 0">
-                                    <TableCell colspan="6" class="text-center text-muted-foreground py-8">
-                                        Aucun formulaire trouvé
-                                    </TableCell>
+                                    <TableCell colspan="6" class="py-8 text-center text-muted-foreground"> Aucun formulaire trouvé </TableCell>
                                 </TableRow>
                                 <TableRow
                                     v-for="form in forms.data"
@@ -230,12 +203,8 @@ const formatDate = (dateString: string) => {
                                     @click="viewForm(form.id)"
                                 >
                                     <TableCell class="font-medium">
-                                        <div>
-                                            {{ form.first_name }} {{ form.last_name }}
-                                        </div>
-                                        <div v-if="form.patient" class="text-xs text-muted-foreground">
-                                            Patient créé #{{ form.patient.id }}
-                                        </div>
+                                        <div>{{ form.first_name }} {{ form.last_name }}</div>
+                                        <div v-if="form.patient" class="text-xs text-muted-foreground">Patient créé #{{ form.patient.id }}</div>
                                     </TableCell>
                                     <TableCell>
                                         <div class="text-sm">
@@ -251,10 +220,7 @@ const formatDate = (dateString: string) => {
                                     </TableCell>
                                     <TableCell>
                                         <Badge :variant="getStatusBadge(form.status).variant as any">
-                                            <component
-                                                :is="getStatusBadge(form.status).icon"
-                                                class="mr-1 h-3 w-3"
-                                            />
+                                            <component :is="getStatusBadge(form.status).icon" class="mr-1 h-3 w-3" />
                                             {{ getStatusBadge(form.status).label }}
                                         </Badge>
                                     </TableCell>
@@ -267,11 +233,7 @@ const formatDate = (dateString: string) => {
                                         {{ formatDate(form.created_at) }}
                                     </TableCell>
                                     <TableCell class="text-right">
-                                        <Button
-                                            variant="ghost"
-                                            size="sm"
-                                            @click.stop="viewForm(form.id)"
-                                        >
+                                        <Button variant="ghost" size="sm" @click.stop="viewForm(form.id)">
                                             <Eye class="h-4 w-4" />
                                         </Button>
                                     </TableCell>
@@ -281,7 +243,7 @@ const formatDate = (dateString: string) => {
                     </div>
 
                     <!-- Pagination -->
-                    <div v-if="forms.links.length > 3" class="flex items-center justify-center gap-2 mt-4">
+                    <div v-if="forms.links.length > 3" class="mt-4 flex items-center justify-center gap-2">
                         <Button
                             v-for="link in forms.links"
                             :key="link.label"

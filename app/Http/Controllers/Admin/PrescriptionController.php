@@ -3,10 +3,13 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Prescription;
-use App\Models\Patient;
+use App\Http\Requests\StorePrescriptionRequest;
+use App\Http\Requests\UpdatePrescriptionRequest;
 use App\Models\Doctor;
 use App\Models\MedicalRecord;
+use App\Models\Patient;
+use App\Models\Prescription;
+use App\Services\DocumentEncryptionService;
 use App\Services\PdfGeneratorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,11 +18,14 @@ use Inertia\Inertia;
 
 class PrescriptionController extends Controller
 {
-    protected $pdfService;
+    protected PdfGeneratorService $pdfService;
 
-    public function __construct(PdfGeneratorService $pdfService)
+    protected DocumentEncryptionService $encryptionService;
+
+    public function __construct(PdfGeneratorService $pdfService, DocumentEncryptionService $encryptionService)
     {
         $this->pdfService = $pdfService;
+        $this->encryptionService = $encryptionService;
     }
 
     public function index(Request $request)
@@ -68,29 +74,9 @@ class PrescriptionController extends Controller
         ]);
     }
 
-    public function store(Request $request)
+    public function store(StorePrescriptionRequest $request)
     {
-        $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'doctor_id' => 'required|exists:doctors,id',
-            'medical_record_id' => 'nullable|exists:medical_records,id',
-            'appointment_id' => 'nullable|exists:appointments,id',
-            'prescription_date' => 'required|date',
-            'valid_until' => 'nullable|date|after:prescription_date',
-            'is_renewable' => 'boolean',
-            'prescription_type' => 'required|in:initial,renewal,chronic,acute,preventive',
-            'medications' => 'required|array|min:1',
-            'medications.*.name' => 'required|string',
-            'medications.*.dosage' => 'required|string',
-            'medications.*.frequency' => 'required|string',
-            'medications.*.duration' => 'nullable|string',
-            'medications.*.instructions' => 'nullable|string',
-            'general_instructions' => 'nullable|string',
-            'warnings' => 'nullable|string',
-            'requires_id_verification' => 'boolean',
-            'is_narcotic' => 'boolean',
-            'controlled_substance_details' => 'nullable|string',
-        ]);
+        $validated = $request->validated();
 
         DB::beginTransaction();
         try {
@@ -99,8 +85,9 @@ class PrescriptionController extends Controller
 
             $prescription = Prescription::create($validated);
 
-            // Generate PDF
-            $this->pdfService->generatePrescriptionPdf($prescription);
+            // Generate PDF with user's locale
+            $locale = $request->input('locale', app()->getLocale());
+            $this->pdfService->generatePrescriptionPdf($prescription, $locale);
 
             DB::commit();
 
@@ -108,7 +95,8 @@ class PrescriptionController extends Controller
                 ->with('success', 'Ordonnance créée avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de la création: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de la création: '.$e->getMessage()]);
         }
     }
 
@@ -119,7 +107,7 @@ class PrescriptionController extends Controller
             'doctor.user',
             'medicalRecord',
             'appointment',
-            'createdBy'
+            'createdBy',
         ]);
 
         return Inertia::render('Admin/Prescriptions/Show', [
@@ -139,27 +127,9 @@ class PrescriptionController extends Controller
         ]);
     }
 
-    public function update(Request $request, Prescription $prescription)
+    public function update(UpdatePrescriptionRequest $request, Prescription $prescription)
     {
-        $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'doctor_id' => 'required|exists:doctors,id',
-            'medical_record_id' => 'nullable|exists:medical_records,id',
-            'appointment_id' => 'nullable|exists:appointments,id',
-            'prescription_date' => 'required|date',
-            'valid_until' => 'nullable|date',
-            'is_renewable' => 'boolean',
-            'prescription_type' => 'required|in:initial,renewal,chronic,acute,preventive',
-            'medications' => 'required|array|min:1',
-            'medications.*.name' => 'required|string',
-            'medications.*.dosage' => 'required|string',
-            'medications.*.frequency' => 'required|string',
-            'medications.*.duration' => 'nullable|string',
-            'medications.*.instructions' => 'nullable|string',
-            'general_instructions' => 'nullable|string',
-            'warnings' => 'nullable|string',
-            'status' => 'required|in:active,dispensed,cancelled,expired',
-        ]);
+        $validated = $request->validated();
 
         DB::beginTransaction();
         try {
@@ -167,8 +137,9 @@ class PrescriptionController extends Controller
 
             $prescription->update($validated);
 
-            // Regenerate PDF
-            $this->pdfService->generatePrescriptionPdf($prescription);
+            // Regenerate PDF with user's locale
+            $locale = $request->input('locale', app()->getLocale());
+            $this->pdfService->generatePrescriptionPdf($prescription, $locale);
 
             DB::commit();
 
@@ -176,7 +147,8 @@ class PrescriptionController extends Controller
                 ->with('success', 'Ordonnance mise à jour avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de la mise à jour: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de la mise à jour: '.$e->getMessage()]);
         }
     }
 
@@ -184,20 +156,47 @@ class PrescriptionController extends Controller
     {
         try {
             $prescription->delete();
+
             return redirect()->route('admin.prescriptions.index')
                 ->with('success', 'Ordonnance supprimée avec succès');
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Erreur lors de la suppression: ' . $e->getMessage()]);
+            return back()->withErrors(['error' => 'Erreur lors de la suppression: '.$e->getMessage()]);
         }
     }
 
-    public function downloadPdf(Prescription $prescription)
+    public function downloadPdf(Request $request, Prescription $prescription)
     {
-        if (!$prescription->pdf_path || !Storage::disk('public')->exists($prescription->pdf_path)) {
-            $this->pdfService->generatePrescriptionPdf($prescription);
+        // Check if user has access to this document
+        if (! $this->encryptionService->canAccessDocument(auth()->user(), 'prescription')) {
+            abort(403, 'Vous n\'avez pas l\'autorisation d\'accéder à ce document.');
         }
 
-        return Storage::disk('public')->download($prescription->pdf_path, $prescription->prescription_number . '.pdf');
+        // Allow specifying locale in the download URL (?locale=de)
+        $locale = $request->input('locale', app()->getLocale());
+
+        if (! $prescription->pdf_path || ! Storage::disk('public')->exists($prescription->pdf_path)) {
+            $this->pdfService->generatePrescriptionPdf($prescription, $locale);
+        } else {
+            // Regenerate if locale is specified explicitly
+            if ($request->has('locale')) {
+                $this->pdfService->generatePrescriptionPdf($prescription, $locale);
+            }
+        }
+
+        // Log access for audit trail
+        $this->encryptionService->logAccess(
+            auth()->id(),
+            $prescription->pdf_path,
+            'prescription',
+            'download'
+        );
+
+        // Decrypt and download the PDF
+        return $this->encryptionService->downloadDecryptedPdf(
+            $prescription->pdf_path,
+            $prescription->prescription_number.'.pdf',
+            'public'
+        );
     }
 
     public function markAsDispensed(Prescription $prescription)
@@ -215,13 +214,14 @@ class PrescriptionController extends Controller
             return back()->with('success', 'Ordonnance marquée comme délivrée');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur: '.$e->getMessage()]);
         }
     }
 
-    public function renew(Prescription $prescription)
+    public function renew(Request $request, Prescription $prescription)
     {
-        if (!$prescription->is_renewable) {
+        if (! $prescription->is_renewable) {
             return back()->withErrors(['error' => 'Cette ordonnance n\'est pas renouvelable']);
         }
 
@@ -239,8 +239,9 @@ class PrescriptionController extends Controller
             $newPrescription->created_by = auth()->id();
             $newPrescription->save();
 
-            // Generate PDF
-            $this->pdfService->generatePrescriptionPdf($newPrescription);
+            // Generate PDF with user's locale
+            $locale = $request->input('locale', app()->getLocale());
+            $this->pdfService->generatePrescriptionPdf($newPrescription, $locale);
 
             DB::commit();
 
@@ -248,7 +249,8 @@ class PrescriptionController extends Controller
                 ->with('success', 'Ordonnance renouvelée avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors du renouvellement: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors du renouvellement: '.$e->getMessage()]);
         }
     }
 }

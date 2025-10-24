@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::show
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:12
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:34
 * @route '/api/mobile/v1/profile'
 */
 export const show = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ show.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::show
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:12
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:34
 * @route '/api/mobile/v1/profile'
 */
 show.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ show.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::show
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:12
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:34
 * @route '/api/mobile/v1/profile'
 */
 show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ show.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::show
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:12
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:34
 * @route '/api/mobile/v1/profile'
 */
 show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ show.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::update
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:26
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:88
 * @route '/api/mobile/v1/profile'
 */
 export const update = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -60,7 +60,7 @@ update.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::update
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:26
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:88
 * @route '/api/mobile/v1/profile'
 */
 update.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ update.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::update
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:26
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:88
 * @route '/api/mobile/v1/profile'
 */
 update.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -79,7 +79,7 @@ update.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::updatePassword
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:77
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:139
 * @route '/api/mobile/v1/profile/password'
 */
 export const updatePassword = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -94,7 +94,7 @@ updatePassword.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::updatePassword
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:77
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:139
 * @route '/api/mobile/v1/profile/password'
 */
 updatePassword.url = (options?: RouteQueryOptions) => {
@@ -103,7 +103,7 @@ updatePassword.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::updatePassword
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:77
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:139
 * @route '/api/mobile/v1/profile/password'
 */
 updatePassword.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -113,7 +113,7 @@ updatePassword.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::medicalHistory
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:107
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:169
 * @route '/api/mobile/v1/profile/medical-history'
 */
 export const medicalHistory = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -128,7 +128,7 @@ medicalHistory.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::medicalHistory
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:107
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:169
 * @route '/api/mobile/v1/profile/medical-history'
 */
 medicalHistory.url = (options?: RouteQueryOptions) => {
@@ -137,7 +137,7 @@ medicalHistory.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::medicalHistory
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:107
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:169
 * @route '/api/mobile/v1/profile/medical-history'
 */
 medicalHistory.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -147,7 +147,7 @@ medicalHistory.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::medicalHistory
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:107
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:169
 * @route '/api/mobile/v1/profile/medical-history'
 */
 medicalHistory.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -157,7 +157,7 @@ medicalHistory.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => 
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::notificationPreferences
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:130
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:192
 * @route '/api/mobile/v1/profile/notification-preferences'
 */
 export const notificationPreferences = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -172,7 +172,7 @@ notificationPreferences.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::notificationPreferences
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:130
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:192
 * @route '/api/mobile/v1/profile/notification-preferences'
 */
 notificationPreferences.url = (options?: RouteQueryOptions) => {
@@ -181,7 +181,7 @@ notificationPreferences.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::notificationPreferences
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:130
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:192
 * @route '/api/mobile/v1/profile/notification-preferences'
 */
 notificationPreferences.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -191,7 +191,7 @@ notificationPreferences.get = (options?: RouteQueryOptions): RouteDefinition<'ge
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::notificationPreferences
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:130
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:192
 * @route '/api/mobile/v1/profile/notification-preferences'
 */
 notificationPreferences.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -201,7 +201,7 @@ notificationPreferences.head = (options?: RouteQueryOptions): RouteDefinition<'h
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::updateNotificationPreferences
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:147
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:209
 * @route '/api/mobile/v1/profile/notification-preferences'
 */
 export const updateNotificationPreferences = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -216,7 +216,7 @@ updateNotificationPreferences.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::updateNotificationPreferences
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:147
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:209
 * @route '/api/mobile/v1/profile/notification-preferences'
 */
 updateNotificationPreferences.url = (options?: RouteQueryOptions) => {
@@ -225,7 +225,7 @@ updateNotificationPreferences.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::updateNotificationPreferences
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:147
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:209
 * @route '/api/mobile/v1/profile/notification-preferences'
 */
 updateNotificationPreferences.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -235,7 +235,7 @@ updateNotificationPreferences.put = (options?: RouteQueryOptions): RouteDefiniti
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::deleteAccount
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:170
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:232
 * @route '/api/mobile/v1/profile/delete-account'
 */
 export const deleteAccount = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
@@ -250,7 +250,7 @@ deleteAccount.definition = {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::deleteAccount
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:170
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:232
 * @route '/api/mobile/v1/profile/delete-account'
 */
 deleteAccount.url = (options?: RouteQueryOptions) => {
@@ -259,7 +259,7 @@ deleteAccount.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Api\Mobile\ProfileController::deleteAccount
-* @see app/Http/Controllers/Api/Mobile/ProfileController.php:170
+* @see app/Http/Controllers/Api/Mobile/ProfileController.php:232
 * @route '/api/mobile/v1/profile/delete-account'
 */
 deleteAccount.delete = (options?: RouteQueryOptions): RouteDefinition<'delete'> => ({

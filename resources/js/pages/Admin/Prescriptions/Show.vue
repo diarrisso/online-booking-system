@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { ArrowLeft, Edit, Download, Trash2, RotateCw, CheckCircle } from 'lucide-vue-next';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { ArrowLeft, CheckCircle, Download, Edit, RotateCw, Trash2 } from 'lucide-vue-next';
 
 interface Props {
     prescription: any;
@@ -15,7 +15,7 @@ const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 
@@ -24,7 +24,7 @@ const getStatusBadge = (status: string) => {
         active: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
         dispensed: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
         cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-        expired: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200'
+        expired: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200',
     };
     return badges[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
 };
@@ -86,7 +86,7 @@ const renewPrescription = () => {
                     <CardTitle>Informations de l'Ordonnance</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-4">
-                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <div>
                             <p class="text-sm font-medium text-muted-foreground">Patient</p>
                             <p class="text-lg">{{ prescription.patient?.user?.name }}</p>
@@ -101,7 +101,7 @@ const renewPrescription = () => {
                         </div>
                     </div>
 
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                         <div>
                             <p class="text-sm font-medium text-muted-foreground">Date de prescription</p>
                             <p class="text-lg">{{ formatDate(prescription.prescription_date) }}</p>
@@ -115,12 +115,14 @@ const renewPrescription = () => {
                     <div class="flex items-center gap-4">
                         <div>
                             <p class="text-sm font-medium text-muted-foreground">Statut</p>
-                            <span class="inline-block px-3 py-1 text-sm rounded-full mt-1" :class="getStatusBadge(prescription.status)">
+                            <span class="mt-1 inline-block rounded-full px-3 py-1 text-sm" :class="getStatusBadge(prescription.status)">
                                 {{ prescription.status === 'active' ? 'Actif' : prescription.status }}
                             </span>
                         </div>
                         <div v-if="prescription.is_renewable">
-                            <span class="inline-block px-3 py-1 text-sm rounded-full bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200">
+                            <span
+                                class="inline-block rounded-full bg-indigo-100 px-3 py-1 text-sm text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
+                            >
                                 Renouvelable
                             </span>
                         </div>
@@ -135,13 +137,9 @@ const renewPrescription = () => {
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
-                        <div
-                            v-for="(medication, index) in prescription.medications"
-                            :key="index"
-                            class="border rounded-lg p-4"
-                        >
-                            <h3 class="font-semibold text-lg">{{ medication.name }}</h3>
-                            <div class="grid grid-cols-2 md:grid-cols-3 gap-4 mt-2">
+                        <div v-for="(medication, index) in prescription.medications" :key="index" class="rounded-lg border p-4">
+                            <h3 class="text-lg font-semibold">{{ medication.name }}</h3>
+                            <div class="mt-2 grid grid-cols-2 gap-4 md:grid-cols-3">
                                 <div>
                                     <p class="text-sm text-muted-foreground">Dosage</p>
                                     <p>{{ medication.dosage }}</p>
@@ -187,19 +185,11 @@ const renewPrescription = () => {
                     <CardTitle>Actions</CardTitle>
                 </CardHeader>
                 <CardContent class="flex gap-4">
-                    <Button
-                        v-if="prescription.status === 'active' && !prescription.dispensed_at"
-                        variant="outline"
-                        @click="markAsDispensed"
-                    >
+                    <Button v-if="prescription.status === 'active' && !prescription.dispensed_at" variant="outline" @click="markAsDispensed">
                         <CheckCircle class="mr-2 h-4 w-4" />
                         Marquer comme délivré
                     </Button>
-                    <Button
-                        v-if="prescription.is_renewable"
-                        variant="outline"
-                        @click="renewPrescription"
-                    >
+                    <Button v-if="prescription.is_renewable" variant="outline" @click="renewPrescription">
                         <RotateCw class="mr-2 h-4 w-4" />
                         Renouveler l'ordonnance
                     </Button>

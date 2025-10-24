@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\AppSetting;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\App;
@@ -14,11 +15,6 @@ class SetLocale
      * Supported locales for the application
      */
     protected array $supportedLocales = ['en', 'fr', 'de'];
-
-    /**
-     * Default locale
-     */
-    protected string $defaultLocale = 'fr';
 
     /**
      * Handle an incoming request.
@@ -58,7 +54,18 @@ class SetLocale
             return $browserLocale;
         }
 
-        // 4. Fall back to default locale
-        return config('app.locale', $this->defaultLocale);
+        // 4. Fall back to database default locale (centralized setting)
+        try {
+            $defaultLocale = AppSetting::getSetting('default_locale');
+            if ($defaultLocale && in_array($defaultLocale, $this->supportedLocales)) {
+                return $defaultLocale;
+            }
+        } catch (\Exception $e) {
+            // If database is not available or settings table doesn't exist yet,
+            // fall back to config
+        }
+
+        // 5. Final fallback to config
+        return config('app.locale', 'fr');
     }
 }

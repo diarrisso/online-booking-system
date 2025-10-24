@@ -1,7 +1,7 @@
 import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::index
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:14
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:17
 * @route '/admin/waiting-room'
 */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::index
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:14
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:17
 * @route '/admin/waiting-room'
 */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::index
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:14
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:17
 * @route '/admin/waiting-room'
 */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::index
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:14
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:17
 * @route '/admin/waiting-room'
 */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::checkIn
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:109
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:112
 * @route '/admin/waiting-room/appointments/{appointment}/check-in'
 */
 export const checkIn = (args: { appointment: number | { id: number } } | [appointment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -60,7 +60,7 @@ checkIn.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::checkIn
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:109
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:112
 * @route '/admin/waiting-room/appointments/{appointment}/check-in'
 */
 checkIn.url = (args: { appointment: number | { id: number } } | [appointment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -93,7 +93,7 @@ checkIn.url = (args: { appointment: number | { id: number } } | [appointment: nu
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::checkIn
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:109
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:112
 * @route '/admin/waiting-room/appointments/{appointment}/check-in'
 */
 checkIn.post = (args: { appointment: number | { id: number } } | [appointment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -103,7 +103,7 @@ checkIn.post = (args: { appointment: number | { id: number } } | [appointment: n
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::callPatient
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:161
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:177
 * @route '/admin/waiting-room/appointments/{appointment}/call'
 */
 export const callPatient = (args: { appointment: number | { id: number } } | [appointment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -118,7 +118,7 @@ callPatient.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::callPatient
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:161
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:177
 * @route '/admin/waiting-room/appointments/{appointment}/call'
 */
 callPatient.url = (args: { appointment: number | { id: number } } | [appointment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -151,7 +151,7 @@ callPatient.url = (args: { appointment: number | { id: number } } | [appointment
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::callPatient
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:161
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:177
 * @route '/admin/waiting-room/appointments/{appointment}/call'
 */
 callPatient.post = (args: { appointment: number | { id: number } } | [appointment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -161,7 +161,7 @@ callPatient.post = (args: { appointment: number | { id: number } } | [appointmen
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::completeConsultation
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:197
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:223
 * @route '/admin/waiting-room/appointments/{appointment}/complete'
 */
 export const completeConsultation = (args: { appointment: number | { id: number } } | [appointment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -176,7 +176,7 @@ completeConsultation.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::completeConsultation
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:197
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:223
 * @route '/admin/waiting-room/appointments/{appointment}/complete'
 */
 completeConsultation.url = (args: { appointment: number | { id: number } } | [appointment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -209,7 +209,7 @@ completeConsultation.url = (args: { appointment: number | { id: number } } | [ap
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::completeConsultation
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:197
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:223
 * @route '/admin/waiting-room/appointments/{appointment}/complete'
 */
 completeConsultation.post = (args: { appointment: number | { id: number } } | [appointment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -219,7 +219,7 @@ completeConsultation.post = (args: { appointment: number | { id: number } } | [a
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::noShow
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:234
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:263
 * @route '/admin/waiting-room/appointments/{appointment}/no-show'
 */
 export const noShow = (args: { appointment: number | { id: number } } | [appointment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -234,7 +234,7 @@ noShow.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::noShow
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:234
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:263
 * @route '/admin/waiting-room/appointments/{appointment}/no-show'
 */
 noShow.url = (args: { appointment: number | { id: number } } | [appointment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -267,7 +267,7 @@ noShow.url = (args: { appointment: number | { id: number } } | [appointment: num
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::noShow
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:234
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:263
 * @route '/admin/waiting-room/appointments/{appointment}/no-show'
 */
 noShow.post = (args: { appointment: number | { id: number } } | [appointment: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -277,7 +277,7 @@ noShow.post = (args: { appointment: number | { id: number } } | [appointment: nu
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::updateQueue
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:260
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:292
 * @route '/admin/waiting-room/update-queue'
 */
 export const updateQueue = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -292,7 +292,7 @@ updateQueue.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::updateQueue
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:260
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:292
 * @route '/admin/waiting-room/update-queue'
 */
 updateQueue.url = (options?: RouteQueryOptions) => {
@@ -301,7 +301,7 @@ updateQueue.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::updateQueue
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:260
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:292
 * @route '/admin/waiting-room/update-queue'
 */
 updateQueue.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -311,7 +311,7 @@ updateQueue.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::updatePriority
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:279
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:311
 * @route '/admin/waiting-room/{waitingRoom}/priority'
 */
 export const updatePriority = (args: { waitingRoom: number | { id: number } } | [waitingRoom: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -326,7 +326,7 @@ updatePriority.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::updatePriority
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:279
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:311
 * @route '/admin/waiting-room/{waitingRoom}/priority'
 */
 updatePriority.url = (args: { waitingRoom: number | { id: number } } | [waitingRoom: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
@@ -359,7 +359,7 @@ updatePriority.url = (args: { waitingRoom: number | { id: number } } | [waitingR
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::updatePriority
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:279
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:311
 * @route '/admin/waiting-room/{waitingRoom}/priority'
 */
 updatePriority.patch = (args: { waitingRoom: number | { id: number } } | [waitingRoom: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -369,7 +369,7 @@ updatePriority.patch = (args: { waitingRoom: number | { id: number } } | [waitin
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::callNextPatient
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:303
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:335
 * @route '/admin/waiting-room/call-next'
 */
 export const callNextPatient = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -384,7 +384,7 @@ callNextPatient.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::callNextPatient
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:303
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:335
 * @route '/admin/waiting-room/call-next'
 */
 callNextPatient.url = (options?: RouteQueryOptions) => {
@@ -393,7 +393,7 @@ callNextPatient.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::callNextPatient
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:303
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:335
 * @route '/admin/waiting-room/call-next'
 */
 callNextPatient.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -403,7 +403,7 @@ callNextPatient.post = (options?: RouteQueryOptions): RouteDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::stats
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:420
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:520
 * @route '/admin/waiting-room/stats'
 */
 export const stats = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -418,7 +418,7 @@ stats.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::stats
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:420
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:520
 * @route '/admin/waiting-room/stats'
 */
 stats.url = (options?: RouteQueryOptions) => {
@@ -427,7 +427,7 @@ stats.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::stats
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:420
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:520
 * @route '/admin/waiting-room/stats'
 */
 stats.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -437,7 +437,7 @@ stats.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::stats
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:420
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:520
 * @route '/admin/waiting-room/stats'
 */
 stats.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -447,7 +447,7 @@ stats.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::display
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:361
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:403
 * @route '/waiting-room/display'
 */
 export const display = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -462,7 +462,7 @@ display.definition = {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::display
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:361
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:403
 * @route '/waiting-room/display'
 */
 display.url = (options?: RouteQueryOptions) => {
@@ -471,7 +471,7 @@ display.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::display
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:361
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:403
 * @route '/waiting-room/display'
 */
 display.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -481,7 +481,7 @@ display.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
 * @see \App\Http\Controllers\Admin\WaitingRoomController::display
-* @see app/Http/Controllers/Admin/WaitingRoomController.php:361
+* @see app/Http/Controllers/Admin/WaitingRoomController.php:403
 * @route '/waiting-room/display'
 */
 display.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

@@ -1,21 +1,14 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { router, useForm } from '@inertiajs/vue3';
-import { Head, Link } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Save, Search } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 
 interface Appointment {
     id: number;
@@ -44,9 +37,8 @@ const selectedAppointment = ref<Appointment | null>(null);
 const filteredAppointments = computed(() => {
     if (!searchQuery.value) return props.appointments;
     const query = searchQuery.value.toLowerCase();
-    return props.appointments.filter(apt =>
-        apt.patient.user.name.toLowerCase().includes(query) ||
-        apt.appointmentType.name.toLowerCase().includes(query)
+    return props.appointments.filter(
+        (apt) => apt.patient.user.name.toLowerCase().includes(query) || apt.appointmentType.name.toLowerCase().includes(query),
     );
 });
 
@@ -78,7 +70,7 @@ const submit = () => {
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount);
 };
 
@@ -123,12 +115,12 @@ const formatDate = (date: string) => {
                                         id="search"
                                         v-model="searchQuery"
                                         placeholder="Rechercher par patient ou type de rendez-vous..."
-                                        class="pl-8 border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                                        class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                     />
                                 </div>
                             </div>
 
-                            <div v-if="selectedAppointment" class="p-4 border rounded-lg bg-blue-50 dark:bg-blue-950 dark:border-blue-800">
+                            <div v-if="selectedAppointment" class="rounded-lg border bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-950">
                                 <p class="text-sm font-semibold">Rendez-vous sélectionné:</p>
                                 <p class="text-sm">Patient: {{ selectedAppointment.patient.user.name }}</p>
                                 <p class="text-sm">Type: {{ selectedAppointment.appointmentType.name }}</p>
@@ -136,18 +128,18 @@ const formatDate = (date: string) => {
                                 <p class="text-sm font-semibold">Montant: {{ formatCurrency(selectedAppointment.appointmentType.price) }}</p>
                             </div>
 
-                            <div class="max-h-64 overflow-y-auto border rounded-lg">
+                            <div class="max-h-64 overflow-y-auto rounded-lg border">
                                 <div
                                     v-for="appointment in filteredAppointments.slice(0, 10)"
                                     :key="appointment.id"
-                                    class="p-3 hover:bg-muted cursor-pointer border-b last:border-0"
+                                    class="cursor-pointer border-b p-3 last:border-0 hover:bg-muted"
                                     :class="{ 'bg-blue-100 dark:bg-blue-950': selectedAppointment?.id === appointment.id }"
                                     @click="selectAppointment(appointment)"
                                 >
                                     <p class="text-sm font-medium">{{ appointment.patient.user.name }}</p>
                                     <p class="text-xs text-muted-foreground">
-                                        {{ appointment.appointmentType.name }} - {{ formatDate(appointment.appointment_date) }}
-                                        - {{ formatCurrency(appointment.appointmentType.price) }}
+                                        {{ appointment.appointmentType.name }} - {{ formatDate(appointment.appointment_date) }} -
+                                        {{ formatCurrency(appointment.appointmentType.price) }}
                                     </p>
                                 </div>
                                 <div v-if="filteredAppointments.length === 0" class="p-8 text-center text-muted-foreground">
@@ -188,7 +180,9 @@ const formatDate = (date: string) => {
                                         type="date"
                                         :class="{ 'border-red-500': form.errors.payment_date }"
                                     />
-                                    <p v-if="form.errors.payment_date" class="text-sm text-red-500 dark:text-red-400">{{ form.errors.payment_date }}</p>
+                                    <p v-if="form.errors.payment_date" class="text-sm text-red-500 dark:text-red-400">
+                                        {{ form.errors.payment_date }}
+                                    </p>
                                 </div>
                             </div>
 
@@ -208,7 +202,9 @@ const formatDate = (date: string) => {
                                             <SelectItem value="other">Autre</SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    <p v-if="form.errors.payment_method" class="text-sm text-red-500 dark:text-red-400">{{ form.errors.payment_method }}</p>
+                                    <p v-if="form.errors.payment_method" class="text-sm text-red-500 dark:text-red-400">
+                                        {{ form.errors.payment_method }}
+                                    </p>
                                 </div>
 
                                 <div class="space-y-2">
@@ -224,28 +220,21 @@ const formatDate = (date: string) => {
                                             <SelectItem value="refunded">Remboursé</SelectItem>
                                         </SelectContent>
                                     </Select>
-                                    <p v-if="form.errors.payment_status" class="text-sm text-red-500 dark:text-red-400">{{ form.errors.payment_status }}</p>
+                                    <p v-if="form.errors.payment_status" class="text-sm text-red-500 dark:text-red-400">
+                                        {{ form.errors.payment_status }}
+                                    </p>
                                 </div>
                             </div>
 
                             <div class="space-y-2">
                                 <Label for="transaction_id">ID de transaction</Label>
-                                <Input
-                                    id="transaction_id"
-                                    v-model="form.transaction_id"
-                                    placeholder="Ex: TXN-123456"
-                                />
+                                <Input id="transaction_id" v-model="form.transaction_id" placeholder="Ex: TXN-123456" />
                                 <p class="text-xs text-muted-foreground">Optionnel - ID de transaction externe</p>
                             </div>
 
                             <div class="space-y-2">
                                 <Label for="notes">Notes</Label>
-                                <Textarea
-                                    id="notes"
-                                    v-model="form.notes"
-                                    placeholder="Notes supplémentaires..."
-                                    rows="3"
-                                />
+                                <Textarea id="notes" v-model="form.notes" placeholder="Notes supplémentaires..." rows="3" />
                             </div>
                         </CardContent>
                     </Card>

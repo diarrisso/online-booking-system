@@ -1,31 +1,11 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
-import {
-    ArrowLeft,
-    Edit,
-    Pause,
-    Play,
-    XCircle,
-    Zap,
-    Receipt,
-    Calendar,
-    DollarSign,
-    Clock,
-    User,
-    FileText,
-} from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { ArrowLeft, Calendar, Clock, DollarSign, Edit, FileText, Pause, Play, Receipt, User, XCircle, Zap } from 'lucide-vue-next';
 
 interface Props {
     recurringInvoice: any;
@@ -37,45 +17,45 @@ const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount || 0);
 };
 
 const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-        'active': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-        'paused': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
-        'cancelled': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-        'completed': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+        active: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        paused: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+        completed: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
     };
     return colors[status] || '';
 };
 
 const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-        'active': 'Actif',
-        'paused': 'En Pause',
-        'cancelled': 'Annulé',
-        'completed': 'Terminé'
+        active: 'Actif',
+        paused: 'En Pause',
+        cancelled: 'Annulé',
+        completed: 'Terminé',
     };
     return labels[status] || status;
 };
 
 const getFrequencyLabel = (frequency: string) => {
     const labels: Record<string, string> = {
-        'daily': 'Quotidien',
-        'weekly': 'Hebdomadaire',
-        'biweekly': 'Bimensuel',
-        'monthly': 'Mensuel',
-        'quarterly': 'Trimestriel',
-        'yearly': 'Annuel'
+        daily: 'Quotidien',
+        weekly: 'Hebdomadaire',
+        biweekly: 'Bimensuel',
+        monthly: 'Mensuel',
+        quarterly: 'Trimestriel',
+        yearly: 'Annuel',
     };
     return labels[frequency] || frequency;
 };
@@ -128,42 +108,23 @@ const deleteInvoice = () => {
                     </div>
                 </div>
                 <div class="flex gap-2">
-                    <Button
-                        v-if="recurringInvoice.status === 'active'"
-                        variant="outline"
-                        @click="generateNow"
-                    >
+                    <Button v-if="recurringInvoice.status === 'active'" variant="outline" @click="generateNow">
                         <Zap class="mr-2 h-4 w-4" />
                         Générer Maintenant
                     </Button>
-                    <Button
-                        variant="outline"
-                        @click="router.visit(route('admin.recurring-invoices.edit', recurringInvoice.id))"
-                    >
+                    <Button variant="outline" @click="router.visit(route('admin.recurring-invoices.edit', recurringInvoice.id))">
                         <Edit class="mr-2 h-4 w-4" />
                         Modifier
                     </Button>
-                    <Button
-                        v-if="recurringInvoice.status === 'active'"
-                        variant="outline"
-                        @click="pauseInvoice"
-                    >
+                    <Button v-if="recurringInvoice.status === 'active'" variant="outline" @click="pauseInvoice">
                         <Pause class="mr-2 h-4 w-4" />
                         Pause
                     </Button>
-                    <Button
-                        v-if="recurringInvoice.status === 'paused'"
-                        variant="outline"
-                        @click="resumeInvoice"
-                    >
+                    <Button v-if="recurringInvoice.status === 'paused'" variant="outline" @click="resumeInvoice">
                         <Play class="mr-2 h-4 w-4" />
                         Réactiver
                     </Button>
-                    <Button
-                        v-if="recurringInvoice.status !== 'cancelled'"
-                        variant="destructive"
-                        @click="cancelInvoice"
-                    >
+                    <Button v-if="recurringInvoice.status !== 'cancelled'" variant="destructive" @click="cancelInvoice">
                         <XCircle class="mr-2 h-4 w-4" />
                         Annuler
                     </Button>
@@ -176,7 +137,7 @@ const deleteInvoice = () => {
                     <div class="flex items-center justify-between">
                         <div class="space-y-1">
                             <p class="text-sm font-medium text-muted-foreground">Statut Actuel</p>
-                            <Badge :class="getStatusColor(recurringInvoice.status)" class="text-base px-3 py-1">
+                            <Badge :class="getStatusColor(recurringInvoice.status)" class="px-3 py-1 text-base">
                                 {{ getStatusLabel(recurringInvoice.status) }}
                             </Badge>
                         </div>
@@ -189,7 +150,7 @@ const deleteInvoice = () => {
             </Card>
 
             <!-- Main Information -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <!-- Patient & Doctor Info -->
                 <Card>
                     <CardHeader>
@@ -265,27 +226,35 @@ const deleteInvoice = () => {
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-3">
-                        <div class="flex justify-between items-center border-b pb-2">
+                        <div class="flex items-center justify-between border-b pb-2">
                             <span class="text-sm font-medium">Sous-total (HT)</span>
                             <span class="font-semibold">{{ formatCurrency(recurringInvoice.subtotal) }}</span>
                         </div>
-                        <div v-if="recurringInvoice.discount > 0" class="flex justify-between items-center border-b pb-2 text-red-600 dark:text-red-400">
+                        <div
+                            v-if="recurringInvoice.discount > 0"
+                            class="flex items-center justify-between border-b pb-2 text-red-600 dark:text-red-400"
+                        >
                             <span class="text-sm font-medium">Remise</span>
                             <span class="font-semibold">- {{ formatCurrency(recurringInvoice.discount) }}</span>
                         </div>
-                        <div class="flex justify-between items-center border-b pb-2">
+                        <div class="flex items-center justify-between border-b pb-2">
                             <span class="text-sm font-medium">TVA ({{ recurringInvoice.tax_rate }}%)</span>
                             <span class="font-semibold">
-                                {{ formatCurrency(((recurringInvoice.subtotal - (recurringInvoice.discount || 0)) * recurringInvoice.tax_rate) / 100) }}
+                                {{
+                                    formatCurrency(((recurringInvoice.subtotal - (recurringInvoice.discount || 0)) * recurringInvoice.tax_rate) / 100)
+                                }}
                             </span>
                         </div>
-                        <div v-if="recurringInvoice.insurance_coverage > 0" class="flex justify-between items-center border-b pb-2 text-green-600 dark:text-green-400">
+                        <div
+                            v-if="recurringInvoice.insurance_coverage > 0"
+                            class="flex items-center justify-between border-b pb-2 text-green-600 dark:text-green-400"
+                        >
                             <span class="text-sm font-medium">Couverture Assurance</span>
                             <span class="font-semibold">- {{ formatCurrency(recurringInvoice.insurance_coverage) }}</span>
                         </div>
-                        <div class="flex justify-between items-center pt-2 text-lg">
+                        <div class="flex items-center justify-between pt-2 text-lg">
                             <span class="font-bold">Total TTC</span>
-                            <span class="font-bold text-2xl">{{ formatCurrency(recurringInvoice.total) }}</span>
+                            <span class="text-2xl font-bold">{{ formatCurrency(recurringInvoice.total) }}</span>
                         </div>
                     </div>
                 </CardContent>
@@ -301,18 +270,14 @@ const deleteInvoice = () => {
                 </CardHeader>
                 <CardContent class="space-y-4">
                     <div v-if="recurringInvoice.notes">
-                        <p class="text-sm font-medium text-muted-foreground mb-2">Notes</p>
-                        <p class="text-sm bg-muted p-3 rounded-md">{{ recurringInvoice.notes }}</p>
+                        <p class="mb-2 text-sm font-medium text-muted-foreground">Notes</p>
+                        <p class="rounded-md bg-muted p-3 text-sm">{{ recurringInvoice.notes }}</p>
                     </div>
                     <div>
-                        <p class="text-sm font-medium text-muted-foreground mb-2">Notifications Automatiques</p>
+                        <p class="mb-2 text-sm font-medium text-muted-foreground">Notifications Automatiques</p>
                         <div class="flex flex-col gap-2">
-                            <Badge v-if="recurringInvoice.auto_send_email" variant="outline">
-                                ✉️ Envoi Email Automatique
-                            </Badge>
-                            <Badge v-if="recurringInvoice.auto_send_sms" variant="outline">
-                                📱 Envoi SMS Automatique
-                            </Badge>
+                            <Badge v-if="recurringInvoice.auto_send_email" variant="outline"> ✉️ Envoi Email Automatique </Badge>
+                            <Badge v-if="recurringInvoice.auto_send_sms" variant="outline"> 📱 Envoi SMS Automatique </Badge>
                             <p v-if="!recurringInvoice.auto_send_email && !recurringInvoice.auto_send_sms" class="text-sm text-muted-foreground">
                                 Aucune notification automatique configurée
                             </p>
@@ -356,11 +321,7 @@ const deleteInvoice = () => {
                                     </Badge>
                                 </TableCell>
                                 <TableCell class="text-right">
-                                    <Button
-                                        variant="ghost"
-                                        size="sm"
-                                        @click.stop="router.visit(route('admin.invoices.show', invoice.id))"
-                                    >
+                                    <Button variant="ghost" size="sm" @click.stop="router.visit(route('admin.invoices.show', invoice.id))">
                                         Voir
                                     </Button>
                                 </TableCell>
@@ -383,16 +344,12 @@ const deleteInvoice = () => {
                         <div>
                             <p class="text-muted-foreground">Créé le</p>
                             <p>{{ formatDate(recurringInvoice.created_at) }}</p>
-                            <p v-if="recurringInvoice.createdBy" class="text-xs text-muted-foreground">
-                                Par {{ recurringInvoice.createdBy.name }}
-                            </p>
+                            <p v-if="recurringInvoice.createdBy" class="text-xs text-muted-foreground">Par {{ recurringInvoice.createdBy.name }}</p>
                         </div>
                         <div>
                             <p class="text-muted-foreground">Modifié le</p>
                             <p>{{ formatDate(recurringInvoice.updated_at) }}</p>
-                            <p v-if="recurringInvoice.updatedBy" class="text-xs text-muted-foreground">
-                                Par {{ recurringInvoice.updatedBy.name }}
-                            </p>
+                            <p v-if="recurringInvoice.updatedBy" class="text-xs text-muted-foreground">Par {{ recurringInvoice.updatedBy.name }}</p>
                         </div>
                     </div>
                 </CardContent>
@@ -411,9 +368,7 @@ const deleteInvoice = () => {
                                 Cette action est irréversible. Les factures déjà générées ne seront pas affectées.
                             </p>
                         </div>
-                        <Button variant="destructive" @click="deleteInvoice">
-                            Supprimer Définitivement
-                        </Button>
+                        <Button variant="destructive" @click="deleteInvoice"> Supprimer Définitivement </Button>
                     </div>
                 </CardContent>
             </Card>

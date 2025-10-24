@@ -1,38 +1,15 @@
 <script setup lang="ts">
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Input } from '@/components/ui/input';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
+import { Edit, Eye, MoreVertical, Pause, Play, Plus, Receipt, Search, XCircle, Zap } from 'lucide-vue-next';
 import { ref } from 'vue';
 import { useI18n } from 'vue-i18n';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Badge } from '@/components/ui/badge';
-import {
-    Table,
-    TableBody,
-    TableCell,
-    TableHead,
-    TableHeader,
-    TableRow,
-} from '@/components/ui/table';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
-import {
-    Receipt,
-    Search,
-    Plus,
-    Eye,
-    Edit,
-    MoreVertical,
-    Pause,
-    Play,
-    XCircle,
-    Zap,
-} from 'lucide-vue-next';
 
 const { t } = useI18n();
 
@@ -84,7 +61,7 @@ const searchQuery = ref(props.filters.search || '');
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount);
 };
 
@@ -92,49 +69,53 @@ const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 
 const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-        'active': 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-        'paused': 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
-        'cancelled': 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-        'completed': 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200'
+        active: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        paused: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+        completed: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
     };
     return colors[status] || '';
 };
 
 const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-        'active': 'Actif',
-        'paused': 'En Pause',
-        'cancelled': 'Annulé',
-        'completed': 'Terminé'
+        active: 'Actif',
+        paused: 'En Pause',
+        cancelled: 'Annulé',
+        completed: 'Terminé',
     };
     return labels[status] || status;
 };
 
 const getFrequencyLabel = (frequency: string) => {
     const labels: Record<string, string> = {
-        'daily': 'Quotidien',
-        'weekly': 'Hebdomadaire',
-        'biweekly': 'Bimensuel',
-        'monthly': 'Mensuel',
-        'quarterly': 'Trimestriel',
-        'yearly': 'Annuel'
+        daily: 'Quotidien',
+        weekly: 'Hebdomadaire',
+        biweekly: 'Bimensuel',
+        monthly: 'Mensuel',
+        quarterly: 'Trimestriel',
+        yearly: 'Annuel',
     };
     return labels[frequency] || frequency;
 };
 
 const search = () => {
-    router.get(route('admin.recurring-invoices.index'), {
-        search: searchQuery.value
-    }, {
-        preserveState: true,
-        preserveScroll: true,
-    });
+    router.get(
+        route('admin.recurring-invoices.index'),
+        {
+            search: searchQuery.value,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        },
+    );
 };
 
 const viewInvoice = (invoiceId: number) => {
@@ -228,11 +209,7 @@ const generateNow = (invoiceId: number) => {
                             </TableRow>
                         </TableHeader>
                         <TableBody>
-                            <TableRow
-                                v-for="invoice in recurringInvoices.data"
-                                :key="invoice.id"
-                                class="cursor-pointer hover:bg-muted/50"
-                            >
+                            <TableRow v-for="invoice in recurringInvoices.data" :key="invoice.id" class="cursor-pointer hover:bg-muted/50">
                                 <TableCell @click="viewInvoice(invoice.id)">
                                     <div>
                                         <p class="font-medium">{{ invoice.patient.user.name }}</p>
@@ -242,9 +219,7 @@ const generateNow = (invoiceId: number) => {
                                 <TableCell @click="viewInvoice(invoice.id)">
                                     <div>
                                         <p class="font-medium">{{ invoice.description }}</p>
-                                        <p v-if="invoice.doctor" class="text-sm text-muted-foreground">
-                                            Dr. {{ invoice.doctor.user.name }}
-                                        </p>
+                                        <p v-if="invoice.doctor" class="text-sm text-muted-foreground">Dr. {{ invoice.doctor.user.name }}</p>
                                     </div>
                                 </TableCell>
                                 <TableCell @click="viewInvoice(invoice.id)">
@@ -284,24 +259,15 @@ const generateNow = (invoiceId: number) => {
                                                 <Edit class="mr-2 h-4 w-4" />
                                                 Modifier
                                             </DropdownMenuItem>
-                                            <DropdownMenuItem
-                                                v-if="invoice.status === 'active'"
-                                                @click="generateNow(invoice.id)"
-                                            >
+                                            <DropdownMenuItem v-if="invoice.status === 'active'" @click="generateNow(invoice.id)">
                                                 <Zap class="mr-2 h-4 w-4" />
                                                 Générer Maintenant
                                             </DropdownMenuItem>
-                                            <DropdownMenuItem
-                                                v-if="invoice.status === 'active'"
-                                                @click="pauseInvoice(invoice.id)"
-                                            >
+                                            <DropdownMenuItem v-if="invoice.status === 'active'" @click="pauseInvoice(invoice.id)">
                                                 <Pause class="mr-2 h-4 w-4" />
                                                 Mettre en Pause
                                             </DropdownMenuItem>
-                                            <DropdownMenuItem
-                                                v-if="invoice.status === 'paused'"
-                                                @click="resumeInvoice(invoice.id)"
-                                            >
+                                            <DropdownMenuItem v-if="invoice.status === 'paused'" @click="resumeInvoice(invoice.id)">
                                                 <Play class="mr-2 h-4 w-4" />
                                                 Réactiver
                                             </DropdownMenuItem>

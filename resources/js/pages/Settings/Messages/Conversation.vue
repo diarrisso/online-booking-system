@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import { ref, computed, onMounted, nextTick } from 'vue';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
+import SettingsLayout from '@/layouts/settings/Layout.vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Send, User } from 'lucide-vue-next';
+import { computed, nextTick, onMounted, ref } from 'vue';
 
 interface Message {
     id: number;
@@ -86,9 +86,7 @@ const goBack = () => {
 
 const currentUserId = computed(() => {
     // Get from page props or auth
-    return props.messages.data[0]?.recipient_id === props.other_user.id
-        ? props.messages.data[0]?.sender_id
-        : props.messages.data[0]?.recipient_id;
+    return props.messages.data[0]?.recipient_id === props.other_user.id ? props.messages.data[0]?.sender_id : props.messages.data[0]?.recipient_id;
 });
 </script>
 
@@ -106,7 +104,7 @@ const currentUserId = computed(() => {
                                 <ArrowLeft class="h-4 w-4" />
                             </Button>
                             <div class="flex items-center gap-3">
-                                <div class="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                                <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
                                     <User class="h-5 w-5 text-primary" />
                                 </div>
                                 <div>
@@ -120,35 +118,28 @@ const currentUserId = computed(() => {
             </Card>
 
             <!-- Messages Container -->
-            <Card class="flex-1 rounded-t-none border-t-0 flex flex-col">
-                <CardContent class="flex-1 flex flex-col p-0">
-                    <div ref="messageContainer" class="flex-1 overflow-y-auto p-6 space-y-4">
+            <Card class="flex flex-1 flex-col rounded-t-none border-t-0">
+                <CardContent class="flex flex-1 flex-col p-0">
+                    <div ref="messageContainer" class="flex-1 space-y-4 overflow-y-auto p-6">
                         <div
                             v-for="message in messages.data"
                             :key="message.id"
-                            :class="[
-                                'flex',
-                                message.sender_id === other_user.id ? 'justify-start' : 'justify-end'
-                            ]"
+                            :class="['flex', message.sender_id === other_user.id ? 'justify-start' : 'justify-end']"
                         >
                             <div
                                 :class="[
                                     'max-w-[70%] rounded-lg p-4',
-                                    message.sender_id === other_user.id
-                                        ? 'bg-muted'
-                                        : 'bg-primary text-primary-foreground'
+                                    message.sender_id === other_user.id ? 'bg-muted' : 'bg-primary text-primary-foreground',
                                 ]"
                             >
-                                <div v-if="message.subject" class="font-semibold mb-1">
+                                <div v-if="message.subject" class="mb-1 font-semibold">
                                     {{ message.subject }}
                                 </div>
-                                <p class="text-sm whitespace-pre-wrap">{{ message.message }}</p>
+                                <p class="whitespace-pre-wrap text-sm">{{ message.message }}</p>
                                 <p
                                     :class="[
-                                        'text-xs mt-2',
-                                        message.sender_id === other_user.id
-                                            ? 'text-muted-foreground'
-                                            : 'text-primary-foreground/70'
+                                        'mt-2 text-xs',
+                                        message.sender_id === other_user.id ? 'text-muted-foreground' : 'text-primary-foreground/70',
                                     ]"
                                 >
                                     {{ formatDate(message.created_at) }}
@@ -156,7 +147,7 @@ const currentUserId = computed(() => {
                             </div>
                         </div>
 
-                        <div v-if="messages.data.length === 0" class="text-center py-12">
+                        <div v-if="messages.data.length === 0" class="py-12 text-center">
                             <p class="text-muted-foreground">Aucun message dans cette conversation</p>
                         </div>
                     </div>
@@ -180,7 +171,7 @@ const currentUserId = computed(() => {
             </Card>
 
             <!-- Pagination -->
-            <div v-if="messages.last_page > 1" class="flex justify-center gap-2 mt-4">
+            <div v-if="messages.last_page > 1" class="mt-4 flex justify-center gap-2">
                 <Button
                     v-for="page in messages.last_page"
                     :key="page"

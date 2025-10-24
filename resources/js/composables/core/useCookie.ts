@@ -29,20 +29,9 @@ export function useCookie() {
      * @param value Cookie value
      * @param options Cookie options
      */
-    function setCookie(
-        name: string,
-        value: string,
-        options: CookieOptions = {}
-    ): void {
+    function setCookie(name: string, value: string, options: CookieOptions = {}): void {
         onClient(() => {
-            const {
-                path = '/',
-                maxAge,
-                expires,
-                domain,
-                secure,
-                sameSite = 'Lax'
-            } = options;
+            const { path = '/', maxAge, expires, domain, secure, sameSite = 'Lax' } = options;
 
             let cookieString = `${encodeURIComponent(name)}=${encodeURIComponent(value)}`;
 
@@ -63,12 +52,12 @@ export function useCookie() {
      * @returns Cookie value or null if not found
      */
     function getCookie(name: string): string | null {
-        return onClient(() => {
-            const matches = document.cookie.match(
-                new RegExp(`(?:^|; )${encodeURIComponent(name)}=([^;]*)`)
-            );
-            return matches ? decodeURIComponent(matches[1]) : null;
-        }, null) ?? null;
+        return (
+            onClient(() => {
+                const matches = document.cookie.match(new RegExp(`(?:^|; )${encodeURIComponent(name)}=([^;]*)`));
+                return matches ? decodeURIComponent(matches[1]) : null;
+            }, null) ?? null
+        );
     }
 
     /**

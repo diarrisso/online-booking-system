@@ -1,12 +1,6 @@
 <script setup lang="ts">
+import { ArcElement, Chart as ChartJS, Legend, Tooltip, type ChartOptions } from 'chart.js';
 import { computed } from 'vue';
-import {
-    Chart as ChartJS,
-    ArcElement,
-    Tooltip,
-    Legend,
-    type ChartOptions
-} from 'chart.js';
 import { Doughnut } from 'vue-chartjs';
 
 // Detect dark mode
@@ -74,7 +68,7 @@ const chartOptions = computed<ChartOptions<'doughnut'>>(() => ({
         },
         tooltip: {
             callbacks: {
-                label: function(context) {
+                label: function (context) {
                     const label = context.label || '';
                     const value = context.parsed || 0;
                     const total = context.dataset.data.reduce((a: number, b: number) => a + b, 0);

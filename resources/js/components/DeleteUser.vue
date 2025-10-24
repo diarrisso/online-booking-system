@@ -31,7 +31,8 @@ const form = useForm({
 const deleteUser = (e: Event) => {
     e.preventDefault();
 
-    form.delete(profileDestroy.url(), { // ✨ Wayfinder
+    form.delete(profileDestroy.url(), {
+        // ✨ Wayfinder
         preserveScroll: true,
         onSuccess: () => closeModal(),
         onError: () => passwordInput.value?.focus(),

@@ -140,11 +140,11 @@ class AccessLogsController extends Controller
                     $log->created_at->format('Y-m-d H:i:s'),
                     $log->user?->name ?? 'N/A',
                     $log->user?->email ?? 'N/A',
-                    $log->patient?->user?->name ?? 'N/A',
+                    $log->patient?->user?->name ?? ($log->patient?->first_name.' '.$log->patient?->last_name) ?? 'N/A',
                     $log->action,
                     $log->ip_address,
                     $log->user_agent,
-                    $log->details,
+                    $log->description ?? '',
                 ]);
             }
 

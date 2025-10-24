@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import UserInfo from '@/components/UserInfo.vue';
 import AppearanceTabs from '@/components/AppearanceTabs.vue';
 import { DropdownMenuGroup, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import UserInfo from '@/components/UserInfo.vue';
+import { useTranslation } from '@/composables/features/useI18n';
 import type { User } from '@/types';
 import { Link } from '@inertiajs/vue3';
 import { LogOut, Settings } from 'lucide-vue-next';
-import { useTranslation } from '@/composables/features/useI18n';
 
 // ✨ Wayfinder imports
-import { edit as profileEdit } from '@/actions/App/Http/Controllers/Api/Settings/ProfileController';
 import { destroy as logout } from '@/actions/App/Http/Controllers/Api/Auth/AuthenticatedSessionController';
+import { edit as profileEdit } from '@/actions/App/Http/Controllers/Api/Settings/ProfileController';
 
 interface Props {
     user: User;

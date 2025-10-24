@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Export RGPD - {{ $patient->user->name }}</title>
+    <title>{{ __('pdfs.gdpr_export.title') }} - {{ $patient->user->name }}</title>
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         body { font-family: 'DejaVu Sans', sans-serif; font-size: 10pt; line-height: 1.4; color: #333; }
@@ -26,71 +26,71 @@
 </head>
 <body>
     <div class="header">
-        <h1>Export Données Personnelles RGPD</h1>
-        <p>Article 20 - Droit à la portabilité des données</p>
-        <p>Généré le {{ $data['export_metadata']['export_date'] }} par {{ $data['export_metadata']['export_requested_by'] }}</p>
+        <h1>{{ __('pdfs.gdpr_export.title') }}</h1>
+        <p>{{ __('pdfs.gdpr_export.subtitle') }}</p>
+        <p>{{ __('pdfs.gdpr_export.export_date') }}: {{ $data['export_metadata']['export_date'] }} {{ __('pdfs.generated_on', ['date' => $data['export_metadata']['export_requested_by']]) }}</p>
     </div>
 
     <div class="gdpr-notice">
-        <strong>Information RGPD :</strong> Ce document contient l'intégralité de vos données personnelles enregistrées dans notre système. 
-        Conformément au RGPD, vous avez le droit de recevoir, rectifier, limiter ou supprimer ces données à tout moment.
+        <strong>{{ __('pdfs.gdpr_export.introduction') }}</strong>
+        {{ __('pdfs.gdpr_export.your_rights') }}
     </div>
 
-    <!-- Informations Personnelles -->
+    <!-- Personal Information -->
     <div class="section">
-        <div class="section-title">Informations Personnelles</div>
+        <div class="section-title">{{ __('pdfs.gdpr_export.sections.personal_details') }}</div>
         <div class="info-grid">
             <div class="info-row">
-                <div class="info-label">Nom complet :</div>
+                <div class="info-label">{{ __('pdfs.patient_history.patient_name') }} :</div>
                 <div class="info-value">{{ $data['personal_information']['name'] }}</div>
             </div>
             <div class="info-row">
-                <div class="info-label">Email :</div>
+                <div class="info-label">{{ __('pdfs.footer.email') }} :</div>
                 <div class="info-value">{{ $data['personal_information']['email'] }}</div>
             </div>
             <div class="info-row">
-                <div class="info-label">Téléphone :</div>
+                <div class="info-label">{{ __('pdfs.footer.phone') }} :</div>
                 <div class="info-value">{{ $data['personal_information']['phone'] ?? 'N/A' }}</div>
             </div>
             <div class="info-row">
-                <div class="info-label">Date de naissance :</div>
+                <div class="info-label">{{ __('pdfs.patient_history.patient_dob') }} :</div>
                 <div class="info-value">{{ $data['personal_information']['date_of_birth'] ?? 'N/A' }}</div>
             </div>
             <div class="info-row">
-                <div class="info-label">Genre :</div>
+                <div class="info-label">{{ __('pdfs.patient_history.patient_gender') }} :</div>
                 <div class="info-value">{{ $data['personal_information']['gender'] ?? 'N/A' }}</div>
             </div>
             <div class="info-row">
-                <div class="info-label">Adresse :</div>
+                <div class="info-label">{{ __('pdfs.footer.address') }} :</div>
                 <div class="info-value">{{ $data['personal_information']['address'] ?? 'N/A' }}</div>
             </div>
             <div class="info-row">
-                <div class="info-label">Ville :</div>
+                <div class="info-label">{{ __('pdfs.certificate.patient_address') }} :</div>
                 <div class="info-value">{{ $data['personal_information']['city'] ?? 'N/A' }} {{ $data['personal_information']['postal_code'] ?? '' }}</div>
             </div>
             <div class="info-row">
-                <div class="info-label">Groupe sanguin :</div>
+                <div class="info-label">{{ __('pdfs.patient_history.patient_blood_type') }} :</div>
                 <div class="info-value">{{ $data['personal_information']['blood_type'] ?? 'N/A' }}</div>
             </div>
             <div class="info-row">
-                <div class="info-label">Compte créé le :</div>
+                <div class="info-label">{{ __('pdfs.gdpr_export.sections.account_information') }} :</div>
                 <div class="info-value">{{ $data['personal_information']['created_at'] }}</div>
             </div>
         </div>
     </div>
 
-    <!-- Rendez-vous -->
+    <!-- Appointments -->
     @if(count($data['appointments']) > 0)
     <div class="section">
-        <div class="section-title">Rendez-vous ({{ count($data['appointments']) }})</div>
+        <div class="section-title">{{ __('pdfs.gdpr_export.sections.appointments') }} ({{ count($data['appointments']) }})</div>
         <table>
             <thead>
                 <tr>
-                    <th>Date</th>
-                    <th>Heure</th>
-                    <th>Médecin</th>
-                    <th>Type</th>
-                    <th>Statut</th>
+                    <th>{{ __('pdfs.appointment.confirmation.date') }}</th>
+                    <th>{{ __('pdfs.appointment.confirmation.time') }}</th>
+                    <th>{{ __('pdfs.certificate.doctor_name') }}</th>
+                    <th>{{ __('pdfs.appointment.confirmation.type') }}</th>
+                    <th>{{ __('pdfs.patient_history.status') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -108,17 +108,17 @@
     </div>
     @endif
 
-    <!-- Dossiers Médicaux -->
+    <!-- Medical Records -->
     @if(count($data['medical_records']) > 0)
     <div class="section">
-        <div class="section-title">Dossiers Médicaux ({{ count($data['medical_records']) }})</div>
+        <div class="section-title">{{ __('pdfs.gdpr_export.sections.medical_records') }} ({{ count($data['medical_records']) }})</div>
         <table>
             <thead>
                 <tr>
-                    <th>Date</th>
-                    <th>Médecin</th>
-                    <th>Diagnostic</th>
-                    <th>Traitement</th>
+                    <th>{{ __('pdfs.appointment.confirmation.date') }}</th>
+                    <th>{{ __('pdfs.certificate.doctor_name') }}</th>
+                    <th>{{ __('pdfs.patient_history.diagnosis') }}</th>
+                    <th>{{ __('pdfs.certificate.treatment') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -135,16 +135,16 @@
     </div>
     @endif
 
-    <!-- Ordonnances -->
+    <!-- Prescriptions -->
     @if(count($data['prescriptions']) > 0)
     <div class="section">
-        <div class="section-title">Ordonnances ({{ count($data['prescriptions']) }})</div>
+        <div class="section-title">{{ __('pdfs.gdpr_export.sections.prescriptions') }} ({{ count($data['prescriptions']) }})</div>
         <table>
             <thead>
                 <tr>
-                    <th>Date</th>
-                    <th>Médecin</th>
-                    <th>Durée</th>
+                    <th>{{ __('pdfs.appointment.confirmation.date') }}</th>
+                    <th>{{ __('pdfs.certificate.doctor_name') }}</th>
+                    <th>{{ __('pdfs.prescription.duration') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -152,7 +152,7 @@
                 <tr>
                     <td>{{ $presc['date'] }}</td>
                     <td>{{ $presc['doctor'] ?? 'N/A' }}</td>
-                    <td>{{ $presc['duration_days'] ?? 'N/A' }} jours</td>
+                    <td>{{ $presc['duration_days'] ?? 'N/A' }} {{ __('pdfs.certificate.sick_leave.total_days') }}</td>
                 </tr>
                 @endforeach
             </tbody>
@@ -160,19 +160,19 @@
     </div>
     @endif
 
-    <!-- Factures -->
+    <!-- Invoices -->
     @if(count($data['invoices']) > 0)
     <div class="section">
-        <div class="section-title">Factures ({{ count($data['invoices']) }})</div>
+        <div class="section-title">{{ __('pdfs.gdpr_export.sections.invoices') }} ({{ count($data['invoices']) }})</div>
         <table>
             <thead>
                 <tr>
-                    <th>Numéro</th>
-                    <th>Date</th>
-                    <th>Total</th>
-                    <th>Payé</th>
-                    <th>Solde</th>
-                    <th>Statut</th>
+                    <th>{{ __('pdfs.invoice.invoice_number') }}</th>
+                    <th>{{ __('pdfs.appointment.confirmation.date') }}</th>
+                    <th>{{ __('pdfs.invoice.total_amount') }}</th>
+                    <th>{{ __('pdfs.invoice.amount_paid') }}</th>
+                    <th>{{ __('pdfs.invoice.balance_due') }}</th>
+                    <th>{{ __('pdfs.patient_history.status') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -194,14 +194,14 @@
     <!-- Documents -->
     @if(count($data['documents']) > 0)
     <div class="section">
-        <div class="section-title">Documents ({{ count($data['documents']) }})</div>
+        <div class="section-title">{{ __('pdfs.gdpr_export.sections.documents') }} ({{ count($data['documents']) }})</div>
         <table>
             <thead>
                 <tr>
-                    <th>Titre</th>
-                    <th>Catégorie</th>
-                    <th>Date</th>
-                    <th>Taille</th>
+                    <th>{{ __('pdfs.certificate.title') }}</th>
+                    <th>{{ __('pdfs.appointment.confirmation.type') }}</th>
+                    <th>{{ __('pdfs.appointment.confirmation.date') }}</th>
+                    <th>{{ __('pdfs.invoice.quantity') }}</th>
                 </tr>
             </thead>
             <tbody>
@@ -218,26 +218,26 @@
     </div>
     @endif
 
-    <!-- Consentements -->
+    <!-- Consents -->
     @if(count($data['consents']) > 0)
     <div class="section">
-        <div class="section-title">Consentements RGPD</div>
+        <div class="section-title">{{ __('pdfs.gdpr_export.sections.consents') }}</div>
         <table>
             <thead>
                 <tr>
-                    <th>Type</th>
-                    <th>Statut</th>
-                    <th>Date</th>
-                    <th>Expiration</th>
+                    <th>{{ __('pdfs.appointment.confirmation.type') }}</th>
+                    <th>{{ __('pdfs.patient_history.status') }}</th>
+                    <th>{{ __('pdfs.appointment.confirmation.date') }}</th>
+                    <th>{{ __('pdfs.prescription.expiry_date') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($data['consents'] as $consent)
                 <tr>
                     <td>{{ $consent['type'] }}</td>
-                    <td>{{ $consent['granted'] ? 'Accordé' : 'Refusé' }}</td>
+                    <td>{{ $consent['granted'] ? __('ui.status.approved') : __('ui.status.rejected') }}</td>
                     <td>{{ $consent['granted_at'] }}</td>
-                    <td>{{ $consent['expires_at'] ?? 'Aucune' }}</td>
+                    <td>{{ $consent['expires_at'] ?? __('ui.status.none') }}</td>
                 </tr>
                 @endforeach
             </tbody>
@@ -246,8 +246,8 @@
     @endif
 
     <div class="footer">
-        <p><strong>Confidentialité :</strong> Ce document contient des informations médicales confidentielles protégées par le secret médical.</p>
-        <p>Document généré conformément au RGPD (Règlement Général sur la Protection des Données) - Page <span class="page-number"></span></p>
+        <p><strong>{{ __('pdfs.footer.confidential_notice') }}</strong> {{ __('pdfs.patient_history.confidentiality') }}</p>
+        <p>{{ __('pdfs.gdpr_export.subtitle') }} - {{ __('pdfs.page') }} <span class="page-number"></span></p>
     </div>
 </body>
 </html>

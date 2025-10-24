@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AppointementConfirmMiddleware;
+use App\Http\Middleware\CheckDataAccess;
 use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\HandleAppearance;
@@ -35,6 +36,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'appointment.confirmed' => AppointementConfirmMiddleware::class,
             'role' => CheckRole::class,
             'permission' => CheckPermission::class,
+            'log.access' => CheckDataAccess::class,
         ]);
 
         /*$middleware->trustProxies(

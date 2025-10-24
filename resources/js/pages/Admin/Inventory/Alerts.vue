@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { router } from '@inertiajs/vue3';
-import { Head, Link } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { ArrowLeft, AlertTriangle, Package, Calendar, TrendingDown, Eye } from 'lucide-vue-next';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, Link } from '@inertiajs/vue3';
+import { AlertTriangle, ArrowLeft, Calendar, Eye, Package, TrendingDown } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface InventoryItem {
     id: number;
@@ -46,7 +45,7 @@ const activeTab = ref<'low_stock' | 'out_of_stock' | 'expired' | 'expiring_soon'
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
         style: 'currency',
-        currency: 'EUR'
+        currency: 'EUR',
     }).format(amount);
 };
 
@@ -171,7 +170,7 @@ const getDaysUntilExpiry = (expiryDate: string | null) => {
                                 <TableCell>{{ item.name }}</TableCell>
                                 <TableCell>{{ item.category }}</TableCell>
                                 <TableCell>
-                                    <span class="text-amber-600 dark:text-amber-400 font-semibold">
+                                    <span class="font-semibold text-amber-600 dark:text-amber-400">
                                         {{ item.quantity }} / {{ item.min_quantity }}
                                     </span>
                                 </TableCell>
@@ -186,9 +185,7 @@ const getDaysUntilExpiry = (expiryDate: string | null) => {
                                 </TableCell>
                             </TableRow>
                             <TableRow v-if="lowStockItems.length === 0">
-                                <TableCell colspan="7" class="text-center text-muted-foreground py-8">
-                                    Aucun article en stock faible
-                                </TableCell>
+                                <TableCell colspan="7" class="py-8 text-center text-muted-foreground"> Aucun article en stock faible </TableCell>
                             </TableRow>
                         </TableBody>
                     </Table>
@@ -229,9 +226,7 @@ const getDaysUntilExpiry = (expiryDate: string | null) => {
                                 </TableCell>
                             </TableRow>
                             <TableRow v-if="outOfStockItems.length === 0">
-                                <TableCell colspan="6" class="text-center text-muted-foreground py-8">
-                                    Aucun article en rupture de stock
-                                </TableCell>
+                                <TableCell colspan="6" class="py-8 text-center text-muted-foreground"> Aucun article en rupture de stock </TableCell>
                             </TableRow>
                         </TableBody>
                     </Table>
@@ -272,9 +267,7 @@ const getDaysUntilExpiry = (expiryDate: string | null) => {
                                 </TableCell>
                             </TableRow>
                             <TableRow v-if="expiredItems.length === 0">
-                                <TableCell colspan="6" class="text-center text-muted-foreground py-8">
-                                    Aucun article expiré
-                                </TableCell>
+                                <TableCell colspan="6" class="py-8 text-center text-muted-foreground"> Aucun article expiré </TableCell>
                             </TableRow>
                         </TableBody>
                     </Table>
@@ -321,9 +314,7 @@ const getDaysUntilExpiry = (expiryDate: string | null) => {
                                 </TableCell>
                             </TableRow>
                             <TableRow v-if="expiringSoonItems.length === 0">
-                                <TableCell colspan="7" class="text-center text-muted-foreground py-8">
-                                    Aucun article expirant bientôt
-                                </TableCell>
+                                <TableCell colspan="7" class="py-8 text-center text-muted-foreground"> Aucun article expirant bientôt </TableCell>
                             </TableRow>
                         </TableBody>
                     </Table>

@@ -1,6 +1,6 @@
-import { computed } from 'vue';
-import { usePage } from '@inertiajs/vue3';
 import type { User } from '@/types';
+import { usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
 
 /**
  * Unified authentication and authorization composable
@@ -41,12 +41,12 @@ export function useAuth() {
 
     function hasAnyPermission(perms: string[]): boolean {
         if (isAdmin.value) return true;
-        return perms.some(p => permissions.value.includes(p));
+        return perms.some((p) => permissions.value.includes(p));
     }
 
     function hasAllPermissions(perms: string[]): boolean {
         if (isAdmin.value) return true;
-        return perms.every(p => permissions.value.includes(p));
+        return perms.every((p) => permissions.value.includes(p));
     }
 
     // Role checks
@@ -57,12 +57,12 @@ export function useAuth() {
 
     function hasAnyRole(rolesList: string[]): boolean {
         if (isAdmin.value) return true;
-        return rolesList.some(r => roles.value.includes(r));
+        return rolesList.some((r) => roles.value.includes(r));
     }
 
     function hasAllRoles(rolesList: string[]): boolean {
         if (isAdmin.value) return true;
-        return rolesList.every(r => roles.value.includes(r));
+        return rolesList.every((r) => roles.value.includes(r));
     }
 
     // User info helpers

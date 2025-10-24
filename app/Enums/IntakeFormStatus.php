@@ -11,12 +11,7 @@ enum IntakeFormStatus: string
 
     public function label(): string
     {
-        return match ($this) {
-            self::Pending => __('En attente de révision'),
-            self::Reviewed => __('Révisé'),
-            self::Approved => __('Approuvé'),
-            self::Rejected => __('Rejeté'),
-        };
+        return __('enums.intake_form_status.'.strtolower($this->name));
     }
 
     public function color(): string

@@ -34,7 +34,7 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('admin.')->group(function () {
 
     // Dashboard
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
@@ -74,9 +74,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/settings', [SettingsController::class, 'index'])->name('settings.index');
     Route::put('/settings', [SettingsController::class, 'update'])->name('settings.update');
 
-    // Appearance Settings (Application-wide: Language, Theme)
+    // Appearance Settings (Application-wide: Language, Theme, Colors)
     Route::get('/settings/appearance', [AppearanceSettingsController::class, 'index'])->name('settings.appearance');
     Route::put('/settings/appearance', [AppearanceSettingsController::class, 'update'])->name('settings.appearance.update');
+    Route::post('/settings/appearance/reset', [AppearanceSettingsController::class, 'reset'])->name('settings.appearance.reset');
 
     // Medical Records Management
     Route::resource('medical-records', MedicalRecordController::class);
@@ -120,10 +121,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // GDPR & Security - Access Logs
     Route::prefix('access-logs')->name('access-logs.')->group(function () {
         Route::get('/', [AccessLogsController::class, 'index'])->name('index');
-        Route::get('/{accessLog}', [AccessLogsController::class, 'show'])->name('show');
         Route::get('/export', [AccessLogsController::class, 'export'])->name('export');
-        Route::delete('/{accessLog}', [AccessLogsController::class, 'destroy'])->name('destroy');
         Route::post('/bulk-delete', [AccessLogsController::class, 'bulkDelete'])->name('bulk-delete');
+        Route::get('/{accessLog}', [AccessLogsController::class, 'show'])->name('show');
+        Route::delete('/{accessLog}', [AccessLogsController::class, 'destroy'])->name('destroy');
     });
 
     // GDPR & Security - Patient Consents

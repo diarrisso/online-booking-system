@@ -1,150 +1,150 @@
-import { queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../../../wayfinder';
+import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../../wayfinder'
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::exportInvoices
- * @see app/Http/Controllers/Admin/AccountingExportController.php:13
- * @route '/admin/accounting/export-invoices'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::exportInvoices
+* @see app/Http/Controllers/Admin/AccountingExportController.php:12
+* @route '/admin/accounting/export-invoices'
+*/
 export const exportInvoices = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: exportInvoices.url(options),
     method: 'post',
-});
+})
 
 exportInvoices.definition = {
-    methods: ['post'],
+    methods: ["post"],
     url: '/admin/accounting/export-invoices',
-} satisfies RouteDefinition<['post']>;
+} satisfies RouteDefinition<["post"]>
 
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::exportInvoices
- * @see app/Http/Controllers/Admin/AccountingExportController.php:13
- * @route '/admin/accounting/export-invoices'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::exportInvoices
+* @see app/Http/Controllers/Admin/AccountingExportController.php:12
+* @route '/admin/accounting/export-invoices'
+*/
 exportInvoices.url = (options?: RouteQueryOptions) => {
-    return exportInvoices.definition.url + queryParams(options);
-};
+    return exportInvoices.definition.url + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::exportInvoices
- * @see app/Http/Controllers/Admin/AccountingExportController.php:13
- * @route '/admin/accounting/export-invoices'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::exportInvoices
+* @see app/Http/Controllers/Admin/AccountingExportController.php:12
+* @route '/admin/accounting/export-invoices'
+*/
 exportInvoices.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: exportInvoices.url(options),
     method: 'post',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::exportPayments
- * @see app/Http/Controllers/Admin/AccountingExportController.php:75
- * @route '/admin/accounting/export-payments'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::exportPayments
+* @see app/Http/Controllers/Admin/AccountingExportController.php:74
+* @route '/admin/accounting/export-payments'
+*/
 export const exportPayments = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: exportPayments.url(options),
     method: 'post',
-});
+})
 
 exportPayments.definition = {
-    methods: ['post'],
+    methods: ["post"],
     url: '/admin/accounting/export-payments',
-} satisfies RouteDefinition<['post']>;
+} satisfies RouteDefinition<["post"]>
 
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::exportPayments
- * @see app/Http/Controllers/Admin/AccountingExportController.php:75
- * @route '/admin/accounting/export-payments'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::exportPayments
+* @see app/Http/Controllers/Admin/AccountingExportController.php:74
+* @route '/admin/accounting/export-payments'
+*/
 exportPayments.url = (options?: RouteQueryOptions) => {
-    return exportPayments.definition.url + queryParams(options);
-};
+    return exportPayments.definition.url + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::exportPayments
- * @see app/Http/Controllers/Admin/AccountingExportController.php:75
- * @route '/admin/accounting/export-payments'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::exportPayments
+* @see app/Http/Controllers/Admin/AccountingExportController.php:74
+* @route '/admin/accounting/export-payments'
+*/
 exportPayments.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: exportPayments.url(options),
     method: 'post',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::journalEntries
- * @see app/Http/Controllers/Admin/AccountingExportController.php:144
- * @route '/admin/accounting/journal-entries'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::journalEntries
+* @see app/Http/Controllers/Admin/AccountingExportController.php:143
+* @route '/admin/accounting/journal-entries'
+*/
 export const journalEntries = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: journalEntries.url(options),
     method: 'post',
-});
+})
 
 journalEntries.definition = {
-    methods: ['post'],
+    methods: ["post"],
     url: '/admin/accounting/journal-entries',
-} satisfies RouteDefinition<['post']>;
+} satisfies RouteDefinition<["post"]>
 
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::journalEntries
- * @see app/Http/Controllers/Admin/AccountingExportController.php:144
- * @route '/admin/accounting/journal-entries'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::journalEntries
+* @see app/Http/Controllers/Admin/AccountingExportController.php:143
+* @route '/admin/accounting/journal-entries'
+*/
 journalEntries.url = (options?: RouteQueryOptions) => {
-    return journalEntries.definition.url + queryParams(options);
-};
+    return journalEntries.definition.url + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::journalEntries
- * @see app/Http/Controllers/Admin/AccountingExportController.php:144
- * @route '/admin/accounting/journal-entries'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::journalEntries
+* @see app/Http/Controllers/Admin/AccountingExportController.php:143
+* @route '/admin/accounting/journal-entries'
+*/
 journalEntries.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: journalEntries.url(options),
     method: 'post',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::reconciliation
- * @see app/Http/Controllers/Admin/AccountingExportController.php:225
- * @route '/admin/accounting/reconciliation'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::reconciliation
+* @see app/Http/Controllers/Admin/AccountingExportController.php:224
+* @route '/admin/accounting/reconciliation'
+*/
 export const reconciliation = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: reconciliation.url(options),
     method: 'get',
-});
+})
 
 reconciliation.definition = {
-    methods: ['get', 'head'],
+    methods: ["get","head"],
     url: '/admin/accounting/reconciliation',
-} satisfies RouteDefinition<['get', 'head']>;
+} satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::reconciliation
- * @see app/Http/Controllers/Admin/AccountingExportController.php:225
- * @route '/admin/accounting/reconciliation'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::reconciliation
+* @see app/Http/Controllers/Admin/AccountingExportController.php:224
+* @route '/admin/accounting/reconciliation'
+*/
 reconciliation.url = (options?: RouteQueryOptions) => {
-    return reconciliation.definition.url + queryParams(options);
-};
+    return reconciliation.definition.url + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::reconciliation
- * @see app/Http/Controllers/Admin/AccountingExportController.php:225
- * @route '/admin/accounting/reconciliation'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::reconciliation
+* @see app/Http/Controllers/Admin/AccountingExportController.php:224
+* @route '/admin/accounting/reconciliation'
+*/
 reconciliation.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: reconciliation.url(options),
     method: 'get',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\AccountingExportController::reconciliation
- * @see app/Http/Controllers/Admin/AccountingExportController.php:225
- * @route '/admin/accounting/reconciliation'
- */
+* @see \App\Http\Controllers\Admin\AccountingExportController::reconciliation
+* @see app/Http/Controllers/Admin/AccountingExportController.php:224
+* @route '/admin/accounting/reconciliation'
+*/
 reconciliation.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: reconciliation.url(options),
     method: 'head',
-});
+})
 
-const AccountingExportController = { exportInvoices, exportPayments, journalEntries, reconciliation };
+const AccountingExportController = { exportInvoices, exportPayments, journalEntries, reconciliation }
 
-export default AccountingExportController;
+export default AccountingExportController

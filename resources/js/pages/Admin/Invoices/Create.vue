@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Save } from 'lucide-vue-next';
 
 interface Props {
@@ -18,19 +18,15 @@ const props = defineProps<Props>();
 const form = useForm({
     patient_id: '',
     doctor_id: '',
+    appointment_id: null,
     issue_date: new Date().toISOString().split('T')[0],
     due_date: '',
-    items: [{
-        description: '',
-        quantity: 1,
-        unit_price: 0,
-        amount: 0
-    }],
     subtotal: 0,
     tax_rate: 0,
-    tax_amount: 0,
-    total: 0,
-    notes: ''
+    discount: 0,
+    insurance_id: null,
+    insurance_coverage: 0,
+    notes: '',
 });
 
 const submit = () => {
@@ -77,14 +73,24 @@ const submit = () => {
                                 <Input v-model="form.issue_date" type="date" required />
                             </div>
                             <div class="space-y-2">
-                                <Label>Date d'échéance</Label>
-                                <Input v-model="form.due_date" type="date" />
+                                <Label>Date d'échéance *</Label>
+                                <Input v-model="form.due_date" type="date" required />
                             </div>
                         </div>
 
-                        <div class="space-y-2">
-                            <Label>Montant Total</Label>
-                            <Input v-model="form.total" type="number" step="0.01" />
+                        <div class="grid grid-cols-3 gap-4">
+                            <div class="space-y-2">
+                                <Label>Sous-total *</Label>
+                                <Input v-model.number="form.subtotal" type="number" step="0.01" min="0" required />
+                            </div>
+                            <div class="space-y-2">
+                                <Label>Taux TVA (%)</Label>
+                                <Input v-model.number="form.tax_rate" type="number" step="0.01" min="0" max="100" />
+                            </div>
+                            <div class="space-y-2">
+                                <Label>Remise</Label>
+                                <Input v-model.number="form.discount" type="number" step="0.01" min="0" />
+                            </div>
                         </div>
 
                         <div class="space-y-2">

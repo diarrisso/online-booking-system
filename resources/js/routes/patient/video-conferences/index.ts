@@ -1,0 +1,233 @@
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../wayfinder'
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::index
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:18
+* @route '/patient/video-conferences'
+*/
+export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
+    method: 'get',
+})
+
+index.definition = {
+    methods: ["get","head"],
+    url: '/patient/video-conferences',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::index
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:18
+* @route '/patient/video-conferences'
+*/
+index.url = (options?: RouteQueryOptions) => {
+    return index.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::index
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:18
+* @route '/patient/video-conferences'
+*/
+index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: index.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::index
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:18
+* @route '/patient/video-conferences'
+*/
+index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: index.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::upcoming
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:179
+* @route '/patient/video-conferences/upcoming'
+*/
+export const upcoming = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: upcoming.url(options),
+    method: 'get',
+})
+
+upcoming.definition = {
+    methods: ["get","head"],
+    url: '/patient/video-conferences/upcoming',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::upcoming
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:179
+* @route '/patient/video-conferences/upcoming'
+*/
+upcoming.url = (options?: RouteQueryOptions) => {
+    return upcoming.definition.url + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::upcoming
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:179
+* @route '/patient/video-conferences/upcoming'
+*/
+upcoming.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: upcoming.url(options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::upcoming
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:179
+* @route '/patient/video-conferences/upcoming'
+*/
+upcoming.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: upcoming.url(options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::show
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:73
+* @route '/patient/video-conferences/{videoConference}'
+*/
+export const show = (args: { videoConference: number | { id: number } } | [videoConference: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+show.definition = {
+    methods: ["get","head"],
+    url: '/patient/video-conferences/{videoConference}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::show
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:73
+* @route '/patient/video-conferences/{videoConference}'
+*/
+show.url = (args: { videoConference: number | { id: number } } | [videoConference: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { videoConference: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { videoConference: args.id }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            videoConference: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        videoConference: typeof args.videoConference === 'object'
+        ? args.videoConference.id
+        : args.videoConference,
+    }
+
+    return show.definition.url
+            .replace('{videoConference}', parsedArgs.videoConference.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::show
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:73
+* @route '/patient/video-conferences/{videoConference}'
+*/
+show.get = (args: { videoConference: number | { id: number } } | [videoConference: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::show
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:73
+* @route '/patient/video-conferences/{videoConference}'
+*/
+show.head = (args: { videoConference: number | { id: number } } | [videoConference: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: show.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::join
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:94
+* @route '/patient/video-conferences/{videoConference}/join'
+*/
+export const join = (args: { videoConference: number | { id: number } } | [videoConference: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: join.url(args, options),
+    method: 'get',
+})
+
+join.definition = {
+    methods: ["get","head"],
+    url: '/patient/video-conferences/{videoConference}/join',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::join
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:94
+* @route '/patient/video-conferences/{videoConference}/join'
+*/
+join.url = (args: { videoConference: number | { id: number } } | [videoConference: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { videoConference: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { videoConference: args.id }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            videoConference: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        videoConference: typeof args.videoConference === 'object'
+        ? args.videoConference.id
+        : args.videoConference,
+    }
+
+    return join.definition.url
+            .replace('{videoConference}', parsedArgs.videoConference.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::join
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:94
+* @route '/patient/video-conferences/{videoConference}/join'
+*/
+join.get = (args: { videoConference: number | { id: number } } | [videoConference: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: join.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Api\Settings\VideoConferenceController::join
+* @see app/Http/Controllers/Api/Settings/VideoConferenceController.php:94
+* @route '/patient/video-conferences/{videoConference}/join'
+*/
+join.head = (args: { videoConference: number | { id: number } } | [videoConference: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: join.url(args, options),
+    method: 'head',
+})
+
+const videoConferences = {
+    index: Object.assign(index, index),
+    upcoming: Object.assign(upcoming, upcoming),
+    show: Object.assign(show, show),
+    join: Object.assign(join, join),
+}
+
+export default videoConferences

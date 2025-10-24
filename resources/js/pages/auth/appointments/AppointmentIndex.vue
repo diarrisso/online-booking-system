@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { Link, usePage } from '@inertiajs/vue3';
-import { Button } from '@/components/ui/button';
-import { useToast } from 'primevue/usetoast';
 import AppAppointmentLayout from '@/layouts/AppAppointmentLayout.vue';
+import { Link, usePage } from '@inertiajs/vue3';
+import { useToast } from 'primevue/usetoast';
 
 const toast = useToast();
 const page = usePage();
@@ -18,20 +17,21 @@ const page = usePage();
                 </Link>
             </div>
 
-            <div class="mb-6 rounded-lg bg-white p-4 shadow-md">s
+            <div class="mb-6 rounded-lg bg-white p-4 shadow-md">
+                s
                 <h2 class="mb-4 text-lg font-semibold">Filter</h2>
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
                     <div class="form-group">
                         <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Status</label>
                         <select
-                            class="focus:border-primary-500 focus:ring-primary-200 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm focus:ring"
+                            class="focus:border-primary-500 focus:ring-primary-200 w-full rounded-md border border-gray-300 bg-white text-gray-900 shadow-sm focus:ring dark:border-gray-600 dark:bg-gray-800 dark:text-white"
                         ></select>
                     </div>
 
                     <div class="form-group">
                         <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Arzt</label>
                         <select
-                            class="focus:border-primary-500 focus:ring-primary-200 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm focus:ring"
+                            class="focus:border-primary-500 focus:ring-primary-200 w-full rounded-md border border-gray-300 bg-white text-gray-900 shadow-sm focus:ring dark:border-gray-600 dark:bg-gray-800 dark:text-white"
                         ></select>
                     </div>
 
@@ -39,7 +39,7 @@ const page = usePage();
                         <label class="mb-1 block text-sm font-medium text-gray-700 dark:text-gray-300">Datum</label>
                         <input
                             type="date"
-                            class="focus:border-primary-500 focus:ring-primary-200 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white shadow-sm focus:ring"
+                            class="focus:border-primary-500 focus:ring-primary-200 w-full rounded-md border border-gray-300 bg-white text-gray-900 shadow-sm focus:ring dark:border-gray-600 dark:bg-gray-800 dark:text-white"
                         />
                     </div>
 
@@ -48,13 +48,17 @@ const page = usePage();
                         <input
                             type="text"
                             placeholder="Name, Referenz-Nr. oder E-Mail"
-                            class="focus:border-primary-500 focus:ring-primary-200 w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white placeholder:text-gray-500 dark:placeholder:text-gray-400 shadow-sm focus:ring"
+                            class="focus:border-primary-500 focus:ring-primary-200 w-full rounded-md border border-gray-300 bg-white text-gray-900 shadow-sm placeholder:text-gray-500 focus:ring dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                         />
                     </div>
                 </div>
 
                 <div class="mt-4 flex justify-end space-x-2">
-                    <button class="rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 px-4 py-2 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700">Zurücksetzen</button>
+                    <button
+                        class="rounded-md border border-gray-300 bg-white px-4 py-2 text-gray-700 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-800 dark:text-gray-300 dark:hover:bg-gray-700"
+                    >
+                        Zurücksetzen
+                    </button>
                     <button class="hover:bg-primary-600 rounded-md bg-primary px-4 py-2 text-white">Filter anwenden</button>
                 </div>
             </div>
@@ -64,14 +68,30 @@ const page = usePage();
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-50 dark:bg-gray-800">
                             <tr>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">Referenz-Nr.</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">Patient</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">Arzt</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">Datum</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">Uhrzeit</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">Terminart</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">Status</th>
-                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">Aktionen</th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">
+                                    Referenz-Nr.
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">
+                                    Patient
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">
+                                    Arzt
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">
+                                    Datum
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">
+                                    Uhrzeit
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">
+                                    Terminart
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">
+                                    Status
+                                </th>
+                                <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-900 dark:text-gray-200">
+                                    Aktionen
+                                </th>
                             </tr>
                         </thead>
                     </table>
@@ -107,25 +127,25 @@ const page = usePage();
                                 </a>
                                 <a
                                     href="#"
-                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 dark:text-gray-200 hover:bg-gray-50"
+                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:text-gray-200"
                                 >
                                     2
                                 </a>
                                 <a
                                     href="#"
-                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 dark:text-gray-200 hover:bg-gray-50"
+                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:text-gray-200"
                                 >
                                     3
                                 </a>
                                 <a
                                     href="#"
-                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 dark:text-gray-200 hover:bg-gray-50"
+                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:text-gray-200"
                                 >
                                     4
                                 </a>
                                 <a
                                     href="#"
-                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 dark:text-gray-200 hover:bg-gray-50"
+                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:text-gray-200"
                                 >
                                     5
                                 </a>

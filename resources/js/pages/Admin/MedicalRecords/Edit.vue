@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Save } from 'lucide-vue-next';
 
 interface Props {
@@ -44,11 +44,7 @@ const submit = () => {
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-4">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        @click="router.visit(route('admin.medical-records.show', medicalRecord.id))"
-                    >
+                    <Button variant="outline" size="sm" @click="router.visit(route('admin.medical-records.show', medicalRecord.id))">
                         <ArrowLeft class="h-4 w-4" />
                     </Button>
                     <div>
@@ -64,7 +60,7 @@ const submit = () => {
                         <CardTitle>Informations de la Consultation</CardTitle>
                     </CardHeader>
                     <CardContent class="space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div class="space-y-2">
                                 <Label for="patient_id">Patient *</Label>
                                 <select
@@ -87,82 +83,48 @@ const submit = () => {
                                     class="w-full rounded-md border border-input bg-background px-3 py-2"
                                     required
                                 >
-                                    <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
-                                        Dr. {{ doctor.user.name }}
-                                    </option>
+                                    <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">Dr. {{ doctor.user.name }}</option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="space-y-2">
                             <Label for="visit_date">Date de Visite *</Label>
-                            <Input
-                                id="visit_date"
-                                v-model="form.visit_date"
-                                type="date"
-                                required
-                            />
+                            <Input id="visit_date" v-model="form.visit_date" type="date" required />
                         </div>
 
                         <div class="space-y-2">
                             <Label for="chief_complaint">Motif de Consultation *</Label>
-                            <Input
-                                id="chief_complaint"
-                                v-model="form.chief_complaint"
-                                required
-                            />
+                            <Input id="chief_complaint" v-model="form.chief_complaint" required />
                         </div>
 
                         <div class="space-y-2">
                             <Label for="symptoms">Symptômes</Label>
-                            <Textarea
-                                id="symptoms"
-                                v-model="form.symptoms"
-                                rows="3"
-                            />
+                            <Textarea id="symptoms" v-model="form.symptoms" rows="3" />
                         </div>
 
                         <div class="space-y-2">
                             <Label for="diagnosis">Diagnostic</Label>
-                            <Textarea
-                                id="diagnosis"
-                                v-model="form.diagnosis"
-                                rows="3"
-                            />
+                            <Textarea id="diagnosis" v-model="form.diagnosis" rows="3" />
                         </div>
 
                         <div class="space-y-2">
                             <Label for="treatment_plan">Plan de Traitement</Label>
-                            <Textarea
-                                id="treatment_plan"
-                                v-model="form.treatment_plan"
-                                rows="3"
-                            />
+                            <Textarea id="treatment_plan" v-model="form.treatment_plan" rows="3" />
                         </div>
 
                         <div class="space-y-2">
                             <Label for="notes">Notes</Label>
-                            <Textarea
-                                id="notes"
-                                v-model="form.notes"
-                                rows="2"
-                            />
+                            <Textarea id="notes" v-model="form.notes" rows="2" />
                         </div>
                     </CardContent>
                 </Card>
 
                 <div class="flex justify-end gap-4">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        @click="router.visit(route('admin.medical-records.show', medicalRecord.id))"
-                    >
+                    <Button type="button" variant="outline" @click="router.visit(route('admin.medical-records.show', medicalRecord.id))">
                         Annuler
                     </Button>
-                    <Button
-                        type="submit"
-                        :disabled="form.processing"
-                    >
+                    <Button type="submit" :disabled="form.processing">
                         <Save class="mr-2 h-4 w-4" />
                         {{ form.processing ? 'Enregistrement...' : 'Enregistrer' }}
                     </Button>

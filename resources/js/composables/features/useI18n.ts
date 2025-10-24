@@ -1,8 +1,8 @@
-import { computed } from 'vue';
-import { usePage, router } from '@inertiajs/vue3';
-import { useI18n as useVueI18n } from 'vue-i18n';
 import axios from '@/bootstrap';
 import { useFormMessages } from '@/composables/forms/useFormMessages';
+import { router, usePage } from '@inertiajs/vue3';
+import { computed } from 'vue';
+import { useI18n as useVueI18n } from 'vue-i18n';
 
 /**
  * Internationalization composable for multi-language support
@@ -23,11 +23,14 @@ export function useI18n() {
     const { showError } = useFormMessages();
 
     const locale = computed(() => page.props.locale as string);
-    const availableLocales = computed(() => page.props.availableLocales as Array<{
-        code: string;
-        name: string;
-        flag: string;
-    }>);
+    const availableLocales = computed(
+        () =>
+            page.props.availableLocales as Array<{
+                code: string;
+                name: string;
+                flag: string;
+            }>,
+    );
 
     /**
      * Switch the application locale
@@ -36,7 +39,7 @@ export function useI18n() {
     const switchLocale = async (newLocale: string) => {
         try {
             const response = await axios.post(route('language.switch'), {
-                locale: newLocale
+                locale: newLocale,
             });
 
             if (response.data.success) {
@@ -51,7 +54,7 @@ export function useI18n() {
                     onSuccess: () => {
                         // Translations are automatically reloaded via app.ts setup
                         console.log('Language switched to:', newLocale);
-                    }
+                    },
                 });
             }
         } catch (error) {
@@ -83,11 +86,13 @@ export function useI18n() {
      * Get current locale info
      */
     const currentLocaleInfo = computed(() => {
-        return availableLocales.value.find(l => l.code === locale.value) || {
-            code: 'en',
-            name: 'English',
-            flag: '🇬🇧'
-        };
+        return (
+            availableLocales.value.find((l) => l.code === locale.value) || {
+                code: 'en',
+                name: 'English',
+                flag: '🇬🇧',
+            }
+        );
     });
 
     return {

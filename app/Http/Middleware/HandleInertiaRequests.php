@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\AppSetting;
 use App\Services\SettingsMenuService;
 use Illuminate\Foundation\Inspiring;
 use Illuminate\Http\Request;
@@ -74,6 +75,7 @@ class HandleInertiaRequests extends Middleware
             ],
             'appearance' => $request->cookie('appearance', 'system'),
             'settingsMenu' => $request->user() ? app(SettingsMenuService::class)->getMenuItems($request->user()) : [],
+            'appSettings' => $this->getAppSettings(),
         ];
 
     }
@@ -96,5 +98,34 @@ class HandleInertiaRequests extends Middleware
         }
 
         return $translations;
+    }
+
+    /**
+     * Get application settings for frontend
+     */
+    protected function getAppSettings(): array
+    {
+        try {
+            $settings = AppSetting::get();
+
+            return [
+                'primary_color' => $settings->primary_color,
+                'secondary_color' => $settings->secondary_color,
+                'default_locale' => $settings->default_locale,
+                'app_name' => $settings->app_name,
+                'timezone' => $settings->timezone,
+                'default_theme' => $settings->default_theme,
+            ];
+        } catch (\Exception $e) {
+            // Fallback if database is not available or settings table doesn't exist yet
+            return [
+                'primary_color' => '204 70% 57%',
+                'secondary_color' => '0 0% 92.1%',
+                'default_locale' => 'fr',
+                'app_name' => config('app.name', 'Cabinet Médical'),
+                'timezone' => config('app.timezone', 'Europe/Paris'),
+                'default_theme' => 'system',
+            ];
+        }
     }
 }

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Calendar, Clock, ChevronRight, User } from 'lucide-vue-next';
-import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
+import { Calendar, Clock, User } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 interface TimeSlot {
     id: string | number;
@@ -21,13 +20,13 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
     modelValue: '',
     showAllWeekSlots: true,
-    groupByDoctor: true
+    groupByDoctor: true,
 });
 
 const emit = defineEmits<{
     'update:modelValue': [value: string];
-    'select': [date: string, slotsCount: number];
-    'selectSlot': [slot: TimeSlot];
+    select: [date: string, slotsCount: number];
+    selectSlot: [slot: TimeSlot];
 }>();
 
 /**
@@ -50,7 +49,7 @@ const currentWeekRange = computed(() => {
 const weekSlots = computed(() => {
     const { start, end } = currentWeekRange.value;
 
-    return props.availableSlots.filter(slot => {
+    return props.availableSlots.filter((slot) => {
         const slotDate = new Date(slot.date);
         return slotDate >= start && slotDate <= end;
     });
@@ -64,7 +63,7 @@ const slotsByDoctor = computed(() => {
 
     const grouped = new Map<string, Map<string, TimeSlot[]>>();
 
-    weekSlots.value.forEach(slot => {
+    weekSlots.value.forEach((slot) => {
         if (!grouped.has(slot.doctor)) {
             grouped.set(slot.doctor, new Map());
         }
@@ -87,9 +86,9 @@ const slotsByDoctor = computed(() => {
                 count: slots.length,
                 label: formatDateLabel(date),
                 dayName: formatDayName(date),
-                timeRange: getTimeRange(slots)
+                timeRange: getTimeRange(slots),
             }))
-            .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime())
+            .sort((a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()),
     }));
 });
 
@@ -124,7 +123,7 @@ function formatDateLabel(dateStr: string): string {
 
     return date.toLocaleDateString('de-DE', {
         day: 'numeric',
-        month: 'short'
+        month: 'short',
     });
 }
 
@@ -144,7 +143,7 @@ function formatFullDate(dateStr: string): string {
     return date.toLocaleDateString('de-DE', {
         weekday: 'long',
         day: 'numeric',
-        month: 'long'
+        month: 'long',
     });
 }
 
@@ -154,7 +153,7 @@ function formatFullDate(dateStr: string): string {
 function getTimeRange(slots: TimeSlot[]): string {
     if (slots.length === 0) return '';
 
-    const times = slots.map(s => s.time).sort();
+    const times = slots.map((s) => s.time).sort();
     const first = times[0];
     const last = times[times.length - 1];
 
@@ -178,9 +177,7 @@ const weekDisplay = computed(() => {
             <div class="flex items-center gap-2">
                 <Clock class="h-5 w-5 text-gray-500 dark:text-gray-400" />
                 <div>
-                    <h3 class="text-sm font-semibold text-gray-900 dark:text-white">
-                        Verfügbare Termine diese Woche
-                    </h3>
+                    <h3 class="text-sm font-semibold text-gray-900 dark:text-white">Verfügbare Termine diese Woche</h3>
                     <p class="text-xs text-gray-500 dark:text-gray-400">
                         {{ weekDisplay }}
                     </p>
@@ -192,17 +189,10 @@ const weekDisplay = computed(() => {
         </div>
 
         <!-- No slots available -->
-        <div
-            v-if="totalSlotsCount === 0"
-            class="rounded-lg border border-dashed border-gray-300 p-8 text-center dark:border-gray-700"
-        >
+        <div v-if="totalSlotsCount === 0" class="rounded-lg border border-dashed border-gray-300 p-8 text-center dark:border-gray-700">
             <Calendar class="mx-auto mb-3 h-12 w-12 text-gray-400" />
-            <p class="text-sm font-medium text-gray-900 dark:text-white">
-                Keine Termine diese Woche verfügbar
-            </p>
-            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">
-                Versuchen Sie die Kalenderansicht für spätere Termine
-            </p>
+            <p class="text-sm font-medium text-gray-900 dark:text-white">Keine Termine diese Woche verfügbar</p>
+            <p class="mt-1 text-xs text-gray-500 dark:text-gray-400">Versuchen Sie die Kalenderansicht für spätere Termine</p>
         </div>
 
         <!-- Slots grouped by doctor -->
@@ -229,11 +219,7 @@ const weekDisplay = computed(() => {
 
                 <!-- Dates for this doctor -->
                 <div class="space-y-2">
-                    <div
-                        v-for="dateGroup in doctorGroup.dates"
-                        :key="dateGroup.date"
-                        class="space-y-2"
-                    >
+                    <div v-for="dateGroup in doctorGroup.dates" :key="dateGroup.date" class="space-y-2">
                         <!-- Date Header -->
                         <div class="flex items-baseline gap-2 text-sm">
                             <span class="font-semibold text-gray-900 dark:text-white">
@@ -250,13 +236,15 @@ const weekDisplay = computed(() => {
                                 v-for="slot in dateGroup.slots"
                                 :key="slot.id"
                                 @click="selectSlot(slot)"
-                                :class="cn(
-                                    'group rounded-lg border px-3 py-2 text-center text-sm font-medium transition-all',
-                                    'hover:border-primary hover:bg-primary hover:text-white',
-                                    'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2',
-                                    'border-gray-200 bg-white text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white',
-                                    'dark:hover:bg-primary dark:hover:text-white'
-                                )"
+                                :class="
+                                    cn(
+                                        'group rounded-lg border px-3 py-2 text-center text-sm font-medium transition-all',
+                                        'hover:border-primary hover:bg-primary hover:text-white',
+                                        'focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2',
+                                        'border-gray-200 bg-white text-gray-900 dark:border-gray-600 dark:bg-gray-700 dark:text-white',
+                                        'dark:hover:bg-primary dark:hover:text-white',
+                                    )
+                                "
                             >
                                 {{ slot.time }}
                             </button>
@@ -267,13 +255,8 @@ const weekDisplay = computed(() => {
         </div>
 
         <!-- Alternative view hint -->
-        <div
-            v-if="totalSlotsCount > 0"
-            class="rounded-lg bg-blue-50 p-3 text-center dark:bg-blue-900/20"
-        >
-            <p class="text-xs text-blue-700 dark:text-blue-300">
-                💡 Tipp: Nutzen Sie die Kalenderansicht für eine Übersicht weiterer Wochen
-            </p>
+        <div v-if="totalSlotsCount > 0" class="rounded-lg bg-blue-50 p-3 text-center dark:bg-blue-900/20">
+            <p class="text-xs text-blue-700 dark:text-blue-300">💡 Tipp: Nutzen Sie die Kalenderansicht für eine Übersicht weiterer Wochen</p>
         </div>
     </div>
 </template>

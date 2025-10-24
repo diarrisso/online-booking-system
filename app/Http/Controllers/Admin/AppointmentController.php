@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Admin\StoreAppointmentRequest;
+use App\Http\Requests\Admin\UpdateAppointmentRequest;
 use App\Models\Appointment;
 use App\Models\AppointmentType;
 use App\Models\Doctor;
@@ -74,17 +76,9 @@ class AppointmentController extends Controller
     /**
      * Store a newly created appointment
      */
-    public function store(Request $request): JsonResponse
+    public function store(StoreAppointmentRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'appointment_type_id' => 'required|exists:appointment_types,id',
-            'appointment_date' => 'required|date',
-            'time_slot_id' => 'required|exists:time_slots,id',
-            'insurance_id' => 'nullable|exists:insurances,id',
-            'note' => 'nullable|string',
-            'status' => 'required|in:ausstehend,bestätigt,abgeschlossen,cancelled',
-        ]);
+        $validated = $request->validated();
 
         DB::beginTransaction();
 
@@ -188,19 +182,11 @@ class AppointmentController extends Controller
     /**
      * Update the specified appointment
      */
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdateAppointmentRequest $request, int $id): JsonResponse
     {
         $appointment = Appointment::findOrFail($id);
 
-        $validated = $request->validate([
-            'patient_id' => 'required|exists:patients,id',
-            'appointment_type_id' => 'required|exists:appointment_types,id',
-            'appointment_date' => 'required|date',
-            'time_slot_id' => 'required|exists:time_slots,id',
-            'insurance_id' => 'nullable|exists:insurances,id',
-            'note' => 'nullable|string',
-            'status' => 'required|in:ausstehend,bestätigt,abgeschlossen,cancelled',
-        ]);
+        $validated = $request->validated();
 
         DB::beginTransaction();
 

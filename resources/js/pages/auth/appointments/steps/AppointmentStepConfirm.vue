@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue';
 import SelectInput from '@/components/appointment/form/appointment/SelectInput.vue';
 import InputError from '@/components/InputError.vue';
+import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import FormLayout from '@/layouts/appointment/FormLayout.vue';
-import AppointmentMembers from './AppointmentMembers.vue';
-import { Button } from '@/components/ui/button';
-import DatePicker from 'primevue/datepicker';
 import { usePage } from '@inertiajs/vue3';
+import DatePicker from 'primevue/datepicker';
+import { computed, ref, watch } from 'vue';
+import AppointmentMembers from './AppointmentMembers.vue';
 
 const page = usePage().props;
 const processing = ref(false);
@@ -21,12 +21,11 @@ const userProfile = computed(() => {
             id: userAuth.value.id,
             name: userAuth.value.name,
             email: userAuth.value.email,
-            familyMembers: userAuth.value.family_members || [] 
+            familyMembers: userAuth.value.family_members || [],
         };
     }
     return null;
 });
-
 
 // eslint-disable-next-line vue/no-dupe-keys
 const errors = ref({
@@ -184,11 +183,11 @@ const validateForm = () => {
 const handleAddMember = (newMember) => {
     console.log('Add New Member:', newMember);
     if (userProfile.value && userProfile.value.familyMembers) {
-        const ids = userProfile.value.familyMembers.map(m => m.id);
+        const ids = userProfile.value.familyMembers.map((m) => m.id);
         const newId = ids.length > 0 ? Math.max(...ids) + 1 : 1;
         userProfile.value.familyMembers.push({
             id: newId,
-            ...newMember
+            ...newMember,
         });
     }
 };
@@ -248,20 +247,30 @@ watch(phone, (newValue) => {
     }
 });
 
-    // Removed duplicate declaration of isAuthenticated
-
+// Removed duplicate declaration of isAuthenticated
 </script>
 
 <template>
     <FormLayout :description="props.title">
         <!-- New Member Form -->
         <div v-if="props.showForm">
-            <div class="mb-6 p-4 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
+            <div class="mb-6 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
                 <div class="flex items-start gap-2">
-                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600 dark:text-blue-400 flex-shrink-0 mt-0.5" viewBox="0 0 20 20" fill="currentColor">
-                        <path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clip-rule="evenodd" />
+                    <svg
+                        xmlns="http://www.w3.org/2000/svg"
+                        class="mt-0.5 h-5 w-5 flex-shrink-0 text-blue-600 dark:text-blue-400"
+                        viewBox="0 0 20 20"
+                        fill="currentColor"
+                    >
+                        <path
+                            fill-rule="evenodd"
+                            d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z"
+                            clip-rule="evenodd"
+                        />
                     </svg>
-                    <p class="text-sm text-blue-800 dark:text-blue-200">Bitte füllen Sie die folgenden Felder aus, um einen Termin für ein neues Familienmitglied zu buchen.</p>
+                    <p class="text-sm text-blue-800 dark:text-blue-200">
+                        Bitte füllen Sie die folgenden Felder aus, um einen Termin für ein neues Familienmitglied zu buchen.
+                    </p>
                 </div>
             </div>
 
@@ -389,15 +398,13 @@ watch(phone, (newValue) => {
 
                 <!-- Message -->
                 <div class="space-y-2">
-                    <label for="message" class="block text-sm font-medium text-gray-700 dark:text-gray-300">
-                        Nachricht (optional)
-                    </label>
+                    <label for="message" class="block text-sm font-medium text-gray-700 dark:text-gray-300"> Nachricht (optional) </label>
                     <textarea
                         id="message"
                         v-model="message"
                         rows="4"
                         placeholder="Teilen Sie uns weitere Informationen mit..."
-                        class="w-full rounded-md border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-900 dark:text-white px-4 py-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder:text-gray-500 dark:placeholder:text-gray-400"
+                        class="w-full rounded-md border border-gray-300 bg-white px-4 py-3 text-sm text-gray-900 placeholder:text-gray-500 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                         :class="{ 'border-red-500 focus:border-red-500': errors.message }"
                         :aria-describedby="errors.message ? 'message-error' : undefined"
                     ></textarea>
@@ -405,20 +412,9 @@ watch(phone, (newValue) => {
                 </div>
 
                 <!-- Action Buttons -->
-                <div class="flex flex-col sm:flex-row justify-between gap-4 pt-6 border-t border-gray-200 dark:border-gray-700">
-                    <Button
-                        type="button"
-                        @click="$emit('cancel')"
-                        variant="outline"
-                        class="w-full sm:w-auto min-w-[140px]"
-                    >
-                        Abbrechen
-                    </Button>
-                    <Button
-                        type="submit"
-                        class="w-full sm:w-auto min-w-[140px]"
-                        :disabled="processing"
-                    >
+                <div class="flex flex-col justify-between gap-4 border-t border-gray-200 pt-6 dark:border-gray-700 sm:flex-row">
+                    <Button type="button" @click="$emit('cancel')" variant="outline" class="w-full min-w-[140px] sm:w-auto"> Abbrechen </Button>
+                    <Button type="submit" class="w-full min-w-[140px] sm:w-auto" :disabled="processing">
                         <span v-if="processing" class="flex items-center gap-2">
                             <div class="inline-block h-4 w-4 animate-spin rounded-full border-2 border-solid border-white border-r-transparent"></div>
                             Wird verarbeitet...
@@ -446,9 +442,9 @@ watch(phone, (newValue) => {
                 v-if="!isUserSelected"
                 @click="$emit('update:showForm', true)"
                 variant="outline"
-                class="w-full sm:w-auto mt-6 border-dashed border-2"
+                class="mt-6 w-full border-2 border-dashed sm:w-auto"
             >
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor">
+                <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                     <path
                         fill-rule="evenodd"
                         d="M10 5a1 1 0 011 1v3h3a1 1 0 110 2h-3v3a1 1 0 11-2 0v-3H6a1 1 0 110-2h3V6a1 1 0 011-1z"

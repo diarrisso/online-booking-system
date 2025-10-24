@@ -58,6 +58,16 @@ class Doctor extends Model
         return $this->hasMany(Appointment::class);
     }
 
+    public function schedule(): hasMany
+    {
+        return $this->hasMany(DoctorSchedule::class);
+    }
+
+    public function leaves(): hasMany
+    {
+        return $this->hasMany(DoctorLeave::class);
+    }
+
     public function patients(): BelongsToMany
     {
         return $this->belongsToMany(Patient::class, 'doctor_patient')->withTimestamps();

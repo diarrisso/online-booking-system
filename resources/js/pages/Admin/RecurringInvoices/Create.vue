@@ -1,21 +1,14 @@
 <script setup lang="ts">
-import { Head, router, useForm } from '@inertiajs/vue3';
-import { computed } from 'vue';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
-import { Checkbox } from '@/components/ui/checkbox';
-import {
-    Select,
-    SelectContent,
-    SelectItem,
-    SelectTrigger,
-    SelectValue,
-} from '@/components/ui/select';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Save } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 interface Props {
     patients: any[];
@@ -105,20 +98,14 @@ const submit = () => {
                                     class="w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                                 >
                                     <option value="">Sélectionner un médecin</option>
-                                    <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
-                                        Dr. {{ doctor.name }}
-                                    </option>
+                                    <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">Dr. {{ doctor.name }}</option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="space-y-2">
                             <Label>Description *</Label>
-                            <Input
-                                v-model="form.description"
-                                placeholder="Ex: Consultation mensuelle, Abonnement kinésithérapie..."
-                                required
-                            />
+                            <Input v-model="form.description" placeholder="Ex: Consultation mensuelle, Abonnement kinésithérapie..." required />
                             <p v-if="form.errors.description" class="text-sm text-red-600">{{ form.errors.description }}</p>
                         </div>
 
@@ -154,13 +141,7 @@ const submit = () => {
 
                             <div class="space-y-2">
                                 <Label>Intervalle *</Label>
-                                <Input
-                                    v-model.number="form.interval"
-                                    type="number"
-                                    min="1"
-                                    placeholder="Ex: 2 pour tous les 2 mois"
-                                    required
-                                />
+                                <Input v-model.number="form.interval" type="number" min="1" placeholder="Ex: 2 pour tous les 2 mois" required />
                                 <p class="text-xs text-muted-foreground">
                                     Génération tous les {{ form.interval }} {{ form.frequency === 'monthly' ? 'mois' : 'périodes' }}
                                 </p>
@@ -267,29 +248,19 @@ const submit = () => {
                     <CardContent class="space-y-4">
                         <div class="flex items-center space-x-2">
                             <Checkbox id="auto_send_email" v-model:checked="form.auto_send_email" />
-                            <Label for="auto_send_email" class="cursor-pointer">
-                                Envoyer automatiquement par email au patient
-                            </Label>
+                            <Label for="auto_send_email" class="cursor-pointer"> Envoyer automatiquement par email au patient </Label>
                         </div>
 
                         <div class="flex items-center space-x-2">
                             <Checkbox id="auto_send_sms" v-model:checked="form.auto_send_sms" />
-                            <Label for="auto_send_sms" class="cursor-pointer">
-                                Envoyer automatiquement par SMS au patient
-                            </Label>
+                            <Label for="auto_send_sms" class="cursor-pointer"> Envoyer automatiquement par SMS au patient </Label>
                         </div>
                     </CardContent>
                 </Card>
 
                 <!-- Actions -->
                 <div class="flex justify-end gap-4">
-                    <Button
-                        type="button"
-                        variant="outline"
-                        @click="router.visit(route('admin.recurring-invoices.index'))"
-                    >
-                        Annuler
-                    </Button>
+                    <Button type="button" variant="outline" @click="router.visit(route('admin.recurring-invoices.index'))"> Annuler </Button>
                     <Button type="submit" :disabled="form.processing">
                         <Save class="mr-2 h-4 w-4" />
                         {{ form.processing ? 'Enregistrement...' : 'Créer la Facture Récurrente' }}

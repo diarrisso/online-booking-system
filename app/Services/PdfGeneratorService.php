@@ -15,11 +15,21 @@ use Illuminate\Support\Facades\Storage;
 
 class PdfGeneratorService
 {
+    protected DocumentEncryptionService $encryptionService;
+
+    public function __construct(DocumentEncryptionService $encryptionService)
+    {
+        $this->encryptionService = $encryptionService;
+    }
+
     /**
      * Générer PDF d'ordonnance
      */
-    public function generatePrescriptionPdf(Prescription $prescription): string
+    public function generatePrescriptionPdf(Prescription $prescription, ?string $locale = null): string
     {
+        // Utiliser la locale de l'utilisateur ou celle spécifiée
+        $locale = $locale ?? app()->getLocale();
+
         // Générer QR Code pour vérification
         $qrCode = $this->generateQrCode($prescription->prescription_number);
         $qrCodePath = 'qrcodes/prescriptions/'.$prescription->prescription_number.'.png';
@@ -28,8 +38,16 @@ class PdfGeneratorService
         $prescription->qr_code_path = $qrCodePath;
         $prescription->save();
 
+        // Déterminer le template selon la locale
+        $template = match ($locale) {
+            'de' => 'pdfs.prescription_de',
+            'fr' => 'pdfs.prescription',
+            'en' => 'pdfs.prescription',
+            default => 'pdfs.prescription',
+        };
+
         // Générer PDF
-        $pdf = Pdf::loadView('pdfs.prescription', [
+        $pdf = Pdf::loadView($template, [
             'prescription' => $prescription->load(['patient', 'doctor', 'medicalRecord']),
             'qrCodeUrl' => Storage::url($qrCodePath),
         ]);
@@ -39,17 +57,23 @@ class PdfGeneratorService
         $pdfPath = 'prescriptions/'.$prescription->prescription_number.'.pdf';
         Storage::disk('public')->put($pdfPath, $pdf->output());
 
-        $prescription->pdf_path = $pdfPath;
+        // Encrypt the PDF for security
+        $encryptedPath = $this->encryptionService->encryptPdf($pdfPath, 'public');
+
+        $prescription->pdf_path = $encryptedPath;
         $prescription->save();
 
-        return $pdfPath;
+        return $encryptedPath;
     }
 
     /**
      * Générer PDF de certificat médical
      */
-    public function generateCertificatePdf(MedicalCertificate $certificate): string
+    public function generateCertificatePdf(MedicalCertificate $certificate, ?string $locale = null): string
     {
+        // Utiliser la locale de l'utilisateur ou celle spécifiée
+        $locale = $locale ?? app()->getLocale();
+
         // Générer QR Code
         $qrCode = $this->generateQrCode($certificate->certificate_number.'|'.$certificate->verification_code);
         $qrCodePath = 'qrcodes/certificates/'.$certificate->certificate_number.'.png';
@@ -58,8 +82,16 @@ class PdfGeneratorService
         $certificate->qr_code_path = $qrCodePath;
         $certificate->save();
 
+        // Déterminer le template selon la locale
+        $template = match ($locale) {
+            'de' => 'pdfs.medical-certificate_de',
+            'fr' => 'pdfs.medical-certificate',
+            'en' => 'pdfs.medical-certificate',
+            default => 'pdfs.medical-certificate',
+        };
+
         // Générer PDF
-        $pdf = Pdf::loadView('pdfs.medical-certificate', [
+        $pdf = Pdf::loadView($template, [
             'certificate' => $certificate->load(['patient', 'doctor', 'medicalRecord']),
             'qrCodeUrl' => Storage::url($qrCodePath),
         ]);
@@ -70,18 +102,32 @@ class PdfGeneratorService
         $pdfPath = 'certificates/'.$certificate->certificate_number.'.pdf';
         Storage::disk('public')->put($pdfPath, $pdf->output());
 
-        $certificate->pdf_path = $pdfPath;
+        // Encrypt the PDF for security
+        $encryptedPath = $this->encryptionService->encryptPdf($pdfPath, 'public');
+
+        $certificate->pdf_path = $encryptedPath;
         $certificate->save();
 
-        return $pdfPath;
+        return $encryptedPath;
     }
 
     /**
      * Générer PDF de facture
      */
-    public function generateInvoicePdf(Invoice $invoice): string
+    public function generateInvoicePdf(Invoice $invoice, ?string $locale = null): string
     {
-        $pdf = Pdf::loadView('pdfs.invoice', [
+        // Utiliser la locale de l'utilisateur ou celle spécifiée
+        $locale = $locale ?? app()->getLocale();
+
+        // Déterminer le template selon la locale
+        $template = match ($locale) {
+            'de' => 'pdfs.invoice_de',
+            'fr' => 'pdfs.invoice',
+            'en' => 'pdfs.invoice',
+            default => 'pdfs.invoice',
+        };
+
+        $pdf = Pdf::loadView($template, [
             'invoice' => $invoice->load(['patient', 'doctor', 'appointment', 'insurance', 'payments']),
         ]);
 
@@ -90,10 +136,13 @@ class PdfGeneratorService
         $pdfPath = 'invoices/'.$invoice->invoice_number.'.pdf';
         Storage::disk('public')->put($pdfPath, $pdf->output());
 
-        $invoice->pdf_path = $pdfPath;
+        // Encrypt the PDF for security
+        $encryptedPath = $this->encryptionService->encryptPdf($pdfPath, 'public');
+
+        $invoice->pdf_path = $encryptedPath;
         $invoice->save();
 
-        return $pdfPath;
+        return $encryptedPath;
     }
 
     /**

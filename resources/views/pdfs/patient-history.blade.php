@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="{{ app()->getLocale() }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Historique Médical - {{ $patient->user->first_name }} {{ $patient->user->last_name }}</title>
+    <title>{{ __('pdfs.patient_history.title') }} - {{ $patient->user->first_name }} {{ $patient->user->last_name }}</title>
     <style>
         @page {
             margin: 2cm;
@@ -192,98 +192,98 @@
 </head>
 <body>
     <div class="header">
-        <h1>Historique Médical Complet</h1>
-        <p>Document confidentiel - Usage strictement médical</p>
+        <h1>{{ __('pdfs.patient_history.title') }}</h1>
+        <p>{{ __('pdfs.footer.confidential_notice') }}</p>
     </div>
 
     <div class="patient-info">
-        <h2>Informations Patient</h2>
+        <h2>{{ __('pdfs.patient_history.patient_demographics') }}</h2>
         <div class="info-grid">
             <div class="info-item">
-                <span class="info-label">Nom complet:</span>
+                <span class="info-label">{{ __('pdfs.patient_history.patient_name') }}:</span>
                 {{ $patient->user->first_name }} {{ $patient->user->last_name }}
             </div>
             <div class="info-item">
-                <span class="info-label">Date de naissance:</span>
-                {{ \Carbon\Carbon::parse($patient->date_of_birth)->format('d/m/Y') }}
-                ({{ \Carbon\Carbon::parse($patient->date_of_birth)->age }} ans)
+                <span class="info-label">{{ __('pdfs.patient_history.patient_dob') }}:</span>
+                {{ \Carbon\Carbon::parse($patient->date_of_birth)->locale(app()->getLocale())->format('d/m/Y') }}
+                ({{ \Carbon\Carbon::parse($patient->date_of_birth)->age }} {{ __('pdfs.patient_history.patient_age') }})
             </div>
             @if($patient->social_security_number)
                 <div class="info-item">
-                    <span class="info-label">N° Sécurité Sociale:</span>
+                    <span class="info-label">{{ __('pdfs.invoice.insurance_provider') }}:</span>
                     {{ $patient->social_security_number }}
                 </div>
             @endif
             @if($patient->blood_type)
                 <div class="info-item">
-                    <span class="info-label">Groupe sanguin:</span>
+                    <span class="info-label">{{ __('pdfs.patient_history.patient_blood_type') }}:</span>
                     {{ $patient->blood_type }}
                 </div>
             @endif
             @if($patient->allergies)
                 <div class="info-item">
-                    <span class="info-label">Allergies:</span>
+                    <span class="info-label">{{ __('pdfs.patient_history.allergies') }}:</span>
                     {{ $patient->allergies }}
                 </div>
             @endif
             <div class="info-item">
-                <span class="info-label">Contact:</span>
+                <span class="info-label">{{ __('pdfs.patient_history.patient_contact') }}:</span>
                 {{ $patient->user->phone }} / {{ $patient->user->email }}
             </div>
         </div>
     </div>
 
     <div class="section">
-        <div class="section-title">📊 Statistiques Médicales</div>
+        <div class="section-title">{{ __('pdfs.patient_history.medical_history') }}</div>
         <div class="statistics">
             <div class="stat-box">
                 <div class="stat-value">{{ $patient->appointments->count() }}</div>
-                <div class="stat-label">Rendez-vous</div>
+                <div class="stat-label">{{ __('pdfs.patient_history.visits') }}</div>
             </div>
             <div class="stat-box">
                 <div class="stat-value">{{ $patient->medicalRecords->count() }}</div>
-                <div class="stat-label">Consultations</div>
+                <div class="stat-label">{{ __('pdfs.gdpr_export.sections.medical_records') }}</div>
             </div>
             <div class="stat-box">
                 <div class="stat-value">{{ $patient->prescriptions->count() }}</div>
-                <div class="stat-label">Ordonnances</div>
+                <div class="stat-label">{{ __('pdfs.gdpr_export.sections.prescriptions') }}</div>
             </div>
             <div class="stat-box">
                 <div class="stat-value">{{ $patient->certificates->count() }}</div>
-                <div class="stat-label">Certificats</div>
+                <div class="stat-label">{{ __('pdfs.certificate.title') }}</div>
             </div>
         </div>
     </div>
 
     <div class="section">
-        <div class="section-title">🏥 Consultations Médicales</div>
+        <div class="section-title">{{ __('pdfs.gdpr_export.sections.medical_records') }}</div>
         @foreach($patient->medicalRecords as $record)
             <div class="timeline-item">
                 <div class="timeline-date">
-                    {{ $record->visit_date->format('d/m/Y') }}
-                    <span class="timeline-type">Consultation</span>
+                    {{ $record->visit_date->locale(app()->getLocale())->format('d/m/Y') }}
+                    <span class="timeline-type">{{ __('pdfs.patient_history.visit_type') }}</span>
                 </div>
                 <div class="timeline-content">
-                    <p><strong>Médecin:</strong> Dr. {{ $record->doctor->user->first_name }} {{ $record->doctor->user->last_name }}</p>
+                    <p><strong>{{ __('pdfs.certificate.doctor_name') }}:</strong> Dr. {{ $record->doctor->user->first_name }} {{ $record->doctor->user->last_name }}</p>
                     @if($record->chief_complaint)
-                        <p><strong>Motif:</strong> {{ $record->chief_complaint }}</p>
+                        <p><strong>{{ __('pdfs.patient_history.chief_complaint') }}:</strong> {{ $record->chief_complaint }}</p>
                     @endif
                     @if($record->diagnosis)
-                        <p><strong>Diagnostic:</strong> {{ $record->diagnosis }}</p>
+                        <p><strong>{{ __('pdfs.patient_history.diagnosis') }}:</strong> {{ $record->diagnosis }}</p>
                     @endif
                     @if($record->diagnosis_code)
-                        <p><strong>Code CIM-10:</strong> {{ $record->diagnosis_code }}</p>
+                        <p><strong>{{ __('pdfs.invoice.diagnosis_code') }}:</strong> {{ $record->diagnosis_code }}</p>
                     @endif
                     @if($record->vital_signs)
-                        <p><strong>Signes vitaux:</strong>
+                        <p><strong>{{ __('pdfs.patient_history.vital_signs') }}:</strong>
                             @if(isset($record->vital_signs['temperature']))
-                                Température: {{ $record->vital_signs['temperature'] }}°C,
+                                {{ __('pdfs.patient_history.temperature') }}: {{ $record->vital_signs['temperature'] }}°C,
                             @endif
                             @if(isset($record->vital_signs['blood_pressure']))
-                                TA: {{ $record->vital_signs['blood_pressure'] }},
+                                {{ __('pdfs.patient_history.blood_pressure') }}: {{ $record->vital_signs['blood_pressure'] }},
                             @endif
                             @if(isset($record->vital_signs['heart_rate']))
-                                FC: {{ $record->vital_signs['heart_rate'] }} bpm
+                                {{ __('pdfs.patient_history.heart_rate') }}: {{ $record->vital_signs['heart_rate'] }} bpm
                             @endif
                         </p>
                     @endif
@@ -293,20 +293,20 @@
     </div>
 
     <div class="section">
-        <div class="section-title">💊 Ordonnances</div>
+        <div class="section-title">{{ __('pdfs.gdpr_export.sections.prescriptions') }}</div>
         @foreach($patient->prescriptions as $prescription)
             <div class="timeline-item">
                 <div class="timeline-date">
-                    {{ $prescription->prescription_date->format('d/m/Y') }}
+                    {{ $prescription->prescription_date->locale(app()->getLocale())->format('d/m/Y') }}
                     <span class="timeline-type">{{ $prescription->prescription_number }}</span>
                     @if($prescription->isValid())
-                        <span class="badge badge-success">Valide</span>
+                        <span class="badge badge-success">{{ __('ui.status.valid') }}</span>
                     @elseif($prescription->isExpired())
-                        <span class="badge badge-danger">Expirée</span>
+                        <span class="badge badge-danger">{{ __('ui.status.expired') }}</span>
                     @endif
                 </div>
                 <div class="timeline-content">
-                    <p><strong>Médecin:</strong> Dr. {{ $prescription->doctor->user->last_name }}</p>
+                    <p><strong>{{ __('pdfs.certificate.doctor_name') }}:</strong> Dr. {{ $prescription->doctor->user->last_name }}</p>
                     <div class="medication-list">
                         @foreach($prescription->medications as $med)
                             <div class="medication-item">
@@ -323,21 +323,21 @@
     </div>
 
     <div class="section">
-        <div class="section-title">📋 Certificats Médicaux</div>
+        <div class="section-title">{{ __('pdfs.certificate.title') }}</div>
         @foreach($patient->certificates as $certificate)
             <div class="timeline-item">
                 <div class="timeline-date">
-                    {{ $certificate->issue_date->format('d/m/Y') }}
+                    {{ $certificate->issue_date->locale(app()->getLocale())->format('d/m/Y') }}
                     <span class="timeline-type">{{ ucfirst(str_replace('_', ' ', $certificate->certificate_type)) }}</span>
                 </div>
                 <div class="timeline-content">
-                    <p><strong>Médecin:</strong> Dr. {{ $certificate->doctor->user->last_name }}</p>
-                    <p><strong>N°:</strong> {{ $certificate->certificate_number }}</p>
+                    <p><strong>{{ __('pdfs.certificate.doctor_name') }}:</strong> Dr. {{ $certificate->doctor->user->last_name }}</p>
+                    <p><strong>{{ __('pdfs.certificate.certificate_number') }}</strong> {{ $certificate->certificate_number }}</p>
                     @if($certificate->valid_from && $certificate->valid_until)
-                        <p><strong>Période:</strong>
-                            Du {{ $certificate->valid_from->format('d/m/Y') }}
-                            au {{ $certificate->valid_until->format('d/m/Y') }}
-                            ({{ $certificate->duration_days }} jours)
+                        <p><strong>{{ __('pdfs.certificate.sick_leave.period') }}:</strong>
+                            {{ __('pdfs.certificate.sick_leave.from') }} {{ $certificate->valid_from->locale(app()->getLocale())->format('d/m/Y') }}
+                            {{ __('pdfs.certificate.sick_leave.to') }} {{ $certificate->valid_until->locale(app()->getLocale())->format('d/m/Y') }}
+                            ({{ $certificate->duration_days }} {{ __('pdfs.certificate.sick_leave.total_days') }})
                         </p>
                     @endif
                 </div>
@@ -346,33 +346,33 @@
     </div>
 
     <div class="section">
-        <div class="section-title">💰 Facturation</div>
+        <div class="section-title">{{ __('pdfs.gdpr_export.sections.invoices') }}</div>
         <table>
             <thead>
                 <tr>
-                    <th>Date</th>
-                    <th>N° Facture</th>
-                    <th>Montant</th>
-                    <th>Payé</th>
-                    <th>Solde</th>
-                    <th>Statut</th>
+                    <th>{{ __('pdfs.invoice.invoice_date') }}</th>
+                    <th>{{ __('pdfs.invoice.invoice_number') }}</th>
+                    <th>{{ __('pdfs.invoice.total_amount') }}</th>
+                    <th>{{ __('pdfs.invoice.amount_paid') }}</th>
+                    <th>{{ __('pdfs.invoice.balance_due') }}</th>
+                    <th>{{ __('pdfs.patient_history.status') }}</th>
                 </tr>
             </thead>
             <tbody>
                 @foreach($patient->invoices as $invoice)
                     <tr>
-                        <td>{{ $invoice->issue_date->format('d/m/Y') }}</td>
+                        <td>{{ $invoice->issue_date->locale(app()->getLocale())->format('d/m/Y') }}</td>
                         <td>{{ $invoice->invoice_number }}</td>
                         <td>{{ number_format($invoice->total, 2, ',', ' ') }} €</td>
                         <td>{{ number_format($invoice->paid_amount, 2, ',', ' ') }} €</td>
                         <td>{{ number_format($invoice->balance, 2, ',', ' ') }} €</td>
                         <td>
                             @if($invoice->isPaid())
-                                <span class="badge badge-success">PAYÉ</span>
+                                <span class="badge badge-success">{{ __('pdfs.invoice.paid_stamp') }}</span>
                             @elseif($invoice->isOverdue())
-                                <span class="badge badge-danger">EN RETARD</span>
+                                <span class="badge badge-danger">{{ __('pdfs.invoice.overdue_stamp') }}</span>
                             @else
-                                <span class="badge badge-warning">EN ATTENTE</span>
+                                <span class="badge badge-warning">{{ __('ui.status.pending') }}</span>
                             @endif
                         </td>
                     </tr>
@@ -382,9 +382,9 @@
     </div>
 
     <div class="footer">
-        <p>Document généré le {{ now()->format('d/m/Y à H:i') }}</p>
-        <p>Cabinet Médical - Document confidentiel protégé par le secret médical</p>
-        <p>Ce document contient des données de santé sensibles - À ne communiquer qu'aux professionnels autorisés</p>
+        <p>{{ __('pdfs.generated_on', ['date' => now()->locale(app()->getLocale())->format('d/m/Y H:i')]) }}</p>
+        <p>{{ config('app.name') }} - {{ __('pdfs.footer.confidential_notice') }}</p>
+        <p>{{ __('pdfs.patient_history.confidentiality') }}</p>
     </div>
 </body>
 </html>

@@ -1,17 +1,6 @@
 <script setup lang="ts">
-import { computed, onMounted, ref, watch } from 'vue';
-import {
-    Chart as ChartJS,
-    CategoryScale,
-    LinearScale,
-    PointElement,
-    LineElement,
-    Title,
-    Tooltip,
-    Legend,
-    Filler,
-    type ChartOptions
-} from 'chart.js';
+import { CategoryScale, Chart as ChartJS, Filler, Legend, LinearScale, LineElement, PointElement, Title, Tooltip, type ChartOptions } from 'chart.js';
+import { computed } from 'vue';
 import { Line } from 'vue-chartjs';
 
 // Detect dark mode
@@ -22,16 +11,7 @@ const isDarkMode = computed(() => {
     return false;
 });
 
-ChartJS.register(
-    CategoryScale,
-    LinearScale,
-    PointElement,
-    LineElement,
-    Title,
-    Tooltip,
-    Legend,
-    Filler
-);
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend, Filler);
 
 interface Props {
     labels: string[];
@@ -121,7 +101,7 @@ function getDefaultColor(index: number, alpha: number = 1): string {
         `rgba(59, 130, 246, ${alpha})`, // Blue
         `rgba(16, 185, 129, ${alpha})`, // Green
         `rgba(245, 158, 11, ${alpha})`, // Amber
-        `rgba(239, 68, 68, ${alpha})`,  // Red
+        `rgba(239, 68, 68, ${alpha})`, // Red
         `rgba(139, 92, 246, ${alpha})`, // Purple
     ];
     return colors[index % colors.length];

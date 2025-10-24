@@ -1,21 +1,10 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import {
-    ArrowLeft,
-    Shield,
-    User,
-    Clock,
-    Monitor,
-    MapPin,
-    AlertTriangle,
-    CheckCircle,
-    XCircle,
-    FileText,
-} from 'lucide-vue-next';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { AlertTriangle, ArrowLeft, CheckCircle, Clock, FileText, MapPin, Monitor, Shield, User, XCircle } from 'lucide-vue-next';
 
 interface Props {
     log: any;
@@ -36,11 +25,11 @@ const formatDate = (date: string) => {
 
 const getActionBadge = (action: string) => {
     const badges: Record<string, { color: string; icon: any }> = {
-        'view': { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200', icon: 'eye' },
-        'create': { color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200', icon: 'plus' },
-        'update': { color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200', icon: 'edit' },
-        'delete': { color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200', icon: 'trash' },
-        'export': { color: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200', icon: 'download' },
+        view: { color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200', icon: 'eye' },
+        create: { color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200', icon: 'plus' },
+        update: { color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200', icon: 'edit' },
+        delete: { color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200', icon: 'trash' },
+        export: { color: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200', icon: 'download' },
     };
     return badges[action.toLowerCase()] || { color: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200', icon: 'info' };
 };
@@ -61,7 +50,7 @@ const unflagLog = () => {
 };
 
 const markLegitimate = () => {
-    const justification = prompt('Justification de l\'accès :');
+    const justification = prompt("Justification de l'accès :");
     if (justification) {
         router.post(route('admin.access-logs.mark-legitimate', props.log.id), { justification });
     }
@@ -85,27 +74,15 @@ const markLegitimate = () => {
                     </div>
                 </div>
                 <div class="flex gap-2">
-                    <Button
-                        v-if="!log.is_flagged"
-                        variant="outline"
-                        @click="flagLog"
-                    >
+                    <Button v-if="!log.is_flagged" variant="outline" @click="flagLog">
                         <AlertTriangle class="mr-2 h-4 w-4" />
                         Signaler
                     </Button>
-                    <Button
-                        v-if="log.is_flagged"
-                        variant="outline"
-                        @click="unflagLog"
-                    >
+                    <Button v-if="log.is_flagged" variant="outline" @click="unflagLog">
                         <XCircle class="mr-2 h-4 w-4" />
                         Retirer le Signalement
                     </Button>
-                    <Button
-                        v-if="!log.is_legitimate_access"
-                        variant="outline"
-                        @click="markLegitimate"
-                    >
+                    <Button v-if="!log.is_legitimate_access" variant="outline" @click="markLegitimate">
                         <CheckCircle class="mr-2 h-4 w-4" />
                         Marquer Légitime
                     </Button>
@@ -174,7 +151,7 @@ const markLegitimate = () => {
                     </CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-4">
-                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                    <div class="grid grid-cols-2 gap-4 md:grid-cols-3">
                         <div>
                             <p class="text-sm font-medium text-muted-foreground">Action</p>
                             <Badge :class="getActionBadge(log.action).color" class="mt-1">
@@ -195,7 +172,7 @@ const markLegitimate = () => {
 
                     <div v-if="log.resource_title">
                         <p class="text-sm font-medium text-muted-foreground">Ressource Accédée</p>
-                        <p class="text-sm font-mono bg-muted p-2 rounded">{{ log.resource_title }}</p>
+                        <p class="rounded bg-muted p-2 font-mono text-sm">{{ log.resource_title }}</p>
                     </div>
 
                     <div v-if="log.description">
@@ -206,7 +183,7 @@ const markLegitimate = () => {
             </Card>
 
             <!-- Technical Details -->
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <!-- Session Info -->
                 <Card>
                     <CardHeader>
@@ -218,12 +195,12 @@ const markLegitimate = () => {
                     <CardContent class="space-y-3">
                         <div>
                             <p class="text-sm font-medium text-muted-foreground">Adresse IP</p>
-                            <p class="text-sm font-mono">{{ log.ip_address }}</p>
+                            <p class="font-mono text-sm">{{ log.ip_address }}</p>
                         </div>
 
                         <div>
                             <p class="text-sm font-medium text-muted-foreground">User Agent</p>
-                            <p class="text-xs font-mono bg-muted p-2 rounded break-all">{{ log.user_agent }}</p>
+                            <p class="break-all rounded bg-muted p-2 font-mono text-xs">{{ log.user_agent }}</p>
                         </div>
 
                         <div class="grid grid-cols-2 gap-4">
@@ -244,7 +221,7 @@ const markLegitimate = () => {
 
                         <div>
                             <p class="text-sm font-medium text-muted-foreground">Session ID</p>
-                            <p class="text-xs font-mono bg-muted p-2 rounded break-all">{{ log.session_id }}</p>
+                            <p class="break-all rounded bg-muted p-2 font-mono text-xs">{{ log.session_id }}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -269,14 +246,14 @@ const markLegitimate = () => {
                         </div>
 
                         <div v-if="log.location">
-                            <p class="text-sm font-medium text-muted-foreground flex items-center gap-1">
+                            <p class="flex items-center gap-1 text-sm font-medium text-muted-foreground">
                                 <MapPin class="h-4 w-4" />
                                 Localisation
                             </p>
                             <p class="text-sm">{{ log.location }}</p>
                         </div>
 
-                        <div class="pt-3 border-t">
+                        <div class="border-t pt-3">
                             <p class="text-sm font-medium text-muted-foreground">Log Créé Le</p>
                             <p class="text-sm">{{ formatDate(log.created_at) }}</p>
                         </div>
@@ -291,7 +268,7 @@ const markLegitimate = () => {
                 </CardHeader>
                 <CardContent>
                     <div class="rounded-lg bg-muted p-4">
-                        <pre class="text-xs font-mono overflow-auto">{{ JSON.stringify(log.changes, null, 2) }}</pre>
+                        <pre class="overflow-auto font-mono text-xs">{{ JSON.stringify(log.changes, null, 2) }}</pre>
                     </div>
                 </CardContent>
             </Card>
@@ -303,7 +280,7 @@ const markLegitimate = () => {
                 </CardHeader>
                 <CardContent>
                     <div class="rounded-lg bg-muted p-4">
-                        <pre class="text-xs font-mono overflow-auto">{{ JSON.stringify(log.metadata, null, 2) }}</pre>
+                        <pre class="overflow-auto font-mono text-xs">{{ JSON.stringify(log.metadata, null, 2) }}</pre>
                     </div>
                 </CardContent>
             </Card>
@@ -312,16 +289,13 @@ const markLegitimate = () => {
             <Card class="border-blue-500 dark:border-blue-600">
                 <CardContent class="pt-6">
                     <div class="flex items-start gap-3">
-                        <Shield class="h-5 w-5 text-blue-600 dark:text-blue-400 shrink-0 mt-0.5" />
+                        <Shield class="mt-0.5 h-5 w-5 shrink-0 text-blue-600 dark:text-blue-400" />
                         <div class="space-y-2 text-sm">
-                            <p class="font-semibold text-blue-600 dark:text-blue-400">
-                                Conformité RGPD - Traçabilité des Accès aux Données de Santé
-                            </p>
+                            <p class="font-semibold text-blue-600 dark:text-blue-400">Conformité RGPD - Traçabilité des Accès aux Données de Santé</p>
                             <p class="text-blue-700 dark:text-blue-300">
-                                Conformément à l'article 5 du RGPD et aux recommandations de la CNIL,
-                                tous les accès aux données de santé sont tracés et conservés pour une durée de 3 ans.
-                                Ces logs permettent de garantir la sécurité et la confidentialité des données personnelles
-                                et peuvent être consultés par les autorités de contrôle (CNIL, ARS).
+                                Conformément à l'article 5 du RGPD et aux recommandations de la CNIL, tous les accès aux données de santé sont tracés
+                                et conservés pour une durée de 3 ans. Ces logs permettent de garantir la sécurité et la confidentialité des données
+                                personnelles et peuvent être consultés par les autorités de contrôle (CNIL, ARS).
                             </p>
                         </div>
                     </div>

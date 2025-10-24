@@ -25,8 +25,14 @@ class AppointmentConfirmationMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $appointmentDate = $this->appointment->timeSlot?->start_time->format('Y-m-d') ?? 'TBD';
+        $appointmentTime = $this->appointment->timeSlot?->start_time->format('H:i') ?? 'TBD';
+
         return new Envelope(
-            subject: 'Appointment Confirmation Mail',
+            subject: __('emails.appointment.confirmation.subject', [
+                'date' => $appointmentDate,
+                'time' => $appointmentTime,
+            ]),
         );
     }
 

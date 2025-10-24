@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import SettingsLayout from '@/layouts/settings/Layout.vue';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Separator } from '@/components/ui/separator';
-import { ArrowLeft, Video, Calendar, Clock, User, Copy, ExternalLink } from 'lucide-vue-next';
+import SettingsLayout from '@/layouts/settings/Layout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { ArrowLeft, Calendar, Clock, Copy, ExternalLink, User, Video } from 'lucide-vue-next';
 
 interface Props {
     conference: {
@@ -115,20 +115,11 @@ const goBack = () => {
                     </div>
                 </div>
                 <div class="flex gap-2">
-                    <Button
-                        v-if="conference.status === 'scheduled' || conference.status === 'active'"
-                        @click="joinConference"
-                    >
+                    <Button v-if="conference.status === 'scheduled' || conference.status === 'active'" @click="joinConference">
                         <Video class="mr-2 h-4 w-4" />
                         Rejoindre
                     </Button>
-                    <Button
-                        v-if="conference.status === 'scheduled'"
-                        variant="outline"
-                        @click="cancelConference"
-                    >
-                        Annuler
-                    </Button>
+                    <Button v-if="conference.status === 'scheduled'" variant="outline" @click="cancelConference"> Annuler </Button>
                 </div>
             </div>
 
@@ -192,7 +183,7 @@ const goBack = () => {
                             <Separator />
 
                             <div>
-                                <p class="text-sm font-medium text-muted-foreground mb-2">Lien de réunion</p>
+                                <p class="mb-2 text-sm font-medium text-muted-foreground">Lien de réunion</p>
                                 <div class="flex gap-2">
                                     <Button variant="outline" size="sm" @click="copyLink" class="flex-1">
                                         <Copy class="mr-2 h-4 w-4" />

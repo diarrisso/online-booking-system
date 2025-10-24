@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { Head, router } from '@inertiajs/vue3';
-import AppLayout from '@/layouts/AppLayout.vue';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import EncryptedField from '@/components/ui/EncryptedField.vue';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
 import { ArrowLeft, Edit, Trash2 } from 'lucide-vue-next';
 
 interface Props {
@@ -15,7 +16,7 @@ const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
         month: 'long',
-        day: 'numeric'
+        day: 'numeric',
     });
 };
 
@@ -34,11 +35,7 @@ const deleteRecord = () => {
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div class="flex items-center gap-4">
-                    <Button
-                        variant="outline"
-                        size="sm"
-                        @click="router.visit(route('admin.medical-records.index'))"
-                    >
+                    <Button variant="outline" size="sm" @click="router.visit(route('admin.medical-records.index'))">
                         <ArrowLeft class="h-4 w-4" />
                     </Button>
                     <div>
@@ -47,17 +44,11 @@ const deleteRecord = () => {
                     </div>
                 </div>
                 <div class="flex gap-2">
-                    <Button
-                        variant="outline"
-                        @click="router.visit(route('admin.medical-records.edit', medicalRecord.id))"
-                    >
+                    <Button variant="outline" @click="router.visit(route('admin.medical-records.edit', medicalRecord.id))">
                         <Edit class="mr-2 h-4 w-4" />
                         Modifier
                     </Button>
-                    <Button
-                        variant="destructive"
-                        @click="deleteRecord"
-                    >
+                    <Button variant="destructive" @click="deleteRecord">
                         <Trash2 class="mr-2 h-4 w-4" />
                         Supprimer
                     </Button>
@@ -93,30 +84,25 @@ const deleteRecord = () => {
                     <CardTitle>Détails de la Consultation</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-4">
-                    <div v-if="medicalRecord.chief_complaint">
-                        <p class="text-sm font-medium text-muted-foreground">Motif de Consultation</p>
-                        <p class="mt-1">{{ medicalRecord.chief_complaint }}</p>
-                    </div>
+                    <EncryptedField
+                        v-if="medicalRecord.chief_complaint"
+                        :value="medicalRecord.chief_complaint"
+                        label="Motif de Consultation"
+                        variant="card"
+                    />
 
-                    <div v-if="medicalRecord.symptoms">
-                        <p class="text-sm font-medium text-muted-foreground">Symptômes</p>
-                        <p class="mt-1 whitespace-pre-wrap break-words">{{ medicalRecord.symptoms }}</p>
-                    </div>
+                    <EncryptedField v-if="medicalRecord.symptoms" :value="medicalRecord.symptoms" label="Symptômes" variant="card" />
 
-                    <div v-if="medicalRecord.diagnosis">
-                        <p class="text-sm font-medium text-muted-foreground">Diagnostic</p>
-                        <p class="mt-1 whitespace-pre-line">{{ medicalRecord.diagnosis }}</p>
-                    </div>
+                    <EncryptedField v-if="medicalRecord.diagnosis" :value="medicalRecord.diagnosis" label="Diagnostic" variant="card" />
 
-                    <div v-if="medicalRecord.treatment_plan">
-                        <p class="text-sm font-medium text-muted-foreground">Plan de Traitement</p>
-                        <p class="mt-1 whitespace-pre-line">{{ medicalRecord.treatment_plan }}</p>
-                    </div>
+                    <EncryptedField
+                        v-if="medicalRecord.treatment_plan"
+                        :value="medicalRecord.treatment_plan"
+                        label="Plan de Traitement"
+                        variant="card"
+                    />
 
-                    <div v-if="medicalRecord.notes">
-                        <p class="text-sm font-medium text-muted-foreground">Notes</p>
-                        <p class="mt-1 whitespace-pre-line">{{ medicalRecord.notes }}</p>
-                    </div>
+                    <EncryptedField v-if="medicalRecord.notes" :value="medicalRecord.notes" label="Notes" variant="card" />
                 </CardContent>
             </Card>
         </div>
