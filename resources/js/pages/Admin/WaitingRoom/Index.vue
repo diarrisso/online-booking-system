@@ -93,28 +93,35 @@ const getWaitingTime = (checkInTime: string) => {
 
 // Real-time broadcasting
 onMounted(() => {
-    // Listen to waiting room updates
-    window.Echo.channel('waiting-room')
-        .listen('.waiting-room.updated', (data: any) => {
-            console.log('Waiting room updated:', data);
-            // Reload the page to get fresh data
-            router.reload({ only: ['waitingPatients'] });
-        })
-        .listen('.patient.checked-in', (data: any) => {
-            console.log('Patient checked in:', data);
-            // Reload the page to get fresh data
-            router.reload({ only: ['waitingPatients'] });
-        })
-        .listen('.patient.called', (data: any) => {
-            console.log('Patient called:', data);
-            // Reload the page to get fresh data
-            router.reload({ only: ['waitingPatients'] });
-        });
+    // Only initialize Echo listeners if Echo is available
+    if (window.Echo) {
+        // Listen to waiting room updates
+        window.Echo.channel('waiting-room')
+            .listen('.waiting-room.updated', (data: any) => {
+                console.log('Waiting room updated:', data);
+                // Reload the page to get fresh data
+                router.reload({ only: ['waitingPatients'] });
+            })
+            .listen('.patient.checked-in', (data: any) => {
+                console.log('Patient checked in:', data);
+                // Reload the page to get fresh data
+                router.reload({ only: ['waitingPatients'] });
+            })
+            .listen('.patient.called', (data: any) => {
+                console.log('Patient called:', data);
+                // Reload the page to get fresh data
+                router.reload({ only: ['waitingPatients'] });
+            });
+    } else {
+        console.warn('Laravel Echo not initialized. Real-time updates disabled. Start Reverb server with: php artisan reverb:start');
+    }
 });
 
 onUnmounted(() => {
     // Leave the channel when component is destroyed
-    window.Echo.leave('waiting-room');
+    if (window.Echo) {
+        window.Echo.leave('waiting-room');
+    }
 });
 </script>
 
