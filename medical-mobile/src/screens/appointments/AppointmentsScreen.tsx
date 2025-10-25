@@ -10,6 +10,7 @@ import {
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQuery } from '@tanstack/react-query';
+import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { appointmentService } from '../../services/appointmentService';
 import { Appointment } from '../../types/api.types';
@@ -25,6 +26,7 @@ interface Props {
 }
 
 export default function AppointmentsScreen({ navigation }: Props) {
+  const { t, i18n } = useTranslation();
   const [filter, setFilter] = useState<'upcoming' | 'past'>('upcoming');
 
   const { data, isLoading, refetch, isRefetching } = useQuery({
@@ -34,23 +36,33 @@ export default function AppointmentsScreen({ navigation }: Props) {
 
   const appointments = data?.data?.data || [];
 
+  const statusColors: Record<string, string> = {
+    pending: '#f59e0b',
+    confirmed: '#3b82f6',
+    completed: '#10b981',
+    cancelled: '#ef4444',
+    checked_in: '#8b5cf6',
+    in_consultation: '#06b6d4',
+  };
+
   const renderAppointment = ({ item }: { item: Appointment }) => {
-    const statusColors: Record<string, string> = {
-      pending: '#f59e0b',
-      confirmed: '#3b82f6',
-      completed: '#10b981',
-      cancelled: '#ef4444',
-      checked_in: '#8b5cf6',
-      in_consultation: '#06b6d4',
+    // Get translated status label
+    const getStatusLabel = (status: string): string => {
+      const statusKey = `appointments.status.${status}`;
+      return t(statusKey);
     };
 
-    const statusLabels: Record<string, string> = {
-      pending: 'En attente',
-      confirmed: 'Confirmé',
-      completed: 'Terminé',
-      cancelled: 'Annulé',
-      checked_in: 'Enregistré',
-      in_consultation: 'En consultation',
+    // Format date according to locale
+    const formatDate = (dateString: string): string => {
+      const date = new Date(dateString);
+      const locale = i18n.language;
+
+      return date.toLocaleDateString(locale, {
+        weekday: 'long',
+        day: 'numeric',
+        month: 'long',
+        year: 'numeric',
+      });
     };
 
     return (
@@ -62,12 +74,7 @@ export default function AppointmentsScreen({ navigation }: Props) {
       >
         <View style={styles.appointmentHeader}>
           <Text style={styles.appointmentDate}>
-            {new Date(item.appointment_date).toLocaleDateString('fr-FR', {
-              weekday: 'long',
-              day: 'numeric',
-              month: 'long',
-              year: 'numeric',
-            })}
+            {formatDate(item.appointment_date)}
           </Text>
           <View
             style={[
@@ -76,7 +83,7 @@ export default function AppointmentsScreen({ navigation }: Props) {
             ]}
           >
             <Text style={styles.statusText}>
-              {statusLabels[item.status] || item.status}
+              {getStatusLabel(item.status)}
             </Text>
           </View>
         </View>
@@ -105,7 +112,7 @@ export default function AppointmentsScreen({ navigation }: Props) {
           <Text
             style={[styles.filterText, filter === 'upcoming' && styles.filterTextActive]}
           >
-            À venir
+            {t('appointments.upcoming')}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity
@@ -113,7 +120,7 @@ export default function AppointmentsScreen({ navigation }: Props) {
           onPress={() => setFilter('past')}
         >
           <Text style={[styles.filterText, filter === 'past' && styles.filterTextActive]}>
-            Passés
+            {t('appointments.past')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -125,7 +132,7 @@ export default function AppointmentsScreen({ navigation }: Props) {
           onPress={() => navigation.navigate('BookAppointment')}
         >
           <Text style={styles.newAppointmentIcon}>➕</Text>
-          <Text style={styles.newAppointmentText}>Prendre un rendez-vous</Text>
+          <Text style={styles.newAppointmentText}>{t('appointments.bookAppointment')}</Text>
         </TouchableOpacity>
       </View>
 
@@ -137,8 +144,8 @@ export default function AppointmentsScreen({ navigation }: Props) {
         <View style={styles.centerContainer}>
           <Text style={styles.emptyText}>
             {filter === 'upcoming'
-              ? 'Aucun rendez-vous à venir'
-              : 'Aucun rendez-vous passé'}
+              ? t('appointments.noUpcoming')
+              : t('appointments.noPast')}
           </Text>
         </View>
       ) : (

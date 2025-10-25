@@ -166,7 +166,7 @@ const goBack = () => {
                     <CardContent class="pt-6 text-center">
                         <Calendar class="mx-auto mb-2 h-8 w-8 text-primary" />
                         <p class="text-2xl font-bold">{{ statistics.total_appointments }}</p>
-                        <p class="text-xs text-muted-foreground">Total RDV</p>
+                        <p class="text-xs text-muted-foreground">{{ $t('ui.admin.appointments.total_appts') }}</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -187,14 +187,14 @@ const goBack = () => {
                     <CardContent class="pt-6 text-center">
                         <Pill class="mx-auto mb-2 h-8 w-8 text-purple-500" />
                         <p class="text-2xl font-bold">{{ statistics.total_prescriptions }}</p>
-                        <p class="text-xs text-muted-foreground">Prescriptions</p>
+                        <p class="text-xs text-muted-foreground">{{ $t('ui.nav.prescriptions') }}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent class="pt-6 text-center">
                         <ClipboardList class="mx-auto mb-2 h-8 w-8 text-orange-500" />
                         <p class="text-2xl font-bold">{{ statistics.total_certificates }}</p>
-                        <p class="text-xs text-muted-foreground">Certificats</p>
+                        <p class="text-xs text-muted-foreground">{{ $t('ui.nav.certificates') }}</p>
                     </CardContent>
                 </Card>
                 <Card>
@@ -210,7 +210,7 @@ const goBack = () => {
             <div class="border-b">
                 <div class="flex gap-4 overflow-x-auto">
                     <Button @click="activeTab = 'appointments'" :variant="activeTab === 'appointments' ? 'default' : 'ghost'" class="rounded-b-none">
-                        Rendez-vous
+                        {{ $t('ui.nav.appointments') }}
                     </Button>
                     <Button @click="activeTab = 'records'" :variant="activeTab === 'records' ? 'default' : 'ghost'" class="rounded-b-none">
                         Dossiers Médicaux
@@ -220,10 +220,10 @@ const goBack = () => {
                         :variant="activeTab === 'prescriptions' ? 'default' : 'ghost'"
                         class="rounded-b-none"
                     >
-                        Prescriptions
+                        {{ $t('ui.nav.prescriptions') }}
                     </Button>
                     <Button @click="activeTab = 'certificates'" :variant="activeTab === 'certificates' ? 'default' : 'ghost'" class="rounded-b-none">
-                        Certificats
+                        {{ $t('ui.nav.certificates') }}
                     </Button>
                     <Button @click="activeTab = 'info'" :variant="activeTab === 'info' ? 'default' : 'ghost'" class="rounded-b-none">
                         Informations

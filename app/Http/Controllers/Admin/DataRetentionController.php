@@ -34,7 +34,7 @@ class DataRetentionController extends Controller
 
         $policies = $query->paginate(15)->withQueryString();
 
-        return Inertia::render('Admin/Security/DataRetention', [
+        return Inertia::render('Admin/DataRetention/Index', [
             'policies' => $policies,
             'filters' => $request->only(['search', 'data_type', 'is_active']),
         ]);
@@ -42,7 +42,7 @@ class DataRetentionController extends Controller
 
     public function create()
     {
-        return Inertia::render('Admin/Security/DataRetentionCreate');
+        return Inertia::render('Admin/DataRetention/Create');
     }
 
     public function store(Request $request)
@@ -68,14 +68,14 @@ class DataRetentionController extends Controller
 
     public function show(DataRetentionPolicy $dataRetention)
     {
-        return Inertia::render('Admin/Security/DataRetentionDetails', [
+        return Inertia::render('Admin/DataRetention/Show', [
             'policy' => $dataRetention,
         ]);
     }
 
     public function edit(DataRetentionPolicy $dataRetention)
     {
-        return Inertia::render('Admin/Security/DataRetentionEdit', [
+        return Inertia::render('Admin/DataRetention/Edit', [
             'policy' => $dataRetention,
         ]);
     }
@@ -111,7 +111,7 @@ class DataRetentionController extends Controller
     public function toggle(DataRetentionPolicy $dataRetention)
     {
         $dataRetention->update([
-            'is_active' => !$dataRetention->is_active,
+            'is_active' => ! $dataRetention->is_active,
         ]);
 
         $status = $dataRetention->is_active ? 'activée' : 'désactivée';
@@ -123,7 +123,7 @@ class DataRetentionController extends Controller
 
     public function execute(DataRetentionPolicy $dataRetention)
     {
-        if (!$dataRetention->is_active) {
+        if (! $dataRetention->is_active) {
             return redirect()
                 ->route('admin.data-retention.show', $dataRetention)
                 ->with('error', 'Impossible d\'exécuter une politique inactive.');
@@ -188,6 +188,7 @@ class DataRetentionController extends Controller
                         'notes' => 'ANONYMISÉ',
                     ]);
                 }
+
                 return $records->count();
             default:
                 return 0;
@@ -226,6 +227,7 @@ class DataRetentionController extends Controller
                         'notes' => 'ANONYMISÉ',
                     ]);
                 }
+
                 return $invoices->count();
             default:
                 return 0;
@@ -277,6 +279,7 @@ class DataRetentionController extends Controller
                         \Storage::delete($document->file_path);
                     }
                 }
+
                 return $query->forceDelete();
             default:
                 return 0;

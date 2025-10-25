@@ -84,8 +84,8 @@ class DatabaseSeeder extends Seeder
             // ========================================
             // PHASE 10: Documents & Consents (depends on Patients)
             // ========================================
-            PatientDocumentSeeder::class,
-            PatientConsentSeeder::class,
+            PatientDocumentsSeeder::class,  // Comprehensive seeder with 50+ documents
+            PatientConsentsSeeder::class,   // Comprehensive seeder with 30+ consents
 
             // ========================================
             // PHASE 11: Inventory (depends on Suppliers)
@@ -100,7 +100,7 @@ class DatabaseSeeder extends Seeder
             // ========================================
             // PHASE 13: Data Retention & GDPR
             // ========================================
-            DataRetentionPolicySeeder::class,
+            DataRetentionPoliciesSeeder::class,  // Comprehensive seeder with 15+ policies
 
             // ========================================
             // PHASE 14: Complete Scenarios (⚠️ Ces seeders créent des parcours complets)

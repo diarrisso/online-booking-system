@@ -1,5 +1,93 @@
 import { applyUrlDefaults, queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../../wayfinder';
 /**
+ * @see \App\Http\Controllers\Api\Mobile\AppointmentController::doctors
+ * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:380
+ * @route '/api/mobile/v1/appointments/doctors'
+ */
+export const doctors = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: doctors.url(options),
+    method: 'get',
+});
+
+doctors.definition = {
+    methods: ['get', 'head'],
+    url: '/api/mobile/v1/appointments/doctors',
+} satisfies RouteDefinition<['get', 'head']>;
+
+/**
+ * @see \App\Http\Controllers\Api\Mobile\AppointmentController::doctors
+ * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:380
+ * @route '/api/mobile/v1/appointments/doctors'
+ */
+doctors.url = (options?: RouteQueryOptions) => {
+    return doctors.definition.url + queryParams(options);
+};
+
+/**
+ * @see \App\Http\Controllers\Api\Mobile\AppointmentController::doctors
+ * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:380
+ * @route '/api/mobile/v1/appointments/doctors'
+ */
+doctors.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: doctors.url(options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\Api\Mobile\AppointmentController::doctors
+ * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:380
+ * @route '/api/mobile/v1/appointments/doctors'
+ */
+doctors.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: doctors.url(options),
+    method: 'head',
+});
+
+/**
+ * @see \App\Http\Controllers\Api\Mobile\AppointmentController::availableSlots
+ * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:329
+ * @route '/api/mobile/v1/appointments/available-slots'
+ */
+export const availableSlots = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: availableSlots.url(options),
+    method: 'get',
+});
+
+availableSlots.definition = {
+    methods: ['get', 'head'],
+    url: '/api/mobile/v1/appointments/available-slots',
+} satisfies RouteDefinition<['get', 'head']>;
+
+/**
+ * @see \App\Http\Controllers\Api\Mobile\AppointmentController::availableSlots
+ * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:329
+ * @route '/api/mobile/v1/appointments/available-slots'
+ */
+availableSlots.url = (options?: RouteQueryOptions) => {
+    return availableSlots.definition.url + queryParams(options);
+};
+
+/**
+ * @see \App\Http\Controllers\Api\Mobile\AppointmentController::availableSlots
+ * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:329
+ * @route '/api/mobile/v1/appointments/available-slots'
+ */
+availableSlots.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: availableSlots.url(options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\Api\Mobile\AppointmentController::availableSlots
+ * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:329
+ * @route '/api/mobile/v1/appointments/available-slots'
+ */
+availableSlots.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: availableSlots.url(options),
+    method: 'head',
+});
+
+/**
  * @see \App\Http\Controllers\Api\Mobile\AppointmentController::index
  * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:63
  * @route '/api/mobile/v1/appointments'
@@ -142,7 +230,7 @@ show.head = (args: { id: string | number } | [id: string | number] | string | nu
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AppointmentController::cancel
- * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:239
+ * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:246
  * @route '/api/mobile/v1/appointments/{id}/cancel'
  */
 export const cancel = (
@@ -160,7 +248,7 @@ cancel.definition = {
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AppointmentController::cancel
- * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:239
+ * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:246
  * @route '/api/mobile/v1/appointments/{id}/cancel'
  */
 cancel.url = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -185,7 +273,7 @@ cancel.url = (args: { id: string | number } | [id: string | number] | string | n
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AppointmentController::cancel
- * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:239
+ * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:246
  * @route '/api/mobile/v1/appointments/{id}/cancel'
  */
 cancel.post = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -193,56 +281,13 @@ cancel.post = (args: { id: string | number } | [id: string | number] | string | 
     method: 'post',
 });
 
-/**
- * @see \App\Http\Controllers\Api\Mobile\AppointmentController::availableSlots
- * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:322
- * @route '/api/mobile/v1/appointments/available-slots'
- */
-export const availableSlots = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: availableSlots.url(options),
-    method: 'get',
-});
-
-availableSlots.definition = {
-    methods: ['get', 'head'],
-    url: '/api/mobile/v1/appointments/available-slots',
-} satisfies RouteDefinition<['get', 'head']>;
-
-/**
- * @see \App\Http\Controllers\Api\Mobile\AppointmentController::availableSlots
- * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:322
- * @route '/api/mobile/v1/appointments/available-slots'
- */
-availableSlots.url = (options?: RouteQueryOptions) => {
-    return availableSlots.definition.url + queryParams(options);
-};
-
-/**
- * @see \App\Http\Controllers\Api\Mobile\AppointmentController::availableSlots
- * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:322
- * @route '/api/mobile/v1/appointments/available-slots'
- */
-availableSlots.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: availableSlots.url(options),
-    method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\Api\Mobile\AppointmentController::availableSlots
- * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:322
- * @route '/api/mobile/v1/appointments/available-slots'
- */
-availableSlots.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: availableSlots.url(options),
-    method: 'head',
-});
-
 const appointments = {
+    doctors: Object.assign(doctors, doctors),
+    availableSlots: Object.assign(availableSlots, availableSlots),
     index: Object.assign(index, index),
     store: Object.assign(store, store),
     show: Object.assign(show, show),
     cancel: Object.assign(cancel, cancel),
-    availableSlots: Object.assign(availableSlots, availableSlots),
 };
 
 export default appointments;

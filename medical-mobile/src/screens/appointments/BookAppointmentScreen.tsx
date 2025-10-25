@@ -7,7 +7,7 @@ import {
   TouchableOpacity,
   StyleSheet,
   ActivityIndicator,
-  Alert,
+  Platform,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
@@ -16,6 +16,7 @@ import { RootStackParamList } from '../../navigation/AppNavigator';
 import { appointmentService } from '../../services/appointmentService';
 import { Doctor, AvailableSlot } from '../../types/api.types';
 import { QUERY_KEYS } from '../../constants/config';
+import { toast } from '../../utils/toast';
 
 type BookAppointmentScreenNavigationProp = NativeStackNavigationProp<
   RootStackParamList,
@@ -39,7 +40,8 @@ export default function BookAppointmentScreen({ navigation }: Props) {
     queryFn: () => appointmentService.getDoctors(),
   });
 
-  const doctors = doctorsData?.data || [];
+  // API returns paginated data: response.data.data.data (success.data.paginatedData.items)
+  const doctors = doctorsData?.data?.data || [];
 
   // Fetch available slots when doctor and date are selected
   const {
@@ -60,33 +62,22 @@ export default function BookAppointmentScreen({ navigation }: Props) {
     mutationFn: appointmentService.createAppointment,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.APPOINTMENTS] });
-      Alert.alert(
-        'Rendez-vous confirmé',
-        'Votre rendez-vous a été créé avec succès !',
-        [
-          {
-            text: 'OK',
-            onPress: () => navigation.goBack(),
-          },
-        ]
-      );
+      toast.success('Votre rendez-vous a été créé avec succès !');
+      setTimeout(() => navigation.goBack(), 1500);
     },
     onError: (error: any) => {
-      Alert.alert(
-        'Erreur',
-        error.response?.data?.message || 'Impossible de créer le rendez-vous'
-      );
+      toast.error(error.response?.data?.message || 'Impossible de créer le rendez-vous');
     },
   });
 
   const handleCreateAppointment = () => {
     if (!selectedDoctor || !selectedDate || !selectedSlot) {
-      Alert.alert('Erreur', 'Veuillez sélectionner un médecin, une date et un créneau');
+      toast.error('Veuillez sélectionner un médecin, une date et un créneau');
       return;
     }
 
     if (!reason.trim()) {
-      Alert.alert('Erreur', 'Veuillez indiquer le motif de votre consultation');
+      toast.error('Veuillez indiquer le motif de votre consultation');
       return;
     }
 
@@ -117,6 +108,35 @@ export default function BookAppointmentScreen({ navigation }: Props) {
 
         {loadingDoctors ? (
           <ActivityIndicator size="large" color="#3b82f6" />
+        ) : Platform.OS === 'web' ? (
+          <View style={styles.selectContainer}>
+            <select
+              value={selectedDoctor?.id || ''}
+              onChange={(e) => {
+                const doctorId = parseInt(e.target.value);
+                const doctor = doctors.find((d) => d.id === doctorId);
+                setSelectedDoctor(doctor || null);
+                setSelectedDate('');
+                setSelectedSlot('');
+              }}
+              style={{
+                padding: 12,
+                borderRadius: 8,
+                border: '1px solid #d1d5db',
+                fontSize: 16,
+                width: '100%',
+                backgroundColor: '#fff',
+              }}
+            >
+              <option value="">-- Sélectionnez un médecin --</option>
+              {doctors.map((doctor) => (
+                <option key={doctor.id} value={doctor.id}>
+                  Dr. {doctor.first_name} {doctor.last_name}
+                  {doctor.specialty ? ` - ${doctor.specialty}` : ''}
+                </option>
+              ))}
+            </select>
+          </View>
         ) : (
           <View style={styles.doctorsList}>
             {doctors.map((doctor) => (
@@ -134,17 +154,19 @@ export default function BookAppointmentScreen({ navigation }: Props) {
               >
                 <View style={styles.doctorAvatar}>
                   <Text style={styles.doctorAvatarText}>
-                    {doctor.first_name[0]}
-                    {doctor.last_name[0]}
+                    {doctor.first_name?.[0] || 'D'}
+                    {doctor.last_name?.[0] || 'R'}
                   </Text>
                 </View>
                 <View style={styles.doctorInfo}>
                   <Text style={styles.doctorName}>
                     Dr. {doctor.first_name} {doctor.last_name}
                   </Text>
-                  <Text style={styles.doctorSpecialization}>
-                    {doctor.specialization}
-                  </Text>
+                  {doctor.specialty && (
+                    <Text style={styles.doctorSpecialization}>
+                      {doctor.specialty}
+                    </Text>
+                  )}
                 </View>
                 {selectedDoctor?.id === doctor.id && (
                   <Text style={styles.checkmark}>✓</Text>

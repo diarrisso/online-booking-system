@@ -1,8 +1,8 @@
-import ProfileController from './ProfileController'
-import PasswordController from './PasswordController'
-import TwoFactorController from './TwoFactorController'
-import MessageController from './MessageController'
-import VideoConferenceController from './VideoConferenceController'
+import MessageController from './MessageController';
+import PasswordController from './PasswordController';
+import ProfileController from './ProfileController';
+import TwoFactorController from './TwoFactorController';
+import VideoConferenceController from './VideoConferenceController';
 
 const Settings = {
     ProfileController: Object.assign(ProfileController, ProfileController),
@@ -10,6 +10,6 @@ const Settings = {
     TwoFactorController: Object.assign(TwoFactorController, TwoFactorController),
     MessageController: Object.assign(MessageController, MessageController),
     VideoConferenceController: Object.assign(VideoConferenceController, VideoConferenceController),
-}
+};
 
-export default Settings
+export default Settings;

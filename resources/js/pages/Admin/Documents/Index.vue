@@ -1,10 +1,14 @@
 <script setup lang="ts">
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
-import { Download, Eye, FileText, Filter, Search, Trash2 } from 'lucide-vue-next';
+import { Download, Eye, FileText, Filter, Lock, Search, Share2, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 interface Document {
@@ -14,7 +18,13 @@ interface Document {
     file_type: string;
     file_size: number;
     document_date: string;
+    description?: string;
+    is_encrypted: boolean;
+    is_shared_with_patient: boolean;
     patient: {
+        id: number;
+        first_name: string;
+        last_name: string;
         user: {
             name: string;
         };
@@ -22,7 +32,6 @@ interface Document {
     uploadedBy: {
         name: string;
     };
-    is_shared_with_patient: boolean;
     created_at: string;
 }
 
@@ -33,23 +42,31 @@ interface Props {
         last_page: number;
         per_page: number;
         total: number;
+        from: number;
+        to: number;
+        links: Array<{ url: string | null; label: string; active: boolean }>;
     };
     filters?: {
         search?: string;
         patient_id?: number;
         file_type?: string;
     };
-    patients?: any[];
+    patients?: Array<{
+        id: number;
+        first_name: string;
+        last_name: string;
+        user: { name: string };
+    }>;
     fileTypes?: Record<string, string>;
 }
 
 const props = defineProps<Props>();
 
 const searchQuery = ref(props.filters?.search || '');
-const selectedPatient = ref(props.filters?.patient_id || '');
+const selectedPatient = ref(props.filters?.patient_id?.toString() || '');
 const selectedFileType = ref(props.filters?.file_type || '');
 
-const search = () => {
+const applyFilters = () => {
     router.get(
         route('admin.documents.index'),
         {
@@ -62,6 +79,13 @@ const search = () => {
             preserveScroll: true,
         },
     );
+};
+
+const resetFilters = () => {
+    searchQuery.value = '';
+    selectedPatient.value = '';
+    selectedFileType.value = '';
+    router.get(route('admin.documents.index'));
 };
 
 const downloadDocument = (id: number) => {
@@ -80,6 +104,16 @@ const deleteDocument = (id: number) => {
     }
 };
 
+const toggleVisibility = (id: number) => {
+    router.patch(
+        route('admin.documents.toggle-visibility', id),
+        {},
+        {
+            preserveScroll: true,
+        },
+    );
+};
+
 const formatFileSize = (bytes: number) => {
     if (bytes < 1024) return bytes + ' B';
     if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(2) + ' KB';
@@ -89,22 +123,39 @@ const formatFileSize = (bytes: number) => {
 const formatDate = (date: string) => {
     return new Date(date).toLocaleDateString('fr-FR', {
         year: 'numeric',
-        month: 'long',
+        month: 'short',
         day: 'numeric',
     });
+};
+
+const getFileTypeColor = (type: string) => {
+    const colors: Record<string, string> = {
+        medical_report: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        lab_result: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',
+        prescription: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        invoice: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+        imaging: 'bg-indigo-100 text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200',
+        consent_form: 'bg-pink-100 text-pink-800 dark:bg-pink-900 dark:text-pink-200',
+        insurance: 'bg-cyan-100 text-cyan-800 dark:bg-cyan-900 dark:text-cyan-200',
+        other: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200',
+    };
+    return colors[type] || colors.other;
 };
 </script>
 
 <template>
-    <Head title="Tous les Documents" />
+    <Head title="Tous les Documents Patients" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Documents</h1>
-                    <p class="text-muted-foreground">Gestion de tous les documents patients</p>
+                    <h1 class="flex items-center gap-3 text-3xl font-bold">
+                        <FileText class="h-8 w-8 text-primary" />
+                        Documents Patients
+                    </h1>
+                    <p class="mt-1 text-muted-foreground">Gestion de tous les documents patients du cabinet médical</p>
                 </div>
             </div>
 
@@ -113,114 +164,178 @@ const formatDate = (date: string) => {
                 <CardHeader>
                     <CardTitle class="flex items-center gap-2">
                         <Filter class="h-5 w-5" />
-                        Filtres
+                        Filtres de Recherche
                     </CardTitle>
                 </CardHeader>
-                <CardContent>
+                <CardContent class="space-y-4">
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <div class="space-y-2">
-                            <label class="text-sm font-medium">Recherche</label>
+                            <Label>Recherche</Label>
                             <div class="relative">
                                 <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                                <Input v-model="searchQuery" placeholder="Titre, description..." class="pl-10" @keyup.enter="search" />
+                                <Input
+                                    v-model="searchQuery"
+                                    placeholder="Titre, description, nom de fichier..."
+                                    class="pl-10"
+                                    @keyup.enter="applyFilters"
+                                />
                             </div>
                         </div>
+
                         <div class="space-y-2">
-                            <label class="text-sm font-medium">Patient</label>
-                            <select v-model="selectedPatient" @change="search" class="w-full rounded-md border px-3 py-2">
-                                <option value="">Tous les patients</option>
-                                <option v-for="patient in patients" :key="patient.id" :value="patient.id">
-                                    {{ patient.user?.name || `${patient.first_name} ${patient.last_name}` }}
-                                </option>
-                            </select>
+                            <Label>Patient</Label>
+                            <Select v-model:modelValue="selectedPatient">
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Tous les patients" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="">Tous les patients</SelectItem>
+                                    <SelectItem v-for="patient in patients" :key="patient.id" :value="patient.id.toString()">
+                                        {{ patient.first_name }} {{ patient.last_name }}
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
+
                         <div class="space-y-2">
-                            <label class="text-sm font-medium">Type de document</label>
-                            <select v-model="selectedFileType" @change="search" class="w-full rounded-md border px-3 py-2">
-                                <option value="">Tous les types</option>
-                                <option v-for="(label, value) in fileTypes" :key="value" :value="value">
-                                    {{ label }}
-                                </option>
-                            </select>
+                            <Label>Type de Document</Label>
+                            <Select v-model:modelValue="selectedFileType">
+                                <SelectTrigger>
+                                    <SelectValue placeholder="Tous les types" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="">Tous les types</SelectItem>
+                                    <SelectItem v-for="(label, value) in fileTypes" :key="value" :value="value">
+                                        {{ label }}
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
                         </div>
                     </div>
-                    <div class="mt-4 flex justify-end">
-                        <Button @click="search">
+
+                    <div class="flex justify-end gap-2">
+                        <Button @click="applyFilters">
                             <Search class="mr-2 h-4 w-4" />
                             Rechercher
                         </Button>
+                        <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
                     </div>
                 </CardContent>
             </Card>
 
-            <!-- Documents List -->
+            <!-- Documents Table -->
             <Card>
                 <CardHeader>
                     <CardTitle> Documents ({{ documents.total }}) </CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div v-if="documents.data.length === 0" class="py-12 text-center">
-                        <FileText class="mx-auto h-12 w-12 text-muted-foreground" />
-                        <p class="mt-4 text-muted-foreground">Aucun document trouvé</p>
+                        <FileText class="mx-auto h-16 w-16 text-muted-foreground" />
+                        <h3 class="mt-4 text-lg font-semibold">Aucun document trouvé</h3>
+                        <p class="mt-1 text-muted-foreground">Aucun document ne correspond à vos critères de recherche</p>
                     </div>
 
-                    <div v-else class="space-y-4">
-                        <div
-                            v-for="doc in documents.data"
-                            :key="doc.id"
-                            class="flex items-center justify-between rounded-lg border p-4 transition hover:bg-accent/50"
-                        >
-                            <div class="flex flex-1 items-center gap-4">
-                                <FileText class="h-10 w-10 text-primary" />
-                                <div class="flex-1">
-                                    <h3 class="font-semibold">{{ doc.title }}</h3>
-                                    <div class="mt-1 flex flex-wrap gap-2 text-sm text-muted-foreground">
-                                        <span>Patient: {{ doc.patient.user.name }}</span>
-                                        <span>•</span>
-                                        <span>{{ doc.file_name }}</span>
-                                        <span>•</span>
-                                        <span>{{ formatFileSize(doc.file_size) }}</span>
-                                        <span>•</span>
-                                        <span>{{ formatDate(doc.created_at) }}</span>
-                                    </div>
-                                    <div class="mt-1 flex gap-2">
-                                        <span class="rounded bg-primary/10 px-2 py-1 text-xs text-primary">
+                    <div v-else class="overflow-x-auto">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Patient</TableHead>
+                                    <TableHead>Titre</TableHead>
+                                    <TableHead>Type</TableHead>
+                                    <TableHead>Taille</TableHead>
+                                    <TableHead>Date</TableHead>
+                                    <TableHead>Statut</TableHead>
+                                    <TableHead class="text-right">Actions</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                                <TableRow v-for="doc in documents.data" :key="doc.id">
+                                    <TableCell class="font-medium"> {{ doc.patient.first_name }} {{ doc.patient.last_name }} </TableCell>
+                                    <TableCell>
+                                        <div>
+                                            <p class="font-medium">{{ doc.title }}</p>
+                                            <p class="text-xs text-muted-foreground">{{ doc.file_name }}</p>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell>
+                                        <Badge :class="getFileTypeColor(doc.file_type)" variant="secondary">
                                             {{ fileTypes?.[doc.file_type] || doc.file_type }}
-                                        </span>
-                                        <span
-                                            v-if="doc.is_shared_with_patient"
-                                            class="rounded bg-green-100 px-2 py-1 text-xs text-green-700 dark:bg-green-900 dark:text-green-200"
-                                        >
-                                            Partagé avec patient
-                                        </span>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="flex gap-2">
-                                <Button variant="ghost" size="sm" @click="viewDocument(doc.id)">
-                                    <Eye class="h-4 w-4" />
-                                </Button>
-                                <Button variant="ghost" size="sm" @click="downloadDocument(doc.id)">
-                                    <Download class="h-4 w-4" />
-                                </Button>
-                                <Button variant="ghost" size="sm" @click="deleteDocument(doc.id)" class="text-destructive">
-                                    <Trash2 class="h-4 w-4" />
-                                </Button>
-                            </div>
-                        </div>
+                                        </Badge>
+                                    </TableCell>
+                                    <TableCell class="text-sm text-muted-foreground">
+                                        {{ formatFileSize(doc.file_size) }}
+                                    </TableCell>
+                                    <TableCell class="text-sm text-muted-foreground">
+                                        {{ formatDate(doc.created_at) }}
+                                    </TableCell>
+                                    <TableCell>
+                                        <div class="flex gap-1">
+                                            <Badge
+                                                v-if="doc.is_encrypted"
+                                                variant="outline"
+                                                class="border-green-300 text-green-700 dark:border-green-700 dark:text-green-300"
+                                            >
+                                                <Lock class="mr-1 h-3 w-3" />
+                                                Chiffré
+                                            </Badge>
+                                            <Badge
+                                                v-if="doc.is_shared_with_patient"
+                                                variant="outline"
+                                                class="border-blue-300 text-blue-700 dark:border-blue-700 dark:text-blue-300"
+                                            >
+                                                <Share2 class="mr-1 h-3 w-3" />
+                                                Partagé
+                                            </Badge>
+                                        </div>
+                                    </TableCell>
+                                    <TableCell class="text-right">
+                                        <div class="flex justify-end gap-1">
+                                            <Button variant="ghost" size="sm" @click="viewDocument(doc.id)" title="Voir">
+                                                <Eye class="h-4 w-4" />
+                                            </Button>
+                                            <Button variant="ghost" size="sm" @click="downloadDocument(doc.id)" title="Télécharger">
+                                                <Download class="h-4 w-4" />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                @click="toggleVisibility(doc.id)"
+                                                :title="doc.is_shared_with_patient ? 'Masquer au patient' : 'Partager avec patient'"
+                                            >
+                                                <Share2 :class="doc.is_shared_with_patient ? 'text-blue-600' : 'text-gray-400'" class="h-4 w-4" />
+                                            </Button>
+                                            <Button
+                                                variant="ghost"
+                                                size="sm"
+                                                @click="deleteDocument(doc.id)"
+                                                class="text-destructive"
+                                                title="Supprimer"
+                                            >
+                                                <Trash2 class="h-4 w-4" />
+                                            </Button>
+                                        </div>
+                                    </TableCell>
+                                </TableRow>
+                            </TableBody>
+                        </Table>
                     </div>
 
                     <!-- Pagination -->
-                    <div v-if="documents.last_page > 1" class="mt-6 flex justify-center gap-2">
-                        <Button
-                            v-for="page in documents.last_page"
-                            :key="page"
-                            :variant="page === documents.current_page ? 'default' : 'outline'"
-                            size="sm"
-                            @click="router.get(route('admin.documents.index', { ...filters, page }))"
-                        >
-                            {{ page }}
-                        </Button>
+                    <div v-if="documents.data.length > 0" class="mt-6 flex items-center justify-between">
+                        <div class="text-sm text-muted-foreground">
+                            Affichage de {{ documents.from }} à {{ documents.to }} sur {{ documents.total }} documents
+                        </div>
+                        <div class="flex gap-2">
+                            <Button
+                                v-for="link in documents.links"
+                                :key="link.label"
+                                @click="link.url && router.get(link.url)"
+                                :disabled="!link.url"
+                                :variant="link.active ? 'default' : 'outline'"
+                                size="sm"
+                                v-html="link.label"
+                            />
+                        </div>
                     </div>
                 </CardContent>
             </Card>

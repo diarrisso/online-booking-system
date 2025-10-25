@@ -1,7 +1,7 @@
 import { applyUrlDefaults, queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::index
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:24
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:26
  * @route '/admin/medical-records'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::index
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:24
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:26
  * @route '/admin/medical-records'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::index
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:24
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:26
  * @route '/admin/medical-records'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::index
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:24
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:26
  * @route '/admin/medical-records'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::create
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:59
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:61
  * @route '/admin/medical-records/create'
  */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ create.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::create
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:59
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:61
  * @route '/admin/medical-records/create'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::create
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:59
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:61
  * @route '/admin/medical-records/create'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -79,7 +79,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::create
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:59
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:61
  * @route '/admin/medical-records/create'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -89,7 +89,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::store
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:69
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:71
  * @route '/admin/medical-records'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -104,7 +104,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::store
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:69
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:71
  * @route '/admin/medical-records'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -113,7 +113,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::store
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:69
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:71
  * @route '/admin/medical-records'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::show
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:117
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:94
  * @route '/admin/medical-records/{medical_record}'
  */
 export const show = (
@@ -141,7 +141,7 @@ show.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::show
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:117
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:94
  * @route '/admin/medical-records/{medical_record}'
  */
 show.url = (args: { medical_record: string | number } | [medical_record: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -166,7 +166,7 @@ show.url = (args: { medical_record: string | number } | [medical_record: string 
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::show
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:117
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:94
  * @route '/admin/medical-records/{medical_record}'
  */
 show.get = (
@@ -179,7 +179,7 @@ show.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::show
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:117
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:94
  * @route '/admin/medical-records/{medical_record}'
  */
 show.head = (
@@ -192,7 +192,7 @@ show.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::edit
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:138
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:115
  * @route '/admin/medical-records/{medical_record}/edit'
  */
 export const edit = (
@@ -210,7 +210,7 @@ edit.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::edit
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:138
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:115
  * @route '/admin/medical-records/{medical_record}/edit'
  */
 edit.url = (args: { medical_record: string | number } | [medical_record: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -235,7 +235,7 @@ edit.url = (args: { medical_record: string | number } | [medical_record: string 
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::edit
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:138
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:115
  * @route '/admin/medical-records/{medical_record}/edit'
  */
 edit.get = (
@@ -248,7 +248,7 @@ edit.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::edit
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:138
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:115
  * @route '/admin/medical-records/{medical_record}/edit'
  */
 edit.head = (
@@ -261,7 +261,7 @@ edit.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::update
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:149
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:126
  * @route '/admin/medical-records/{medical_record}'
  */
 export const update = (
@@ -279,7 +279,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::update
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:149
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:126
  * @route '/admin/medical-records/{medical_record}'
  */
 update.url = (args: { medical_record: string | number } | [medical_record: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -304,7 +304,7 @@ update.url = (args: { medical_record: string | number } | [medical_record: strin
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::update
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:149
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:126
  * @route '/admin/medical-records/{medical_record}'
  */
 update.put = (
@@ -317,7 +317,7 @@ update.put = (
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::update
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:149
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:126
  * @route '/admin/medical-records/{medical_record}'
  */
 update.patch = (
@@ -330,7 +330,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::destroy
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:196
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:149
  * @route '/admin/medical-records/{medical_record}'
  */
 export const destroy = (
@@ -348,7 +348,7 @@ destroy.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::destroy
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:196
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:149
  * @route '/admin/medical-records/{medical_record}'
  */
 destroy.url = (args: { medical_record: string | number } | [medical_record: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -373,7 +373,7 @@ destroy.url = (args: { medical_record: string | number } | [medical_record: stri
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::destroy
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:196
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:149
  * @route '/admin/medical-records/{medical_record}'
  */
 destroy.delete = (
@@ -386,7 +386,7 @@ destroy.delete = (
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::download
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:208
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:161
  * @route '/admin/medical-records/{medicalRecord}/download'
  */
 export const download = (
@@ -404,7 +404,7 @@ download.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::download
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:208
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:161
  * @route '/admin/medical-records/{medicalRecord}/download'
  */
 download.url = (
@@ -436,7 +436,7 @@ download.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::download
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:208
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:161
  * @route '/admin/medical-records/{medicalRecord}/download'
  */
 download.get = (
@@ -449,7 +449,7 @@ download.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\MedicalRecordController::download
- * @see app/Http/Controllers/Admin/MedicalRecordController.php:208
+ * @see app/Http/Controllers/Admin/MedicalRecordController.php:161
  * @route '/admin/medical-records/{medicalRecord}/download'
  */
 download.head = (

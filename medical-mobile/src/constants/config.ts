@@ -4,8 +4,8 @@
 
 // Update this to your Laravel backend URL
 export const API_BASE_URL = __DEV__
-  ? 'http://172.24.56.219:8000/api/mobile'  // Votre IP pour accès depuis téléphone
-  : 'https://your-production-url.com/api/mobile';
+  ? 'http://172.24.56.219:8002/api/mobile/v1'  // ✅ IP locale WSL2 pour téléphone
+  : 'https://your-production-url.com/api/mobile/v1';
 
 export const API_TIMEOUT = 30000; // 30 seconds
 
@@ -29,6 +29,11 @@ export const QUERY_KEYS = {
   INVOICES: 'invoices',
   DOCTORS: 'doctors',
   AVAILABLE_SLOTS: 'available_slots',
+  MESSAGES: 'messages',
+  CONVERSATION: 'conversation',
+  FAMILY: 'family',
+  VIDEO_CONFERENCES: 'video_conferences',
+  VIDEO_CONFERENCE: 'video_conference',
 } as const;
 
 export const PAGINATION = {

@@ -171,7 +171,7 @@ const viewAppointment = (appointmentId) => {
             <!-- Day Appointments -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Rendez-vous du Jour</CardTitle>
+                    <CardTitle>{{ $t('ui.admin.appointments.appointments_of_the_day') }}</CardTitle>
                     <CardDescription>{{ appointments.length }} rendez-vous</CardDescription>
                 </CardHeader>
                 <CardContent>

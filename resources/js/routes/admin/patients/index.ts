@@ -3,7 +3,7 @@ import documents from './documents';
 import history3c919d from './history';
 /**
  * @see \App\Http\Controllers\Admin\PatientController::index
- * @see app/Http/Controllers/Admin/PatientController.php:22
+ * @see app/Http/Controllers/Admin/PatientController.php:24
  * @route '/admin/patients'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -18,7 +18,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::index
- * @see app/Http/Controllers/Admin/PatientController.php:22
+ * @see app/Http/Controllers/Admin/PatientController.php:24
  * @route '/admin/patients'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -27,7 +27,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::index
- * @see app/Http/Controllers/Admin/PatientController.php:22
+ * @see app/Http/Controllers/Admin/PatientController.php:24
  * @route '/admin/patients'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -37,7 +37,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::index
- * @see app/Http/Controllers/Admin/PatientController.php:22
+ * @see app/Http/Controllers/Admin/PatientController.php:24
  * @route '/admin/patients'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -91,7 +91,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::store
- * @see app/Http/Controllers/Admin/PatientController.php:73
+ * @see app/Http/Controllers/Admin/PatientController.php:75
  * @route '/admin/patients'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -106,7 +106,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::store
- * @see app/Http/Controllers/Admin/PatientController.php:73
+ * @see app/Http/Controllers/Admin/PatientController.php:75
  * @route '/admin/patients'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -115,7 +115,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::store
- * @see app/Http/Controllers/Admin/PatientController.php:73
+ * @see app/Http/Controllers/Admin/PatientController.php:75
  * @route '/admin/patients'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -125,7 +125,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::show
- * @see app/Http/Controllers/Admin/PatientController.php:160
+ * @see app/Http/Controllers/Admin/PatientController.php:146
  * @route '/admin/patients/{patient}'
  */
 export const show = (
@@ -143,7 +143,7 @@ show.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::show
- * @see app/Http/Controllers/Admin/PatientController.php:160
+ * @see app/Http/Controllers/Admin/PatientController.php:146
  * @route '/admin/patients/{patient}'
  */
 show.url = (args: { patient: string | number } | [patient: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -168,7 +168,7 @@ show.url = (args: { patient: string | number } | [patient: string | number] | st
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::show
- * @see app/Http/Controllers/Admin/PatientController.php:160
+ * @see app/Http/Controllers/Admin/PatientController.php:146
  * @route '/admin/patients/{patient}'
  */
 show.get = (
@@ -181,7 +181,7 @@ show.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::show
- * @see app/Http/Controllers/Admin/PatientController.php:160
+ * @see app/Http/Controllers/Admin/PatientController.php:146
  * @route '/admin/patients/{patient}'
  */
 show.head = (
@@ -263,7 +263,7 @@ edit.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::update
- * @see app/Http/Controllers/Admin/PatientController.php:173
+ * @see app/Http/Controllers/Admin/PatientController.php:159
  * @route '/admin/patients/{patient}'
  */
 export const update = (
@@ -281,7 +281,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::update
- * @see app/Http/Controllers/Admin/PatientController.php:173
+ * @see app/Http/Controllers/Admin/PatientController.php:159
  * @route '/admin/patients/{patient}'
  */
 update.url = (args: { patient: string | number } | [patient: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -306,7 +306,7 @@ update.url = (args: { patient: string | number } | [patient: string | number] | 
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::update
- * @see app/Http/Controllers/Admin/PatientController.php:173
+ * @see app/Http/Controllers/Admin/PatientController.php:159
  * @route '/admin/patients/{patient}'
  */
 update.put = (
@@ -319,7 +319,7 @@ update.put = (
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::update
- * @see app/Http/Controllers/Admin/PatientController.php:173
+ * @see app/Http/Controllers/Admin/PatientController.php:159
  * @route '/admin/patients/{patient}'
  */
 update.patch = (
@@ -332,7 +332,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::destroy
- * @see app/Http/Controllers/Admin/PatientController.php:254
+ * @see app/Http/Controllers/Admin/PatientController.php:224
  * @route '/admin/patients/{patient}'
  */
 export const destroy = (
@@ -350,7 +350,7 @@ destroy.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::destroy
- * @see app/Http/Controllers/Admin/PatientController.php:254
+ * @see app/Http/Controllers/Admin/PatientController.php:224
  * @route '/admin/patients/{patient}'
  */
 destroy.url = (args: { patient: string | number } | [patient: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -375,7 +375,7 @@ destroy.url = (args: { patient: string | number } | [patient: string | number] |
 
 /**
  * @see \App\Http\Controllers\Admin\PatientController::destroy
- * @see app/Http/Controllers/Admin/PatientController.php:254
+ * @see app/Http/Controllers/Admin/PatientController.php:224
  * @route '/admin/patients/{patient}'
  */
 destroy.delete = (

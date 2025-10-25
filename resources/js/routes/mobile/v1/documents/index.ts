@@ -1,5 +1,49 @@
 import { applyUrlDefaults, queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../../wayfinder';
 /**
+ * @see \App\Http\Controllers\Api\Mobile\DocumentController::statistics
+ * @see app/Http/Controllers/Api/Mobile/DocumentController.php:257
+ * @route '/api/mobile/v1/documents/statistics'
+ */
+export const statistics = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: statistics.url(options),
+    method: 'get',
+});
+
+statistics.definition = {
+    methods: ['get', 'head'],
+    url: '/api/mobile/v1/documents/statistics',
+} satisfies RouteDefinition<['get', 'head']>;
+
+/**
+ * @see \App\Http\Controllers\Api\Mobile\DocumentController::statistics
+ * @see app/Http/Controllers/Api/Mobile/DocumentController.php:257
+ * @route '/api/mobile/v1/documents/statistics'
+ */
+statistics.url = (options?: RouteQueryOptions) => {
+    return statistics.definition.url + queryParams(options);
+};
+
+/**
+ * @see \App\Http\Controllers\Api\Mobile\DocumentController::statistics
+ * @see app/Http/Controllers/Api/Mobile/DocumentController.php:257
+ * @route '/api/mobile/v1/documents/statistics'
+ */
+statistics.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: statistics.url(options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\Api\Mobile\DocumentController::statistics
+ * @see app/Http/Controllers/Api/Mobile/DocumentController.php:257
+ * @route '/api/mobile/v1/documents/statistics'
+ */
+statistics.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: statistics.url(options),
+    method: 'head',
+});
+
+/**
  * @see \App\Http\Controllers\Api\Mobile\DocumentController::index
  * @see app/Http/Controllers/Api/Mobile/DocumentController.php:64
  * @route '/api/mobile/v1/documents'
@@ -169,55 +213,11 @@ download.head = (args: { id: string | number } | [id: string | number] | string 
     method: 'head',
 });
 
-/**
- * @see \App\Http\Controllers\Api\Mobile\DocumentController::statistics
- * @see app/Http/Controllers/Api/Mobile/DocumentController.php:257
- * @route '/api/mobile/v1/documents/statistics'
- */
-export const statistics = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: statistics.url(options),
-    method: 'get',
-});
-
-statistics.definition = {
-    methods: ['get', 'head'],
-    url: '/api/mobile/v1/documents/statistics',
-} satisfies RouteDefinition<['get', 'head']>;
-
-/**
- * @see \App\Http\Controllers\Api\Mobile\DocumentController::statistics
- * @see app/Http/Controllers/Api/Mobile/DocumentController.php:257
- * @route '/api/mobile/v1/documents/statistics'
- */
-statistics.url = (options?: RouteQueryOptions) => {
-    return statistics.definition.url + queryParams(options);
-};
-
-/**
- * @see \App\Http\Controllers\Api\Mobile\DocumentController::statistics
- * @see app/Http/Controllers/Api/Mobile/DocumentController.php:257
- * @route '/api/mobile/v1/documents/statistics'
- */
-statistics.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: statistics.url(options),
-    method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\Api\Mobile\DocumentController::statistics
- * @see app/Http/Controllers/Api/Mobile/DocumentController.php:257
- * @route '/api/mobile/v1/documents/statistics'
- */
-statistics.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: statistics.url(options),
-    method: 'head',
-});
-
 const documents = {
+    statistics: Object.assign(statistics, statistics),
     index: Object.assign(index, index),
     show: Object.assign(show, show),
     download: Object.assign(download, download),
-    statistics: Object.assign(statistics, statistics),
 };
 
 export default documents;

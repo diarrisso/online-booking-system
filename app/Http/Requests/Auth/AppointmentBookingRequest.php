@@ -3,9 +3,8 @@
 namespace App\Http\Requests\Auth;
 
 use App\Enums\Gender;
-use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class AppointmentBookingRequest extends FormRequest
 {

@@ -3,9 +3,9 @@
 namespace App\Http\Requests;
 
 use App\Enums\Gender;
-use Illuminate\Validation\Rule;
-use Illuminate\Support\Facades\Auth;
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\Rule;
 
 class PatientRequest extends FormRequest
 {
@@ -17,18 +17,18 @@ class PatientRequest extends FormRequest
         return true;
     }
 
-
     protected function prepareForValidation()
     {
 
         $user = Auth::user();
 
         $this->merge([
-    
+
             'user_id' => $user->id,
             'email' => $this->input('email') ?: $user->email,
         ]);
     }
+
     /**
      * Get the validation rules that apply to the request.
      *
@@ -40,7 +40,7 @@ class PatientRequest extends FormRequest
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
             'date_of_birth' => 'required|date|before:today',
-            'gender' => ['required', 'string', Rule::in(Gender::values())], 
+            'gender' => ['required', 'string', Rule::in(Gender::values())],
             'email' => 'required|email|max:255',
             'phone' => 'required|string|max:20',
             'address' => 'nullable|string|max:255',
@@ -54,7 +54,7 @@ class PatientRequest extends FormRequest
             'comment' => 'nullable|string|max:1000',
             'allergies' => 'nullable|string|max:500',
             'user_id' => 'required|exists:users,id',
-        
+
         ];
     }
 }

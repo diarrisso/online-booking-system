@@ -1,7 +1,7 @@
 import { applyUrlDefaults, queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::index
- * @see app/Http/Controllers/Admin/AppointmentController.php:24
+ * @see app/Http/Controllers/Admin/AppointmentController.php:26
  * @route '/admin/appointments'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::index
- * @see app/Http/Controllers/Admin/AppointmentController.php:24
+ * @see app/Http/Controllers/Admin/AppointmentController.php:26
  * @route '/admin/appointments'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::index
- * @see app/Http/Controllers/Admin/AppointmentController.php:24
+ * @see app/Http/Controllers/Admin/AppointmentController.php:26
  * @route '/admin/appointments'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::index
- * @see app/Http/Controllers/Admin/AppointmentController.php:24
+ * @see app/Http/Controllers/Admin/AppointmentController.php:26
  * @route '/admin/appointments'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::create
- * @see app/Http/Controllers/Admin/AppointmentController.php:64
+ * @see app/Http/Controllers/Admin/AppointmentController.php:66
  * @route '/admin/appointments/create'
  */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ create.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::create
- * @see app/Http/Controllers/Admin/AppointmentController.php:64
+ * @see app/Http/Controllers/Admin/AppointmentController.php:66
  * @route '/admin/appointments/create'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::create
- * @see app/Http/Controllers/Admin/AppointmentController.php:64
+ * @see app/Http/Controllers/Admin/AppointmentController.php:66
  * @route '/admin/appointments/create'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -79,7 +79,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::create
- * @see app/Http/Controllers/Admin/AppointmentController.php:64
+ * @see app/Http/Controllers/Admin/AppointmentController.php:66
  * @route '/admin/appointments/create'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -89,7 +89,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::store
- * @see app/Http/Controllers/Admin/AppointmentController.php:77
+ * @see app/Http/Controllers/Admin/AppointmentController.php:79
  * @route '/admin/appointments'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -104,7 +104,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::store
- * @see app/Http/Controllers/Admin/AppointmentController.php:77
+ * @see app/Http/Controllers/Admin/AppointmentController.php:79
  * @route '/admin/appointments'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -113,7 +113,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::store
- * @see app/Http/Controllers/Admin/AppointmentController.php:77
+ * @see app/Http/Controllers/Admin/AppointmentController.php:79
  * @route '/admin/appointments'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::show
- * @see app/Http/Controllers/Admin/AppointmentController.php:149
+ * @see app/Http/Controllers/Admin/AppointmentController.php:143
  * @route '/admin/appointments/{appointment}'
  */
 export const show = (
@@ -141,7 +141,7 @@ show.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::show
- * @see app/Http/Controllers/Admin/AppointmentController.php:149
+ * @see app/Http/Controllers/Admin/AppointmentController.php:143
  * @route '/admin/appointments/{appointment}'
  */
 show.url = (args: { appointment: string | number } | [appointment: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -166,7 +166,7 @@ show.url = (args: { appointment: string | number } | [appointment: string | numb
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::show
- * @see app/Http/Controllers/Admin/AppointmentController.php:149
+ * @see app/Http/Controllers/Admin/AppointmentController.php:143
  * @route '/admin/appointments/{appointment}'
  */
 show.get = (
@@ -179,7 +179,7 @@ show.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::show
- * @see app/Http/Controllers/Admin/AppointmentController.php:149
+ * @see app/Http/Controllers/Admin/AppointmentController.php:143
  * @route '/admin/appointments/{appointment}'
  */
 show.head = (
@@ -192,7 +192,7 @@ show.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::edit
- * @see app/Http/Controllers/Admin/AppointmentController.php:167
+ * @see app/Http/Controllers/Admin/AppointmentController.php:161
  * @route '/admin/appointments/{appointment}/edit'
  */
 export const edit = (
@@ -210,7 +210,7 @@ edit.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::edit
- * @see app/Http/Controllers/Admin/AppointmentController.php:167
+ * @see app/Http/Controllers/Admin/AppointmentController.php:161
  * @route '/admin/appointments/{appointment}/edit'
  */
 edit.url = (args: { appointment: string | number } | [appointment: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -235,7 +235,7 @@ edit.url = (args: { appointment: string | number } | [appointment: string | numb
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::edit
- * @see app/Http/Controllers/Admin/AppointmentController.php:167
+ * @see app/Http/Controllers/Admin/AppointmentController.php:161
  * @route '/admin/appointments/{appointment}/edit'
  */
 edit.get = (
@@ -248,7 +248,7 @@ edit.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::edit
- * @see app/Http/Controllers/Admin/AppointmentController.php:167
+ * @see app/Http/Controllers/Admin/AppointmentController.php:161
  * @route '/admin/appointments/{appointment}/edit'
  */
 edit.head = (
@@ -261,7 +261,7 @@ edit.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::update
- * @see app/Http/Controllers/Admin/AppointmentController.php:191
+ * @see app/Http/Controllers/Admin/AppointmentController.php:185
  * @route '/admin/appointments/{appointment}'
  */
 export const update = (
@@ -279,7 +279,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::update
- * @see app/Http/Controllers/Admin/AppointmentController.php:191
+ * @see app/Http/Controllers/Admin/AppointmentController.php:185
  * @route '/admin/appointments/{appointment}'
  */
 update.url = (args: { appointment: string | number } | [appointment: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -304,7 +304,7 @@ update.url = (args: { appointment: string | number } | [appointment: string | nu
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::update
- * @see app/Http/Controllers/Admin/AppointmentController.php:191
+ * @see app/Http/Controllers/Admin/AppointmentController.php:185
  * @route '/admin/appointments/{appointment}'
  */
 update.put = (
@@ -317,7 +317,7 @@ update.put = (
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::update
- * @see app/Http/Controllers/Admin/AppointmentController.php:191
+ * @see app/Http/Controllers/Admin/AppointmentController.php:185
  * @route '/admin/appointments/{appointment}'
  */
 update.patch = (
@@ -330,7 +330,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::destroy
- * @see app/Http/Controllers/Admin/AppointmentController.php:260
+ * @see app/Http/Controllers/Admin/AppointmentController.php:246
  * @route '/admin/appointments/{appointment}'
  */
 export const destroy = (
@@ -348,7 +348,7 @@ destroy.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::destroy
- * @see app/Http/Controllers/Admin/AppointmentController.php:260
+ * @see app/Http/Controllers/Admin/AppointmentController.php:246
  * @route '/admin/appointments/{appointment}'
  */
 destroy.url = (args: { appointment: string | number } | [appointment: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -373,7 +373,7 @@ destroy.url = (args: { appointment: string | number } | [appointment: string | n
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::destroy
- * @see app/Http/Controllers/Admin/AppointmentController.php:260
+ * @see app/Http/Controllers/Admin/AppointmentController.php:246
  * @route '/admin/appointments/{appointment}'
  */
 destroy.delete = (
@@ -386,7 +386,7 @@ destroy.delete = (
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::updateStatus
- * @see app/Http/Controllers/Admin/AppointmentController.php:305
+ * @see app/Http/Controllers/Admin/AppointmentController.php:291
  * @route '/admin/appointments/{id}/status'
  */
 export const updateStatus = (
@@ -404,7 +404,7 @@ updateStatus.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::updateStatus
- * @see app/Http/Controllers/Admin/AppointmentController.php:305
+ * @see app/Http/Controllers/Admin/AppointmentController.php:291
  * @route '/admin/appointments/{id}/status'
  */
 updateStatus.url = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -429,7 +429,7 @@ updateStatus.url = (args: { id: string | number } | [id: string | number] | stri
 
 /**
  * @see \App\Http\Controllers\Admin\AppointmentController::updateStatus
- * @see app/Http/Controllers/Admin/AppointmentController.php:305
+ * @see app/Http/Controllers/Admin/AppointmentController.php:291
  * @route '/admin/appointments/{id}/status'
  */
 updateStatus.patch = (

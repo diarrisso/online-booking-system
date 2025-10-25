@@ -108,6 +108,7 @@ return [
         'subtitle' => 'Overview of your medical practice',
         'total_patients' => 'Total Patients',
         'new_patients_this_month' => 'this month',
+        'new_this_month' => 'New this month',
         'appointments_today' => 'Appointments Today',
         'consultations_completed' => 'consultations completed',
         'revenue_this_month' => 'Revenue (Month)',
@@ -153,6 +154,17 @@ return [
         'completed' => 'Completed',
         'cancelled' => 'Cancelled',
         'no_show' => 'No Show',
+    ],
+
+
+    // Consultation
+    'consultation' => [
+        'related_prescriptions' => 'Prescriptions related to this appointment',
+        'related_certificates' => 'Certificates related to this appointment',
+        'prescription_todo' => 'Prescription to prepare',
+        'certificate_todo' => 'Medical certificate to write',
+        'prescription' => 'Prescription',
+        'certificate' => 'Certificate',
     ],
 
     // Waiting room statuses
@@ -820,6 +832,13 @@ return [
             'appointment_date' => 'Date',
             'appointment_time' => 'Time',
             'appointment_hour' => 'Hour',
+            'appt_abbrev' => 'Appt', // Short form for dashboard stats
+            'appt_today' => 'Appts Today',
+            'appt_this_month' => 'Appts This Month',
+            'total_appts' => 'Total Appts',
+            'new_appt' => 'New Appt',
+            'completed' => 'completed',
+            'this_month' => 'this month',
             'status' => 'Status',
             'status_pending' => 'Pending',
             'status_confirmed' => 'Confirmed',
@@ -837,6 +856,15 @@ return [
             'filter_by_date_to' => 'End Date',
             'all_statuses' => 'All',
             'showing_results' => 'Showing',
+            // Merged keys from top-level appointments section
+            'my_appointments' => 'My Appointments',
+            'appointment_details' => 'Appointment Details',
+            'change_appointment_status' => 'Change Appointment Status',
+            'follow_up_placeholder' => 'Follow-up appointment, additional exams...',
+            'appointment' => 'Appointment',
+            'appointments_of_the_day' => 'Appointments of the Day',
+            'todays_appointments' => 'Today\'s Appointments',
+            'upcoming_appointments' => 'Upcoming Appointments',
         ],
 
         // Medical Records Management

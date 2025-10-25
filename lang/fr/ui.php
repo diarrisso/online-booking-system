@@ -109,6 +109,7 @@ return [
         'total_patients' => 'Total Patients',
         'new_patients_this_month' => 'ce mois',
         'this_month' => 'ce mois',
+        'new_this_month' => 'Nouveaux ce mois',
         'appointments_today' => 'Rendez-vous aujourd\'hui',
         'appointments_this_month' => 'Rendez-vous ce mois',
         'consultations_completed' => 'consultations effectuées',
@@ -162,6 +163,17 @@ return [
         'completed' => 'Terminé',
         'cancelled' => 'Annulé',
         'no_show' => 'Absent',
+    ],
+
+
+    // Consultation
+    'consultation' => [
+        'related_prescriptions' => 'Prescriptions liées à ce rendez-vous',
+        'related_certificates' => 'Certificats liés à ce rendez-vous',
+        'prescription_todo' => 'Prescription à préparer',
+        'certificate_todo' => 'Certificat médical à rédiger',
+        'prescription' => 'Prescription',
+        'certificate' => 'Certificat',
     ],
 
     // Waiting room statuses
@@ -829,6 +841,13 @@ return [
             'appointment_date' => 'Date',
             'appointment_time' => 'Heure',
             'appointment_hour' => 'Heure',
+            'appt_abbrev' => 'RDV', // Abréviation pour les statistiques du tableau de bord
+            'appt_today' => 'RDV Aujourd\'hui',
+            'appt_this_month' => 'RDV ce Mois',
+            'total_appts' => 'Total RDV',
+            'new_appt' => 'Nouveau RDV',
+            'completed' => 'complétés',
+            'this_month' => 'ce mois',
             'status' => 'Statut',
             'status_pending' => 'En Attente',
             'status_confirmed' => 'Confirmé',
@@ -846,6 +865,15 @@ return [
             'filter_by_date_to' => 'Date Fin',
             'all_statuses' => 'Tous',
             'showing_results' => 'Affichage de',
+            // Merged keys from top-level appointments section
+            'my_appointments' => 'Mes Rendez-vous',
+            'appointment_details' => 'Détails du Rendez-vous',
+            'change_appointment_status' => 'Modifier le Statut du Rendez-vous',
+            'follow_up_placeholder' => 'Rendez-vous de suivi, examens complémentaires...',
+            'appointment' => 'Rendez-vous',
+            'appointments_of_the_day' => 'Rendez-vous du Jour',
+            'todays_appointments' => 'Rendez-vous d\'Aujourd\'hui',
+            'upcoming_appointments' => 'Prochains Rendez-vous',
         ],
 
         // Medical Records Management

@@ -67,9 +67,9 @@ class DocumentController extends Controller
 
         $query = PatientDocument::where('patient_id', $patient->id);
 
-        // Filter by category
+        // Filter by file type (category)
         if ($request->category) {
-            $query->where('category', $request->category);
+            $query->where('file_type', $request->category);
         }
 
         // Search

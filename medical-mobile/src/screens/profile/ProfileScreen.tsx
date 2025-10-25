@@ -7,9 +7,12 @@ import {
   StyleSheet,
   Alert,
   ActivityIndicator,
+  Platform,
+  Image,
 } from 'react-native';
+import * as ImagePicker from 'expo-image-picker';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
-import { useQuery, useMutation } from '@tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { useAuthStore } from '../../store/authStore';
 import { profileService } from '../../services/profileService';
@@ -28,11 +31,34 @@ interface Props {
 
 export default function ProfileScreen({ navigation }: Props) {
   const { user, patient, clearAuth } = useAuthStore();
+  const queryClient = useQueryClient();
 
   const { data, isLoading } = useQuery({
     queryKey: [QUERY_KEYS.PROFILE],
     queryFn: profileService.getProfile,
     enabled: !!user,
+  });
+
+  const uploadPhotoMutation = useMutation({
+    mutationFn: profileService.uploadPhoto,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.PROFILE] });
+      Alert.alert('Succès', 'Photo de profil mise à jour avec succès');
+    },
+    onError: (error) => {
+      Alert.alert('Erreur', getErrorMessage(error));
+    },
+  });
+
+  const deletePhotoMutation = useMutation({
+    mutationFn: profileService.deletePhoto,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.PROFILE] });
+      Alert.alert('Succès', 'Photo de profil supprimée avec succès');
+    },
+    onError: (error) => {
+      Alert.alert('Erreur', getErrorMessage(error));
+    },
   });
 
   const logoutMutation = useMutation({
@@ -46,18 +72,72 @@ export default function ProfileScreen({ navigation }: Props) {
     },
   });
 
+  const handleChangePhoto = async () => {
+    // Request permission
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+
+    if (status !== 'granted') {
+      Alert.alert(
+        'Permission requise',
+        'Nous avons besoin de la permission pour accéder à votre galerie de photos.'
+      );
+      return;
+    }
+
+    // Pick image
+    const result = await ImagePicker.launchImageLibraryAsync({
+      mediaTypes: ImagePicker.MediaTypeOptions.Images,
+      allowsEditing: true,
+      aspect: [1, 1],
+      quality: 0.8,
+    });
+
+    if (!result.canceled && result.assets[0]) {
+      uploadPhotoMutation.mutate(result.assets[0].uri);
+    }
+  };
+
+  const handleDeletePhoto = () => {
+    if (Platform.OS === 'web') {
+      if (window.confirm('Êtes-vous sûr de vouloir supprimer votre photo de profil ?')) {
+        deletePhotoMutation.mutate();
+      }
+    } else {
+      Alert.alert(
+        'Supprimer la photo',
+        'Êtes-vous sûr de vouloir supprimer votre photo de profil ?',
+        [
+          { text: 'Annuler', style: 'cancel' },
+          {
+            text: 'Supprimer',
+            style: 'destructive',
+            onPress: () => deletePhotoMutation.mutate(),
+          },
+        ]
+      );
+    }
+  };
+
   const handleLogout = () => {
-    Alert.alert('Déconnexion', 'Êtes-vous sûr de vouloir vous déconnecter ?', [
-      { text: 'Annuler', style: 'cancel' },
-      {
-        text: 'Se déconnecter',
-        style: 'destructive',
-        onPress: () => logoutMutation.mutate(),
-      },
-    ]);
+    // Use native confirm() for web, Alert.alert() for mobile
+    if (Platform.OS === 'web') {
+      if (window.confirm('Êtes-vous sûr de vouloir vous déconnecter ?')) {
+        logoutMutation.mutate();
+      }
+    } else {
+      Alert.alert('Déconnexion', 'Êtes-vous sûr de vouloir vous déconnecter ?', [
+        { text: 'Annuler', style: 'cancel' },
+        {
+          text: 'Se déconnecter',
+          style: 'destructive',
+          onPress: () => logoutMutation.mutate(),
+        },
+      ]);
+    }
   };
 
   const profileData = data?.data || patient;
+  const profilePhotoUrl = profileData?.profile_photo_url || profileData?.profile_photo_path;
 
   if (isLoading) {
     return (
@@ -72,15 +152,57 @@ export default function ProfileScreen({ navigation }: Props) {
       {/* User Info Card */}
       <View style={styles.card}>
         <View style={styles.avatarContainer}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>
-              {user?.name?.substring(0, 2).toUpperCase() || 'PA'}
-            </Text>
-          </View>
+          <TouchableOpacity onPress={handleChangePhoto} style={styles.avatarTouchable}>
+            {profilePhotoUrl ? (
+              <Image source={{ uri: profilePhotoUrl }} style={styles.avatarImage} />
+            ) : (
+              <View style={styles.avatar}>
+                <Text style={styles.avatarText}>
+                  {user?.name?.substring(0, 2).toUpperCase() || 'PA'}
+                </Text>
+              </View>
+            )}
+            <View style={styles.cameraIconContainer}>
+              <Text style={styles.cameraIcon}>📷</Text>
+            </View>
+          </TouchableOpacity>
         </View>
 
         <Text style={styles.userName}>{user?.name}</Text>
         <Text style={styles.userEmail}>{user?.email}</Text>
+
+        {/* Photo Actions */}
+        <View style={styles.photoActions}>
+          <TouchableOpacity
+            style={styles.photoActionButton}
+            onPress={handleChangePhoto}
+            disabled={uploadPhotoMutation.isPending}
+          >
+            {uploadPhotoMutation.isPending ? (
+              <ActivityIndicator size="small" color="#3b82f6" />
+            ) : (
+              <Text style={styles.photoActionText}>
+                {profilePhotoUrl ? 'Changer la photo' : 'Ajouter une photo'}
+              </Text>
+            )}
+          </TouchableOpacity>
+
+          {profilePhotoUrl && (
+            <TouchableOpacity
+              style={[styles.photoActionButton, styles.deletePhotoButton]}
+              onPress={handleDeletePhoto}
+              disabled={deletePhotoMutation.isPending}
+            >
+              {deletePhotoMutation.isPending ? (
+                <ActivityIndicator size="small" color="#ef4444" />
+              ) : (
+                <Text style={[styles.photoActionText, styles.deletePhotoText]}>
+                  Supprimer
+                </Text>
+              )}
+            </TouchableOpacity>
+          )}
+        </View>
       </View>
 
       {/* Patient Information */}
@@ -257,18 +379,68 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 16,
   },
+  avatarTouchable: {
+    position: 'relative',
+  },
   avatar: {
-    width: 80,
-    height: 80,
-    borderRadius: 40,
+    width: 100,
+    height: 100,
+    borderRadius: 50,
     backgroundColor: '#3b82f6',
     justifyContent: 'center',
     alignItems: 'center',
   },
+  avatarImage: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+  },
   avatarText: {
-    fontSize: 32,
+    fontSize: 36,
     fontWeight: 'bold',
     color: '#fff',
+  },
+  cameraIconContainer: {
+    position: 'absolute',
+    bottom: 0,
+    right: 0,
+    backgroundColor: '#fff',
+    borderRadius: 15,
+    width: 30,
+    height: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    borderWidth: 2,
+    borderColor: '#3b82f6',
+  },
+  cameraIcon: {
+    fontSize: 16,
+  },
+  photoActions: {
+    flexDirection: 'row',
+    marginTop: 16,
+    gap: 8,
+    justifyContent: 'center',
+  },
+  photoActionButton: {
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#3b82f6',
+    minWidth: 120,
+    alignItems: 'center',
+  },
+  photoActionText: {
+    color: '#3b82f6',
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  deletePhotoButton: {
+    borderColor: '#ef4444',
+  },
+  deletePhotoText: {
+    color: '#ef4444',
   },
   userName: {
     fontSize: 24,

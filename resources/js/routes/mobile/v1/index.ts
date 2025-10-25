@@ -2,9 +2,12 @@ import { queryParams, type RouteDefinition, type RouteQueryOptions } from './../
 import appointments from './appointments';
 import certificates from './certificates';
 import documents from './documents';
+import family from './family';
 import invoices from './invoices';
+import messages from './messages';
 import prescriptions from './prescriptions';
 import profile from './profile';
+import videoConferences from './video-conferences';
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::register
  * @see app/Http/Controllers/Api/Mobile/AuthController.php:66
@@ -41,7 +44,7 @@ register.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::login
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:120
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:137
  * @route '/api/mobile/v1/login'
  */
 export const login = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -56,7 +59,7 @@ login.definition = {
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::login
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:120
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:137
  * @route '/api/mobile/v1/login'
  */
 login.url = (options?: RouteQueryOptions) => {
@@ -65,7 +68,7 @@ login.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::login
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:120
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:137
  * @route '/api/mobile/v1/login'
  */
 login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -75,7 +78,7 @@ login.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::logout
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:159
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:176
  * @route '/api/mobile/v1/logout'
  */
 export const logout = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -90,7 +93,7 @@ logout.definition = {
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::logout
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:159
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:176
  * @route '/api/mobile/v1/logout'
  */
 logout.url = (options?: RouteQueryOptions) => {
@@ -99,7 +102,7 @@ logout.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::logout
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:159
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:176
  * @route '/api/mobile/v1/logout'
  */
 logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -109,7 +112,7 @@ logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::me
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:169
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:186
  * @route '/api/mobile/v1/me'
  */
 export const me = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -124,7 +127,7 @@ me.definition = {
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::me
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:169
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:186
  * @route '/api/mobile/v1/me'
  */
 me.url = (options?: RouteQueryOptions) => {
@@ -133,7 +136,7 @@ me.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::me
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:169
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:186
  * @route '/api/mobile/v1/me'
  */
 me.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -143,7 +146,7 @@ me.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::me
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:169
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:186
  * @route '/api/mobile/v1/me'
  */
 me.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -153,7 +156,7 @@ me.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::refreshToken
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:183
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:200
  * @route '/api/mobile/v1/refresh-token'
  */
 export const refreshToken = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -168,7 +171,7 @@ refreshToken.definition = {
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::refreshToken
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:183
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:200
  * @route '/api/mobile/v1/refresh-token'
  */
 refreshToken.url = (options?: RouteQueryOptions) => {
@@ -177,7 +180,7 @@ refreshToken.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Api\Mobile\AuthController::refreshToken
- * @see app/Http/Controllers/Api/Mobile/AuthController.php:183
+ * @see app/Http/Controllers/Api/Mobile/AuthController.php:200
  * @route '/api/mobile/v1/refresh-token'
  */
 refreshToken.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -185,63 +188,21 @@ refreshToken.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     method: 'post',
 });
 
-/**
- * @see \App\Http\Controllers\Api\Mobile\AppointmentController::doctors
- * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:371
- * @route '/api/mobile/v1/doctors'
- */
-export const doctors = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: doctors.url(options),
-    method: 'get',
-});
-
-doctors.definition = {
-    methods: ['get', 'head'],
-    url: '/api/mobile/v1/doctors',
-} satisfies RouteDefinition<['get', 'head']>;
-
-/**
- * @see \App\Http\Controllers\Api\Mobile\AppointmentController::doctors
- * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:371
- * @route '/api/mobile/v1/doctors'
- */
-doctors.url = (options?: RouteQueryOptions) => {
-    return doctors.definition.url + queryParams(options);
-};
-
-/**
- * @see \App\Http\Controllers\Api\Mobile\AppointmentController::doctors
- * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:371
- * @route '/api/mobile/v1/doctors'
- */
-doctors.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: doctors.url(options),
-    method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\Api\Mobile\AppointmentController::doctors
- * @see app/Http/Controllers/Api/Mobile/AppointmentController.php:371
- * @route '/api/mobile/v1/doctors'
- */
-doctors.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: doctors.url(options),
-    method: 'head',
-});
-
 const v1 = {
     register: Object.assign(register, register),
     login: Object.assign(login, login),
+    appointments: Object.assign(appointments, appointments),
     logout: Object.assign(logout, logout),
     me: Object.assign(me, me),
     refreshToken: Object.assign(refreshToken, refreshToken),
-    appointments: Object.assign(appointments, appointments),
-    doctors: Object.assign(doctors, doctors),
     documents: Object.assign(documents, documents),
     prescriptions: Object.assign(prescriptions, prescriptions),
     certificates: Object.assign(certificates, certificates),
     invoices: Object.assign(invoices, invoices),
     profile: Object.assign(profile, profile),
+    messages: Object.assign(messages, messages),
+    family: Object.assign(family, family),
+    videoConferences: Object.assign(videoConferences, videoConferences),
 };
 
 export default v1;

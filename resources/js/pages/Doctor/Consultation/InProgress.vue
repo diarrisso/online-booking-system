@@ -166,9 +166,9 @@ const quickMessage = (type: string) => {
     messageForm.type = type;
 
     const subjects: Record<string, string> = {
-        prescription: 'Prescription à préparer',
+        prescription: t('ui.consultation.prescription_todo'),
         appointment: 'Nouveau rendez-vous à planifier',
-        certificate: 'Certificat médical à rédiger',
+        certificate: t('ui.consultation.certificate_todo'),
         urgent: 'Action urgente requise',
     };
 
@@ -190,6 +190,9 @@ const formatTime = (date: Date | null) => {
 
 // Start auto-save on mount
 import { onMounted, onUnmounted } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 onMounted(() => {
     startAutoSave();
@@ -247,7 +250,9 @@ onUnmounted(() => {
                                 <p class="mt-1 text-sm text-muted-foreground">{{ patient.user.email }}</p>
                             </div>
                             <div>
-                                <p class="text-sm"><strong>Rendez-vous:</strong> {{ appointment.appointmentType.name }}</p>
+                                <p class="text-sm">
+                                    <strong>{{ $t('ui.admin.appointments.appointment') }}:</strong> {{ appointment.appointmentType.name }}
+                                </p>
                                 <p class="text-sm"><strong>Date:</strong> {{ new Date(appointment.appointment_date).toLocaleDateString('fr-FR') }}</p>
                                 <p class="text-sm">
                                     <strong>Heure:</strong> {{ appointment.timeSlot.start_time }} - {{ appointment.timeSlot.end_time }}
@@ -338,7 +343,7 @@ onUnmounted(() => {
                             <Label>Notes de suivi</Label>
                             <Textarea
                                 v-model="consultationForm.follow_up_notes"
-                                placeholder="Rendez-vous de suivi, examens complémentaires..."
+                                :placeholder="$t('ui.admin.appointments.follow_up_placeholder')"
                                 rows="3"
                             />
                         </div>
@@ -362,15 +367,15 @@ onUnmounted(() => {
                     <CardContent class="space-y-2">
                         <Button @click="quickMessage('prescription')" variant="outline" class="w-full justify-start">
                             <Pill class="mr-2 h-4 w-4" />
-                            Prescription
+                            {{ $t('ui.consultation.prescription') }}
                         </Button>
                         <Button @click="quickMessage('appointment')" variant="outline" class="w-full justify-start">
                             <Calendar class="mr-2 h-4 w-4" />
-                            Nouveau RDV
+                            {{ $t('ui.admin.appointments.new_appt') }}
                         </Button>
                         <Button @click="quickMessage('certificate')" variant="outline" class="w-full justify-start">
                             <FileText class="mr-2 h-4 w-4" />
-                            Certificat
+                            {{ $t('ui.consultation.certificate') }}
                         </Button>
                         <Button @click="quickMessage('urgent')" variant="outline" class="w-full justify-start text-destructive">
                             <ClipboardList class="mr-2 h-4 w-4" />
@@ -410,9 +415,9 @@ onUnmounted(() => {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="general">Général</SelectItem>
-                                    <SelectItem value="prescription">Prescription</SelectItem>
-                                    <SelectItem value="appointment">Rendez-vous</SelectItem>
-                                    <SelectItem value="certificate">Certificat</SelectItem>
+                                    <SelectItem value="prescription">{{ $t('ui.consultation.prescription') }}</SelectItem>
+                                    <SelectItem value="appointment">{{ $t('ui.admin.appointments.appointment') }}</SelectItem>
+                                    <SelectItem value="certificate">{{ $t('ui.consultation.certificate') }}</SelectItem>
                                     <SelectItem value="urgent">Urgent</SelectItem>
                                 </SelectContent>
                             </Select>
@@ -487,12 +492,12 @@ onUnmounted(() => {
                         </div>
                         <Separator />
                         <div>
-                            <p class="text-sm font-medium">Prescriptions</p>
+                            <p class="text-sm font-medium">{{ $t('ui.nav.prescriptions') }}</p>
                             <p class="text-2xl font-bold">{{ patient.prescriptions.length }}</p>
                         </div>
                         <Separator />
                         <div>
-                            <p class="text-sm font-medium">Rendez-vous</p>
+                            <p class="text-sm font-medium">{{ $t('ui.nav.appointments') }}</p>
                             <p class="text-2xl font-bold">{{ patient.appointments.length }}</p>
                         </div>
                     </CardContent>

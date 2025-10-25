@@ -22,6 +22,7 @@ import {
     MessageSquare,
     Package,
     Pill,
+    QrCode,
     Receipt,
     Settings,
     Shield,
@@ -38,16 +39,18 @@ import { computed } from 'vue';
 import { index as appointmentsIndex } from '@/actions/App/Http/Controllers/Admin/AppointmentController';
 import { index as dashboardIndex } from '@/actions/App/Http/Controllers/Admin/DashboardController';
 import { index as doctorsIndex } from '@/actions/App/Http/Controllers/Admin/DoctorController';
+import { index as intakeFormsIndex } from '@/actions/App/Http/Controllers/Admin/IntakeFormManagementController';
 import { index as invoicesIndex } from '@/actions/App/Http/Controllers/Admin/InvoiceController';
 import { index as certificatesIndex } from '@/actions/App/Http/Controllers/Admin/MedicalCertificateController';
 import { index as inventoryIndex } from '@/actions/App/Http/Controllers/Admin/MedicalInventoryController';
 import { index as medicalRecordsIndex } from '@/actions/App/Http/Controllers/Admin/MedicalRecordController';
 import { index as patientsIndex } from '@/actions/App/Http/Controllers/Admin/PatientController';
+import { indexAll as documentsIndexAll } from '@/actions/App/Http/Controllers/Admin/PatientDocumentController';
+import { show as patientRegistrationQR } from '@/actions/App/Http/Controllers/Admin/PatientRegistrationQRController';
 import { index as prescriptionsIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionController';
 import { index as prescriptionTemplatesIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionTemplateController';
 import { index as timeSlotsIndex } from '@/actions/App/Http/Controllers/Admin/TimeSlotController';
 import { index as waitingRoomIndex } from '@/actions/App/Http/Controllers/Admin/WaitingRoomController';
-import { index as documentsIndex } from '@/actions/App/Http/Controllers/Api/PatientDocumentController';
 
 const { hasPermission, hasAnyPermission, isAdmin, hasRole } = usePermissions();
 const { t } = useTranslation();
@@ -110,7 +113,7 @@ const mainNavItems = computed<NavItem[]>(() => {
         if (hasAnyPermission(['view_documents', 'manage_documents', 'upload_documents'])) {
             adminItems.push({
                 title: t('ui.sidebar.patient_documents'),
-                href: documentsIndex.url(), // ✨ Wayfinder
+                href: documentsIndexAll.url(), // ✨ Wayfinder
                 icon: FileText,
             });
         }
@@ -132,6 +135,24 @@ const mainNavItems = computed<NavItem[]>(() => {
                 title: t('ui.sidebar.medical_records'),
                 href: medicalRecordsIndex.url(), // ✨ Wayfinder
                 icon: FileHeart,
+            });
+        }
+
+        // Formulaires d'Admission
+        if (hasAnyPermission(['view_medical_records', 'manage_medical_records'])) {
+            medicalItems.push({
+                title: t('ui.sidebar.intake_forms'),
+                href: intakeFormsIndex.url(), // ✨ Wayfinder
+                icon: ClipboardList,
+            });
+        }
+
+        // QR Code Inscription Patient
+        if (isAdmin.value) {
+            medicalItems.push({
+                title: 'QR Code Inscription',
+                href: patientRegistrationQR.url(), // ✨ Wayfinder
+                icon: QrCode,
             });
         }
 

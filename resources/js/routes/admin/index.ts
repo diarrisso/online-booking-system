@@ -110,6 +110,50 @@ statistics.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     method: 'head',
 });
 
+/**
+ * @see \App\Http\Controllers\Admin\PatientRegistrationQRController::patientRegistrationQr
+ * @see app/Http/Controllers/Admin/PatientRegistrationQRController.php:14
+ * @route '/admin/patient-registration-qr'
+ */
+export const patientRegistrationQr = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: patientRegistrationQr.url(options),
+    method: 'get',
+});
+
+patientRegistrationQr.definition = {
+    methods: ['get', 'head'],
+    url: '/admin/patient-registration-qr',
+} satisfies RouteDefinition<['get', 'head']>;
+
+/**
+ * @see \App\Http\Controllers\Admin\PatientRegistrationQRController::patientRegistrationQr
+ * @see app/Http/Controllers/Admin/PatientRegistrationQRController.php:14
+ * @route '/admin/patient-registration-qr'
+ */
+patientRegistrationQr.url = (options?: RouteQueryOptions) => {
+    return patientRegistrationQr.definition.url + queryParams(options);
+};
+
+/**
+ * @see \App\Http\Controllers\Admin\PatientRegistrationQRController::patientRegistrationQr
+ * @see app/Http/Controllers/Admin/PatientRegistrationQRController.php:14
+ * @route '/admin/patient-registration-qr'
+ */
+patientRegistrationQr.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: patientRegistrationQr.url(options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\Admin\PatientRegistrationQRController::patientRegistrationQr
+ * @see app/Http/Controllers/Admin/PatientRegistrationQRController.php:14
+ * @route '/admin/patient-registration-qr'
+ */
+patientRegistrationQr.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: patientRegistrationQr.url(options),
+    method: 'head',
+});
+
 const admin = {
     dashboard: Object.assign(dashboard, dashboard),
     statistics: Object.assign(statistics, statistics),
@@ -136,6 +180,7 @@ const admin = {
     gdpr: Object.assign(gdpr, gdpr),
     accounting: Object.assign(accounting, accounting),
     intakeForms: Object.assign(intakeForms, intakeForms),
+    patientRegistrationQr: Object.assign(patientRegistrationQr, patientRegistrationQr),
 };
 
 export default admin;

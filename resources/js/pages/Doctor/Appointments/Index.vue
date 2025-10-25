@@ -100,7 +100,7 @@ const getInitials = (patient) => {
                 <div>
                     <h1 class="flex items-center gap-3 text-3xl font-bold">
                         <Calendar class="h-8 w-8 text-primary" />
-                        Mes Rendez-vous
+                        {{ $t('ui.admin.appointments.my_appointments') }}
                     </h1>
                     <p class="mt-1 text-muted-foreground">Gérez vos rendez-vous</p>
                 </div>

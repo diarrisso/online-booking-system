@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
 } from 'react-native';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
+import { useTranslation } from 'react-i18next';
 import { RootStackParamList } from '../../navigation/AppNavigator';
 import { useAuthStore } from '../../store/authStore';
 import { authService } from '../../services/authService';
@@ -27,6 +28,7 @@ interface Props {
 }
 
 export default function RegisterScreen({ navigation }: Props) {
+  const { t } = useTranslation();
   const [formData, setFormData] = useState({
     name: '',
     email: '',
@@ -51,17 +53,17 @@ export default function RegisterScreen({ navigation }: Props) {
       !formData.password_confirmation ||
       !formData.phone
     ) {
-      Alert.alert('Erreur', 'Veuillez remplir tous les champs obligatoires');
+      Alert.alert(t('common.error'), t('auth.fillAllFields'));
       return;
     }
 
     if (formData.password !== formData.password_confirmation) {
-      Alert.alert('Erreur', 'Les mots de passe ne correspondent pas');
+      Alert.alert(t('common.error'), t('auth.passwordMismatch'));
       return;
     }
 
     if (formData.password.length < 8) {
-      Alert.alert('Erreur', 'Le mot de passe doit contenir au moins 8 caractères');
+      Alert.alert(t('common.error'), t('auth.passwordMinLength'));
       return;
     }
 
@@ -72,16 +74,16 @@ export default function RegisterScreen({ navigation }: Props) {
 
       if (response.success && response.data) {
         await setAuth(response.data.token, response.data.user, response.data.patient);
-        Alert.alert('Succès', 'Votre compte a été créé avec succès !');
+        Alert.alert(t('common.success'), t('auth.registerSuccess'));
         // Navigation is automatic through AppNavigator when isAuthenticated changes
       }
     } catch (error) {
       const validationErrors = getValidationErrors(error);
       if (validationErrors) {
         const errorMessages = Object.values(validationErrors).flat().join('\n');
-        Alert.alert('Erreur de validation', errorMessages);
+        Alert.alert(t('auth.validationError'), errorMessages);
       } else {
-        Alert.alert('Erreur d\'inscription', getErrorMessage(error));
+        Alert.alert(t('auth.registerError'), getErrorMessage(error));
       }
     } finally {
       setIsLoading(false);
@@ -98,16 +100,16 @@ export default function RegisterScreen({ navigation }: Props) {
         keyboardShouldPersistTaps="handled"
       >
         <View style={styles.header}>
-          <Text style={styles.title}>Créer un compte</Text>
-          <Text style={styles.subtitle}>Nouveau patient</Text>
+          <Text style={styles.title}>{t('auth.registerTitle')}</Text>
+          <Text style={styles.subtitle}>{t('auth.registerSubtitle')}</Text>
         </View>
 
         <View style={styles.form}>
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Nom complet *</Text>
+            <Text style={styles.label}>{t('auth.fullName')} *</Text>
             <TextInput
               style={styles.input}
-              placeholder="Jean Dupont"
+              placeholder={t('auth.namePlaceholder')}
               value={formData.name}
               onChangeText={(value) => updateField('name', value)}
               autoCapitalize="words"
@@ -116,10 +118,10 @@ export default function RegisterScreen({ navigation }: Props) {
           </View>
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Email *</Text>
+            <Text style={styles.label}>{t('auth.email')} *</Text>
             <TextInput
               style={styles.input}
-              placeholder="votre.email@exemple.com"
+              placeholder={t('auth.emailPlaceholder')}
               value={formData.email}
               onChangeText={(value) => updateField('email', value)}
               keyboardType="email-address"
@@ -130,10 +132,10 @@ export default function RegisterScreen({ navigation }: Props) {
           </View>
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Téléphone *</Text>
+            <Text style={styles.label}>{t('auth.phone')} *</Text>
             <TextInput
               style={styles.input}
-              placeholder="+33 6 12 34 56 78"
+              placeholder={t('auth.phonePlaceholder')}
               value={formData.phone}
               onChangeText={(value) => updateField('phone', value)}
               keyboardType="phone-pad"
@@ -142,10 +144,10 @@ export default function RegisterScreen({ navigation }: Props) {
           </View>
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Mot de passe * (min. 8 caractères)</Text>
+            <Text style={styles.label}>{t('auth.passwordMinLengthWith', { count: 8 })}</Text>
             <TextInput
               style={styles.input}
-              placeholder="••••••••"
+              placeholder={t('auth.passwordPlaceholder')}
               value={formData.password}
               onChangeText={(value) => updateField('password', value)}
               secureTextEntry
@@ -155,10 +157,10 @@ export default function RegisterScreen({ navigation }: Props) {
           </View>
 
           <View style={styles.inputContainer}>
-            <Text style={styles.label}>Confirmer le mot de passe *</Text>
+            <Text style={styles.label}>{t('auth.confirmPassword')} *</Text>
             <TextInput
               style={styles.input}
-              placeholder="••••••••"
+              placeholder={t('auth.passwordPlaceholder')}
               value={formData.password_confirmation}
               onChangeText={(value) => updateField('password_confirmation', value)}
               secureTextEntry
@@ -175,7 +177,7 @@ export default function RegisterScreen({ navigation }: Props) {
             {isLoading ? (
               <ActivityIndicator color="#fff" />
             ) : (
-              <Text style={styles.buttonText}>S'inscrire</Text>
+              <Text style={styles.buttonText}>{t('auth.signUp')}</Text>
             )}
           </TouchableOpacity>
 
@@ -185,7 +187,7 @@ export default function RegisterScreen({ navigation }: Props) {
             disabled={isLoading}
           >
             <Text style={styles.linkText}>
-              Déjà un compte ? <Text style={styles.linkBold}>Se connecter</Text>
+              {t('auth.hasAccount')} <Text style={styles.linkBold}>{t('auth.signIn')}</Text>
             </Text>
           </TouchableOpacity>
         </View>

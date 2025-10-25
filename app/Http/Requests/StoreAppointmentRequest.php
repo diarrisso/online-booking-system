@@ -32,7 +32,6 @@ class StoreAppointmentRequest extends FormRequest
     public function rules(): array
     {
 
-
         if (isset($this->selectedUserId) && $this->selectedUserId > 0) {
 
             return [
@@ -44,7 +43,7 @@ class StoreAppointmentRequest extends FormRequest
                 'user' => 'required|array',
                 'user.id' => 'required|exists:users,id',
                 'user.name' => 'required|string',
-                'user.email' => 'required|email'
+                'user.email' => 'required|email',
             ];
 
         }
@@ -61,7 +60,7 @@ class StoreAppointmentRequest extends FormRequest
             'appointmentType' => 'required|exists:appointment_types,id',
             'doctor' => 'required|exists:doctors,id',
             'date' => 'required|date|after_or_equal:today',
-            'slot.id' => 'required|exists:time_slots,id'
+            'slot.id' => 'required|exists:time_slots,id',
 
         ];
 
@@ -83,5 +82,4 @@ class StoreAppointmentRequest extends FormRequest
             'slot.id.required' => 'Time slot is required.',
         ];
     }
-
 }

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\Mobile;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
 
 class ProfileController extends Controller
@@ -91,7 +92,8 @@ class ProfileController extends Controller
         $patient = $user->patient;
 
         $validated = $request->validate([
-            'name' => 'sometimes|string|max:255',
+            'first_name' => 'sometimes|string|max:255',
+            'last_name' => 'sometimes|string|max:255',
             'email' => [
                 'sometimes',
                 'email',
@@ -102,25 +104,39 @@ class ProfileController extends Controller
             'date_of_birth' => 'nullable|date|before:today',
             'gender' => 'nullable|in:male,female,other',
             'address' => 'nullable|string|max:255',
+            'city' => 'nullable|string|max:255',
+            'postal_code' => 'nullable|string|max:20',
+            'country' => 'nullable|string|max:255',
             'blood_type' => 'nullable|string|max:10',
             'allergies' => 'nullable|string',
         ]);
 
-        if (isset($validated['name']) || isset($validated['email'])) {
-            $user->update([
-                'name' => $validated['name'] ?? $user->name,
-                'email' => $validated['email'] ?? $user->email,
-            ]);
+        // Update user email if provided
+        if (isset($validated['email'])) {
+            $user->update(['email' => $validated['email']]);
         }
 
+        // Update user name from first_name + last_name
+        if (isset($validated['first_name']) || isset($validated['last_name'])) {
+            $firstName = $validated['first_name'] ?? $patient->first_name;
+            $lastName = $validated['last_name'] ?? $patient->last_name;
+            $user->update(['name' => trim($firstName.' '.$lastName)]);
+        }
+
+        // Update patient data
         $patientData = array_filter([
+            'first_name' => $validated['first_name'] ?? null,
+            'last_name' => $validated['last_name'] ?? null,
             'phone' => $validated['phone'] ?? null,
             'date_of_birth' => $validated['date_of_birth'] ?? null,
             'gender' => $validated['gender'] ?? null,
             'address' => $validated['address'] ?? null,
+            'city' => $validated['city'] ?? null,
+            'postal_code' => $validated['postal_code'] ?? null,
+            'country' => $validated['country'] ?? null,
             'blood_type' => $validated['blood_type'] ?? null,
             'allergies' => $validated['allergies'] ?? null,
-        ]);
+        ], fn ($value) => $value !== null);
 
         if (! empty($patientData)) {
             $patient->update($patientData);
@@ -129,10 +145,7 @@ class ProfileController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Profil mis à jour avec succès',
-            'data' => [
-                'user' => $user->fresh(),
-                'patient' => $patient->fresh(),
-            ],
+            'data' => $patient->fresh()->load('user'),
         ]);
     }
 
@@ -252,6 +265,56 @@ class ProfileController extends Controller
         return response()->json([
             'success' => true,
             'message' => 'Compte supprimé avec succès',
+        ]);
+    }
+
+    /**
+     * Upload profile photo
+     */
+    public function uploadPhoto(Request $request)
+    {
+        $request->validate([
+            'photo' => 'required|image|mimes:jpg,jpeg,png|max:2048', // 2MB max
+        ]);
+
+        $user = $request->user();
+        $patient = $user->patient;
+
+        // Delete old photo if exists
+        if ($patient->profile_photo_path) {
+            Storage::disk('public')->delete($patient->profile_photo_path);
+        }
+
+        // Store new photo
+        $path = $request->file('photo')->store('profile-photos', 'public');
+
+        $patient->update(['profile_photo_path' => $path]);
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Photo de profil mise à jour avec succès',
+            'data' => [
+                'profile_photo_path' => $path,
+                'profile_photo_url' => Storage::url($path),
+            ],
+        ]);
+    }
+
+    /**
+     * Delete profile photo
+     */
+    public function deletePhoto(Request $request)
+    {
+        $patient = $request->user()->patient;
+
+        if ($patient->profile_photo_path) {
+            Storage::disk('public')->delete($patient->profile_photo_path);
+            $patient->update(['profile_photo_path' => null]);
+        }
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Photo de profil supprimée avec succès',
         ]);
     }
 }

@@ -8,20 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
-import {
-    AlertCircle,
-    Calendar,
-    ChevronLeft,
-    ChevronRight,
-    Download,
-    Eye,
-    FileText,
-    Filter,
-    Search,
-    Shield,
-    Trash2,
-    User,
-} from 'lucide-vue-next';
+import { AlertCircle, Calendar, ChevronLeft, ChevronRight, Download, Eye, FileText, Filter, Search, Shield, Trash2, User } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface AccessLog {
@@ -394,9 +381,7 @@ const someSelected = computed(() => {
                     <div v-if="logs.data.length === 0" class="py-12 text-center">
                         <Shield class="mx-auto h-12 w-12 text-muted-foreground" />
                         <p class="mt-4 text-lg font-medium">Aucun log d'accès trouvé</p>
-                        <p class="mt-2 text-sm text-muted-foreground">
-                            Les accès aux données sensibles seront enregistrés et affichés ici
-                        </p>
+                        <p class="mt-2 text-sm text-muted-foreground">Les accès aux données sensibles seront enregistrés et affichés ici</p>
                     </div>
 
                     <div v-else class="overflow-x-auto">
@@ -426,12 +411,7 @@ const someSelected = computed(() => {
                             <TableBody>
                                 <TableRow v-for="log in logs.data" :key="log.id" :class="log.is_flagged ? 'bg-orange-50 dark:bg-orange-950' : ''">
                                     <TableCell>
-                                        <input
-                                            type="checkbox"
-                                            :value="log.id"
-                                            v-model="selectedLogs"
-                                            class="rounded border-gray-300"
-                                        />
+                                        <input type="checkbox" :value="log.id" v-model="selectedLogs" class="rounded border-gray-300" />
                                     </TableCell>
                                     <TableCell class="font-medium">
                                         <div class="flex items-center gap-2">
@@ -507,9 +487,7 @@ const someSelected = computed(() => {
 
                     <!-- Pagination -->
                     <div v-if="logs.data.length > 0" class="mt-6 flex items-center justify-between">
-                        <div class="text-sm text-muted-foreground">
-                            Affichage de {{ logs.from }} à {{ logs.to }} sur {{ logs.total }} logs
-                        </div>
+                        <div class="text-sm text-muted-foreground">Affichage de {{ logs.from }} à {{ logs.to }} sur {{ logs.total }} logs</div>
                         <div class="flex gap-2">
                             <Button
                                 v-for="link in logs.links"

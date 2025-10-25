@@ -106,9 +106,11 @@ const viewAllPatients = () => {
                     <CardContent class="pt-6">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="text-sm text-muted-foreground">RDV Aujourd'hui</p>
+                                <p class="text-sm text-muted-foreground">{{ $t('ui.admin.appointments.appt_today') }}</p>
                                 <p class="text-3xl font-bold">{{ statistics.today.total_appointments }}</p>
-                                <p class="mt-1 text-xs text-muted-foreground">{{ statistics.today.completed }} complétés</p>
+                                <p class="mt-1 text-xs text-muted-foreground">
+                                    {{ statistics.today.completed }} {{ $t('ui.admin.appointments.completed') }}
+                                </p>
                             </div>
                             <Calendar class="h-12 w-12 text-primary opacity-20" />
                         </div>
@@ -120,9 +122,11 @@ const viewAllPatients = () => {
                     <CardContent class="pt-6">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="text-sm text-muted-foreground">Total Patients</p>
+                                <p class="text-sm text-muted-foreground">{{ $t('ui.dashboard.total_patients') }}</p>
                                 <p class="text-3xl font-bold">{{ statistics.patients.total }}</p>
-                                <p class="mt-1 text-xs text-muted-foreground">+{{ statistics.patients.new_this_month }} ce mois</p>
+                                <p class="mt-1 text-xs text-muted-foreground">
+                                    +{{ statistics.patients.new_this_month }} {{ $t('ui.admin.appointments.this_month') }}
+                                </p>
                             </div>
                             <Users class="h-12 w-12 text-green-500 opacity-20" />
                         </div>
@@ -134,9 +138,11 @@ const viewAllPatients = () => {
                     <CardContent class="pt-6">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="text-sm text-muted-foreground">RDV ce Mois</p>
+                                <p class="text-sm text-muted-foreground">{{ $t('ui.admin.appointments.appt_this_month') }}</p>
                                 <p class="text-3xl font-bold">{{ statistics.month.total_appointments }}</p>
-                                <p class="mt-1 text-xs text-muted-foreground">{{ statistics.month.completed }} complétés</p>
+                                <p class="mt-1 text-xs text-muted-foreground">
+                                    {{ statistics.month.completed }} {{ $t('ui.admin.appointments.completed') }}
+                                </p>
                             </div>
                             <TrendingUp class="h-12 w-12 text-blue-500 opacity-20" />
                         </div>
@@ -166,7 +172,7 @@ const viewAllPatients = () => {
                     <CardHeader>
                         <CardTitle class="flex items-center gap-2">
                             <Calendar class="h-5 w-5 text-primary" />
-                            Rendez-vous d'Aujourd'hui
+                            {{ $t('ui.admin.appointments.todays_appointments') }}
                         </CardTitle>
                         <CardDescription>{{ formatDate(new Date()) }}</CardDescription>
                     </CardHeader>
@@ -251,7 +257,7 @@ const viewAllPatients = () => {
                     <CardHeader>
                         <CardTitle class="flex items-center gap-2">
                             <Calendar class="h-5 w-5 text-blue-500" />
-                            Prochains Rendez-vous
+                            {{ $t('ui.admin.appointments.upcoming_appointments') }}
                         </CardTitle>
                         <CardDescription>7 prochains jours</CardDescription>
                     </CardHeader>

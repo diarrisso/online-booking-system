@@ -89,7 +89,7 @@ const getGenderLabel = (gender) => {
                     <CardContent class="pt-6">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="text-sm text-muted-foreground">Total Patients</p>
+                                <p class="text-sm text-muted-foreground">{{ $t('ui.dashboard.total_patients') }}</p>
                                 <p class="text-3xl font-bold">{{ statistics.total_patients }}</p>
                             </div>
                             <Users class="h-12 w-12 text-primary opacity-20" />
@@ -100,7 +100,7 @@ const getGenderLabel = (gender) => {
                     <CardContent class="pt-6">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="text-sm text-muted-foreground">Nouveaux ce mois</p>
+                                <p class="text-sm text-muted-foreground">{{ $t('ui.dashboard.new_this_month') }}</p>
                                 <p class="text-3xl font-bold">{{ statistics.new_this_month }}</p>
                             </div>
                             <Activity class="h-12 w-12 text-green-500 opacity-20" />
@@ -190,7 +190,7 @@ const getGenderLabel = (gender) => {
                             <div class="flex items-center gap-2">
                                 <Calendar class="h-4 w-4 text-primary" />
                                 <span class="font-semibold">{{ patient.appointments_count }}</span>
-                                <span class="text-muted-foreground">RDV</span>
+                                <span class="text-muted-foreground">{{ $t('ui.admin.appointments.appt_abbrev') }}</span>
                             </div>
                             <div class="flex items-center gap-2">
                                 <FileText class="h-4 w-4 text-primary" />

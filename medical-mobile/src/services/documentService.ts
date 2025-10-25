@@ -26,7 +26,7 @@ export const documentService = {
     params?: GetDocumentsParams
   ): Promise<PaginatedResponse<PatientDocument>> {
     const { data } = await apiClient.get<PaginatedResponse<PatientDocument>>(
-      '/v1/documents',
+      '/documents',
       { params }
     );
     return data;
@@ -37,7 +37,7 @@ export const documentService = {
    */
   async getDocument(id: number): Promise<ApiResponse<PatientDocument>> {
     const { data } = await apiClient.get<ApiResponse<PatientDocument>>(
-      `/v1/documents/${id}`
+      `/documents/${id}`
     );
     return data;
   },
@@ -47,7 +47,7 @@ export const documentService = {
    * Returns the file blob
    */
   async downloadDocument(id: number): Promise<Blob> {
-    const { data } = await apiClient.get(`/v1/documents/${id}/download`, {
+    const { data } = await apiClient.get(`/documents/${id}/download`, {
       responseType: 'blob',
     });
     return data;
@@ -63,7 +63,7 @@ export const documentService = {
       recent_count: number;
     }>
   > {
-    const { data } = await apiClient.get('/v1/documents/statistics');
+    const { data } = await apiClient.get('/documents/statistics');
     return data;
   },
 
@@ -75,7 +75,7 @@ export const documentService = {
     per_page?: number;
   }): Promise<PaginatedResponse<Prescription>> {
     const { data } = await apiClient.get<PaginatedResponse<Prescription>>(
-      '/v1/prescriptions',
+      '/prescriptions',
       { params }
     );
     return data;
@@ -85,7 +85,7 @@ export const documentService = {
    * Download prescription PDF
    */
   async downloadPrescription(id: number): Promise<Blob> {
-    const { data } = await apiClient.get(`/v1/prescriptions/${id}/download`, {
+    const { data } = await apiClient.get(`/prescriptions/${id}/download`, {
       responseType: 'blob',
     });
     return data;
@@ -99,7 +99,7 @@ export const documentService = {
     per_page?: number;
   }): Promise<PaginatedResponse<MedicalCertificate>> {
     const { data } = await apiClient.get<PaginatedResponse<MedicalCertificate>>(
-      '/v1/certificates',
+      '/certificates',
       { params }
     );
     return data;
@@ -109,7 +109,7 @@ export const documentService = {
    * Download certificate PDF
    */
   async downloadCertificate(id: number): Promise<Blob> {
-    const { data } = await apiClient.get(`/v1/certificates/${id}/download`, {
+    const { data } = await apiClient.get(`/certificates/${id}/download`, {
       responseType: 'blob',
     });
     return data;
@@ -122,7 +122,7 @@ export const documentService = {
     page?: number;
     per_page?: number;
   }): Promise<PaginatedResponse<Invoice>> {
-    const { data } = await apiClient.get<PaginatedResponse<Invoice>>('/v1/invoices', {
+    const { data } = await apiClient.get<PaginatedResponse<Invoice>>('/invoices', {
       params,
     });
     return data;
@@ -132,7 +132,7 @@ export const documentService = {
    * Download invoice PDF
    */
   async downloadInvoice(id: number): Promise<Blob> {
-    const { data } = await apiClient.get(`/v1/invoices/${id}/download`, {
+    const { data } = await apiClient.get(`/invoices/${id}/download`, {
       responseType: 'blob',
     });
     return data;

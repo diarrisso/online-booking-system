@@ -136,9 +136,9 @@ export default function AppointmentDetailScreen({ navigation, route }: Props) {
             <Text style={styles.doctorName}>
               Dr. {appointment.doctor.first_name} {appointment.doctor.last_name}
             </Text>
-            {appointment.doctor.specialization && (
+            {appointment.doctor.specialty && (
               <Text style={styles.specialization}>
-                {appointment.doctor.specialization}
+                {appointment.doctor.specialty}
               </Text>
             )}
             {appointment.doctor.phone && (

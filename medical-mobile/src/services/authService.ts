@@ -17,7 +17,7 @@ export const authService = {
    * Login with email and password
    */
   async login(credentials: LoginRequest): Promise<AuthResponse> {
-    const { data } = await apiClient.post<AuthResponse>('/auth/login', credentials);
+    const { data } = await apiClient.post<AuthResponse>('/login', credentials);
     return data;
   },
 
@@ -25,7 +25,7 @@ export const authService = {
    * Register a new patient account
    */
   async register(userData: RegisterRequest): Promise<AuthResponse> {
-    const { data } = await apiClient.post<AuthResponse>('/auth/register', userData);
+    const { data } = await apiClient.post<AuthResponse>('/register', userData);
     return data;
   },
 
@@ -33,7 +33,7 @@ export const authService = {
    * Logout (revoke current token)
    */
   async logout(): Promise<ApiResponse> {
-    const { data } = await apiClient.post<ApiResponse>('/auth/logout');
+    const { data } = await apiClient.post<ApiResponse>('/logout');
     return data;
   },
 
@@ -42,7 +42,7 @@ export const authService = {
    */
   async me(): Promise<ApiResponse<{ user: User; patient: Patient }>> {
     const { data } = await apiClient.get<ApiResponse<{ user: User; patient: Patient }>>(
-      '/auth/me'
+      '/me'
     );
     return data;
   },
@@ -52,7 +52,7 @@ export const authService = {
    */
   async refreshToken(deviceName?: string): Promise<ApiResponse<{ token: string }>> {
     const { data } = await apiClient.post<ApiResponse<{ token: string }>>(
-      '/auth/refresh-token',
+      '/refresh-token',
       { device_name: deviceName }
     );
     return data;
@@ -66,7 +66,7 @@ export const authService = {
     password: string;
     password_confirmation: string;
   }): Promise<ApiResponse> {
-    const { data } = await apiClient.post<ApiResponse>('/v1/profile/password', passwordData);
+    const { data } = await apiClient.post<ApiResponse>('/profile/password', passwordData);
     return data;
   },
 };

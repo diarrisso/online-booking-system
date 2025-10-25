@@ -1,7 +1,7 @@
 import { applyUrlDefaults, queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::index
- * @see app/Http/Controllers/Admin/PrescriptionController.php:25
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:31
  * @route '/admin/prescriptions'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::index
- * @see app/Http/Controllers/Admin/PrescriptionController.php:25
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:31
  * @route '/admin/prescriptions'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::index
- * @see app/Http/Controllers/Admin/PrescriptionController.php:25
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:31
  * @route '/admin/prescriptions'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::index
- * @see app/Http/Controllers/Admin/PrescriptionController.php:25
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:31
  * @route '/admin/prescriptions'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::create
- * @see app/Http/Controllers/Admin/PrescriptionController.php:60
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:66
  * @route '/admin/prescriptions/create'
  */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ create.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::create
- * @see app/Http/Controllers/Admin/PrescriptionController.php:60
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:66
  * @route '/admin/prescriptions/create'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::create
- * @see app/Http/Controllers/Admin/PrescriptionController.php:60
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:66
  * @route '/admin/prescriptions/create'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -79,7 +79,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::create
- * @see app/Http/Controllers/Admin/PrescriptionController.php:60
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:66
  * @route '/admin/prescriptions/create'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -89,7 +89,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::store
- * @see app/Http/Controllers/Admin/PrescriptionController.php:71
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:77
  * @route '/admin/prescriptions'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -104,7 +104,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::store
- * @see app/Http/Controllers/Admin/PrescriptionController.php:71
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:77
  * @route '/admin/prescriptions'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -113,7 +113,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::store
- * @see app/Http/Controllers/Admin/PrescriptionController.php:71
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:77
  * @route '/admin/prescriptions'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::show
- * @see app/Http/Controllers/Admin/PrescriptionController.php:115
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:103
  * @route '/admin/prescriptions/{prescription}'
  */
 export const show = (
@@ -141,7 +141,7 @@ show.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::show
- * @see app/Http/Controllers/Admin/PrescriptionController.php:115
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:103
  * @route '/admin/prescriptions/{prescription}'
  */
 show.url = (
@@ -173,7 +173,7 @@ show.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::show
- * @see app/Http/Controllers/Admin/PrescriptionController.php:115
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:103
  * @route '/admin/prescriptions/{prescription}'
  */
 show.get = (
@@ -186,7 +186,7 @@ show.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::show
- * @see app/Http/Controllers/Admin/PrescriptionController.php:115
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:103
  * @route '/admin/prescriptions/{prescription}'
  */
 show.head = (
@@ -199,7 +199,7 @@ show.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::edit
- * @see app/Http/Controllers/Admin/PrescriptionController.php:130
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:118
  * @route '/admin/prescriptions/{prescription}/edit'
  */
 export const edit = (
@@ -217,7 +217,7 @@ edit.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::edit
- * @see app/Http/Controllers/Admin/PrescriptionController.php:130
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:118
  * @route '/admin/prescriptions/{prescription}/edit'
  */
 edit.url = (
@@ -249,7 +249,7 @@ edit.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::edit
- * @see app/Http/Controllers/Admin/PrescriptionController.php:130
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:118
  * @route '/admin/prescriptions/{prescription}/edit'
  */
 edit.get = (
@@ -262,7 +262,7 @@ edit.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::edit
- * @see app/Http/Controllers/Admin/PrescriptionController.php:130
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:118
  * @route '/admin/prescriptions/{prescription}/edit'
  */
 edit.head = (
@@ -275,7 +275,7 @@ edit.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::update
- * @see app/Http/Controllers/Admin/PrescriptionController.php:142
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:130
  * @route '/admin/prescriptions/{prescription}'
  */
 export const update = (
@@ -293,7 +293,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::update
- * @see app/Http/Controllers/Admin/PrescriptionController.php:142
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:130
  * @route '/admin/prescriptions/{prescription}'
  */
 update.url = (
@@ -325,7 +325,7 @@ update.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::update
- * @see app/Http/Controllers/Admin/PrescriptionController.php:142
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:130
  * @route '/admin/prescriptions/{prescription}'
  */
 update.put = (
@@ -338,7 +338,7 @@ update.put = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::update
- * @see app/Http/Controllers/Admin/PrescriptionController.php:142
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:130
  * @route '/admin/prescriptions/{prescription}'
  */
 update.patch = (
@@ -351,7 +351,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::destroy
- * @see app/Http/Controllers/Admin/PrescriptionController.php:183
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:155
  * @route '/admin/prescriptions/{prescription}'
  */
 export const destroy = (
@@ -369,7 +369,7 @@ destroy.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::destroy
- * @see app/Http/Controllers/Admin/PrescriptionController.php:183
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:155
  * @route '/admin/prescriptions/{prescription}'
  */
 destroy.url = (
@@ -401,7 +401,7 @@ destroy.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::destroy
- * @see app/Http/Controllers/Admin/PrescriptionController.php:183
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:155
  * @route '/admin/prescriptions/{prescription}'
  */
 destroy.delete = (
@@ -414,7 +414,7 @@ destroy.delete = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::download
- * @see app/Http/Controllers/Admin/PrescriptionController.php:194
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:167
  * @route '/admin/prescriptions/{prescription}/download'
  */
 export const download = (
@@ -432,7 +432,7 @@ download.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::download
- * @see app/Http/Controllers/Admin/PrescriptionController.php:194
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:167
  * @route '/admin/prescriptions/{prescription}/download'
  */
 download.url = (
@@ -464,7 +464,7 @@ download.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::download
- * @see app/Http/Controllers/Admin/PrescriptionController.php:194
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:167
  * @route '/admin/prescriptions/{prescription}/download'
  */
 download.get = (
@@ -477,7 +477,7 @@ download.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::download
- * @see app/Http/Controllers/Admin/PrescriptionController.php:194
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:167
  * @route '/admin/prescriptions/{prescription}/download'
  */
 download.head = (
@@ -490,7 +490,7 @@ download.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::dispensed
- * @see app/Http/Controllers/Admin/PrescriptionController.php:203
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:202
  * @route '/admin/prescriptions/{prescription}/dispensed'
  */
 export const dispensed = (
@@ -508,7 +508,7 @@ dispensed.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::dispensed
- * @see app/Http/Controllers/Admin/PrescriptionController.php:203
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:202
  * @route '/admin/prescriptions/{prescription}/dispensed'
  */
 dispensed.url = (
@@ -540,7 +540,7 @@ dispensed.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\PrescriptionController::dispensed
- * @see app/Http/Controllers/Admin/PrescriptionController.php:203
+ * @see app/Http/Controllers/Admin/PrescriptionController.php:202
  * @route '/admin/prescriptions/{prescription}/dispensed'
  */
 dispensed.post = (

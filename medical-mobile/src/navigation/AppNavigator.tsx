@@ -20,6 +20,15 @@ import NotificationSettingsScreen from '../screens/settings/NotificationSettings
 import BiometricSettingsScreen from '../screens/settings/BiometricSettingsScreen';
 import LanguageSettingsScreen from '../screens/settings/LanguageSettingsScreen';
 import ThemeSettingsScreen from '../screens/settings/ThemeSettingsScreen';
+import MessagesListScreen from '../screens/messages/MessagesListScreen';
+import ConversationScreen from '../screens/messages/ConversationScreen';
+import NewMessageScreen from '../screens/messages/NewMessageScreen';
+import FamilyMembersListScreen from '../screens/family/FamilyMembersListScreen';
+import AddFamilyMemberScreen from '../screens/family/AddFamilyMemberScreen';
+import EditFamilyMemberScreen from '../screens/family/EditFamilyMemberScreen';
+import VideoConferencesListScreen from '../screens/video/VideoConferencesListScreen';
+import VideoConferenceDetailScreen from '../screens/video/VideoConferenceDetailScreen';
+import VideoConferenceRoomScreen from '../screens/video/VideoConferenceRoomScreen';
 
 // Navigation types
 export type RootStackParamList = {
@@ -40,10 +49,28 @@ export type RootStackParamList = {
   BiometricSettings: undefined;
   LanguageSettings: undefined;
   ThemeSettings: undefined;
+
+  // Messages screens
+  MessagesList: undefined;
+  Conversation: { userId: number; userName: string };
+  NewMessage: undefined;
+
+  // Family screens
+  FamilyMembersList: undefined;
+  AddFamilyMember: undefined;
+  EditFamilyMember: { memberId: number };
+
+  // Video Conference screens
+  VideoConferencesList: undefined;
+  VideoConferenceDetail: { conferenceId: number };
+  VideoConferenceRoom: { meetingLink: string; meetingId: string; conferenceId: number };
 };
 
 export type MainTabsParamList = {
   Appointments: undefined;
+  Messages: undefined;
+  VideoConferences: undefined;
+  Family: undefined;
   Documents: undefined;
   Profile: undefined;
 };
@@ -91,11 +118,38 @@ function MainTabsNavigator() {
         }}
       />
       <Tab.Screen
+        name="Messages"
+        component={MessagesListScreen}
+        options={{
+          title: 'Messages',
+          tabBarLabel: 'Messages',
+          tabBarIcon: ({ color }) => <TabIcon icon="💬" color={color} />,
+        }}
+      />
+      <Tab.Screen
+        name="VideoConferences"
+        component={VideoConferencesListScreen}
+        options={{
+          title: 'Vidéoconférences',
+          tabBarLabel: 'Vidéos',
+          tabBarIcon: ({ color }) => <TabIcon icon="📹" color={color} />,
+        }}
+      />
+      <Tab.Screen
+        name="Family"
+        component={FamilyMembersListScreen}
+        options={{
+          title: 'Ma Famille',
+          tabBarLabel: 'Famille',
+          tabBarIcon: ({ color }) => <TabIcon icon="👨‍👩‍👧‍👦" color={color} />,
+        }}
+      />
+      <Tab.Screen
         name="Documents"
         component={DocumentsScreen}
         options={{
           title: 'Mes Documents',
-          tabBarLabel: 'Documents',
+          tabBarLabel: 'Docs',
           tabBarIcon: ({ color }) => <TabIcon icon="📄" color={color} />,
         }}
       />
@@ -239,6 +293,49 @@ export function AppNavigator() {
               component={ThemeSettingsScreen}
               options={{
                 title: 'Thème',
+              }}
+            />
+            <Stack.Screen
+              name="Conversation"
+              component={ConversationScreen}
+              options={{
+                title: 'Conversation',
+              }}
+            />
+            <Stack.Screen
+              name="NewMessage"
+              component={NewMessageScreen}
+              options={{
+                title: 'Nouveau message',
+              }}
+            />
+            <Stack.Screen
+              name="AddFamilyMember"
+              component={AddFamilyMemberScreen}
+              options={{
+                title: 'Ajouter un membre',
+              }}
+            />
+            <Stack.Screen
+              name="EditFamilyMember"
+              component={EditFamilyMemberScreen}
+              options={{
+                title: 'Modifier le membre',
+              }}
+            />
+            <Stack.Screen
+              name="VideoConferenceDetail"
+              component={VideoConferenceDetailScreen}
+              options={{
+                title: 'Détails vidéoconférence',
+              }}
+            />
+            <Stack.Screen
+              name="VideoConferenceRoom"
+              component={VideoConferenceRoomScreen}
+              options={{
+                title: 'Vidéoconférence',
+                headerShown: false,
               }}
             />
           </>

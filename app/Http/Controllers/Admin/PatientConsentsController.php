@@ -3,8 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\PatientConsent;
 use App\Models\Patient;
+use App\Models\PatientConsent;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 
@@ -24,8 +24,8 @@ class PatientConsentsController extends Controller
                     $userQuery->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%");
                 })
-                ->orWhere('consent_type', 'like', "%{$search}%")
-                ->orWhere('purpose', 'like', "%{$search}%");
+                    ->orWhere('consent_type', 'like', "%{$search}%")
+                    ->orWhere('purpose', 'like', "%{$search}%");
             });
         }
 
@@ -48,7 +48,7 @@ class PatientConsentsController extends Controller
 
         $patients = Patient::with('user')->get();
 
-        return Inertia::render('Admin/Security/Consents', [
+        return Inertia::render('Admin/PatientConsents/Index', [
             'consents' => $consents,
             'patients' => $patients,
             'filters' => $request->only(['search', 'patient_id', 'consent_type', 'status']),
@@ -59,7 +59,7 @@ class PatientConsentsController extends Controller
     {
         $patients = Patient::with('user')->get();
 
-        return Inertia::render('Admin/Security/ConsentCreate', [
+        return Inertia::render('Admin/PatientConsents/Create', [
             'patients' => $patients,
         ]);
     }
@@ -91,7 +91,7 @@ class PatientConsentsController extends Controller
     {
         $patientConsent->load(['patient.user', 'grantedBy']);
 
-        return Inertia::render('Admin/Security/ConsentDetails', [
+        return Inertia::render('Admin/PatientConsents/Show', [
             'consent' => $patientConsent,
         ]);
     }
@@ -101,7 +101,7 @@ class PatientConsentsController extends Controller
         $patientConsent->load(['patient.user']);
         $patients = Patient::with('user')->get();
 
-        return Inertia::render('Admin/Security/ConsentEdit', [
+        return Inertia::render('Admin/PatientConsents/Edit', [
             'consent' => $patientConsent,
             'patients' => $patients,
         ]);
@@ -192,8 +192,8 @@ class PatientConsentsController extends Controller
                     $userQuery->where('name', 'like', "%{$search}%")
                         ->orWhere('email', 'like', "%{$search}%");
                 })
-                ->orWhere('consent_type', 'like', "%{$search}%")
-                ->orWhere('purpose', 'like', "%{$search}%");
+                    ->orWhere('consent_type', 'like', "%{$search}%")
+                    ->orWhere('purpose', 'like', "%{$search}%");
             });
         }
 
@@ -212,7 +212,7 @@ class PatientConsentsController extends Controller
         $consents = $query->get();
 
         // Generate CSV
-        $filename = 'patient_consents_' . now()->format('Y-m-d_His') . '.csv';
+        $filename = 'patient_consents_'.now()->format('Y-m-d_His').'.csv';
         $headers = [
             'Content-Type' => 'text/csv',
             'Content-Disposition' => "attachment; filename=\"{$filename}\"",

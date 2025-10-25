@@ -1,7 +1,7 @@
 import { applyUrlDefaults, queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::index
- * @see app/Http/Controllers/Admin/InvoiceController.php:26
+ * @see app/Http/Controllers/Admin/InvoiceController.php:28
  * @route '/admin/invoices'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::index
- * @see app/Http/Controllers/Admin/InvoiceController.php:26
+ * @see app/Http/Controllers/Admin/InvoiceController.php:28
  * @route '/admin/invoices'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::index
- * @see app/Http/Controllers/Admin/InvoiceController.php:26
+ * @see app/Http/Controllers/Admin/InvoiceController.php:28
  * @route '/admin/invoices'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::index
- * @see app/Http/Controllers/Admin/InvoiceController.php:26
+ * @see app/Http/Controllers/Admin/InvoiceController.php:28
  * @route '/admin/invoices'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::create
- * @see app/Http/Controllers/Admin/InvoiceController.php:73
+ * @see app/Http/Controllers/Admin/InvoiceController.php:75
  * @route '/admin/invoices/create'
  */
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ create.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::create
- * @see app/Http/Controllers/Admin/InvoiceController.php:73
+ * @see app/Http/Controllers/Admin/InvoiceController.php:75
  * @route '/admin/invoices/create'
  */
 create.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ create.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::create
- * @see app/Http/Controllers/Admin/InvoiceController.php:73
+ * @see app/Http/Controllers/Admin/InvoiceController.php:75
  * @route '/admin/invoices/create'
  */
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -79,7 +79,7 @@ create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::create
- * @see app/Http/Controllers/Admin/InvoiceController.php:73
+ * @see app/Http/Controllers/Admin/InvoiceController.php:75
  * @route '/admin/invoices/create'
  */
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -89,7 +89,7 @@ create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::store
- * @see app/Http/Controllers/Admin/InvoiceController.php:84
+ * @see app/Http/Controllers/Admin/InvoiceController.php:86
  * @route '/admin/invoices'
  */
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -104,7 +104,7 @@ store.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::store
- * @see app/Http/Controllers/Admin/InvoiceController.php:84
+ * @see app/Http/Controllers/Admin/InvoiceController.php:86
  * @route '/admin/invoices'
  */
 store.url = (options?: RouteQueryOptions) => {
@@ -113,7 +113,7 @@ store.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::store
- * @see app/Http/Controllers/Admin/InvoiceController.php:84
+ * @see app/Http/Controllers/Admin/InvoiceController.php:86
  * @route '/admin/invoices'
  */
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -123,7 +123,7 @@ store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::show
- * @see app/Http/Controllers/Admin/InvoiceController.php:122
+ * @see app/Http/Controllers/Admin/InvoiceController.php:112
  * @route '/admin/invoices/{invoice}'
  */
 export const show = (
@@ -141,7 +141,7 @@ show.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::show
- * @see app/Http/Controllers/Admin/InvoiceController.php:122
+ * @see app/Http/Controllers/Admin/InvoiceController.php:112
  * @route '/admin/invoices/{invoice}'
  */
 show.url = (
@@ -173,7 +173,7 @@ show.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::show
- * @see app/Http/Controllers/Admin/InvoiceController.php:122
+ * @see app/Http/Controllers/Admin/InvoiceController.php:112
  * @route '/admin/invoices/{invoice}'
  */
 show.get = (
@@ -186,7 +186,7 @@ show.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::show
- * @see app/Http/Controllers/Admin/InvoiceController.php:122
+ * @see app/Http/Controllers/Admin/InvoiceController.php:112
  * @route '/admin/invoices/{invoice}'
  */
 show.head = (
@@ -199,7 +199,7 @@ show.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::edit
- * @see app/Http/Controllers/Admin/InvoiceController.php:139
+ * @see app/Http/Controllers/Admin/InvoiceController.php:129
  * @route '/admin/invoices/{invoice}/edit'
  */
 export const edit = (
@@ -217,7 +217,7 @@ edit.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::edit
- * @see app/Http/Controllers/Admin/InvoiceController.php:139
+ * @see app/Http/Controllers/Admin/InvoiceController.php:129
  * @route '/admin/invoices/{invoice}/edit'
  */
 edit.url = (
@@ -249,7 +249,7 @@ edit.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::edit
- * @see app/Http/Controllers/Admin/InvoiceController.php:139
+ * @see app/Http/Controllers/Admin/InvoiceController.php:129
  * @route '/admin/invoices/{invoice}/edit'
  */
 edit.get = (
@@ -262,7 +262,7 @@ edit.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::edit
- * @see app/Http/Controllers/Admin/InvoiceController.php:139
+ * @see app/Http/Controllers/Admin/InvoiceController.php:129
  * @route '/admin/invoices/{invoice}/edit'
  */
 edit.head = (
@@ -275,7 +275,7 @@ edit.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::update
- * @see app/Http/Controllers/Admin/InvoiceController.php:152
+ * @see app/Http/Controllers/Admin/InvoiceController.php:142
  * @route '/admin/invoices/{invoice}'
  */
 export const update = (
@@ -293,7 +293,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::update
- * @see app/Http/Controllers/Admin/InvoiceController.php:152
+ * @see app/Http/Controllers/Admin/InvoiceController.php:142
  * @route '/admin/invoices/{invoice}'
  */
 update.url = (
@@ -325,7 +325,7 @@ update.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::update
- * @see app/Http/Controllers/Admin/InvoiceController.php:152
+ * @see app/Http/Controllers/Admin/InvoiceController.php:142
  * @route '/admin/invoices/{invoice}'
  */
 update.put = (
@@ -338,7 +338,7 @@ update.put = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::update
- * @see app/Http/Controllers/Admin/InvoiceController.php:152
+ * @see app/Http/Controllers/Admin/InvoiceController.php:142
  * @route '/admin/invoices/{invoice}'
  */
 update.patch = (
@@ -351,7 +351,7 @@ update.patch = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::destroy
- * @see app/Http/Controllers/Admin/InvoiceController.php:189
+ * @see app/Http/Controllers/Admin/InvoiceController.php:167
  * @route '/admin/invoices/{invoice}'
  */
 export const destroy = (
@@ -369,7 +369,7 @@ destroy.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::destroy
- * @see app/Http/Controllers/Admin/InvoiceController.php:189
+ * @see app/Http/Controllers/Admin/InvoiceController.php:167
  * @route '/admin/invoices/{invoice}'
  */
 destroy.url = (
@@ -401,7 +401,7 @@ destroy.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::destroy
- * @see app/Http/Controllers/Admin/InvoiceController.php:189
+ * @see app/Http/Controllers/Admin/InvoiceController.php:167
  * @route '/admin/invoices/{invoice}'
  */
 destroy.delete = (
@@ -414,7 +414,7 @@ destroy.delete = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::recordPayment
- * @see app/Http/Controllers/Admin/InvoiceController.php:201
+ * @see app/Http/Controllers/Admin/InvoiceController.php:179
  * @route '/admin/invoices/{invoice}/payments'
  */
 export const recordPayment = (
@@ -432,7 +432,7 @@ recordPayment.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::recordPayment
- * @see app/Http/Controllers/Admin/InvoiceController.php:201
+ * @see app/Http/Controllers/Admin/InvoiceController.php:179
  * @route '/admin/invoices/{invoice}/payments'
  */
 recordPayment.url = (
@@ -464,7 +464,7 @@ recordPayment.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::recordPayment
- * @see app/Http/Controllers/Admin/InvoiceController.php:201
+ * @see app/Http/Controllers/Admin/InvoiceController.php:179
  * @route '/admin/invoices/{invoice}/payments'
  */
 recordPayment.post = (
@@ -477,7 +477,7 @@ recordPayment.post = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::download
- * @see app/Http/Controllers/Admin/InvoiceController.php:231
+ * @see app/Http/Controllers/Admin/InvoiceController.php:209
  * @route '/admin/invoices/{invoice}/download'
  */
 export const download = (
@@ -495,7 +495,7 @@ download.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::download
- * @see app/Http/Controllers/Admin/InvoiceController.php:231
+ * @see app/Http/Controllers/Admin/InvoiceController.php:209
  * @route '/admin/invoices/{invoice}/download'
  */
 download.url = (
@@ -527,7 +527,7 @@ download.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::download
- * @see app/Http/Controllers/Admin/InvoiceController.php:231
+ * @see app/Http/Controllers/Admin/InvoiceController.php:209
  * @route '/admin/invoices/{invoice}/download'
  */
 download.get = (
@@ -540,7 +540,7 @@ download.get = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::download
- * @see app/Http/Controllers/Admin/InvoiceController.php:231
+ * @see app/Http/Controllers/Admin/InvoiceController.php:209
  * @route '/admin/invoices/{invoice}/download'
  */
 download.head = (
@@ -553,7 +553,7 @@ download.head = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::sendInsurance
- * @see app/Http/Controllers/Admin/InvoiceController.php:240
+ * @see app/Http/Controllers/Admin/InvoiceController.php:218
  * @route '/admin/invoices/{invoice}/send-insurance'
  */
 export const sendInsurance = (
@@ -571,7 +571,7 @@ sendInsurance.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::sendInsurance
- * @see app/Http/Controllers/Admin/InvoiceController.php:240
+ * @see app/Http/Controllers/Admin/InvoiceController.php:218
  * @route '/admin/invoices/{invoice}/send-insurance'
  */
 sendInsurance.url = (
@@ -603,7 +603,7 @@ sendInsurance.url = (
 
 /**
  * @see \App\Http\Controllers\Admin\InvoiceController::sendInsurance
- * @see app/Http/Controllers/Admin/InvoiceController.php:240
+ * @see app/Http/Controllers/Admin/InvoiceController.php:218
  * @route '/admin/invoices/{invoice}/send-insurance'
  */
 sendInsurance.post = (

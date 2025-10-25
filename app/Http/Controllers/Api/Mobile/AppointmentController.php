@@ -180,7 +180,14 @@ class AppointmentController extends Controller
     {
         $patient = $request->user()->patient;
 
-        $appointment = Appointment::with(['doctor.user', 'patient.user', 'medicalRecords', 'prescriptions'])
+        $appointment = Appointment::with([
+            'doctor.user',
+            'patient.user',
+            'appointmentType',
+            'timeSlot',
+            'medicalRecords',
+            'prescriptions',
+        ])
             ->where('patient_id', $patient->id)
             ->findOrFail($id);
 
@@ -328,34 +335,36 @@ class AppointmentController extends Controller
 
         $doctor = Doctor::findOrFail($validated['doctor_id']);
 
-        // Get time slots for the doctor
+        // Get time slots for the doctor on the specific date
         $timeSlots = TimeSlot::where('doctor_id', $doctor->id)
-            ->where('day_of_week', \Carbon\Carbon::parse($validated['date'])->dayOfWeek)
+            ->where('date', $validated['date'])
             ->where('is_available', true)
+            ->whereNotNull('start_time')
+            ->orderBy('start_time')
             ->get();
 
         // Get booked appointments for the date
-        $bookedSlots = Appointment::where('doctor_id', $doctor->id)
+        $bookedTimeSlots = Appointment::where('doctor_id', $doctor->id)
             ->where('appointment_date', $validated['date'])
             ->whereIn('status', ['pending', 'confirmed'])
-            ->pluck('appointment_time')
+            ->pluck('time_slot_id')
             ->toArray();
 
         $availableSlots = [];
         foreach ($timeSlots as $slot) {
-            $startTime = \Carbon\Carbon::parse($slot->start_time);
-            $endTime = \Carbon\Carbon::parse($slot->end_time);
-
-            while ($startTime < $endTime) {
-                $timeString = $startTime->format('H:i');
-                if (! in_array($timeString, $bookedSlots)) {
-                    $availableSlots[] = [
-                        'time' => $timeString,
-                        'formatted' => $startTime->format('H:i'),
-                    ];
-                }
-                $startTime->addMinutes(30); // 30 min slots
+            // Skip if this slot is already booked
+            if (in_array($slot->id, $bookedTimeSlots)) {
+                continue;
             }
+
+            $startTime = \Carbon\Carbon::parse($slot->start_time);
+            $availableSlots[] = [
+                'id' => $slot->id,
+                'time' => $startTime->format('H:i'),
+                'formatted' => $startTime->format('H:i'),
+                'start_time' => $slot->start_time,
+                'end_time' => $slot->end_time,
+            ];
         }
 
         return response()->json([

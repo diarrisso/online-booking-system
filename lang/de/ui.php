@@ -108,6 +108,7 @@ return [
         'subtitle' => 'Übersicht Ihrer medizinischen Praxis',
         'total_patients' => 'Gesamtanzahl Patienten',
         'new_patients_this_month' => 'diesen Monat',
+        'new_this_month' => 'Neue diesen Monat',
         'appointments_today' => 'Termine heute',
         'consultations_completed' => 'Konsultationen abgeschlossen',
         'revenue_this_month' => 'Umsatz (Monat)',
@@ -153,6 +154,17 @@ return [
         'completed' => 'Abgeschlossen',
         'cancelled' => 'Abgesagt',
         'no_show' => 'Nicht erschienen',
+    ],
+
+
+    // Consultation
+    'consultation' => [
+        'related_prescriptions' => 'Rezepte zu diesem Termin',
+        'related_certificates' => 'Bescheinigungen zu diesem Termin',
+        'prescription_todo' => 'Rezept vorzubereiten',
+        'certificate_todo' => 'Ärztliche Bescheinigung zu erstellen',
+        'prescription' => 'Rezept',
+        'certificate' => 'Bescheinigung',
     ],
 
     // Waiting room statuses
@@ -820,6 +832,13 @@ return [
             'appointment_date' => 'Datum',
             'appointment_time' => 'Uhrzeit',
             'appointment_hour' => 'Stunde',
+            'appt_abbrev' => 'Term', // Kurzform für Dashboard-Statistiken
+            'appt_today' => 'Termine Heute',
+            'appt_this_month' => 'Termine Diesen Monat',
+            'total_appts' => 'Gesamt Termine',
+            'new_appt' => 'Neuer Termin',
+            'completed' => 'abgeschlossen',
+            'this_month' => 'diesen Monat',
             'status' => 'Status',
             'status_pending' => 'Ausstehend',
             'status_confirmed' => 'Bestätigt',
@@ -837,6 +856,15 @@ return [
             'filter_by_date_to' => 'Enddatum',
             'all_statuses' => 'Alle',
             'showing_results' => 'Anzeige von',
+            // Merged keys from top-level appointments section
+            'my_appointments' => 'Meine Termine',
+            'appointment_details' => 'Termindetails',
+            'change_appointment_status' => 'Terminstatus Ändern',
+            'follow_up_placeholder' => 'Folgetermin, zusätzliche Untersuchungen...',
+            'appointment' => 'Termin',
+            'appointments_of_the_day' => 'Termine des Tages',
+            'todays_appointments' => 'Heutige Termine',
+            'upcoming_appointments' => 'Bevorstehende Termine',
         ],
 
         // Medical Records Management

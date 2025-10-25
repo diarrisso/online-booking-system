@@ -85,13 +85,30 @@ class AuthController extends Controller
 
             $user->assignRole('patient');
 
-            $patient = Patient::create([
+            // Split name into first_name and last_name
+            $nameParts = explode(' ', $validated['name'], 2);
+            $firstName = $nameParts[0];
+            $lastName = $nameParts[1] ?? '';
+
+            $patientData = [
                 'user_id' => $user->id,
+                'first_name' => $firstName,
+                'last_name' => $lastName,
                 'phone' => $validated['phone'],
-                'date_of_birth' => $validated['date_of_birth'] ?? null,
-                'gender' => $validated['gender'] ?? null,
-                'address' => $validated['address'] ?? null,
-            ]);
+            ];
+
+            // Add optional fields only if provided
+            if (isset($validated['date_of_birth'])) {
+                $patientData['date_of_birth'] = $validated['date_of_birth'];
+            }
+            if (isset($validated['gender'])) {
+                $patientData['gender'] = $validated['gender'];
+            }
+            if (isset($validated['address'])) {
+                $patientData['address'] = $validated['address'];
+            }
+
+            $patient = Patient::create($patientData);
 
             DB::commit();
 

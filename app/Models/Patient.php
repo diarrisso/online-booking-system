@@ -36,6 +36,7 @@ class Patient extends Model
         'email',
         'blood_type',
         'allergies',
+        'profile_photo_path',
     ];
 
     protected $casts = [
@@ -175,6 +176,16 @@ class Patient extends Model
     public function getFullNameAttribute(): string
     {
         return "{$this->first_name} {$this->last_name}";
+    }
+
+    /**
+     * Get profile photo URL
+     */
+    public function getProfilePhotoUrlAttribute(): ?string
+    {
+        return $this->profile_photo_path
+            ? \Storage::url($this->profile_photo_path)
+            : null;
     }
 
     #[Scope]

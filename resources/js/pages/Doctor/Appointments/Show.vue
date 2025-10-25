@@ -107,7 +107,7 @@ const canStartConsultation = () => {
                 <div class="flex-1">
                     <h1 class="flex items-center gap-3 text-3xl font-bold">
                         <Calendar class="h-8 w-8 text-primary" />
-                        Détails du Rendez-vous
+                        {{ $t('ui.admin.appointments.appointment_details') }}
                     </h1>
                     <p class="mt-1 text-muted-foreground">{{ formatDateTime(appointment.appointment_date) }}</p>
                 </div>
@@ -204,9 +204,9 @@ const canStartConsultation = () => {
                     <CardHeader>
                         <CardTitle class="flex items-center gap-2">
                             <Pill class="h-5 w-5 text-purple-500" />
-                            Prescriptions
+                            {{ $t('ui.nav.prescriptions') }}
                         </CardTitle>
-                        <CardDescription>Prescriptions liées à ce rendez-vous</CardDescription>
+                        <CardDescription>{{ $t('ui.consultation.related_prescriptions') }}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div v-if="appointment.prescriptions && appointment.prescriptions.length > 0" class="space-y-3">
@@ -228,9 +228,9 @@ const canStartConsultation = () => {
                     <CardHeader>
                         <CardTitle class="flex items-center gap-2">
                             <ClipboardList class="h-5 w-5 text-orange-500" />
-                            Certificats Médicaux
+                            {{ $t('ui.nav.certificates') }}
                         </CardTitle>
-                        <CardDescription>Certificats liés à ce rendez-vous</CardDescription>
+                        <CardDescription>{{ $t('ui.consultation.related_certificates') }}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div v-if="appointment.certificates && appointment.certificates.length > 0" class="space-y-3">
@@ -254,7 +254,7 @@ const canStartConsultation = () => {
             <Dialog v-model:open="showStatusModal">
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Modifier le Statut du Rendez-vous</DialogTitle>
+                        <DialogTitle>{{ $t('ui.admin.appointments.change_appointment_status') }}</DialogTitle>
                         <DialogDescription>Changez le statut et ajoutez des notes</DialogDescription>
                     </DialogHeader>
                     <div class="space-y-4 py-4">

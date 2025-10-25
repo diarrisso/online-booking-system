@@ -52,21 +52,33 @@ export default function EditProfileScreen({ navigation }: Props) {
       if (response.data) {
         await updatePatient(response.data);
         queryClient.invalidateQueries({ queryKey: [QUERY_KEYS.PROFILE] });
-        Alert.alert('Succès', 'Votre profil a été mis à jour avec succès', [
-          {
-            text: 'OK',
-            onPress: () => navigation.goBack(),
-          },
-        ]);
+
+        // Use native alert for web, Alert.alert for mobile
+        if (Platform.OS === 'web') {
+          window.alert('Votre profil a été mis à jour avec succès');
+          navigation.goBack();
+        } else {
+          Alert.alert('Succès', 'Votre profil a été mis à jour avec succès', [
+            {
+              text: 'OK',
+              onPress: () => navigation.goBack(),
+            },
+          ]);
+        }
       }
     },
     onError: (error: any) => {
       const validationErrors = getValidationErrors(error);
-      if (validationErrors) {
-        const errorMessages = Object.values(validationErrors).flat().join('\n');
-        Alert.alert('Erreur de validation', errorMessages);
+      const errorMessage = validationErrors
+        ? Object.values(validationErrors).flat().join('\n')
+        : getErrorMessage(error);
+
+      // Use native alert for web, Alert.alert for mobile
+      if (Platform.OS === 'web') {
+        window.alert(errorMessage);
       } else {
-        Alert.alert('Erreur', getErrorMessage(error));
+        const title = validationErrors ? 'Erreur de validation' : 'Erreur';
+        Alert.alert(title, errorMessage);
       }
     },
   });
@@ -77,12 +89,20 @@ export default function EditProfileScreen({ navigation }: Props) {
 
   const handleSave = () => {
     if (!formData.first_name?.trim() || !formData.last_name?.trim()) {
-      Alert.alert('Erreur', 'Le prénom et le nom sont obligatoires');
+      if (Platform.OS === 'web') {
+        window.alert('Le prénom et le nom sont obligatoires');
+      } else {
+        Alert.alert('Erreur', 'Le prénom et le nom sont obligatoires');
+      }
       return;
     }
 
     if (!formData.phone?.trim()) {
-      Alert.alert('Erreur', 'Le numéro de téléphone est obligatoire');
+      if (Platform.OS === 'web') {
+        window.alert('Le numéro de téléphone est obligatoire');
+      } else {
+        Alert.alert('Erreur', 'Le numéro de téléphone est obligatoire');
+      }
       return;
     }
 

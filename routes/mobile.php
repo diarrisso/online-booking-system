@@ -1,9 +1,12 @@
 <?php
 
-use App\Http\Controllers\Api\Mobile\AuthController;
 use App\Http\Controllers\Api\Mobile\AppointmentController;
+use App\Http\Controllers\Api\Mobile\AuthController;
 use App\Http\Controllers\Api\Mobile\DocumentController;
+use App\Http\Controllers\Api\Mobile\FamilyMemberController;
+use App\Http\Controllers\Api\Mobile\MessageController;
 use App\Http\Controllers\Api\Mobile\ProfileController;
+use App\Http\Controllers\Api\Mobile\VideoConferenceController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -18,6 +21,12 @@ Route::prefix('v1')->name('mobile.v1.')->group(function () {
     // Authentication
     Route::post('/register', [AuthController::class, 'register'])->name('register');
     Route::post('/login', [AuthController::class, 'login'])->name('login');
+
+    // Public appointment endpoints (no auth required to browse)
+    Route::prefix('appointments')->name('appointments.')->group(function () {
+        Route::get('/doctors', [AppointmentController::class, 'doctors'])->name('doctors');
+        Route::get('/available-slots', [AppointmentController::class, 'availableSlots'])->name('available-slots');
+    });
 });
 
 // Protected routes (require Sanctum authentication)
@@ -28,24 +37,22 @@ Route::prefix('v1')->name('mobile.v1.')->middleware(['auth:sanctum', 'role:patie
     Route::get('/me', [AuthController::class, 'me'])->name('me');
     Route::post('/refresh-token', [AuthController::class, 'refreshToken'])->name('refresh-token');
 
-    // Appointments
+    // Appointments (authenticated actions only)
     Route::prefix('appointments')->name('appointments.')->group(function () {
         Route::get('/', [AppointmentController::class, 'index'])->name('index');
         Route::post('/', [AppointmentController::class, 'store'])->name('store');
         Route::get('/{id}', [AppointmentController::class, 'show'])->name('show');
         Route::post('/{id}/cancel', [AppointmentController::class, 'cancel'])->name('cancel');
-        Route::get('/available-slots', [AppointmentController::class, 'availableSlots'])->name('available-slots');
     });
-
-    // Doctors
-    Route::get('/doctors', [AppointmentController::class, 'doctors'])->name('doctors');
 
     // Documents
     Route::prefix('documents')->name('documents.')->group(function () {
+        // Specific routes MUST come before wildcard routes
+        Route::get('/statistics', [DocumentController::class, 'statistics'])->name('statistics');
+
         Route::get('/', [DocumentController::class, 'index'])->name('index');
         Route::get('/{id}', [DocumentController::class, 'show'])->name('show');
         Route::get('/{id}/download', [DocumentController::class, 'download'])->name('download');
-        Route::get('/statistics', [DocumentController::class, 'statistics'])->name('statistics');
     });
 
     // Prescriptions
@@ -71,9 +78,38 @@ Route::prefix('v1')->name('mobile.v1.')->middleware(['auth:sanctum', 'role:patie
         Route::get('/', [ProfileController::class, 'show'])->name('show');
         Route::put('/', [ProfileController::class, 'update'])->name('update');
         Route::post('/password', [ProfileController::class, 'updatePassword'])->name('update-password');
+        Route::post('/photo', [ProfileController::class, 'uploadPhoto'])->name('upload-photo');
+        Route::delete('/photo', [ProfileController::class, 'deletePhoto'])->name('delete-photo');
         Route::get('/medical-history', [ProfileController::class, 'medicalHistory'])->name('medical-history');
         Route::get('/notification-preferences', [ProfileController::class, 'notificationPreferences'])->name('notification-preferences');
         Route::put('/notification-preferences', [ProfileController::class, 'updateNotificationPreferences'])->name('update-notification-preferences');
         Route::delete('/delete-account', [ProfileController::class, 'deleteAccount'])->name('delete-account');
+    });
+
+    // Messages (Communication patient-doctor)
+    Route::prefix('messages')->name('messages.')->group(function () {
+        Route::get('/', [MessageController::class, 'index'])->name('index');
+        Route::get('/conversation/{userId}', [MessageController::class, 'conversation'])->name('conversation');
+        Route::post('/', [MessageController::class, 'store'])->name('store');
+        Route::get('/doctors', [MessageController::class, 'getDoctors'])->name('doctors');
+        Route::post('/{id}/read', [MessageController::class, 'markAsRead'])->name('read');
+        Route::get('/unread-count', [MessageController::class, 'unreadCount'])->name('unread-count');
+    });
+
+    // Family Members
+    Route::prefix('family-members')->name('family.')->group(function () {
+        Route::get('/', [FamilyMemberController::class, 'index'])->name('index');
+        Route::post('/', [FamilyMemberController::class, 'store'])->name('store');
+        Route::get('/{id}', [FamilyMemberController::class, 'show'])->name('show');
+        Route::put('/{id}', [FamilyMemberController::class, 'update'])->name('update');
+        Route::delete('/{id}', [FamilyMemberController::class, 'destroy'])->name('destroy');
+    });
+
+    // Video Conferences
+    Route::prefix('video-conferences')->name('video-conferences.')->group(function () {
+        Route::get('/', [VideoConferenceController::class, 'index'])->name('index');
+        Route::get('/upcoming', [VideoConferenceController::class, 'upcoming'])->name('upcoming');
+        Route::get('/{id}', [VideoConferenceController::class, 'show'])->name('show');
+        Route::post('/{id}/join', [VideoConferenceController::class, 'join'])->name('join');
     });
 });

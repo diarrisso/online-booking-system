@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Str;
@@ -20,6 +21,7 @@ class Appointment extends Model
         'doctor_id',
         'time_slot_id',
         'appointment_date',
+        'appointment_time',
         'reason',
         'status',
         'notes',
@@ -27,7 +29,9 @@ class Appointment extends Model
         'confirmation_token',
         'token_expires_at',
         'confirmed_at',
-
+        'cancellation_reason',
+        'appointment_reference_number',
+        'is_first_visit',
     ];
 
     protected $dates = [
@@ -91,6 +95,16 @@ class Appointment extends Model
     public function waitingRoom(): HasOne
     {
         return $this->hasOne(WaitingRoom::class);
+    }
+
+    public function medicalRecords(): HasMany
+    {
+        return $this->hasMany(MedicalRecord::class);
+    }
+
+    public function prescriptions(): HasMany
+    {
+        return $this->hasMany(Prescription::class);
     }
 
     public function generateConfirmAppointmentToken()

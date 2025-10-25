@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\StorePatientRequest;
+use App\Http\Requests\UpdatePatientRequest;
 use App\Models\Patient;
 use App\Models\Role;
 use App\Models\User;
@@ -70,25 +72,9 @@ class PatientController extends Controller
     /**
      * Store a newly created patient
      */
-    public function store(Request $request): JsonResponse
+    public function store(StorePatientRequest $request): JsonResponse
     {
-        $validated = $request->validate([
-            'email' => 'required|email|unique:users,email',
-            'password' => 'required|min:8',
-            'first_name' => 'required|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'phone' => 'required|string|max:20',
-            'date_of_birth' => 'required|date|before:today',
-            'gender' => 'required|in:male,female,other',
-            'national_id' => 'nullable|string|max:50',
-            'blood_type' => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
-            'address' => 'nullable|string',
-            'emergency_contact_name' => 'nullable|string|max:255',
-            'emergency_contact_phone' => 'nullable|string|max:20',
-            'allergies' => 'nullable|string',
-            'chronic_diseases' => 'nullable|string',
-            'primary_doctor_id' => 'nullable|exists:doctors,id',
-        ]);
+        $validated = $request->validated();
 
         DB::beginTransaction();
 
@@ -170,27 +156,11 @@ class PatientController extends Controller
     /**
      * Update the specified patient
      */
-    public function update(Request $request, int $id): JsonResponse
+    public function update(UpdatePatientRequest $request, int $id): JsonResponse
     {
         $patient = Patient::with('user')->findOrFail($id);
 
-        $validated = $request->validate([
-            'email' => 'sometimes|email|unique:users,email,'.$patient->user_id,
-            'password' => 'nullable|min:8',
-            'first_name' => 'sometimes|string|max:255',
-            'last_name' => 'sometimes|string|max:255',
-            'phone' => 'sometimes|string|max:20',
-            'date_of_birth' => 'sometimes|date|before:today',
-            'gender' => 'sometimes|in:male,female,other',
-            'national_id' => 'nullable|string|max:50',
-            'blood_type' => 'nullable|in:A+,A-,B+,B-,AB+,AB-,O+,O-',
-            'address' => 'nullable|string',
-            'emergency_contact_name' => 'nullable|string|max:255',
-            'emergency_contact_phone' => 'nullable|string|max:20',
-            'allergies' => 'nullable|string',
-            'chronic_diseases' => 'nullable|string',
-            'primary_doctor_id' => 'nullable|exists:doctors,id',
-        ]);
+        $validated = $request->validated();
 
         DB::beginTransaction();
 

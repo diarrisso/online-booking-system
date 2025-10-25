@@ -18,6 +18,7 @@ use App\Http\Controllers\Admin\PatientConsentsController;
 use App\Http\Controllers\Admin\PatientController;
 use App\Http\Controllers\Admin\PatientDocumentController;
 use App\Http\Controllers\Admin\PatientHistoryController;
+use App\Http\Controllers\Admin\PatientRegistrationQRController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PrescriptionController;
 use App\Http\Controllers\Admin\PrescriptionTemplateController;
@@ -200,6 +201,9 @@ Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('
         Route::post('/{form}/reviewed', [IntakeFormManagementController::class, 'markAsReviewed'])->name('reviewed');
         Route::delete('/{form}', [IntakeFormManagementController::class, 'destroy'])->name('destroy');
     });
+
+    // Patient Registration QR Code (Permanent, for clinic reception)
+    Route::get('/patient-registration-qr', [PatientRegistrationQRController::class, 'show'])->name('patient-registration-qr');
 });
 
 // Public Waiting Room Display (no auth required)

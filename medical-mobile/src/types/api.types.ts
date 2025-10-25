@@ -38,7 +38,13 @@ export interface Doctor {
   user_id: number;
   first_name: string;
   last_name: string;
-  specialization: string;
+  full_name: string;
+  email: string;
+  specialty: string; // Main field used
+  specialization?: { // Optional legacy field
+    id?: number;
+    name?: string;
+  } | null;
   phone: string;
   created_at: string;
   updated_at: string;
@@ -236,4 +242,79 @@ export interface AuthResponse {
     patient: Patient;
     token: string;
   };
+}
+
+// Message types
+export interface Message {
+  id: number;
+  sender_id: number;
+  recipient_id: number;
+  subject?: string;
+  message: string;
+  is_read: boolean;
+  read_at?: string;
+  parent_id?: number;
+  appointment_id?: number;
+  created_at: string;
+  updated_at: string;
+  sender?: User;
+  recipient?: User;
+  replies?: Message[];
+}
+
+export interface Conversation {
+  user: {
+    id: number;
+    name: string;
+    email: string;
+  };
+  latest_message: {
+    id: number;
+    message: string;
+    subject?: string;
+    created_at: string;
+    is_read: boolean;
+  };
+  unread_count: number;
+}
+
+export interface SendMessageData {
+  recipient_id: number;
+  subject?: string;
+  message: string;
+  parent_id?: number;
+  appointment_id?: number;
+}
+
+// Family Member types
+export interface FamilyMember {
+  id: number;
+  patient_id: number;
+  first_name: string;
+  last_name: string;
+  full_name: string;
+  relationship: string;
+  date_of_birth: string;
+  age?: number;
+  phone?: string;
+  email?: string;
+  gender?: 'male' | 'female' | 'other';
+  blood_type?: string;
+  allergies?: string;
+  medical_notes?: string;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface FamilyMemberData {
+  first_name: string;
+  last_name: string;
+  relationship: string;
+  date_of_birth: string;
+  phone?: string;
+  email?: string;
+  gender?: 'male' | 'female' | 'other';
+  blood_type?: string;
+  allergies?: string;
+  medical_notes?: string;
 }

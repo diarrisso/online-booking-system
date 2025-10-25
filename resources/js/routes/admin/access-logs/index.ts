@@ -44,6 +44,84 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 });
 
 /**
+ * @see \App\Http\Controllers\Admin\AccessLogsController::exportMethod
+ * @see app/Http/Controllers/Admin/AccessLogsController.php:72
+ * @route '/admin/access-logs/export'
+ */
+export const exportMethod = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: exportMethod.url(options),
+    method: 'get',
+});
+
+exportMethod.definition = {
+    methods: ['get', 'head'],
+    url: '/admin/access-logs/export',
+} satisfies RouteDefinition<['get', 'head']>;
+
+/**
+ * @see \App\Http\Controllers\Admin\AccessLogsController::exportMethod
+ * @see app/Http/Controllers/Admin/AccessLogsController.php:72
+ * @route '/admin/access-logs/export'
+ */
+exportMethod.url = (options?: RouteQueryOptions) => {
+    return exportMethod.definition.url + queryParams(options);
+};
+
+/**
+ * @see \App\Http\Controllers\Admin\AccessLogsController::exportMethod
+ * @see app/Http/Controllers/Admin/AccessLogsController.php:72
+ * @route '/admin/access-logs/export'
+ */
+exportMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: exportMethod.url(options),
+    method: 'get',
+});
+
+/**
+ * @see \App\Http\Controllers\Admin\AccessLogsController::exportMethod
+ * @see app/Http/Controllers/Admin/AccessLogsController.php:72
+ * @route '/admin/access-logs/export'
+ */
+exportMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: exportMethod.url(options),
+    method: 'head',
+});
+
+/**
+ * @see \App\Http\Controllers\Admin\AccessLogsController::bulkDelete
+ * @see app/Http/Controllers/Admin/AccessLogsController.php:166
+ * @route '/admin/access-logs/bulk-delete'
+ */
+export const bulkDelete = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: bulkDelete.url(options),
+    method: 'post',
+});
+
+bulkDelete.definition = {
+    methods: ['post'],
+    url: '/admin/access-logs/bulk-delete',
+} satisfies RouteDefinition<['post']>;
+
+/**
+ * @see \App\Http\Controllers\Admin\AccessLogsController::bulkDelete
+ * @see app/Http/Controllers/Admin/AccessLogsController.php:166
+ * @route '/admin/access-logs/bulk-delete'
+ */
+bulkDelete.url = (options?: RouteQueryOptions) => {
+    return bulkDelete.definition.url + queryParams(options);
+};
+
+/**
+ * @see \App\Http\Controllers\Admin\AccessLogsController::bulkDelete
+ * @see app/Http/Controllers/Admin/AccessLogsController.php:166
+ * @route '/admin/access-logs/bulk-delete'
+ */
+bulkDelete.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
+    url: bulkDelete.url(options),
+    method: 'post',
+});
+
+/**
  * @see \App\Http\Controllers\Admin\AccessLogsController::show
  * @see app/Http/Controllers/Admin/AccessLogsController.php:63
  * @route '/admin/access-logs/{accessLog}'
@@ -120,50 +198,6 @@ show.head = (
 });
 
 /**
- * @see \App\Http\Controllers\Admin\AccessLogsController::exportMethod
- * @see app/Http/Controllers/Admin/AccessLogsController.php:72
- * @route '/admin/access-logs/export'
- */
-export const exportMethod = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: exportMethod.url(options),
-    method: 'get',
-});
-
-exportMethod.definition = {
-    methods: ['get', 'head'],
-    url: '/admin/access-logs/export',
-} satisfies RouteDefinition<['get', 'head']>;
-
-/**
- * @see \App\Http\Controllers\Admin\AccessLogsController::exportMethod
- * @see app/Http/Controllers/Admin/AccessLogsController.php:72
- * @route '/admin/access-logs/export'
- */
-exportMethod.url = (options?: RouteQueryOptions) => {
-    return exportMethod.definition.url + queryParams(options);
-};
-
-/**
- * @see \App\Http\Controllers\Admin\AccessLogsController::exportMethod
- * @see app/Http/Controllers/Admin/AccessLogsController.php:72
- * @route '/admin/access-logs/export'
- */
-exportMethod.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
-    url: exportMethod.url(options),
-    method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\Admin\AccessLogsController::exportMethod
- * @see app/Http/Controllers/Admin/AccessLogsController.php:72
- * @route '/admin/access-logs/export'
- */
-exportMethod.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
-    url: exportMethod.url(options),
-    method: 'head',
-});
-
-/**
  * @see \App\Http\Controllers\Admin\AccessLogsController::destroy
  * @see app/Http/Controllers/Admin/AccessLogsController.php:157
  * @route '/admin/access-logs/{accessLog}'
@@ -226,46 +260,12 @@ destroy.delete = (
     method: 'delete',
 });
 
-/**
- * @see \App\Http\Controllers\Admin\AccessLogsController::bulkDelete
- * @see app/Http/Controllers/Admin/AccessLogsController.php:166
- * @route '/admin/access-logs/bulk-delete'
- */
-export const bulkDelete = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: bulkDelete.url(options),
-    method: 'post',
-});
-
-bulkDelete.definition = {
-    methods: ['post'],
-    url: '/admin/access-logs/bulk-delete',
-} satisfies RouteDefinition<['post']>;
-
-/**
- * @see \App\Http\Controllers\Admin\AccessLogsController::bulkDelete
- * @see app/Http/Controllers/Admin/AccessLogsController.php:166
- * @route '/admin/access-logs/bulk-delete'
- */
-bulkDelete.url = (options?: RouteQueryOptions) => {
-    return bulkDelete.definition.url + queryParams(options);
-};
-
-/**
- * @see \App\Http\Controllers\Admin\AccessLogsController::bulkDelete
- * @see app/Http/Controllers/Admin/AccessLogsController.php:166
- * @route '/admin/access-logs/bulk-delete'
- */
-bulkDelete.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
-    url: bulkDelete.url(options),
-    method: 'post',
-});
-
 const accessLogs = {
     index: Object.assign(index, index),
-    show: Object.assign(show, show),
     export: Object.assign(exportMethod, exportMethod),
-    destroy: Object.assign(destroy, destroy),
     bulkDelete: Object.assign(bulkDelete, bulkDelete),
+    show: Object.assign(show, show),
+    destroy: Object.assign(destroy, destroy),
 };
 
 export default accessLogs;
