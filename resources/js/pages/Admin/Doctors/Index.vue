@@ -3,14 +3,40 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useDataExportImport } from '@/composables/features/useDataExportImport';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
-import { Edit, Eye, Filter, Mail, Phone, Plus, Search, Stethoscope, Trash2, Upload, UserCheck, UserX, X } from 'lucide-vue-next';
+import {
+    AlertCircle,
+    Download,
+    Edit,
+    Eye,
+    FileDown,
+    FileUp,
+    Filter,
+    Mail,
+    Phone,
+    Plus,
+    Search,
+    Stethoscope,
+    Trash2,
+    Upload,
+    UserCheck,
+    UserX,
+    X,
+} from 'lucide-vue-next';
 import { ref } from 'vue';
 
 const props = defineProps({
@@ -24,6 +50,13 @@ const showEditModal = ref(false);
 const showViewModal = ref(false);
 const selectedDoctor = ref(null);
 const photoPreview = ref(null);
+
+// i18n translation
+const { t } = useI18n();
+
+// Export/Import functionality
+const { exportData, handleFileChange, importData, downloadTemplate, importFile, isImporting, showImportDialog } =
+    useDataExportImport('doctors');
 
 // Form data
 const createForm = ref({
@@ -224,10 +257,39 @@ const getInitials = (doctor) => {
                     </h1>
                     <p class="mt-1 text-muted-foreground">Gérez les médecins du cabinet médical</p>
                 </div>
-                <Button @click="showCreateModal = true" size="lg">
-                    <Plus class="mr-2 h-5 w-5" />
-                    Nouveau Médecin
-                </Button>
+                <div class="flex gap-2">
+                    <!-- Export Dropdown -->
+                    <DropdownMenu>
+                        <DropdownMenuTrigger as-child>
+                            <Button variant="outline" size="lg">
+                                <Download class="mr-2 h-5 w-5" />
+                                {{ t('ui.admin.common.import_export.export_button') }}
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem @click="exportData('xlsx')">
+                                <FileDown class="mr-2 h-4 w-4" />
+                                {{ t('ui.admin.common.import_export.export_excel') }}
+                            </DropdownMenuItem>
+                            <DropdownMenuItem @click="exportData('csv')">
+                                <FileDown class="mr-2 h-4 w-4" />
+                                {{ t('ui.admin.common.import_export.export_csv') }}
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+
+                    <!-- Import Button -->
+                    <Button @click="showImportDialog = true" variant="outline" size="lg">
+                        <Upload class="mr-2 h-5 w-5" />
+                        {{ t('ui.admin.common.import_export.import_button') }}
+                    </Button>
+
+                    <!-- Create Button -->
+                    <Button @click="showCreateModal = true" size="lg">
+                        <Plus class="mr-2 h-5 w-5" />
+                        Nouveau Médecin
+                    </Button>
+                </div>
             </div>
 
             <!-- Filters -->
@@ -604,6 +666,61 @@ const getInitials = (doctor) => {
                             <p class="mt-2">{{ selectedDoctor.bio }}</p>
                         </div>
                     </div>
+                </DialogContent>
+            </Dialog>
+
+            <!-- Import Dialog -->
+            <Dialog v-model:open="showImportDialog">
+                <DialogContent class="sm:max-w-[500px]">
+                    <DialogHeader>
+                        <DialogTitle>{{ t('ui.admin.common.import_export.import_doctors_title') }}</DialogTitle>
+                        <DialogDescription>{{ t('ui.admin.common.import_export.import_description_doctors') }}</DialogDescription>
+                    </DialogHeader>
+
+                    <div class="space-y-4 py-4">
+                        <div class="space-y-2">
+                            <Label for="import-file">{{ t('ui.admin.common.import_export.file_label') }}</Label>
+                            <Input
+                                id="import-file"
+                                type="file"
+                                accept=".xlsx,.csv,.xls"
+                                @change="handleFileChange"
+                                class="cursor-pointer"
+                            />
+                            <p class="text-sm text-muted-foreground">{{ t('ui.admin.common.import_export.file_formats') }}</p>
+                        </div>
+
+                        <div class="rounded-lg bg-blue-50 p-3 dark:bg-blue-950">
+                            <p class="text-sm text-blue-900 dark:text-blue-100">
+                                <strong>{{ t('ui.admin.common.import_export.template_section_title') }}</strong> {{ t('ui.admin.common.import_export.template_section_description') }}
+                            </p>
+                            <Button @click="downloadTemplate" variant="outline" size="sm" class="mt-2">
+                                <Download class="mr-2 h-3 w-3" />
+                                {{ t('ui.admin.common.import_export.download_template') }}
+                            </Button>
+                        </div>
+
+                        <div class="rounded-lg bg-orange-50 p-3 dark:bg-orange-950">
+                            <div class="flex gap-2">
+                                <AlertCircle class="h-5 w-5 text-orange-600" />
+                                <div class="text-sm text-orange-900 dark:text-orange-100">
+                                    <p class="font-medium">{{ t('ui.admin.common.import_export.warning_title') }}</p>
+                                    <ul class="ml-4 mt-1 list-disc space-y-1">
+                                        <li>{{ t('ui.admin.common.import_export.warning_duplicates') }}</li>
+                                        <li>{{ t('ui.admin.common.import_export.warning_errors') }}</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <DialogFooter>
+                        <Button variant="outline" @click="showImportDialog = false">{{ t('ui.admin.common.import_export.cancel') }}</Button>
+                        <Button @click="importData" :disabled="!importFile || isImporting">
+                            <FileUp class="mr-2 h-4 w-4" />
+                            {{ isImporting ? t('ui.admin.common.import_export.import_in_progress') : t('ui.admin.common.import_export.import_button') }}
+                        </Button>
+                    </DialogFooter>
                 </DialogContent>
             </Dialog>
         </div>

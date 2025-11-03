@@ -1,0 +1,214 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\ApplicationSettings;
+use Illuminate\Http\Request;
+use Inertia\Inertia;
+use Inertia\Response;
+
+class ApplicationSettingsController extends Controller
+{
+    /**
+     * Display application settings
+     */
+    public function index(): Response
+    {
+        $settings = ApplicationSettings::current() ?? new ApplicationSettings();
+
+        return Inertia::render('Admin/Settings/Application', [
+            'settings' => $settings,
+            'countries' => $this->getCountries(),
+            'currencies' => $this->getCurrencies(),
+            'timezones' => $this->getTimezones(),
+            'languages' => $this->getLanguages(),
+        ]);
+    }
+
+    /**
+     * Update application settings
+     */
+    public function update(Request $request)
+    {
+        $validated = $request->validate([
+            'facility_type' => 'required|in:clinic,private_practice',
+            'facility_name' => 'required|string|max:255',
+            'country_code' => 'required|string|size:2',
+            'currency' => 'required|string|size:3',
+            'timezone' => 'required|string',
+            'language' => 'required|string|max:5',
+            'enabled_languages' => 'required|array',
+            'default_vat_rate' => 'required|numeric|min:0|max:100',
+            'vat_rates' => 'nullable|array',
+            'enable_hospitalizations' => 'boolean',
+            'enable_operating_rooms' => 'boolean',
+            'enable_delivery_rooms' => 'boolean',
+            'enable_emergency_rooms' => 'boolean',
+            'enable_german_insurance' => 'boolean',
+            'enable_inventory' => 'boolean',
+            'auto_invoice_generation' => 'boolean',
+            'require_payment_before_consultation' => 'boolean',
+            'appointment_duration_default' => 'required|integer|min:5|max:240',
+            'max_appointments_per_day' => 'nullable|integer|min:1',
+            'business_hours' => 'nullable|array',
+        ]);
+
+        // Validation conditionnelle : certaines fonctionnalités uniquement pour cliniques
+        if ($validated['facility_type'] === 'private_practice') {
+            $validated['enable_hospitalizations'] = false;
+            $validated['enable_operating_rooms'] = false;
+            $validated['enable_delivery_rooms'] = false;
+            $validated['enable_emergency_rooms'] = false;
+        }
+
+        ApplicationSettings::updateSettings($validated);
+
+        return back()->with('success', 'Paramètres mis à jour avec succès. ⚠️ Certains changements nécessitent un rechargement de l\'application.');
+    }
+
+    /**
+     * Switch facility type (Cabinet ↔ Clinique)
+     */
+    public function switchFacilityType(Request $request)
+    {
+        $validated = $request->validate([
+            'facility_type' => 'required|in:clinic,private_practice',
+            'confirmation' => 'required|accepted',
+        ]);
+
+        $settings = ApplicationSettings::current();
+
+        if (! $settings) {
+            return back()->withErrors(['error' => 'Settings not initialized']);
+        }
+
+        $newType = $validated['facility_type'];
+
+        // Update facility type
+        $settings->facility_type = $newType;
+
+        // Automatically disable clinic features if switching to private practice
+        if ($newType === 'private_practice') {
+            $settings->enable_hospitalizations = false;
+            $settings->enable_operating_rooms = false;
+            $settings->enable_delivery_rooms = false;
+            $settings->enable_emergency_rooms = false;
+        }
+
+        $settings->save();
+
+        return back()->with('success', "Type d'établissement modifié avec succès : ".($newType === 'clinic' ? 'Clinique' : 'Cabinet médical'));
+    }
+
+    /**
+     * Update VAT rates
+     */
+    public function updateVatRates(Request $request)
+    {
+        $validated = $request->validate([
+            'default_vat_rate' => 'required|numeric|min:0|max:100',
+            'vat_rates' => 'required|array',
+            'vat_rates.*.category' => 'required|string',
+            'vat_rates.*.rate' => 'required|numeric|min:0|max:100',
+        ]);
+
+        $settings = ApplicationSettings::current();
+
+        $vatRates = [];
+        foreach ($validated['vat_rates'] as $vat) {
+            $vatRates[$vat['category']] = $vat['rate'];
+        }
+
+        $settings->update([
+            'default_vat_rate' => $validated['default_vat_rate'],
+            'vat_rates' => $vatRates,
+        ]);
+
+        return back()->with('success', 'Taux de TVA mis à jour avec succès');
+    }
+
+    /**
+     * Update business hours
+     */
+    public function updateBusinessHours(Request $request)
+    {
+        $validated = $request->validate([
+            'business_hours' => 'required|array',
+            'business_hours.*.day' => 'required|string|in:monday,tuesday,wednesday,thursday,friday,saturday,sunday',
+            'business_hours.*.is_open' => 'required|boolean',
+            'business_hours.*.start' => 'nullable|required_if:business_hours.*.is_open,true|date_format:H:i',
+            'business_hours.*.end' => 'nullable|required_if:business_hours.*.is_open,true|date_format:H:i|after:business_hours.*.start',
+        ]);
+
+        $settings = ApplicationSettings::current();
+
+        $businessHours = [];
+        foreach ($validated['business_hours'] as $hours) {
+            $businessHours[$hours['day']] = [
+                'is_open' => $hours['is_open'],
+                'start' => $hours['start'] ?? null,
+                'end' => $hours['end'] ?? null,
+            ];
+        }
+
+        $settings->update(['business_hours' => $businessHours]);
+
+        return back()->with('success', 'Horaires d\'ouverture mis à jour avec succès');
+    }
+
+    /**
+     * Get available countries
+     */
+    private function getCountries(): array
+    {
+        return [
+            ['code' => 'DE', 'name' => 'Allemagne', 'currency' => 'EUR', 'vat' => 19.00],
+            ['code' => 'FR', 'name' => 'France', 'currency' => 'EUR', 'vat' => 20.00],
+            ['code' => 'GN', 'name' => 'Guinée', 'currency' => 'GNF', 'vat' => 0.00],
+            ['code' => 'BE', 'name' => 'Belgique', 'currency' => 'EUR', 'vat' => 21.00],
+            ['code' => 'CH', 'name' => 'Suisse', 'currency' => 'CHF', 'vat' => 7.70],
+            ['code' => 'LU', 'name' => 'Luxembourg', 'currency' => 'EUR', 'vat' => 17.00],
+        ];
+    }
+
+    /**
+     * Get available currencies
+     */
+    private function getCurrencies(): array
+    {
+        return [
+            ['code' => 'EUR', 'name' => 'Euro', 'symbol' => '€'],
+            ['code' => 'GNF', 'name' => 'Franc guinéen', 'symbol' => 'FG'],
+            ['code' => 'CHF', 'name' => 'Franc suisse', 'symbol' => 'CHF'],
+            ['code' => 'USD', 'name' => 'Dollar américain', 'symbol' => '$'],
+        ];
+    }
+
+    /**
+     * Get available timezones
+     */
+    private function getTimezones(): array
+    {
+        return [
+            ['value' => 'Europe/Berlin', 'label' => 'Europe/Berlin (CET)'],
+            ['value' => 'Europe/Paris', 'label' => 'Europe/Paris (CET)'],
+            ['value' => 'Africa/Conakry', 'label' => 'Africa/Conakry (GMT)'],
+            ['value' => 'Europe/Zurich', 'label' => 'Europe/Zurich (CET)'],
+            ['value' => 'Europe/Brussels', 'label' => 'Europe/Brussels (CET)'],
+            ['value' => 'Europe/Luxembourg', 'label' => 'Europe/Luxembourg (CET)'],
+        ];
+    }
+
+    /**
+     * Get available languages
+     */
+    private function getLanguages(): array
+    {
+        return [
+            ['code' => 'de', 'name' => 'Deutsch'],
+            ['code' => 'fr', 'name' => 'Français'],
+            ['code' => 'en', 'name' => 'English'],
+        ];
+    }
+}

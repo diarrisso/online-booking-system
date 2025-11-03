@@ -1,10 +1,19 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+    DropdownMenu,
+    DropdownMenuContent,
+    DropdownMenuItem,
+    DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
+import { useDataExportImport } from '@/composables/features/useDataExportImport';
 import { Head, router } from '@inertiajs/vue3';
-import { AlertCircle, DollarSign, Download, Eye, Plus, Receipt, Search, TrendingUp } from 'lucide-vue-next';
+import { AlertCircle, DollarSign, Download, Eye, FileDown, FileUp, Plus, Receipt, Search, TrendingUp, Upload } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 interface Invoice {
@@ -44,6 +53,9 @@ interface Props {
 const props = defineProps<Props>();
 
 const searchQuery = ref('');
+
+const { exportData, handleFileChange, importData, downloadTemplate, importFile, isImporting, showImportDialog } =
+    useDataExportImport('invoices');
 
 const formatCurrency = (amount: number) => {
     return new Intl.NumberFormat('fr-FR', {
@@ -117,10 +129,39 @@ const downloadInvoice = (invoiceId: number) => {
                     <h1 class="text-3xl font-bold tracking-tight">Facturation</h1>
                     <p class="text-muted-foreground">Gestion des factures et paiements</p>
                 </div>
-                <Button @click="router.visit(route('admin.invoices.create'))">
-                    <Plus class="mr-2 h-4 w-4" />
-                    Nouvelle Facture
-                </Button>
+                <div class="flex gap-2">
+                    <!-- Export Dropdown -->
+                    <DropdownMenu>
+                        <DropdownMenuTrigger as-child>
+                            <Button variant="outline" size="lg">
+                                <Download class="mr-2 h-5 w-5" />
+                                Exporter
+                            </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                            <DropdownMenuItem @click="exportData('xlsx')">
+                                <FileDown class="mr-2 h-4 w-4" />
+                                Excel (.xlsx)
+                            </DropdownMenuItem>
+                            <DropdownMenuItem @click="exportData('csv')">
+                                <FileDown class="mr-2 h-4 w-4" />
+                                CSV (.csv)
+                            </DropdownMenuItem>
+                        </DropdownMenuContent>
+                    </DropdownMenu>
+
+                    <!-- Import Button -->
+                    <Button @click="showImportDialog = true" variant="outline" size="lg">
+                        <Upload class="mr-2 h-5 w-5" />
+                        Importer
+                    </Button>
+
+                    <!-- Create Button -->
+                    <Button @click="router.visit(route('admin.invoices.create'))" size="lg">
+                        <Plus class="mr-2 h-5 w-5" />
+                        Nouvelle Facture
+                    </Button>
+                </div>
             </div>
 
             <!-- Statistics Cards -->
@@ -274,6 +315,62 @@ const downloadInvoice = (invoiceId: number) => {
                     </div>
                 </CardContent>
             </Card>
+
+            <!-- Import Dialog -->
+            <Dialog v-model:open="showImportDialog">
+                <DialogContent class="sm:max-w-[500px]">
+                    <DialogHeader>
+                        <DialogTitle>Importer des Factures</DialogTitle>
+                        <DialogDescription> Importez des factures depuis un fichier Excel ou CSV </DialogDescription>
+                    </DialogHeader>
+
+                    <div class="space-y-4 py-4">
+                        <div class="space-y-2">
+                            <Label for="import-file">Fichier à Importer</Label>
+                            <Input
+                                id="import-file"
+                                type="file"
+                                accept=".xlsx,.csv,.xls"
+                                @change="handleFileChange"
+                                class="cursor-pointer"
+                            />
+                            <p class="text-sm text-muted-foreground">Formats acceptés: .xlsx, .csv, .xls (max 10MB)</p>
+                        </div>
+
+                        <div class="rounded-lg bg-blue-50 p-3 dark:bg-blue-950">
+                            <p class="text-sm text-blue-900 dark:text-blue-100">
+                                <strong>Besoin d'un modèle?</strong> Téléchargez le fichier modèle pour voir le format
+                                requis.
+                            </p>
+                            <Button @click="downloadTemplate" variant="outline" size="sm" class="mt-2">
+                                <Download class="mr-2 h-3 w-3" />
+                                Télécharger le Modèle
+                            </Button>
+                        </div>
+
+                        <div class="rounded-lg bg-orange-50 p-3 dark:bg-orange-950">
+                            <div class="flex gap-2">
+                                <AlertCircle class="h-5 w-5 text-orange-600" />
+                                <div class="text-sm text-orange-900 dark:text-orange-100">
+                                    <p class="font-medium">Attention</p>
+                                    <ul class="ml-4 mt-1 list-disc space-y-1">
+                                        <li>Les doublons seront ignorés</li>
+                                        <li>Les erreurs seront rapportées</li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <DialogFooter>
+                        <Button variant="outline" @click="showImportDialog = false"> Annuler </Button>
+                        <Button @click="importData" :disabled="!importFile || isImporting">
+                            <FileUp class="mr-2 h-4 w-4" />
+                            {{ isImporting ? 'Import en cours...' : 'Importer' }}
+                        </Button>
+                    </DialogFooter>
+                </DialogContent>
+            </Dialog>
         </div>
     </AppLayout>
 </template>

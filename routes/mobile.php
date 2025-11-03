@@ -113,3 +113,24 @@ Route::prefix('v1')->name('mobile.v1.')->middleware(['auth:sanctum', 'role:patie
         Route::post('/{id}/join', [VideoConferenceController::class, 'join'])->name('join');
     });
 });
+
+// Doctor routes (mobile app)
+Route::prefix('v1/doctor')->name('mobile.v1.doctor.')->middleware(['auth:sanctum', 'role:doctor'])->group(function () {
+    // Patient Search & Medical Records
+    Route::prefix('patients')->name('patients.')->group(function () {
+        Route::get('/search', [\App\Http\Controllers\Doctor\PatientSearchController::class, 'search'])->name('search');
+        Route::get('/{patient}/medical-record', [\App\Http\Controllers\Doctor\PatientSearchController::class, 'getMedicalRecord'])->name('medical-record');
+        Route::get('/{patient}/quick-preview', [\App\Http\Controllers\Doctor\PatientSearchController::class, 'getQuickPreview'])->name('quick-preview');
+        Route::delete('/{patient}/cache', [\App\Http\Controllers\Doctor\PatientSearchController::class, 'clearCache'])->name('clear-cache');
+    });
+
+    // Agenda
+    Route::get('/agenda', [\App\Http\Controllers\Api\Mobile\Doctor\AgendaController::class, 'index'])->name('agenda');
+
+    // Waiting Room
+    Route::get('/waiting-room', [\App\Http\Controllers\Api\Mobile\Doctor\WaitingRoomController::class, 'index'])->name('waiting-room.index');
+    Route::post('/waiting-room/{appointment}/call', [\App\Http\Controllers\Api\Mobile\Doctor\WaitingRoomController::class, 'callPatient'])->name('waiting-room.call');
+
+    // Appointments
+    Route::post('/appointments/{appointment}/start-consultation', [\App\Http\Controllers\Api\Mobile\Doctor\AppointmentController::class, 'startConsultation'])->name('appointments.start-consultation');
+});

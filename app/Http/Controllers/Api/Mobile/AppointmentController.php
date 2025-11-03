@@ -156,15 +156,22 @@ class AppointmentController extends Controller
             ], 422);
         }
 
+        // Get default appointment type and insurance if not specified
+        $appointmentTypeId = $validated['appointment_type_id'] ?? \App\Models\AppointmentType::first()?->id;
+        $insuranceId = $patient->insurance_id ?? \App\Models\Insurance::first()?->id;
+
         $appointment = Appointment::create([
+            'user_id' => $request->user()->id,
             'patient_id' => $patient->id,
             'doctor_id' => $validated['doctor_id'],
+            'appointment_type_id' => $appointmentTypeId,
+            'insurance_id' => $insuranceId,
             'appointment_date' => $validated['appointment_date'],
             'appointment_time' => $validated['appointment_time'],
             'reason' => $validated['reason'],
             'is_first_visit' => $validated['is_first_visit'] ?? false,
             'status' => 'pending',
-            'appointment_reference_number' => 'RDV-'.strtoupper(Str::random(10)),
+            'reference' => 'RDV-'.strtoupper(Str::random(10)),
         ]);
 
         $appointment->load(['doctor.user']);
@@ -259,7 +266,7 @@ class AppointmentController extends Controller
 
         // Check if appointment is within 24 hours
         $appointmentDateTime = \Carbon\Carbon::parse($appointment->appointment_date.' '.$appointment->appointment_time);
-        if ($appointmentDateTime->diffInHours(now()) < 24) {
+        if ($appointmentDateTime->isPast() || $appointmentDateTime->diffInHours(now(), false) < 24) {
             return response()->json([
                 'success' => false,
                 'message' => 'Les rendez-vous ne peuvent être annulés que 24h à l\'avance',

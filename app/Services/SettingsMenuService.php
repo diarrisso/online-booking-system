@@ -71,7 +71,17 @@ class SettingsMenuService
             ];
         }
 
-        // Appearance (Application Settings) - for admin only
+        // Application Settings (Facility Configuration) - for admin only
+        if ($user->hasRole('admin')) {
+            $items[] = [
+                'title' => "Paramètres de l'Application",
+                'href' => '/admin/settings/application',
+                'icon' => 'Settings',
+                'roles' => ['admin'],
+            ];
+        }
+
+        // Appearance (Theme & Colors) - for admin only
         if ($user->hasRole('admin')) {
             $items[] = [
                 'title' => __('ui.settings.appearance'),

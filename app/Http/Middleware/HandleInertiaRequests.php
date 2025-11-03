@@ -2,6 +2,7 @@
 
 namespace App\Http\Middleware;
 
+use App\Models\ApplicationSettings;
 use App\Models\AppSetting;
 use App\Services\SettingsMenuService;
 use Illuminate\Foundation\Inspiring;
@@ -61,9 +62,9 @@ class HandleInertiaRequests extends Middleware
                     'roles' => $request->user()->roles->pluck('name')->toArray(),
                 ] : null,
             ],
-            'ziggy' => [
+            'ziggy' => fn () => [
                 ...(new Ziggy)->toArray(),
-                'location' => $request->url(),
+                'location' => $request->fullUrl(),
             ],
             'sidebarOpen' => ! $request->hasCookie('sidebar_state') || $request->cookie('sidebar_state') === 'true',
             'locale' => App::getLocale(),
@@ -76,6 +77,7 @@ class HandleInertiaRequests extends Middleware
             'appearance' => $request->cookie('appearance', 'system'),
             'settingsMenu' => $request->user() ? app(SettingsMenuService::class)->getMenuItems($request->user()) : [],
             'appSettings' => $this->getAppSettings(),
+            'applicationSettings' => $this->getApplicationSettings(),
         ];
 
     }
@@ -126,6 +128,21 @@ class HandleInertiaRequests extends Middleware
                 'timezone' => config('app.timezone', 'Europe/Paris'),
                 'default_theme' => 'system',
             ];
+        }
+    }
+
+    /**
+     * Get application settings (facility configuration) for frontend
+     */
+    protected function getApplicationSettings(): ?array
+    {
+        try {
+            $settings = ApplicationSettings::current();
+
+            return $settings ? $settings->toArray() : null;
+        } catch (\Exception $e) {
+            // Fallback if database is not available or settings table doesn't exist yet
+            return null;
         }
     }
 }

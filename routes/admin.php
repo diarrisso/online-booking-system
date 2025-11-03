@@ -3,17 +3,23 @@
 use App\Http\Controllers\Admin\AccessLogsController;
 use App\Http\Controllers\Admin\AccountingExportController;
 use App\Http\Controllers\Admin\AppearanceSettingsController;
+use App\Http\Controllers\Admin\ApplicationSettingsController;
 use App\Http\Controllers\Admin\AppointmentController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DataExportImportController;
 use App\Http\Controllers\Admin\DataRetentionController;
+use App\Http\Controllers\Admin\DeliveryRoomController;
 use App\Http\Controllers\Admin\DoctorController;
+use App\Http\Controllers\Admin\EmergencyController;
 use App\Http\Controllers\Admin\GdprController;
+use App\Http\Controllers\Admin\HospitalizationController;
 use App\Http\Controllers\Admin\IntakeFormManagementController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\MedicalCertificateController;
 use App\Http\Controllers\Admin\MedicalInventoryController;
 use App\Http\Controllers\Admin\MedicalRecordController;
 use App\Http\Controllers\Admin\NotificationPreferenceController;
+use App\Http\Controllers\Admin\OperatingRoomController;
 use App\Http\Controllers\Admin\PatientConsentsController;
 use App\Http\Controllers\Admin\PatientController;
 use App\Http\Controllers\Admin\PatientDocumentController;
@@ -22,6 +28,7 @@ use App\Http\Controllers\Admin\PatientRegistrationQRController;
 use App\Http\Controllers\Admin\PaymentController;
 use App\Http\Controllers\Admin\PrescriptionController;
 use App\Http\Controllers\Admin\PrescriptionTemplateController;
+use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\RecurringInvoiceController;
 use App\Http\Controllers\Admin\SettingsController;
 use App\Http\Controllers\Admin\SupplierController;
@@ -79,6 +86,53 @@ Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('
     Route::get('/settings/appearance', [AppearanceSettingsController::class, 'index'])->name('settings.appearance');
     Route::put('/settings/appearance', [AppearanceSettingsController::class, 'update'])->name('settings.appearance.update');
     Route::post('/settings/appearance/reset', [AppearanceSettingsController::class, 'reset'])->name('settings.appearance.reset');
+
+    // Application Settings (Facility Type, Country, VAT, Features)
+    Route::prefix('settings/application')->name('settings.application.')->group(function () {
+        Route::get('/', [ApplicationSettingsController::class, 'index'])->name('index');
+        Route::put('/', [ApplicationSettingsController::class, 'update'])->name('update');
+        Route::post('/switch-facility-type', [ApplicationSettingsController::class, 'switchFacilityType'])->name('switch-facility-type');
+        Route::put('/vat-rates', [ApplicationSettingsController::class, 'updateVatRates'])->name('vat-rates.update');
+        Route::put('/business-hours', [ApplicationSettingsController::class, 'updateBusinessHours'])->name('business-hours.update');
+    });
+
+    // Pricing Management
+    Route::prefix('pricing')->name('pricing.')->group(function () {
+        Route::get('/', [PricingController::class, 'index'])->name('index');
+        Route::get('/create', [PricingController::class, 'create'])->name('create');
+        Route::post('/', [PricingController::class, 'store'])->name('store');
+        Route::get('/{pricing}/edit', [PricingController::class, 'edit'])->name('edit');
+        Route::put('/{pricing}', [PricingController::class, 'update'])->name('update');
+        Route::delete('/{pricing}', [PricingController::class, 'destroy'])->name('destroy');
+
+        // Doctor Overrides
+        Route::get('/doctor-overrides', [PricingController::class, 'doctorOverrides'])->name('doctor-overrides');
+        Route::post('/doctor-overrides', [PricingController::class, 'storeDoctorOverride'])->name('doctor-overrides.store');
+
+        // Discounts
+        Route::get('/discounts', [PricingController::class, 'discounts'])->name('discounts');
+        Route::post('/discounts', [PricingController::class, 'storeDiscount'])->name('discounts.store');
+
+        // Packages
+        Route::get('/packages', [PricingController::class, 'packages'])->name('packages');
+        Route::post('/packages', [PricingController::class, 'storePackage'])->name('packages.store');
+
+        // History
+        Route::get('/history', [PricingController::class, 'history'])->name('history');
+    });
+
+    // Data Export & Import
+    Route::prefix('data-management')->name('data-management.')->group(function () {
+        Route::get('/', [DataExportImportController::class, 'index'])->name('index');
+        Route::post('/export', [DataExportImportController::class, 'export'])->name('export');
+        Route::post('/import', [DataExportImportController::class, 'import'])->name('import');
+        Route::get('/available-models', [DataExportImportController::class, 'getAvailableModels'])->name('available-models');
+        Route::get('/download-template', [DataExportImportController::class, 'downloadTemplate'])->name('download-template');
+
+        // Full System Backup/Restore
+        Route::get('/export-all', [DataExportImportController::class, 'exportAll'])->name('export-all');
+        Route::post('/import-all', [DataExportImportController::class, 'importAll'])->name('import-all');
+    });
 
     // Medical Records Management
     Route::resource('medical-records', MedicalRecordController::class);
@@ -200,6 +254,66 @@ Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('
         Route::post('/{form}/reject', [IntakeFormManagementController::class, 'reject'])->name('reject');
         Route::post('/{form}/reviewed', [IntakeFormManagementController::class, 'markAsReviewed'])->name('reviewed');
         Route::delete('/{form}', [IntakeFormManagementController::class, 'destroy'])->name('destroy');
+    });
+
+    // Hospitalizations Management (Clinic Only)
+    Route::prefix('hospitalizations')->name('hospitalizations.')->group(function () {
+        Route::get('/', [HospitalizationController::class, 'index'])->name('index');
+        Route::get('/create', [HospitalizationController::class, 'create'])->name('create');
+        Route::post('/', [HospitalizationController::class, 'store'])->name('store');
+        Route::get('/{hospitalization}', [HospitalizationController::class, 'show'])->name('show');
+        Route::get('/{hospitalization}/edit', [HospitalizationController::class, 'edit'])->name('edit');
+        Route::put('/{hospitalization}', [HospitalizationController::class, 'update'])->name('update');
+        Route::delete('/{hospitalization}', [HospitalizationController::class, 'destroy'])->name('destroy');
+        Route::post('/{hospitalization}/discharge', [HospitalizationController::class, 'discharge'])->name('discharge');
+
+        // Rooms Dashboard
+        Route::get('/rooms/dashboard', [HospitalizationController::class, 'roomsDashboard'])->name('rooms.dashboard');
+        Route::patch('/rooms/{room}/status', [HospitalizationController::class, 'updateRoomStatus'])->name('rooms.update-status');
+    });
+
+    // Operating Rooms Management (Clinic Only)
+    Route::prefix('operating-rooms')->name('operating-rooms.')->group(function () {
+        Route::get('/', [OperatingRoomController::class, 'index'])->name('index');
+        Route::post('/', [OperatingRoomController::class, 'store'])->name('store');
+        Route::put('/{operatingRoom}', [OperatingRoomController::class, 'update'])->name('update');
+
+        // Surgery Schedule
+        Route::get('/schedule', [OperatingRoomController::class, 'schedule'])->name('schedule');
+        Route::post('/schedule', [OperatingRoomController::class, 'storeSchedule'])->name('schedule.store');
+        Route::put('/schedule/{schedule}', [OperatingRoomController::class, 'updateSchedule'])->name('schedule.update');
+        Route::post('/schedule/{schedule}/start', [OperatingRoomController::class, 'startSurgery'])->name('schedule.start');
+        Route::post('/schedule/{schedule}/complete', [OperatingRoomController::class, 'completeSurgery'])->name('schedule.complete');
+        Route::post('/schedule/{schedule}/cancel', [OperatingRoomController::class, 'cancelSchedule'])->name('schedule.cancel');
+    });
+
+    // Delivery Rooms Management (Clinic Only)
+    Route::prefix('delivery-rooms')->name('delivery-rooms.')->group(function () {
+        Route::get('/', [DeliveryRoomController::class, 'index'])->name('index');
+        Route::post('/', [DeliveryRoomController::class, 'store'])->name('store');
+        Route::put('/{deliveryRoom}', [DeliveryRoomController::class, 'update'])->name('update');
+
+        // Deliveries
+        Route::get('/deliveries', [DeliveryRoomController::class, 'deliveries'])->name('deliveries');
+        Route::post('/deliveries', [DeliveryRoomController::class, 'storeDelivery'])->name('deliveries.store');
+        Route::get('/deliveries/{delivery}', [DeliveryRoomController::class, 'showDelivery'])->name('deliveries.show');
+        Route::put('/deliveries/{delivery}', [DeliveryRoomController::class, 'updateDelivery'])->name('deliveries.update');
+        Route::post('/deliveries/{delivery}/complete', [DeliveryRoomController::class, 'completeDelivery'])->name('deliveries.complete');
+    });
+
+    // Emergency Rooms Management (Clinic Only)
+    Route::prefix('emergency')->name('emergency.')->group(function () {
+        Route::get('/', [EmergencyController::class, 'index'])->name('index');
+        Route::post('/', [EmergencyController::class, 'store'])->name('store');
+        Route::put('/{emergencyRoom}', [EmergencyController::class, 'update'])->name('update');
+
+        // Triage Board
+        Route::get('/triage', [EmergencyController::class, 'triageBoard'])->name('triage');
+        Route::post('/admissions', [EmergencyController::class, 'storeAdmission'])->name('admissions.store');
+        Route::get('/admissions/{admission}', [EmergencyController::class, 'showAdmission'])->name('admissions.show');
+        Route::patch('/admissions/{admission}/triage', [EmergencyController::class, 'updateTriage'])->name('admissions.update-triage');
+        Route::post('/admissions/{admission}/assign', [EmergencyController::class, 'assignTreatment'])->name('admissions.assign');
+        Route::post('/admissions/{admission}/complete', [EmergencyController::class, 'completeAdmission'])->name('admissions.complete');
     });
 
     // Patient Registration QR Code (Permanent, for clinic reception)

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Middleware\AppointementConfirmMiddleware;
+use App\Http\Middleware\AuthenticateExternalPartner;
 use App\Http\Middleware\CheckDataAccess;
 use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\CheckRole;
@@ -25,6 +26,13 @@ return Application::configure(basePath: dirname(__DIR__))
                 ->middleware('api')
                 ->group(base_path('routes/mobile.php'));
 
+            Route::prefix('api/external')
+                ->middleware('api')
+                ->group(base_path('routes/external.php'));
+
+            Route::middleware('web')
+                ->group(base_path('routes/external_web.php'));
+
             Route::middleware('web')
                 ->group(base_path('routes/doctor.php'));
         },
@@ -37,6 +45,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'role' => CheckRole::class,
             'permission' => CheckPermission::class,
             'log.access' => CheckDataAccess::class,
+            'partner.auth' => AuthenticateExternalPartner::class,
         ]);
 
         /*$middleware->trustProxies(

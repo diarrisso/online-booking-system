@@ -1,0 +1,15 @@
+{
+  "rate_limits": {
+    "session": {
+      "limit": 200000,
+      "used": 39592
+    },
+    "week": {
+      "limit": 2000000,
+      "used": 185000
+    }
+  },
+  "model": "sonnet-4.5",
+  "output_style": "full",
+  "update_command": "./statusline-command.sh"
+}

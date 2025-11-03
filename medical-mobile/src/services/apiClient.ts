@@ -1,4 +1,5 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
+import { Platform } from 'react-native';
 import { API_BASE_URL, API_TIMEOUT } from '../constants/config';
 import { useAuthStore } from '../store/authStore';
 import { ApiResponse } from '../types/api.types';
@@ -34,18 +35,89 @@ apiClient.interceptors.request.use(
 );
 
 /**
+ * Flag to prevent multiple simultaneous refresh attempts
+ */
+let isRefreshing = false;
+let failedQueue: Array<{
+  resolve: (value?: unknown) => void;
+  reject: (reason?: any) => void;
+}> = [];
+
+const processQueue = (error: any = null) => {
+  failedQueue.forEach((prom) => {
+    if (error) {
+      prom.reject(error);
+    } else {
+      prom.resolve();
+    }
+  });
+
+  failedQueue = [];
+};
+
+/**
  * Response interceptor: Handle errors globally
  */
 apiClient.interceptors.response.use(
   (response) => response,
   async (error: AxiosError<ApiResponse>) => {
+    const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
     const { response } = error;
 
     // Handle 401 Unauthorized - token expired or invalid
-    if (response?.status === 401) {
-      const clearAuth = useAuthStore.getState().clearAuth;
-      await clearAuth();
-      // Navigation to login will be handled by the navigation container
+    if (response?.status === 401 && originalRequest && !originalRequest._retry) {
+      if (isRefreshing) {
+        // Token is being refreshed, queue this request
+        return new Promise((resolve, reject) => {
+          failedQueue.push({ resolve, reject });
+        })
+          .then(() => {
+            return apiClient(originalRequest);
+          })
+          .catch((err) => {
+            return Promise.reject(err);
+          });
+      }
+
+      originalRequest._retry = true;
+      isRefreshing = true;
+
+      try {
+        // Try to refresh the token
+        const { data } = await apiClient.post<ApiResponse<{ token: string }>>(
+          '/refresh-token',
+          {
+            device_name: Platform.OS === 'ios' ? 'iOS' : 'Android',
+          }
+        );
+
+        if (data.success && data.data?.token) {
+          // Update token in store
+          const { token: oldToken, user, patient } = useAuthStore.getState();
+          if (user && patient) {
+            await useAuthStore.getState().setAuth(data.data.token, user, patient);
+          }
+
+          // Update Authorization header for the original request
+          originalRequest.headers.Authorization = `Bearer ${data.data.token}`;
+
+          // Process queued requests
+          processQueue();
+
+          // Retry the original request
+          return apiClient(originalRequest);
+        } else {
+          throw new Error('Token refresh failed');
+        }
+      } catch (refreshError) {
+        // Refresh failed, clear auth and reject queued requests
+        processQueue(refreshError);
+        const clearAuth = useAuthStore.getState().clearAuth;
+        await clearAuth();
+        return Promise.reject(refreshError);
+      } finally {
+        isRefreshing = false;
+      }
     }
 
     // Handle 403 Forbidden

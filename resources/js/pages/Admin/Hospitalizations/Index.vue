@@ -1,0 +1,338 @@
+<script setup lang="ts">
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { Head, router } from '@inertiajs/vue3';
+import { Bed, Building2, Eye, Home, Plus, Search, TrendingUp, Users } from 'lucide-vue-next';
+import { ref } from 'vue';
+
+interface Hospitalization {
+    id: number;
+    patient: {
+        id: number;
+        user: {
+            name: string;
+        };
+    };
+    room: {
+        room_number: string;
+        department: {
+            name: string;
+        } | null;
+    };
+    admitting_doctor: {
+        user: {
+            name: string;
+        };
+    };
+    attending_doctor: {
+        user: {
+            name: string;
+        };
+    };
+    admission_datetime: string;
+    expected_discharge_date: string | null;
+    discharge_datetime: string | null;
+    admission_reason: string;
+    status: 'active' | 'discharged' | 'transferred';
+}
+
+interface Props {
+    hospitalizations: {
+        data: Hospitalization[];
+        current_page: number;
+        last_page: number;
+        total: number;
+    };
+    stats: {
+        total_active: number;
+        admissions_today: number;
+        discharges_today: number;
+        average_stay_days: number;
+    };
+    availableRooms: Array<{
+        id: number;
+        room_number: string;
+        room_type: string;
+    }>;
+}
+
+const props = defineProps<Props>();
+
+const searchQuery = ref('');
+const statusFilter = ref('');
+const roomFilter = ref('');
+
+const formatDate = (date: string) => {
+    return new Date(date).toLocaleDateString('fr-FR', {
+        year: 'numeric',
+        month: 'short',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+    });
+};
+
+const formatDateOnly = (date: string) => {
+    return new Date(date).toLocaleDateString('fr-FR', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+    });
+};
+
+const getStatusColor = (status: string) => {
+    const colors: Record<string, string> = {
+        active: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        discharged: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        transferred: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',
+    };
+    return colors[status] || 'bg-gray-100 text-gray-800';
+};
+
+const getStatusLabel = (status: string) => {
+    const labels: Record<string, string> = {
+        active: 'En cours',
+        discharged: 'Sorti',
+        transferred: 'Transféré',
+    };
+    return labels[status] || status;
+};
+
+const calculateStayDuration = (admission: string, discharge: string | null) => {
+    const start = new Date(admission);
+    const end = discharge ? new Date(discharge) : new Date();
+    const days = Math.floor((end.getTime() - start.getTime()) / (1000 * 60 * 60 * 24));
+    return days;
+};
+
+const search = () => {
+    router.get(
+        route('admin.hospitalizations.index'),
+        {
+            search: searchQuery.value,
+            status: statusFilter.value,
+            room_id: roomFilter.value,
+        },
+        {
+            preserveState: true,
+            preserveScroll: true,
+        },
+    );
+};
+
+const createHospitalization = () => {
+    router.visit(route('admin.hospitalizations.create'));
+};
+
+const viewHospitalization = (id: number) => {
+    router.visit(route('admin.hospitalizations.show', id));
+};
+
+const viewRoomsDashboard = () => {
+    router.visit(route('admin.hospitalizations.rooms.dashboard'));
+};
+</script>
+
+<template>
+    <Head title="Gestion des Hospitalisations" />
+
+    <AppLayout>
+        <div class="flex h-full flex-1 flex-col gap-6 p-6">
+            <!-- Header -->
+            <div class="flex items-center justify-between">
+                <div>
+                    <h1 class="text-3xl font-bold tracking-tight">Hospitalisations</h1>
+                    <p class="text-muted-foreground">Gestion des admissions et séjours hospitaliers</p>
+                </div>
+                <div class="flex gap-2">
+                    <Button @click="viewRoomsDashboard" variant="outline">
+                        <Building2 class="mr-2 h-4 w-4" />
+                        Tableau des Chambres
+                    </Button>
+                    <Button @click="createHospitalization">
+                        <Plus class="mr-2 h-4 w-4" />
+                        Nouvelle Admission
+                    </Button>
+                </div>
+            </div>
+
+            <!-- Stats Cards -->
+            <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
+                <Card>
+                    <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle class="text-sm font-medium">Hospitalisations Actives</CardTitle>
+                        <Bed class="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div class="text-2xl font-bold">{{ stats.total_active }}</div>
+                        <p class="text-xs text-muted-foreground">Patients actuellement hospitalisés</p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle class="text-sm font-medium">Admissions Aujourd'hui</CardTitle>
+                        <Users class="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div class="text-2xl font-bold">{{ stats.admissions_today }}</div>
+                        <p class="text-xs text-muted-foreground">Nouvelles admissions</p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle class="text-sm font-medium">Sorties Aujourd'hui</CardTitle>
+                        <Home class="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div class="text-2xl font-bold">{{ stats.discharges_today }}</div>
+                        <p class="text-xs text-muted-foreground">Patients sortis</p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle class="text-sm font-medium">Durée Moyenne</CardTitle>
+                        <TrendingUp class="h-4 w-4 text-muted-foreground" />
+                    </CardHeader>
+                    <CardContent>
+                        <div class="text-2xl font-bold">{{ stats.average_stay_days?.toFixed(1) || 0 }} jours</div>
+                        <p class="text-xs text-muted-foreground">Durée moyenne de séjour</p>
+                    </CardContent>
+                </Card>
+            </div>
+
+            <!-- Filters & Search -->
+            <Card>
+                <CardHeader>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <CardTitle>Liste des Hospitalisations</CardTitle>
+                            <CardDescription>Toutes les admissions hospitalières</CardDescription>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <Select v-model="statusFilter" @update:model-value="search">
+                                <SelectTrigger class="w-[150px]">
+                                    <SelectValue placeholder="Statut" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="">Tous</SelectItem>
+                                    <SelectItem value="active">En cours</SelectItem>
+                                    <SelectItem value="discharged">Sorti</SelectItem>
+                                    <SelectItem value="transferred">Transféré</SelectItem>
+                                </SelectContent>
+                            </Select>
+
+                            <Select v-model="roomFilter" @update:model-value="search">
+                                <SelectTrigger class="w-[150px]">
+                                    <SelectValue placeholder="Chambre" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="">Toutes</SelectItem>
+                                    <SelectItem v-for="room in availableRooms" :key="room.id" :value="room.id.toString()">
+                                        {{ room.room_number }}
+                                    </SelectItem>
+                                </SelectContent>
+                            </Select>
+
+                            <div class="relative">
+                                <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
+                                <Input v-model="searchQuery" placeholder="Rechercher..." class="pl-8" @keyup.enter="search" />
+                            </div>
+                        </div>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <Table>
+                        <TableHeader>
+                            <TableRow>
+                                <TableHead>Patient</TableHead>
+                                <TableHead>Chambre</TableHead>
+                                <TableHead>Département</TableHead>
+                                <TableHead>Médecin Traitant</TableHead>
+                                <TableHead>Date Admission</TableHead>
+                                <TableHead>Durée</TableHead>
+                                <TableHead>Statut</TableHead>
+                                <TableHead class="text-right">Actions</TableHead>
+                            </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                            <TableRow v-for="hospitalization in hospitalizations.data" :key="hospitalization.id" class="hover:bg-muted/50">
+                                <TableCell>
+                                    <div class="font-medium">{{ hospitalization.patient.user.name }}</div>
+                                    <div class="text-sm text-muted-foreground">{{ hospitalization.admission_reason }}</div>
+                                </TableCell>
+                                <TableCell>
+                                    <div class="flex items-center gap-2">
+                                        <Bed class="h-4 w-4 text-muted-foreground" />
+                                        <span class="font-mono font-medium">{{ hospitalization.room.room_number }}</span>
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    {{ hospitalization.room.department?.name || 'N/A' }}
+                                </TableCell>
+                                <TableCell> Dr. {{ hospitalization.attending_doctor.user.name }} </TableCell>
+                                <TableCell>
+                                    <div class="text-sm">{{ formatDate(hospitalization.admission_datetime) }}</div>
+                                    <div v-if="hospitalization.expected_discharge_date" class="text-xs text-muted-foreground">
+                                        Sortie prévue: {{ formatDateOnly(hospitalization.expected_discharge_date) }}
+                                    </div>
+                                </TableCell>
+                                <TableCell>
+                                    <span class="font-medium">
+                                        {{ calculateStayDuration(hospitalization.admission_datetime, hospitalization.discharge_datetime) }} jours
+                                    </span>
+                                </TableCell>
+                                <TableCell>
+                                    <Badge :class="getStatusColor(hospitalization.status)">
+                                        {{ getStatusLabel(hospitalization.status) }}
+                                    </Badge>
+                                </TableCell>
+                                <TableCell class="text-right">
+                                    <Button @click="viewHospitalization(hospitalization.id)" variant="ghost" size="sm">
+                                        <Eye class="h-4 w-4" />
+                                    </Button>
+                                </TableCell>
+                            </TableRow>
+                            <TableRow v-if="hospitalizations.data.length === 0">
+                                <TableCell colspan="8" class="text-center text-muted-foreground"> Aucune hospitalisation trouvée </TableCell>
+                            </TableRow>
+                        </TableBody>
+                    </Table>
+
+                    <!-- Pagination -->
+                    <div v-if="hospitalizations.last_page > 1" class="mt-4 flex items-center justify-between">
+                        <div class="text-sm text-muted-foreground">
+                            Page {{ hospitalizations.current_page }} sur {{ hospitalizations.last_page }} ({{ hospitalizations.total }}
+                            hospitalisations)
+                        </div>
+                        <div class="flex gap-2">
+                            <Button
+                                v-if="hospitalizations.current_page > 1"
+                                @click="router.visit(route('admin.hospitalizations.index', { page: hospitalizations.current_page - 1 }))"
+                                variant="outline"
+                                size="sm"
+                            >
+                                Précédent
+                            </Button>
+                            <Button
+                                v-if="hospitalizations.current_page < hospitalizations.last_page"
+                                @click="router.visit(route('admin.hospitalizations.index', { page: hospitalizations.current_page + 1 }))"
+                                variant="outline"
+                                size="sm"
+                            >
+                                Suivant
+                            </Button>
+                        </div>
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    </AppLayout>
+</template>

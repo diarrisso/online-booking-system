@@ -10,14 +10,19 @@ import { type NavItem } from '@/types';
 import { Link } from '@inertiajs/vue3';
 import {
     Activity,
+    Ambulance,
+    Baby,
     BarChart3,
+    Bed,
     ClipboardList,
     Clock,
+    Database,
     FileCheck,
     FileHeart,
     FileStack,
     FileText,
     History,
+    Hospital,
     LayoutDashboard,
     MessageSquare,
     Package,
@@ -27,6 +32,7 @@ import {
     Settings,
     Shield,
     Stethoscope,
+    Syringe,
     User,
     UserCheck,
     UserCog,
@@ -246,6 +252,82 @@ const mainNavItems = computed<NavItem[]>(() => {
                 title: t('ui.sidebar.operations'),
                 icon: Activity,
                 items: operationsItems,
+            });
+        }
+
+        // Clinic Features Section (Hospitalizations, Operating Rooms, Deliveries, Emergency)
+        const clinicItems: NavItem[] = [];
+
+        // Hospitalisations
+        if (isAdmin.value) {
+            clinicItems.push({
+                title: 'Hospitalisations',
+                href: route('admin.hospitalizations.index'),
+                icon: Bed,
+            });
+        }
+
+        // Salles d'Opération
+        if (isAdmin.value) {
+            clinicItems.push({
+                title: 'Bloc Opératoire',
+                href: route('admin.operating-rooms.schedule'),
+                icon: Syringe,
+            });
+        }
+
+        // Salles d'Accouchement
+        if (isAdmin.value) {
+            clinicItems.push({
+                title: 'Maternité',
+                href: route('admin.delivery-rooms.deliveries'),
+                icon: Baby,
+            });
+        }
+
+        // Service des Urgences
+        if (isAdmin.value) {
+            clinicItems.push({
+                title: 'Urgences',
+                href: route('admin.emergency.triage'),
+                icon: Ambulance,
+            });
+        }
+
+        // Gestion des Tarifs
+        if (isAdmin.value) {
+            clinicItems.push({
+                title: 'Tarification',
+                href: route('admin.pricing.index'),
+                icon: Receipt,
+            });
+        }
+
+        if (clinicItems.length > 0) {
+            items.push({
+                title: 'Clinique',
+                icon: Hospital,
+                items: clinicItems,
+            });
+        }
+
+        // Data Management Section (Import/Export)
+        const dataManagementItems: NavItem[] = [];
+
+        // Import/Export
+        if (isAdmin.value) {
+            dataManagementItems.push({
+                title: 'Import & Export',
+                href: route('admin.data-management.index'),
+                icon: Database,
+            });
+        }
+
+        if (dataManagementItems.length > 0) {
+            items.push({
+                title: 'Gestion des Données',
+                icon: Database,
+                items: dataManagementItems,
             });
         }
 

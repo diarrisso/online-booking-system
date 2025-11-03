@@ -19,12 +19,16 @@ class PatientDocument extends Model
      */
     protected $fillable = [
         'patient_id',
+        'user_id',
         'uploaded_by',
+        'uploaded_by_partner_id',
+        'uploaded_by_partner_name',
         'title',
         'description',
         'file_name',
         'file_path',
         'file_type',
+        'document_type',
         'mime_type',
         'file_size',
         'document_date',
@@ -32,6 +36,8 @@ class PatientDocument extends Model
         'is_encrypted',
         'encryption_algorithm',
         'encrypted_at',
+        'status',
+        'metadata',
     ];
 
     /**
@@ -47,6 +53,7 @@ class PatientDocument extends Model
         'created_at' => 'datetime',
         'updated_at' => 'datetime',
         'deleted_at' => 'datetime',
+        'metadata' => 'array',
     ];
 
     /**

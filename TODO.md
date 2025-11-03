@@ -187,6 +187,7 @@
 ### Semaine 7-8: Qualité & Sécurité
 - [x] Tests automatisés (28 tests Pest PHP)
 - [x] Conformité RGPD (logs, consentements, rétention)
+-   Consentements Patients a faire 
 - [ ] Optimisations performances
 
 ### Semaine 9-10: Documentation & API

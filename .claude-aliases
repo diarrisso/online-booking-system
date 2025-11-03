@@ -1,0 +1,62 @@
+#!/bin/bash
+# Claude Code Statusline - Bash Aliases
+# Source this file in your .bashrc or .zshrc:
+#   echo "source /path/to/.claude-aliases" >> ~/.bashrc
+
+# Alias for statusline display
+alias rate='./statusline-command.sh'
+
+# Alias for updating rate limits
+alias rate-update='./update-rate-limits.sh'
+
+# Alias for resetting counters
+alias rate-reset='./update-rate-limits.sh reset'
+
+# Alias for monitoring
+alias rate-watch='./watch-rate-limits.sh'
+
+# Quick update with current session tokens (example)
+rate-quick() {
+    if [ -z "$1" ]; then
+        echo "Usage: rate-quick <session_tokens>"
+        echo "Example: rate-quick 50000"
+        return 1
+    fi
+    ./update-rate-limits.sh "$1"
+}
+
+# Show help
+rate-help() {
+    cat << 'EOF'
+📊 Claude Code Rate Limits - Available Commands
+
+Display Commands:
+  rate              Display current rate limits
+  rate-watch        Monitor rate limits in real-time
+
+Update Commands:
+  rate-update       Update rate limits (interactive)
+  rate-quick N      Quickly update session to N tokens
+  rate-reset        Reset all counters to 0
+
+Examples:
+  rate                         # Show current status
+  rate-update 50000 200000     # Set session=50k, week=200k
+  rate-quick 50000             # Quick session update
+  rate-reset                   # Reset everything
+  rate-watch 5                 # Monitor every 5 seconds
+
+Files:
+  statusline-command.sh        Main display script
+  update-rate-limits.sh        Update script
+  watch-rate-limits.sh         Monitoring script
+  .claude/statusline-config.json   Configuration file
+
+Documentation:
+  See STATUSLINE_README.md for full documentation
+EOF
+}
+
+# Show info on source
+echo "✅ Claude Code Statusline aliases loaded!"
+echo "   Type 'rate-help' for available commands"

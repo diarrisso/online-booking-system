@@ -1,0 +1,28 @@
+[90m= [39m[34;4mApp\Models\Doctor[39;24m {#7211
+    [34mid[39m: [35m1[39m,
+    [34muser_id[39m: [35m2[39m,
+    [34mfull_name[39m: "[32mHerr Maik Klemm[39m",
+    [34mfirst_name[39m: [36mnull[39m,
+    [34mlast_name[39m: [36mnull[39m,
+    [34memail[39m: "[32mdanuta.knoll@example.net[39m",
+    [34mspecialty[39m: "[32mAllgemeinmedizin[39m",
+    [34mlicense_number[39m: [36mnull[39m,
+    [34mbio[39m: [36mnull[39m,
+    [34mconsultation_fee[39m: [36mnull[39m,
+    [34mprofile_photo_path[39m: [36mnull[39m,
+    [34mphone[39m: "[32m+499328460 9759[39m",
+    [34maddress[39m: """
+      [32mRaphael-Kolb-Gasse 38[39m\n
+      [32m31689 Freiberg[39m
+      """,
+    [34mcity[39m: "[32mRonnenberg[39m",
+    [34mstate[39m: "[32mMecklenburg-Vorpommern[39m",
+    [34mcountry[39m: "[32mKomoren[39m",
+    [34mpostal_code[39m: "[32m30133[39m",
+    [34mdeleted_at[39m: [36mnull[39m,
+    [34mcreated_at[39m: "[32m2025-10-22 21:39:09[39m",
+    [34mupdated_at[39m: "[32m2025-10-22 21:39:09[39m",
+    +[1mprofile_photo_url[22m: "[32mhttps://ui-avatars.com/api/?name=Herr+Maik+Klemm&color=7F9CF5&background=EBF4FF[39m",
+    +[1mdisplay_name[22m: "[32mHerr Maik Klemm[39m",
+  }
+

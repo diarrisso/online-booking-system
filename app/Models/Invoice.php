@@ -23,6 +23,8 @@ class Invoice extends Model
         'tax_rate',
         'tax_amount',
         'discount',
+        'discount_code',
+        'discount_amount',
         'total',
         'payment_status',
         'paid_amount',
@@ -35,6 +37,9 @@ class Invoice extends Model
         'patient_responsibility',
         'sent_to_insurance',
         'insurance_sent_at',
+        'currency',
+        'payment_terms_days',
+        'metadata',
         'notes',
         'pdf_path',
         'created_by',
@@ -46,6 +51,7 @@ class Invoice extends Model
         'tax_rate' => 'decimal:2',
         'tax_amount' => 'decimal:2',
         'discount' => 'decimal:2',
+        'discount_amount' => 'decimal:2',
         'total' => 'decimal:2',
         'paid_amount' => 'decimal:2',
         'balance' => 'decimal:2',
@@ -56,6 +62,8 @@ class Invoice extends Model
         'paid_date' => 'date',
         'sent_to_insurance' => 'boolean',
         'insurance_sent_at' => 'datetime',
+        'payment_terms_days' => 'integer',
+        'metadata' => 'array',
     ];
 
     // Relations
@@ -82,6 +90,11 @@ class Invoice extends Model
     public function payments(): HasMany
     {
         return $this->hasMany(Payment::class);
+    }
+
+    public function items(): HasMany
+    {
+        return $this->hasMany(InvoiceItem::class);
     }
 
     public function createdBy(): BelongsTo

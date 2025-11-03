@@ -2,7 +2,7 @@ import React from 'react';
 import { Text } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
-import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
 import { useAuthStore } from '../store/authStore';
 
 // Import screens
@@ -29,6 +29,9 @@ import EditFamilyMemberScreen from '../screens/family/EditFamilyMemberScreen';
 import VideoConferencesListScreen from '../screens/video/VideoConferencesListScreen';
 import VideoConferenceDetailScreen from '../screens/video/VideoConferenceDetailScreen';
 import VideoConferenceRoomScreen from '../screens/video/VideoConferenceRoomScreen';
+import DoctorAgendaScreen from '../screens/doctor/DoctorAgendaScreen';
+import DoctorWaitingRoomScreen from '../screens/doctor/DoctorWaitingRoomScreen';
+import PatientMedicalRecordScreen from '../screens/doctor/PatientMedicalRecordScreen';
 
 // Navigation types
 export type RootStackParamList = {
@@ -64,6 +67,11 @@ export type RootStackParamList = {
   VideoConferencesList: undefined;
   VideoConferenceDetail: { conferenceId: number };
   VideoConferenceRoom: { meetingLink: string; meetingId: string; conferenceId: number };
+
+  // Doctor screens
+  DoctorAgenda: undefined;
+  DoctorWaitingRoom: undefined;
+  PatientMedicalRecord: { patientId: number };
 };
 
 export type MainTabsParamList = {
@@ -76,7 +84,7 @@ export type MainTabsParamList = {
 };
 
 const Stack = createNativeStackNavigator<RootStackParamList>();
-const Tab = createBottomTabNavigator<MainTabsParamList>();
+const Tab = createMaterialTopTabNavigator<MainTabsParamList>();
 
 /**
  * Bottom Tab Navigator for main app screens
@@ -85,27 +93,23 @@ function MainTabsNavigator() {
   return (
     <Tab.Navigator
       screenOptions={{
-        headerStyle: {
-          backgroundColor: '#3b82f6',
-        },
-        headerTintColor: '#fff',
-        headerTitleStyle: {
-          fontWeight: 'bold',
-        },
-        tabBarActiveTintColor: '#3b82f6',
-        tabBarInactiveTintColor: '#6b7280',
+        tabBarActiveTintColor: '#fff',
+        tabBarInactiveTintColor: '#cbd5e1',
         tabBarStyle: {
-          backgroundColor: '#fff',
-          borderTopColor: '#e5e7eb',
-          borderTopWidth: 1,
-          paddingBottom: 5,
-          paddingTop: 5,
-          height: 60,
+          backgroundColor: '#3b82f6',
+          paddingTop: 40, // Space for status bar
         },
         tabBarLabelStyle: {
-          fontSize: 12,
+          fontSize: 11,
           fontWeight: '600',
+          textTransform: 'none',
         },
+        tabBarIndicatorStyle: {
+          backgroundColor: '#fff',
+          height: 3,
+        },
+        tabBarScrollEnabled: true,
+        tabBarPressColor: 'rgba(255, 255, 255, 0.1)',
       }}
     >
       <Tab.Screen
@@ -113,8 +117,7 @@ function MainTabsNavigator() {
         component={AppointmentsScreen}
         options={{
           title: 'Rendez-vous',
-          tabBarLabel: 'RDV',
-          tabBarIcon: ({ color }) => <TabIcon icon="📅" color={color} />,
+          tabBarLabel: '📅 RDV',
         }}
       />
       <Tab.Screen
@@ -122,8 +125,7 @@ function MainTabsNavigator() {
         component={MessagesListScreen}
         options={{
           title: 'Messages',
-          tabBarLabel: 'Messages',
-          tabBarIcon: ({ color }) => <TabIcon icon="💬" color={color} />,
+          tabBarLabel: '💬 Messages',
         }}
       />
       <Tab.Screen
@@ -131,8 +133,7 @@ function MainTabsNavigator() {
         component={VideoConferencesListScreen}
         options={{
           title: 'Vidéoconférences',
-          tabBarLabel: 'Vidéos',
-          tabBarIcon: ({ color }) => <TabIcon icon="📹" color={color} />,
+          tabBarLabel: '📹 Vidéos',
         }}
       />
       <Tab.Screen
@@ -140,8 +141,7 @@ function MainTabsNavigator() {
         component={FamilyMembersListScreen}
         options={{
           title: 'Ma Famille',
-          tabBarLabel: 'Famille',
-          tabBarIcon: ({ color }) => <TabIcon icon="👨‍👩‍👧‍👦" color={color} />,
+          tabBarLabel: '👨‍👩‍👧‍👦 Famille',
         }}
       />
       <Tab.Screen
@@ -149,8 +149,7 @@ function MainTabsNavigator() {
         component={DocumentsScreen}
         options={{
           title: 'Mes Documents',
-          tabBarLabel: 'Docs',
-          tabBarIcon: ({ color }) => <TabIcon icon="📄" color={color} />,
+          tabBarLabel: '📄 Docs',
         }}
       />
       <Tab.Screen
@@ -158,8 +157,7 @@ function MainTabsNavigator() {
         component={ProfileScreen}
         options={{
           title: 'Mon Profil',
-          tabBarLabel: 'Profil',
-          tabBarIcon: ({ color }) => <TabIcon icon="👤" color={color} />,
+          tabBarLabel: '👤 Profil',
         }}
       />
     </Tab.Navigator>
@@ -336,6 +334,27 @@ export function AppNavigator() {
               options={{
                 title: 'Vidéoconférence',
                 headerShown: false,
+              }}
+            />
+            <Stack.Screen
+              name="DoctorAgenda"
+              component={DoctorAgendaScreen}
+              options={{
+                title: 'Mon Agenda',
+              }}
+            />
+            <Stack.Screen
+              name="DoctorWaitingRoom"
+              component={DoctorWaitingRoomScreen}
+              options={{
+                title: 'Salle d\'Attente',
+              }}
+            />
+            <Stack.Screen
+              name="PatientMedicalRecord"
+              component={PatientMedicalRecordScreen}
+              options={{
+                title: 'Dossier Médical',
               }}
             />
           </>
