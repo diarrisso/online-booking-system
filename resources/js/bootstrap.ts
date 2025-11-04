@@ -10,23 +10,23 @@ import axios from 'axios';
 axios.defaults.headers.common['X-Requested-With'] = 'XMLHttpRequest';
 
 // Get CSRF token from meta tag and set it as default header
-// We need to ensure the DOM is ready before querying for the CSRF token
 const setCSRFToken = () => {
     const token = document.head.querySelector<HTMLMetaElement>('meta[name="csrf-token"]');
 
-    if (token) {
+    if (token?.content) {
         axios.defaults.headers.common['X-CSRF-TOKEN'] = token.content;
     } else {
         console.error('CSRF token not found: https://laravel.com/docs/csrf#csrf-x-csrf-token');
     }
 };
 
-// If DOM is already loaded, set the token immediately
+// Wait for DOM to be fully ready before setting CSRF token
 if (document.readyState === 'loading') {
-    // DOM is still loading, wait for it
     document.addEventListener('DOMContentLoaded', setCSRFToken);
+} else if (document.readyState === 'interactive' || document.readyState === 'complete') {
+    // DOM is ready, but give it a microtask to ensure head is fully parsed
+    queueMicrotask(setCSRFToken);
 } else {
-    // DOM is already ready, set token now
     setCSRFToken();
 }
 

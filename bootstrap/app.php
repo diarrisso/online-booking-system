@@ -3,6 +3,7 @@
 use App\Http\Middleware\AppointementConfirmMiddleware;
 use App\Http\Middleware\AuthenticateExternalPartner;
 use App\Http\Middleware\CheckDataAccess;
+use App\Http\Middleware\CheckFacilityFeature;
 use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\HandleAppearance;
@@ -46,6 +47,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => CheckPermission::class,
             'log.access' => CheckDataAccess::class,
             'partner.auth' => AuthenticateExternalPartner::class,
+            'facility.feature' => CheckFacilityFeature::class,
         ]);
 
         /*$middleware->trustProxies(

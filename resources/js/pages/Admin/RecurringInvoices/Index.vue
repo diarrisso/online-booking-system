@@ -119,34 +119,34 @@ const search = () => {
 };
 
 const viewInvoice = (invoiceId: number) => {
-    router.visit(route('admin.recurring-invoices.show', invoiceId));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const editInvoice = (invoiceId: number) => {
-    router.visit(route('admin.recurring-invoices.edit', invoiceId));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const pauseInvoice = (invoiceId: number) => {
     if (confirm('Voulez-vous vraiment mettre en pause cette facture récurrente ?')) {
-        router.post(route('admin.recurring-invoices.pause', invoiceId));
+        router.post(route('video-conferences.join', conferenceId));
     }
 };
 
 const resumeInvoice = (invoiceId: number) => {
     if (confirm('Voulez-vous vraiment réactiver cette facture récurrente ?')) {
-        router.post(route('admin.recurring-invoices.resume', invoiceId));
+        router.post(route('video-conferences.join', conferenceId));
     }
 };
 
 const cancelInvoice = (invoiceId: number) => {
     if (confirm('Voulez-vous vraiment annuler cette facture récurrente ? Cette action est irréversible.')) {
-        router.post(route('admin.recurring-invoices.cancel', invoiceId));
+        router.post(route('video-conferences.join', conferenceId));
     }
 };
 
 const generateNow = (invoiceId: number) => {
     if (confirm('Voulez-vous générer une facture maintenant ?')) {
-        router.post(route('admin.recurring-invoices.generate', invoiceId));
+        router.post(route('video-conferences.join', conferenceId));
     }
 };
 </script>

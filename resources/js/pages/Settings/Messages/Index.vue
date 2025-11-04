@@ -75,7 +75,7 @@ const sendMessage = () => {
 };
 
 const openConversation = (userId: number) => {
-    router.visit(route('messages.conversation', userId));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const formatDate = (date: string) => {

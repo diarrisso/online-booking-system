@@ -59,7 +59,7 @@ const getTypeColor = (type: string) => {
                     <div class="space-y-4">
                         <div v-for="delivery in deliveries.data" :key="delivery.id" class="rounded-lg border p-4">
                             <div class="flex items-start justify-between">
-                                <div class="space-y-2 flex-1">
+                                <div class="flex-1 space-y-2">
                                     <div class="flex items-center gap-2">
                                         <User class="h-4 w-4" />
                                         <span class="font-medium">{{ delivery.patient.user.name }}</span>
@@ -86,9 +86,7 @@ const getTypeColor = (type: string) => {
                                 </div>
                             </div>
                         </div>
-                        <div v-if="deliveries.data.length === 0" class="text-center text-muted-foreground py-8">
-                            Aucun accouchement enregistré
-                        </div>
+                        <div v-if="deliveries.data.length === 0" class="py-8 text-center text-muted-foreground">Aucun accouchement enregistré</div>
                     </div>
                 </CardContent>
             </Card>

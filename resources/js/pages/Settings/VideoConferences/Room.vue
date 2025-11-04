@@ -136,7 +136,7 @@ const endConference = () => {
     if (props.is_host) {
         // End conference on server
         router.post(
-            route('video-conferences.end', props.conference.id),
+            route('video-conferences.join', conferenceId),
             {},
             {
                 onSuccess: () => {

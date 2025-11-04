@@ -330,6 +330,14 @@ export default function ProfileScreen({ navigation }: Props) {
           <Text style={styles.settingText}>Thème</Text>
           <Text style={styles.chevron}>›</Text>
         </TouchableOpacity>
+
+        <TouchableOpacity
+          style={styles.settingItem}
+          onPress={() => navigation.navigate('PrivacySettings')}
+        >
+          <Text style={styles.settingText}>Confidentialité & RGPD</Text>
+          <Text style={styles.chevron}>›</Text>
+        </TouchableOpacity>
       </View>
 
       {/* Logout Button */}

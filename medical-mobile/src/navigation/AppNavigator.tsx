@@ -20,6 +20,7 @@ import NotificationSettingsScreen from '../screens/settings/NotificationSettings
 import BiometricSettingsScreen from '../screens/settings/BiometricSettingsScreen';
 import LanguageSettingsScreen from '../screens/settings/LanguageSettingsScreen';
 import ThemeSettingsScreen from '../screens/settings/ThemeSettingsScreen';
+import PrivacySettingsScreen from '../screens/settings/PrivacySettingsScreen';
 import MessagesListScreen from '../screens/messages/MessagesListScreen';
 import ConversationScreen from '../screens/messages/ConversationScreen';
 import NewMessageScreen from '../screens/messages/NewMessageScreen';
@@ -52,6 +53,7 @@ export type RootStackParamList = {
   BiometricSettings: undefined;
   LanguageSettings: undefined;
   ThemeSettings: undefined;
+  PrivacySettings: undefined;
 
   // Messages screens
   MessagesList: undefined;
@@ -291,6 +293,13 @@ export function AppNavigator() {
               component={ThemeSettingsScreen}
               options={{
                 title: 'Thème',
+              }}
+            />
+            <Stack.Screen
+              name="PrivacySettings"
+              component={PrivacySettingsScreen}
+              options={{
+                title: 'Confidentialité & RGPD',
               }}
             />
             <Stack.Screen

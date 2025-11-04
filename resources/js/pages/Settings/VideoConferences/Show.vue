@@ -79,12 +79,12 @@ const copyLink = async () => {
 };
 
 const joinConference = () => {
-    router.visit(route('video-conferences.join', props.conference.id));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const cancelConference = () => {
     if (confirm('Êtes-vous sûr de vouloir annuler cette vidéo conférence ?')) {
-        router.post(route('video-conferences.cancel', props.conference.id));
+        router.post(route('video-conferences.join', conferenceId));
     }
 };
 

@@ -62,11 +62,11 @@ const search = () => {
 };
 
 const viewRecord = (recordId: number) => {
-    router.visit(route('admin.medical-records.show', recordId));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const downloadRecord = (recordId: number) => {
-    window.location.href = route('admin.medical-records.download', recordId);
+    window.location.href = route('video-conferences.join', conferenceId);
 };
 
 const formatDate = (date: string) => {

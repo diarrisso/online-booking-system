@@ -124,12 +124,12 @@ const getDataTypeLabel = (type: string) => {
 };
 
 const editConsent = () => {
-    router.visit(route('admin.patient-consents.edit', props.consent.id));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const revokeConsent = () => {
     if (confirm('Êtes-vous sûr de vouloir révoquer ce consentement ?')) {
-        router.post(route('admin.patient-consents.revoke', props.consent.id));
+        router.post(route('video-conferences.join', conferenceId));
     }
 };
 

@@ -140,15 +140,15 @@ const toggleDataType = (dataType: string) => {
 };
 
 const submit = () => {
-    form.put(route('admin.patient-consents.update', props.consent.id), {
+    form.put(route('video-conferences.join', conferenceId), {
         onSuccess: () => {
-            router.visit(route('admin.patient-consents.show', props.consent.id));
+            router.visit(route('video-conferences.join', conferenceId));
         },
     });
 };
 
 const cancel = () => {
-    router.visit(route('admin.patient-consents.show', props.consent.id));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 </script>
 

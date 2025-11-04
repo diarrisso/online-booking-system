@@ -38,7 +38,7 @@ interface Hospitalization {
     expected_discharge_date: string | null;
     discharge_datetime: string | null;
     admission_reason: string;
-    status: 'active' | 'discharged' | 'transferred';
+    status: 'admitted' | 'in_care' | 'discharge_pending' | 'discharged' | 'transferred';
 }
 
 interface Props {
@@ -87,7 +87,9 @@ const formatDateOnly = (date: string) => {
 
 const getStatusColor = (status: string) => {
     const colors: Record<string, string> = {
-        active: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        admitted: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+        in_care: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        discharge_pending: 'bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200',
         discharged: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
         transferred: 'bg-purple-100 text-purple-800 dark:bg-purple-900 dark:text-purple-200',
     };
@@ -96,7 +98,9 @@ const getStatusColor = (status: string) => {
 
 const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-        active: 'En cours',
+        admitted: 'Admis',
+        in_care: 'En Soins',
+        discharge_pending: 'Sortie en Attente',
         discharged: 'Sorti',
         transferred: 'Transféré',
     };
@@ -223,7 +227,9 @@ const viewRoomsDashboard = () => {
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem value="">Tous</SelectItem>
-                                    <SelectItem value="active">En cours</SelectItem>
+                                    <SelectItem value="admitted">Admis</SelectItem>
+                                    <SelectItem value="in_care">En Soins</SelectItem>
+                                    <SelectItem value="discharge_pending">Sortie en Attente</SelectItem>
                                     <SelectItem value="discharged">Sorti</SelectItem>
                                     <SelectItem value="transferred">Transféré</SelectItem>
                                 </SelectContent>

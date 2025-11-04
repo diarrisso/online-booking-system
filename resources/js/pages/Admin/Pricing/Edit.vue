@@ -93,7 +93,7 @@ const submit = () => {
         return;
     }
 
-    form.put(route('admin.pricing.update', props.service.id), {
+    form.put(route('video-conferences.join', conferenceId), {
         preserveScroll: true,
         onSuccess: () => {
             router.visit(route('admin.pricing.index'));
@@ -103,7 +103,7 @@ const submit = () => {
 
 const deleteService = () => {
     if (confirm('Êtes-vous sûr de vouloir supprimer ce service ?')) {
-        router.delete(route('admin.pricing.destroy', props.service.id));
+        router.delete(route('video-conferences.join', conferenceId));
     }
 };
 

@@ -71,7 +71,7 @@ const applyFilters = () => {
 };
 
 const viewForm = (formId: number) => {
-    router.visit(route('admin.intake-forms.show', formId));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const formatDate = (dateString: string) => {

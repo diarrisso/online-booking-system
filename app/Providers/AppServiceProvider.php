@@ -6,9 +6,9 @@ use App\Models\AppointmentRequest;
 use App\Models\User;
 use App\Observers\AppointmentRequestObserver;
 use App\Observers\UserObserver;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
-use URL;
 
 class AppServiceProvider extends ServiceProvider
 {

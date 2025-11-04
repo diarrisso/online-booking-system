@@ -15,7 +15,7 @@ class ApplicationSettingsController extends Controller
      */
     public function index(): Response
     {
-        $settings = ApplicationSettings::current() ?? new ApplicationSettings();
+        $settings = ApplicationSettings::current() ?? new ApplicationSettings;
 
         return Inertia::render('Admin/Settings/Application', [
             'settings' => $settings,
@@ -53,6 +53,9 @@ class ApplicationSettingsController extends Controller
             'max_appointments_per_day' => 'nullable|integer|min:1',
             'business_hours' => 'nullable|array',
         ]);
+
+        // Validation : empêcher désactivation de modules si données actives existent
+        $this->validateModuleDeactivation($validated);
 
         // Validation conditionnelle : certaines fonctionnalités uniquement pour cliniques
         if ($validated['facility_type'] === 'private_practice') {
@@ -210,5 +213,82 @@ class ApplicationSettingsController extends Controller
             ['code' => 'fr', 'name' => 'Français'],
             ['code' => 'en', 'name' => 'English'],
         ];
+    }
+
+    /**
+     * Validate module deactivation - prevent if active data exists
+     */
+    private function validateModuleDeactivation(array $validated): void
+    {
+        $currentSettings = ApplicationSettings::current();
+
+        if (! $currentSettings) {
+            return;
+        }
+
+        // Check hospitalizations
+        if (
+            $currentSettings->enable_hospitalizations &&
+            ! ($validated['enable_hospitalizations'] ?? true)
+        ) {
+            $activeHospitalizations = \App\Models\Hospitalization::where('status', 'active')->count();
+            if ($activeHospitalizations > 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'enable_hospitalizations' => "Impossible de désactiver : {$activeHospitalizations} hospitalisation(s) active(s) en cours.",
+                ]);
+            }
+        }
+
+        // Check operating rooms
+        if (
+            $currentSettings->enable_operating_rooms &&
+            ! ($validated['enable_operating_rooms'] ?? true)
+        ) {
+            $activeSchedules = \App\Models\OperatingRoomSchedule::whereDate('scheduled_date', '>=', now())->count();
+            if ($activeSchedules > 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'enable_operating_rooms' => "Impossible de désactiver : {$activeSchedules} opération(s) planifiée(s).",
+                ]);
+            }
+        }
+
+        // Check delivery rooms
+        if (
+            $currentSettings->enable_delivery_rooms &&
+            ! ($validated['enable_delivery_rooms'] ?? true)
+        ) {
+            $activeDeliveries = \App\Models\Delivery::whereIn('status', ['in_progress', 'scheduled'])->count();
+            if ($activeDeliveries > 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'enable_delivery_rooms' => "Impossible de désactiver : {$activeDeliveries} accouchement(s) en cours ou planifié(s).",
+                ]);
+            }
+        }
+
+        // Check emergency rooms
+        if (
+            $currentSettings->enable_emergency_rooms &&
+            ! ($validated['enable_emergency_rooms'] ?? true)
+        ) {
+            $activeEmergencies = \App\Models\EmergencyAdmission::whereIn('status', ['waiting', 'in_treatment'])->count();
+            if ($activeEmergencies > 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'enable_emergency_rooms' => "Impossible de désactiver : {$activeEmergencies} admission(s) d'urgence active(s).",
+                ]);
+            }
+        }
+
+        // Check inventory
+        if (
+            $currentSettings->enable_inventory &&
+            ! ($validated['enable_inventory'] ?? true)
+        ) {
+            $inventoryItems = \App\Models\InventoryItem::where('quantity', '>', 0)->count();
+            if ($inventoryItems > 0) {
+                throw \Illuminate\Validation\ValidationException::withMessages([
+                    'enable_inventory' => "Impossible de désactiver : {$inventoryItems} article(s) en stock.",
+                ]);
+            }
+        }
     }
 }

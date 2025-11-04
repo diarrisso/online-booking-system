@@ -59,20 +59,20 @@ const search = () => {
 };
 
 const viewTemplate = (templateId: number) => {
-    router.visit(route('admin.prescription-templates.show', templateId));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const editTemplate = (templateId: number) => {
-    router.visit(route('admin.prescription-templates.edit', templateId));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const useTemplate = (templateId: number) => {
-    router.post(route('admin.prescription-templates.use', templateId));
+    router.post(route('video-conferences.join', conferenceId));
 };
 
 const deleteTemplate = (templateId: number, templateName: string) => {
     if (confirm(`Êtes-vous sûr de vouloir supprimer le modèle "${templateName}" ?`)) {
-        router.delete(route('admin.prescription-templates.destroy', templateId), {
+        router.delete(route('video-conferences.join', conferenceId), {
             preserveScroll: true,
         });
     }

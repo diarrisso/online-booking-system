@@ -28,7 +28,7 @@ const searchPatient = () => {
 
 const exportData = (patientId: number, format: string) => {
     exportForm.format = format;
-    exportForm.post(route('admin.gdpr.export-data', patientId));
+    exportForm.post(route('video-conferences.join', conferenceId));
 };
 
 const deleteAccount = (patientId: number) => {
@@ -38,7 +38,7 @@ const deleteAccount = (patientId: number) => {
     }
 
     if (confirm('ATTENTION: Cette action est IRRÉVERSIBLE. Voulez-vous vraiment continuer ?')) {
-        deleteForm.post(route('admin.gdpr.delete-account', patientId), {
+        deleteForm.post(route('video-conferences.join', conferenceId), {
             onSuccess: () => {
                 selectedPatient.value = null;
                 deleteForm.reset();

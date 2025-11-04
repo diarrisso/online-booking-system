@@ -31,7 +31,7 @@ This differs from the patient booking component which correctly uses:
 
 ```javascript
 // CORRECT (using route helper)
-const response = await axios.get(route('doctor-date-slots'), {
+const response = await axios.get(route("video-conferences.join", conferenceId), {
     params: {
         doctorId: doctor.value,
         date: dateISO.value,
@@ -73,8 +73,9 @@ const response = await axios.get('/doctor-date-slots', {
 ```
 
 **To**:
+
 ```javascript
-const response = await axios.get(route('doctor-date-slots'), {
+const response = await axios.get(route("video-conferences.join", conferenceId), {
 ```
 
 ### Testing the Fix

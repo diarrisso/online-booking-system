@@ -163,7 +163,10 @@ const submit = () => {
                         <CardDescription>Salle {{ room.room_number }} - {{ room.room_type }}</CardDescription>
                     </CardHeader>
                     <CardContent class="space-y-2">
-                        <div v-if="!schedulesByCategoryRoom[room.id] || schedulesByCategoryRoom[room.id].length === 0" class="text-sm text-muted-foreground">
+                        <div
+                            v-if="!schedulesByCategoryRoom[room.id] || schedulesByCategoryRoom[room.id].length === 0"
+                            class="text-sm text-muted-foreground"
+                        >
                             Aucune intervention programmée
                         </div>
                         <div v-else v-for="surgery in schedulesByCategoryRoom[room.id]" :key="surgery.id" class="space-y-2 rounded-lg border p-3">
@@ -205,7 +208,7 @@ const submit = () => {
 
         <!-- Create Surgery Dialog -->
         <Dialog v-model:open="showCreateDialog">
-            <DialogContent class="max-w-3xl max-h-[90vh] overflow-y-auto">
+            <DialogContent class="max-h-[90vh] max-w-3xl overflow-y-auto">
                 <DialogHeader>
                     <DialogTitle>Programmer une Intervention</DialogTitle>
                     <DialogDescription>Planifier une intervention chirurgicale</DialogDescription>
@@ -281,7 +284,13 @@ const submit = () => {
 
                         <div class="space-y-2">
                             <Label for="estimated_duration_minutes">Durée Estimée (minutes)</Label>
-                            <Input id="estimated_duration_minutes" v-model.number="form.estimated_duration_minutes" type="number" min="15" step="15" />
+                            <Input
+                                id="estimated_duration_minutes"
+                                v-model.number="form.estimated_duration_minutes"
+                                type="number"
+                                min="15"
+                                step="15"
+                            />
                         </div>
                     </div>
 

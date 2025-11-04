@@ -109,7 +109,7 @@ const resetFilters = () => {
 
 // View log details
 const viewLog = (log: AccessLog) => {
-    router.visit(route('admin.access-logs.show', log.id));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 // Export logs
@@ -132,7 +132,7 @@ const exportLogs = () => {
 const deleteLog = (id: number) => {
     if (!confirm('Êtes-vous sûr de vouloir supprimer ce log ?')) return;
 
-    router.delete(route('admin.access-logs.destroy', id), {
+    router.delete(route('video-conferences.join', conferenceId), {
         preserveScroll: true,
     });
 };

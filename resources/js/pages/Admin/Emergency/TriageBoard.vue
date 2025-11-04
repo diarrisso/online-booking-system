@@ -127,7 +127,7 @@ const createAdmission = () => {
 };
 
 const viewAdmission = (id: number) => {
-    router.visit(route('admin.emergency.admissions.show', id));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const assignTreatment = (admissionId: number) => {

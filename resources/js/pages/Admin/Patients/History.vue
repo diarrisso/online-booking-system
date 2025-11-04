@@ -50,7 +50,7 @@ interface Props {
 const props = defineProps<Props>();
 
 const downloadHistory = () => {
-    window.location.href = route('admin.patients.history.export-pdf', props.patient.id);
+    window.location.href = route('video-conferences.join', conferenceId);
 };
 
 const formatDate = (date: string) => {

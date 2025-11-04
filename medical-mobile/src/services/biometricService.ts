@@ -12,8 +12,7 @@ export const biometricService = {
    */
   async isAvailable(): Promise<boolean> {
     try {
-      const hasHardware = await LocalAuthentication.hasHardwareAsync();
-      return hasHardware;
+        return await LocalAuthentication.hasHardwareAsync();
     } catch (error) {
       console.error('Error checking biometric availability:', error);
       return false;
@@ -25,8 +24,7 @@ export const biometricService = {
    */
   async isEnrolled(): Promise<boolean> {
     try {
-      const isEnrolled = await LocalAuthentication.isEnrolledAsync();
-      return isEnrolled;
+        return await LocalAuthentication.isEnrolledAsync();
     } catch (error) {
       console.error('Error checking biometric enrollment:', error);
       return false;
@@ -38,8 +36,7 @@ export const biometricService = {
    */
   async getSupportedTypes(): Promise<LocalAuthentication.AuthenticationType[]> {
     try {
-      const types = await LocalAuthentication.supportedAuthenticationTypesAsync();
-      return types;
+        return await LocalAuthentication.supportedAuthenticationTypesAsync();
     } catch (error) {
       console.error('Error getting supported types:', error);
       return [];
@@ -64,6 +61,7 @@ export const biometricService = {
       }
 
       return 'Biometric';
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
     } catch (error) {
       return 'Biometric';
     }

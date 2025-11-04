@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { ArrowLeft, Baby, Calendar, User, Users } from 'lucide-vue-next';
@@ -40,7 +40,7 @@ const formatDateTime = (datetime: string | null) => {
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <div class="flex items-center gap-4">
                 <Button @click="router.visit(route('admin.delivery-rooms.deliveries'))" variant="outline" size="sm">
-                    <ArrowLeft class="h-4 w-4 mr-2" />
+                    <ArrowLeft class="mr-2 h-4 w-4" />
                     Retour
                 </Button>
                 <div>

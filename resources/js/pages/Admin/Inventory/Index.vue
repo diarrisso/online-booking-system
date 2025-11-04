@@ -101,11 +101,11 @@ const search = () => {
 };
 
 const viewItem = (itemId: number) => {
-    router.visit(route('admin.inventory.show', itemId));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const editItem = (itemId: number) => {
-    router.visit(route('admin.inventory.edit', itemId));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 </script>
 

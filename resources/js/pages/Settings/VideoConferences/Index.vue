@@ -88,7 +88,7 @@ const joinConference = (conferenceId: number) => {
 
 const cancelConference = (conferenceId: number) => {
     if (confirm(t('ui.video_conferences.confirm_cancel'))) {
-        router.post(route('video-conferences.cancel', conferenceId));
+        router.post(route('video-conferences.join', conferenceId));
     }
 };
 

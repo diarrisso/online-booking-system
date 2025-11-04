@@ -102,7 +102,7 @@ class HospitalizationController extends Controller
             'special_requirements' => 'nullable|string',
         ]);
 
-        $validated['status'] = 'active';
+        $validated['status'] = 'admitted';
         $validated['attending_doctor_id'] = $validated['attending_doctor_id'] ?? $validated['admitting_doctor_id'];
 
         $hospitalization = Hospitalization::create($validated);

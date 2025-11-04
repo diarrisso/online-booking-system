@@ -5,6 +5,7 @@ use App\Http\Controllers\Api\Mobile\AuthController;
 use App\Http\Controllers\Api\Mobile\DocumentController;
 use App\Http\Controllers\Api\Mobile\FamilyMemberController;
 use App\Http\Controllers\Api\Mobile\MessageController;
+use App\Http\Controllers\Api\Mobile\PrivacyController;
 use App\Http\Controllers\Api\Mobile\ProfileController;
 use App\Http\Controllers\Api\Mobile\VideoConferenceController;
 use Illuminate\Support\Facades\Route;
@@ -111,6 +112,16 @@ Route::prefix('v1')->name('mobile.v1.')->middleware(['auth:sanctum', 'role:patie
         Route::get('/upcoming', [VideoConferenceController::class, 'upcoming'])->name('upcoming');
         Route::get('/{id}', [VideoConferenceController::class, 'show'])->name('show');
         Route::post('/{id}/join', [VideoConferenceController::class, 'join'])->name('join');
+    });
+
+    // Privacy & GDPR
+    Route::prefix('privacy')->name('privacy.')->group(function () {
+        Route::get('/consents', [PrivacyController::class, 'getConsents'])->name('consents');
+        Route::post('/consents/{id}', [PrivacyController::class, 'updateConsent'])->name('update-consent');
+        Route::post('/export-data', [PrivacyController::class, 'exportData'])->name('export-data');
+        Route::post('/delete-account', [PrivacyController::class, 'deleteAccount'])->name('delete-account');
+        Route::get('/policy', [PrivacyController::class, 'getPrivacyPolicy'])->name('policy');
+        Route::get('/data-retention', [PrivacyController::class, 'getDataRetentionPolicy'])->name('data-retention');
     });
 });
 

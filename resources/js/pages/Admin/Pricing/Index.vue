@@ -105,7 +105,7 @@ const createService = () => {
 };
 
 const editService = (serviceId: number) => {
-    router.visit(route('admin.pricing.edit', serviceId));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const viewHistory = () => {

@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Head, router } from '@inertiajs/vue3';
+import { Head } from '@inertiajs/vue3';
 import { AlertCircle, Database, Download, FileDown, FileUp, PackageOpen, Upload } from 'lucide-vue-next';
 import { ref } from 'vue';
 
@@ -98,7 +98,7 @@ const handleImport = async () => {
             alert(`Erreur: ${result.message}`);
         }
     } catch (error) {
-        alert('Erreur lors de l\'import');
+        alert("Erreur lors de l'import");
         console.error(error);
     }
 };
@@ -151,7 +151,7 @@ const handleImportAll = async () => {
             alert(`Erreur: ${result.message}`);
         }
     } catch (error) {
-        alert('Erreur lors de l\'import du backup complet');
+        alert("Erreur lors de l'import du backup complet");
         console.error(error);
     }
 };
@@ -188,7 +188,8 @@ const handleImportAll = async () => {
                                 <h3 class="font-semibold">Exporter Tout</h3>
                             </div>
                             <p class="text-sm text-muted-foreground">
-                                Téléchargez un fichier ZIP contenant tous les modèles (patients, rendez-vous, médecins, consultations, prescriptions, factures)
+                                Téléchargez un fichier ZIP contenant tous les modèles (patients, rendez-vous, médecins, consultations, prescriptions,
+                                factures)
                             </p>
                             <Button @click="handleExportAll" class="w-full" variant="default">
                                 <Download class="mr-2 h-4 w-4" />
@@ -202,9 +203,7 @@ const handleImportAll = async () => {
                                 <Upload class="h-5 w-5" />
                                 <h3 class="font-semibold">Importer Tout</h3>
                             </div>
-                            <p class="text-sm text-muted-foreground">
-                                Restaurez toutes les données depuis un fichier ZIP de backup complet
-                            </p>
+                            <p class="text-sm text-muted-foreground">Restaurez toutes les données depuis un fichier ZIP de backup complet</p>
                             <Input id="full-system-file" type="file" accept=".zip" @change="handleFullSystemFileChange" class="cursor-pointer" />
                             <Button @click="handleImportAll" :disabled="!fullSystemFile" class="w-full" variant="destructive">
                                 <Upload class="mr-2 h-4 w-4" />
@@ -212,7 +211,7 @@ const handleImportAll = async () => {
                             </Button>
 
                             <div v-if="fullSystemProgress" class="rounded-lg border p-3 text-xs">
-                                <h4 class="font-medium text-sm mb-2">Résultats de la Restauration</h4>
+                                <h4 class="mb-2 text-sm font-medium">Résultats de la Restauration</h4>
                                 <div class="space-y-1">
                                     <div v-for="(stats, model) in fullSystemProgress" :key="model" class="flex justify-between">
                                         <span class="capitalize">{{ model }}:</span>
@@ -234,9 +233,7 @@ const handleImportAll = async () => {
                     @click="activeTab = 'export'"
                     :class="[
                         'px-4 py-2 font-medium transition-colors',
-                        activeTab === 'export'
-                            ? 'border-b-2 border-primary text-primary'
-                            : 'text-muted-foreground hover:text-foreground',
+                        activeTab === 'export' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground hover:text-foreground',
                     ]"
                 >
                     <Download class="mr-2 inline h-4 w-4" />
@@ -246,9 +243,7 @@ const handleImportAll = async () => {
                     @click="activeTab = 'import'"
                     :class="[
                         'px-4 py-2 font-medium transition-colors',
-                        activeTab === 'import'
-                            ? 'border-b-2 border-primary text-primary'
-                            : 'text-muted-foreground hover:text-foreground',
+                        activeTab === 'import' ? 'border-b-2 border-primary text-primary' : 'text-muted-foreground hover:text-foreground',
                     ]"
                 >
                     <Upload class="mr-2 inline h-4 w-4" />
@@ -375,8 +370,12 @@ const handleImportAll = async () => {
                         <div v-if="importProgress" class="rounded-lg border p-4">
                             <h3 class="font-medium">Résultats de l'Import</h3>
                             <div class="mt-2 space-y-1 text-sm">
-                                <p>✅ Lignes importées: <strong>{{ importProgress.imported }}</strong></p>
-                                <p>⏭️ Lignes ignorées: <strong>{{ importProgress.skipped }}</strong></p>
+                                <p>
+                                    ✅ Lignes importées: <strong>{{ importProgress.imported }}</strong>
+                                </p>
+                                <p>
+                                    ⏭️ Lignes ignorées: <strong>{{ importProgress.skipped }}</strong>
+                                </p>
                                 <p v-if="importProgress.failures.length > 0" class="text-red-600">
                                     ❌ Erreurs: <strong>{{ importProgress.failures.length }}</strong>
                                 </p>

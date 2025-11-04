@@ -6,20 +6,20 @@ use App\Mail\AppointmentConfirmationMail;
 use App\Models\AppointmentRequest;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
-use Mail;
 
 class AppointmentRequestObserver
 {
-
     public function creating(AppointmentRequest $appointmentRequest): void
     {
-        if (!$appointmentRequest->reference_number) {
+        if (! $appointmentRequest->reference_number) {
             $date = Carbon::now()->format('Ymd');
             $random = strtoupper(Str::random(6));
             $appointmentRequest->reference_number = "TR-{$date}-{$random}";
         }
     }
+
     /**
      * Handle the AppointmentRequest "created" event.
      */

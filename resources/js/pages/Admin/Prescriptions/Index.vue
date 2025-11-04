@@ -2,16 +2,11 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import AppLayout from '@/layouts/AppLayout.vue';
 import { useDataExportImport } from '@/composables/features/useDataExportImport';
+import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { AlertCircle, Download, Eye, FileDown, FileText, FileUp, Filter, Plus, Search, Upload } from 'lucide-vue-next';
 import { ref } from 'vue';
@@ -76,11 +71,11 @@ const search = () => {
 };
 
 const viewPrescription = (prescriptionId: number) => {
-    router.visit(route('admin.prescriptions.show', prescriptionId));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const downloadPrescription = (prescriptionId: number) => {
-    window.location.href = route('admin.prescriptions.download', prescriptionId);
+    window.location.href = route('video-conferences.join', conferenceId);
 };
 
 const formatDate = (date: string) => {
@@ -296,20 +291,13 @@ const getTypeLabel = (type: string) => {
                     <div class="space-y-4 py-4">
                         <div class="space-y-2">
                             <Label for="import-file">Fichier à Importer</Label>
-                            <Input
-                                id="import-file"
-                                type="file"
-                                accept=".xlsx,.csv,.xls"
-                                @change="handleFileChange"
-                                class="cursor-pointer"
-                            />
+                            <Input id="import-file" type="file" accept=".xlsx,.csv,.xls" @change="handleFileChange" class="cursor-pointer" />
                             <p class="text-sm text-muted-foreground">Formats acceptés: .xlsx, .csv, .xls (max 10MB)</p>
                         </div>
 
                         <div class="rounded-lg bg-blue-50 p-3 dark:bg-blue-950">
                             <p class="text-sm text-blue-900 dark:text-blue-100">
-                                <strong>Besoin d'un modèle?</strong> Téléchargez le fichier modèle pour voir le format
-                                requis.
+                                <strong>Besoin d'un modèle?</strong> Téléchargez le fichier modèle pour voir le format requis.
                             </p>
                             <Button @click="downloadTemplate" variant="outline" size="sm" class="mt-2">
                                 <Download class="mr-2 h-3 w-3" />

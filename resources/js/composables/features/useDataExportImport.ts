@@ -80,9 +80,7 @@ export function useDataExportImport(modelName: string) {
             const result = await response.json();
 
             if (result.success) {
-                alert(
-                    `Import réussi!\n${result.data.imported} lignes importées\n${result.data.skipped} lignes ignorées`,
-                );
+                alert(`Import réussi!\n${result.data.imported} lignes importées\n${result.data.skipped} lignes ignorées`);
                 importFile.value = null;
                 showImportDialog.value = false;
 

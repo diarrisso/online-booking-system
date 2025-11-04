@@ -89,16 +89,16 @@ const resetFilters = () => {
 };
 
 const downloadDocument = (id: number) => {
-    window.location.href = route('admin.documents.download', id);
+    window.location.href = route('video-conferences.join', conferenceId);
 };
 
 const viewDocument = (id: number) => {
-    window.open(route('admin.documents.view', id), '_blank');
+    window.open(route('video-conferences.join', conferenceId), '_blank');
 };
 
 const deleteDocument = (id: number) => {
     if (confirm('Êtes-vous sûr de vouloir supprimer ce document ?')) {
-        router.delete(route('admin.documents.destroy', id), {
+        router.delete(route('video-conferences.join', conferenceId), {
             preserveScroll: true,
         });
     }
@@ -106,7 +106,7 @@ const deleteDocument = (id: number) => {
 
 const toggleVisibility = (id: number) => {
     router.patch(
-        route('admin.documents.toggle-visibility', id),
+        route('video-conferences.join', conferenceId),
         {},
         {
             preserveScroll: true,

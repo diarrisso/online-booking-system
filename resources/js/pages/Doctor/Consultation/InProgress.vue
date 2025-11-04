@@ -132,7 +132,7 @@ const startAutoSave = () => {
 };
 
 const saveConsultation = () => {
-    consultationForm.patch(route('doctor.consultations.update', props.consultation.id), {
+    consultationForm.patch(route('video-conferences.join', conferenceId), {
         preserveScroll: true,
         onSuccess: () => {
             lastSaved.value = new Date();
@@ -147,12 +147,12 @@ const completeConsultation = () => {
     }
 
     if (confirm('Êtes-vous sûr de vouloir terminer cette consultation ?')) {
-        consultationForm.post(route('doctor.consultations.complete', props.consultation.id));
+        consultationForm.post(route('video-conferences.join', conferenceId));
     }
 };
 
 const sendMessage = () => {
-    messageForm.post(route('doctor.consultations.send-message', props.consultation.id), {
+    messageForm.post(route('video-conferences.join', conferenceId), {
         preserveScroll: true,
         onSuccess: () => {
             messageForm.reset();

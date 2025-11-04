@@ -64,11 +64,11 @@ const search = () => {
 };
 
 const viewCertificate = (certificateId: number) => {
-    router.visit(route('admin.medical-certificates.show', certificateId));
+    router.visit(route('video-conferences.join', conferenceId));
 };
 
 const downloadCertificate = (certificateId: number) => {
-    window.location.href = route('admin.medical-certificates.download', certificateId);
+    window.location.href = route('video-conferences.join', conferenceId);
 };
 
 const formatDate = (date: string) => {

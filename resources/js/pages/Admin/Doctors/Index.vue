@@ -4,12 +4,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import {
-    DropdownMenu,
-    DropdownMenuContent,
-    DropdownMenuItem,
-    DropdownMenuTrigger,
-} from '@/components/ui/dropdown-menu';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -55,8 +50,7 @@ const photoPreview = ref(null);
 const { t } = useI18n();
 
 // Export/Import functionality
-const { exportData, handleFileChange, importData, downloadTemplate, importFile, isImporting, showImportDialog } =
-    useDataExportImport('doctors');
+const { exportData, handleFileChange, importData, downloadTemplate, importFile, isImporting, showImportDialog } = useDataExportImport('doctors');
 
 // Form data
 const createForm = ref({
@@ -680,19 +674,14 @@ const getInitials = (doctor) => {
                     <div class="space-y-4 py-4">
                         <div class="space-y-2">
                             <Label for="import-file">{{ t('ui.admin.common.import_export.file_label') }}</Label>
-                            <Input
-                                id="import-file"
-                                type="file"
-                                accept=".xlsx,.csv,.xls"
-                                @change="handleFileChange"
-                                class="cursor-pointer"
-                            />
+                            <Input id="import-file" type="file" accept=".xlsx,.csv,.xls" @change="handleFileChange" class="cursor-pointer" />
                             <p class="text-sm text-muted-foreground">{{ t('ui.admin.common.import_export.file_formats') }}</p>
                         </div>
 
                         <div class="rounded-lg bg-blue-50 p-3 dark:bg-blue-950">
                             <p class="text-sm text-blue-900 dark:text-blue-100">
-                                <strong>{{ t('ui.admin.common.import_export.template_section_title') }}</strong> {{ t('ui.admin.common.import_export.template_section_description') }}
+                                <strong>{{ t('ui.admin.common.import_export.template_section_title') }}</strong>
+                                {{ t('ui.admin.common.import_export.template_section_description') }}
                             </p>
                             <Button @click="downloadTemplate" variant="outline" size="sm" class="mt-2">
                                 <Download class="mr-2 h-3 w-3" />
@@ -718,7 +707,9 @@ const getInitials = (doctor) => {
                         <Button variant="outline" @click="showImportDialog = false">{{ t('ui.admin.common.import_export.cancel') }}</Button>
                         <Button @click="importData" :disabled="!importFile || isImporting">
                             <FileUp class="mr-2 h-4 w-4" />
-                            {{ isImporting ? t('ui.admin.common.import_export.import_in_progress') : t('ui.admin.common.import_export.import_button') }}
+                            {{
+                                isImporting ? t('ui.admin.common.import_export.import_in_progress') : t('ui.admin.common.import_export.import_button')
+                            }}
                         </Button>
                     </DialogFooter>
                 </DialogContent>
