@@ -10,6 +10,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { AlertCircle, ArrowLeft, Calendar, Clock, Edit, LogOut, Receipt, User } from 'lucide-vue-next';
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t: $t } = useI18n();
 
 interface Hospitalization {
     id: number;
@@ -107,21 +110,31 @@ const getStatusColor = (status: string) => {
 
 const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-        admitted: 'Admis',
-        in_care: 'En Soins',
-        discharge_pending: 'Sortie en Attente',
-        discharged: 'Sorti',
-        transferred: 'Transféré',
+        admitted: $t('ui.hospitalizations.status_labels.admitted'),
+        in_care: $t('ui.hospitalizations.status_labels.in_care'),
+        discharge_pending: $t('ui.hospitalizations.status_labels.discharge_pending'),
+        discharged: $t('ui.hospitalizations.status_labels.discharged'),
+        transferred: $t('ui.hospitalizations.status_labels.transferred'),
     };
     return labels[status] || status;
 };
 
 const getAdmissionTypeLabel = (type: string) => {
     const labels: Record<string, string> = {
-        emergency: 'Urgence',
-        scheduled: 'Programmée',
-        transfer: 'Transfert',
-        observation: 'Observation',
+        emergency: $t('ui.hospitalizations.admission_types.emergency'),
+        scheduled: $t('ui.hospitalizations.admission_types.scheduled'),
+        transfer: $t('ui.hospitalizations.admission_types.transfer'),
+        observation: $t('ui.hospitalizations.admission_types.observation'),
+    };
+    return labels[type] || type;
+};
+
+const getDischargeTypeLabel = (type: string) => {
+    const labels: Record<string, string> = {
+        normal: $t('ui.hospitalizations.discharge_types.normal'),
+        ama: $t('ui.hospitalizations.discharge_types.ama'),
+        transferred: $t('ui.hospitalizations.discharge_types.transferred'),
+        deceased: $t('ui.hospitalizations.discharge_types.deceased'),
     };
     return labels[type] || type;
 };
@@ -160,7 +173,7 @@ const viewInvoice = () => {
 </script>
 
 <template>
-    <Head :title="`Hospitalisation - ${hospitalization.patient.user.name}`" />
+    <Head :title="`${$t('ui.hospitalizations.hospitalization')} - ${hospitalization.patient.user.name}`" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
@@ -171,14 +184,14 @@ const viewInvoice = () => {
                         <Button @click="goBack" variant="ghost" size="sm">
                             <ArrowLeft class="h-4 w-4" />
                         </Button>
-                        <h1 class="text-3xl font-bold tracking-tight">Détails de l'Hospitalisation</h1>
+                        <h1 class="text-3xl font-bold tracking-tight">{{ $t('ui.hospitalizations.hospitalization_details') }}</h1>
                     </div>
                     <p class="text-muted-foreground">{{ hospitalization.patient.user.name }}</p>
                 </div>
                 <div class="flex gap-2">
                     <Button v-if="hospitalization.invoice" @click="viewInvoice" variant="outline">
                         <Receipt class="mr-2 h-4 w-4" />
-                        Voir la Facture
+                        {{ $t('ui.hospitalizations.view_invoice') }}
                     </Button>
                     <Button
                         v-if="hospitalization.status === 'admitted' || hospitalization.status === 'in_care'"
@@ -186,7 +199,7 @@ const viewInvoice = () => {
                         variant="outline"
                     >
                         <Edit class="mr-2 h-4 w-4" />
-                        Modifier
+                        {{ $t('ui.actions.edit') }}
                     </Button>
                     <Button
                         v-if="hospitalization.status === 'admitted' || hospitalization.status === 'in_care'"
@@ -194,7 +207,7 @@ const viewInvoice = () => {
                         variant="default"
                     >
                         <LogOut class="mr-2 h-4 w-4" />
-                        Procéder à la Sortie
+                        {{ $t('ui.hospitalizations.proceed_to_discharge') }}
                     </Button>
                 </div>
             </div>
@@ -206,7 +219,7 @@ const viewInvoice = () => {
                     <Card>
                         <CardHeader>
                             <div class="flex items-center justify-between">
-                                <CardTitle>Informations du Patient</CardTitle>
+                                <CardTitle>{{ $t('ui.hospitalizations.patient_info') }}</CardTitle>
                                 <Badge :class="getStatusColor(hospitalization.status)">
                                     {{ getStatusLabel(hospitalization.status) }}
                                 </Badge>
@@ -215,14 +228,14 @@ const viewInvoice = () => {
                         <CardContent class="space-y-4">
                             <div class="grid gap-4 md:grid-cols-2">
                                 <div>
-                                    <Label class="text-muted-foreground">Patient</Label>
+                                    <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.patient') }}</Label>
                                     <div class="flex items-center gap-2 font-medium">
                                         <User class="h-4 w-4 text-muted-foreground" />
                                         {{ hospitalization.patient.user.name }}
                                     </div>
                                 </div>
                                 <div>
-                                    <Label class="text-muted-foreground">Email</Label>
+                                    <Label class="text-muted-foreground">{{ $t('ui.labels.email') }}</Label>
                                     <p class="font-medium">{{ hospitalization.patient.user.email }}</p>
                                 </div>
                             </div>
@@ -231,30 +244,30 @@ const viewInvoice = () => {
 
                             <div class="grid gap-4 md:grid-cols-2">
                                 <div>
-                                    <Label class="text-muted-foreground">Date d'Admission</Label>
+                                    <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.admission_date') }}</Label>
                                     <div class="flex items-center gap-2 font-medium">
                                         <Calendar class="h-4 w-4 text-muted-foreground" />
                                         {{ formatDate(hospitalization.admission_datetime) }}
                                     </div>
                                 </div>
                                 <div>
-                                    <Label class="text-muted-foreground">Durée du Séjour</Label>
+                                    <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.length_of_stay') }}</Label>
                                     <div class="flex items-center gap-2 font-medium">
                                         <Clock class="h-4 w-4 text-muted-foreground" />
-                                        {{ calculateStayDuration() }} jours
+                                        {{ calculateStayDuration() }} {{ $t('ui.hospitalizations.days') }}
                                     </div>
                                 </div>
                             </div>
 
                             <div v-if="hospitalization.expected_discharge_date" class="grid gap-4 md:grid-cols-2">
                                 <div>
-                                    <Label class="text-muted-foreground">Date de Sortie Prévue</Label>
+                                    <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.expected_discharge_date') }}</Label>
                                     <p class="font-medium">{{ formatDateOnly(hospitalization.expected_discharge_date) }}</p>
                                 </div>
                             </div>
 
                             <div v-if="hospitalization.discharge_datetime">
-                                <Label class="text-muted-foreground">Date de Sortie Effective</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.actual_discharge_date') }}</Label>
                                 <p class="font-medium">{{ formatDate(hospitalization.discharge_datetime) }}</p>
                             </div>
                         </CardContent>
@@ -263,39 +276,39 @@ const viewInvoice = () => {
                     <!-- Medical Information -->
                     <Card>
                         <CardHeader>
-                            <CardTitle>Informations Médicales</CardTitle>
-                            <CardDescription>Diagnostic et plan de traitement</CardDescription>
+                            <CardTitle>{{ $t('ui.hospitalizations.medical_information') }}</CardTitle>
+                            <CardDescription>{{ $t('ui.hospitalizations.diagnosis_and_treatment') }}</CardDescription>
                         </CardHeader>
                         <CardContent class="space-y-4">
                             <div>
-                                <Label class="text-muted-foreground">Type d'Admission</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.admission_type') }}</Label>
                                 <p class="font-medium">{{ getAdmissionTypeLabel(hospitalization.admission_type) }}</p>
                             </div>
 
                             <div>
-                                <Label class="text-muted-foreground">Raison de l'Admission</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.admission_reason') }}</Label>
                                 <p class="whitespace-pre-wrap">{{ hospitalization.admission_reason }}</p>
                             </div>
 
                             <div v-if="hospitalization.diagnosis">
-                                <Label class="text-muted-foreground">Diagnostic</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.diagnosis') }}</Label>
                                 <p class="whitespace-pre-wrap">{{ hospitalization.diagnosis }}</p>
                             </div>
 
                             <div v-if="hospitalization.treatment_plan">
-                                <Label class="text-muted-foreground">Plan de Traitement</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.treatment_plan') }}</Label>
                                 <p class="whitespace-pre-wrap">{{ hospitalization.treatment_plan }}</p>
                             </div>
 
                             <div v-if="hospitalization.isolation_required" class="rounded-md bg-orange-50 p-4 dark:bg-orange-900/20">
                                 <div class="flex items-center gap-2 text-orange-800 dark:text-orange-200">
                                     <AlertCircle class="h-5 w-5" />
-                                    <span class="font-medium">Isolation Requise</span>
+                                    <span class="font-medium">{{ $t('ui.hospitalizations.isolation_required') }}</span>
                                 </div>
                             </div>
 
                             <div v-if="hospitalization.special_requirements">
-                                <Label class="text-muted-foreground">Exigences Spéciales</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.special_requirements') }}</Label>
                                 <p class="whitespace-pre-wrap">{{ hospitalization.special_requirements }}</p>
                             </div>
                         </CardContent>
@@ -304,22 +317,22 @@ const viewInvoice = () => {
                     <!-- Discharge Information -->
                     <Card v-if="hospitalization.status === 'discharged'">
                         <CardHeader>
-                            <CardTitle>Informations de Sortie</CardTitle>
-                            <CardDescription>Résumé et instructions de suivi</CardDescription>
+                            <CardTitle>{{ $t('ui.hospitalizations.discharge_information') }}</CardTitle>
+                            <CardDescription>{{ $t('ui.hospitalizations.discharge_summary_and_followup') }}</CardDescription>
                         </CardHeader>
                         <CardContent class="space-y-4">
                             <div v-if="hospitalization.discharge_summary">
-                                <Label class="text-muted-foreground">Résumé de Sortie</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.discharge_summary') }}</Label>
                                 <p class="whitespace-pre-wrap">{{ hospitalization.discharge_summary }}</p>
                             </div>
 
                             <div v-if="hospitalization.follow_up_instructions">
-                                <Label class="text-muted-foreground">Instructions de Suivi</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.follow_up_instructions') }}</Label>
                                 <p class="whitespace-pre-wrap">{{ hospitalization.follow_up_instructions }}</p>
                             </div>
 
                             <div v-if="hospitalization.medications_prescribed">
-                                <Label class="text-muted-foreground">Médicaments Prescrits</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.medications_prescribed') }}</Label>
                                 <p class="whitespace-pre-wrap">{{ hospitalization.medications_prescribed }}</p>
                             </div>
                         </CardContent>
@@ -331,19 +344,19 @@ const viewInvoice = () => {
                     <!-- Room & Location -->
                     <Card>
                         <CardHeader>
-                            <CardTitle>Chambre & Localisation</CardTitle>
+                            <CardTitle>{{ $t('ui.hospitalizations.room_and_location') }}</CardTitle>
                         </CardHeader>
                         <CardContent class="space-y-4">
                             <div>
-                                <Label class="text-muted-foreground">Département</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.department') }}</Label>
                                 <p class="font-medium">{{ hospitalization.room.department.name }}</p>
                             </div>
                             <div>
-                                <Label class="text-muted-foreground">Chambre</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.room') }}</Label>
                                 <p class="font-mono text-lg font-bold">{{ hospitalization.room.room_number }}</p>
                             </div>
                             <div>
-                                <Label class="text-muted-foreground">Type</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.labels.type') }}</Label>
                                 <p class="font-medium">{{ hospitalization.room.room_type }}</p>
                             </div>
                         </CardContent>
@@ -352,15 +365,15 @@ const viewInvoice = () => {
                     <!-- Medical Staff -->
                     <Card>
                         <CardHeader>
-                            <CardTitle>Équipe Médicale</CardTitle>
+                            <CardTitle>{{ $t('ui.hospitalizations.medical_team') }}</CardTitle>
                         </CardHeader>
                         <CardContent class="space-y-4">
                             <div>
-                                <Label class="text-muted-foreground">Médecin Admettant</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.admitting_doctor') }}</Label>
                                 <p class="font-medium">Dr. {{ hospitalization.admitting_doctor.user.name }}</p>
                             </div>
                             <div>
-                                <Label class="text-muted-foreground">Médecin Traitant</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.attending_doctor') }}</Label>
                                 <p class="font-medium">Dr. {{ hospitalization.attending_doctor.user.name }}</p>
                             </div>
                         </CardContent>
@@ -369,15 +382,15 @@ const viewInvoice = () => {
                     <!-- Cost Information -->
                     <Card v-if="hospitalization.total_cost">
                         <CardHeader>
-                            <CardTitle>Informations Financières</CardTitle>
+                            <CardTitle>{{ $t('ui.hospitalizations.financial_information') }}</CardTitle>
                         </CardHeader>
                         <CardContent class="space-y-4">
                             <div>
-                                <Label class="text-muted-foreground">Coût Total</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.total_cost') }}</Label>
                                 <p class="text-2xl font-bold">{{ hospitalization.total_cost }} €</p>
                             </div>
                             <div v-if="hospitalization.invoice">
-                                <Label class="text-muted-foreground">Facture</Label>
+                                <Label class="text-muted-foreground">{{ $t('ui.hospitalizations.invoice') }}</Label>
                                 <p class="font-medium">#{{ hospitalization.invoice.invoice_number }}</p>
                             </div>
                         </CardContent>
@@ -391,14 +404,14 @@ const viewInvoice = () => {
             <DialogContent class="max-w-2xl">
                 <form @submit.prevent="submitDischarge">
                     <DialogHeader>
-                        <DialogTitle>Procéder à la Sortie du Patient</DialogTitle>
-                        <DialogDescription> Remplissez les informations de sortie pour {{ hospitalization.patient.user.name }} </DialogDescription>
+                        <DialogTitle>{{ $t('ui.hospitalizations.discharge_patient') }}</DialogTitle>
+                        <DialogDescription>{{ $t('ui.hospitalizations.fill_discharge_info') }} {{ hospitalization.patient.user.name }}</DialogDescription>
                     </DialogHeader>
 
                     <div class="space-y-4 py-4">
                         <div class="grid gap-4 md:grid-cols-2">
                             <div class="space-y-2">
-                                <Label for="discharge_datetime">Date et Heure de Sortie *</Label>
+                                <Label for="discharge_datetime">{{ $t('ui.hospitalizations.discharge_datetime') }} *</Label>
                                 <input
                                     id="discharge_datetime"
                                     v-model="dischargeForm.discharge_datetime"
@@ -413,27 +426,27 @@ const viewInvoice = () => {
                             </div>
 
                             <div class="space-y-2">
-                                <Label for="discharge_type">Type de Sortie *</Label>
+                                <Label for="discharge_type">{{ $t('ui.hospitalizations.discharge_type') }} *</Label>
                                 <select
                                     id="discharge_type"
                                     v-model="dischargeForm.discharge_type"
                                     required
                                     class="flex h-10 w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                                 >
-                                    <option value="normal">Normale</option>
-                                    <option value="ama">Contre Avis Médical</option>
-                                    <option value="transferred">Transféré</option>
-                                    <option value="deceased">Décédé</option>
+                                    <option value="normal">{{ getDischargeTypeLabel('normal') }}</option>
+                                    <option value="ama">{{ getDischargeTypeLabel('ama') }}</option>
+                                    <option value="transferred">{{ getDischargeTypeLabel('transferred') }}</option>
+                                    <option value="deceased">{{ getDischargeTypeLabel('deceased') }}</option>
                                 </select>
                             </div>
                         </div>
 
                         <div class="space-y-2">
-                            <Label for="discharge_summary">Résumé de Sortie *</Label>
+                            <Label for="discharge_summary">{{ $t('ui.hospitalizations.discharge_summary') }} *</Label>
                             <Textarea
                                 id="discharge_summary"
                                 v-model="dischargeForm.discharge_summary"
-                                placeholder="Résumé de l'hospitalisation et du traitement..."
+                                :placeholder="$t('ui.hospitalizations.discharge_summary_placeholder')"
                                 rows="4"
                                 required
                                 :class="{ 'border-red-500': dischargeForm.errors.discharge_summary }"
@@ -444,37 +457,37 @@ const viewInvoice = () => {
                         </div>
 
                         <div class="space-y-2">
-                            <Label for="follow_up_instructions">Instructions de Suivi</Label>
+                            <Label for="follow_up_instructions">{{ $t('ui.hospitalizations.follow_up_instructions') }}</Label>
                             <Textarea
                                 id="follow_up_instructions"
                                 v-model="dischargeForm.follow_up_instructions"
-                                placeholder="Rendez-vous de suivi, recommandations..."
+                                :placeholder="$t('ui.hospitalizations.follow_up_instructions_placeholder')"
                                 rows="3"
                             />
                         </div>
 
                         <div class="space-y-2">
-                            <Label for="medications_prescribed">Médicaments Prescrits</Label>
+                            <Label for="medications_prescribed">{{ $t('ui.hospitalizations.medications_prescribed') }}</Label>
                             <Textarea
                                 id="medications_prescribed"
                                 v-model="dischargeForm.medications_prescribed"
-                                placeholder="Liste des médicaments à prendre après la sortie..."
+                                :placeholder="$t('ui.hospitalizations.medications_prescribed_placeholder')"
                                 rows="3"
                             />
                         </div>
 
                         <div class="flex items-center space-x-2">
                             <input id="generate_invoice" v-model="dischargeForm.generate_invoice" type="checkbox" class="h-4 w-4" />
-                            <Label for="generate_invoice" class="cursor-pointer font-normal"> Générer une facture automatiquement </Label>
+                            <Label for="generate_invoice" class="cursor-pointer font-normal">{{ $t('ui.hospitalizations.generate_invoice_automatically') }}</Label>
                         </div>
                     </div>
 
                     <DialogFooter>
                         <Button @click="showDischargeModal = false" type="button" variant="outline" :disabled="dischargeForm.processing">
-                            Annuler
+                            {{ $t('ui.actions.cancel') }}
                         </Button>
                         <Button type="submit" :disabled="dischargeForm.processing">
-                            {{ dischargeForm.processing ? 'Traitement...' : 'Confirmer la Sortie' }}
+                            {{ dischargeForm.processing ? $t('ui.hospitalizations.processing') : $t('ui.hospitalizations.confirm_discharge') }}
                         </Button>
                     </DialogFooter>
                 </form>

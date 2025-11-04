@@ -8,6 +8,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Activity, ArrowLeft, Bed, CheckCircle, Clock, Eye, Settings, Wrench, XCircle } from 'lucide-vue-next';
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t: $t } = useI18n();
 
 interface Room {
     id: number;
@@ -62,11 +65,11 @@ const getStatusColor = (status: string) => {
 
 const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-        available: 'Disponible',
-        occupied: 'Occupée',
-        cleaning: 'Nettoyage',
-        maintenance: 'Maintenance',
-        out_of_service: 'Hors Service',
+        available: $t('ui.hospitalizations.room_status.available'),
+        occupied: $t('ui.hospitalizations.room_status.occupied'),
+        cleaning: $t('ui.hospitalizations.room_status.cleaning'),
+        maintenance: $t('ui.hospitalizations.room_status.maintenance'),
+        out_of_service: $t('ui.hospitalizations.room_status.out_of_service'),
     };
     return labels[status] || status;
 };
@@ -118,7 +121,7 @@ const updateRoomStatus = () => {
 </script>
 
 <template>
-    <Head title="Tableau des Chambres" />
+    <Head :title="$t('ui.hospitalizations.rooms_dashboard')" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
@@ -129,9 +132,9 @@ const updateRoomStatus = () => {
                         <Button @click="goBack" variant="ghost" size="sm">
                             <ArrowLeft class="h-4 w-4" />
                         </Button>
-                        <h1 class="text-3xl font-bold tracking-tight">Tableau de Bord des Chambres</h1>
+                        <h1 class="text-3xl font-bold tracking-tight">{{ $t('ui.hospitalizations.rooms_dashboard') }}</h1>
                     </div>
-                    <p class="text-muted-foreground">Aperçu de la disponibilité des chambres par département</p>
+                    <p class="text-muted-foreground">{{ $t('ui.hospitalizations.room_availability_overview') }}</p>
                 </div>
             </div>
 
@@ -139,7 +142,7 @@ const updateRoomStatus = () => {
             <div class="grid gap-4 md:grid-cols-5">
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Total Chambres</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ $t('ui.hospitalizations.total_rooms') }}</CardTitle>
                         <Bed class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -149,7 +152,7 @@ const updateRoomStatus = () => {
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Disponibles</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ $t('ui.hospitalizations.available_rooms') }}</CardTitle>
                         <CheckCircle class="h-4 w-4 text-green-500" />
                     </CardHeader>
                     <CardContent>
@@ -159,7 +162,7 @@ const updateRoomStatus = () => {
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Occupées</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ $t('ui.hospitalizations.occupied_rooms') }}</CardTitle>
                         <Activity class="h-4 w-4 text-red-500" />
                     </CardHeader>
                     <CardContent>
@@ -169,7 +172,7 @@ const updateRoomStatus = () => {
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Nettoyage/Maint.</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ $t('ui.hospitalizations.cleaning_maintenance') }}</CardTitle>
                         <Wrench class="h-4 w-4 text-orange-500" />
                     </CardHeader>
                     <CardContent>
@@ -179,7 +182,7 @@ const updateRoomStatus = () => {
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Taux d'Occupation</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ $t('ui.hospitalizations.occupancy_rate') }}</CardTitle>
                         <Activity class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>

@@ -359,13 +359,13 @@ const resetBulkModal = () => {
                         <DialogTitle>Créer un Créneau Horaire</DialogTitle>
                         <DialogDescription>Ajoutez un nouveau créneau horaire pour un médecin</DialogDescription>
                     </DialogHeader>
-                    <div class="space-y-4 py-4">
+                    <div class="space-y-5 py-4">
                         <div>
-                            <Label>Médecin *</Label>
+                            <Label class="mb-2 block text-sm font-medium">Médecin *</Label>
                             <select
                                 v-model="createForm.doctor_id"
                                 required
-                                class="w-full rounded border bg-background px-3 py-2 text-foreground dark:border-input dark:bg-background dark:text-foreground"
+                                class="w-full rounded-md border bg-background px-4 py-2.5 text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-input dark:bg-background dark:text-foreground"
                             >
                                 <option value="">Sélectionner un médecin</option>
                                 <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
@@ -374,45 +374,93 @@ const resetBulkModal = () => {
                             </select>
                         </div>
                         <div>
-                            <Label>Date *</Label>
-                            <Input v-model="createForm.date" type="date" required />
+                            <Label class="mb-2 block text-sm font-medium">Date *</Label>
+                            <Input v-model="createForm.date" type="date" required class="py-2.5" />
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <Label>Heure Début *</Label>
-                                <Input v-model="createForm.start_time" type="time" required />
+                                <Label class="mb-2 block text-sm font-medium">Heure Début *</Label>
+                                <Input v-model="createForm.start_time" type="time" required class="py-2.5" />
                             </div>
                             <div>
-                                <Label>Heure Fin *</Label>
-                                <Input v-model="createForm.end_time" type="time" required />
+                                <Label class="mb-2 block text-sm font-medium">Heure Fin *</Label>
+                                <Input v-model="createForm.end_time" type="time" required class="py-2.5" />
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <input v-model="createForm.is_available" type="checkbox" id="available" class="rounded" />
-                            <Label for="available">Disponible</Label>
+                        <div class="flex items-center gap-3 rounded-lg border bg-muted/30 p-3 dark:border-border dark:bg-muted/30">
+                            <input v-model="createForm.is_available" type="checkbox" id="available" class="h-4 w-4 rounded border-gray-300" />
+                            <Label for="available" class="cursor-pointer text-sm font-medium">Marquer comme disponible</Label>
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2">
-                        <Button @click="showCreateModal = false" variant="outline">Annuler</Button>
-                        <Button @click="createTimeSlot">Créer</Button>
+                    <div class="flex justify-end gap-3 border-t pt-4 dark:border-border">
+                        <Button @click="showCreateModal = false" variant="outline" size="lg">Annuler</Button>
+                        <Button @click="createTimeSlot" size="lg">Créer le créneau</Button>
                     </div>
                 </DialogContent>
             </Dialog>
 
             <!-- Bulk Create Modal -->
-            <Dialog v-model:open="showBulkModal">
-                <DialogContent class="max-w-2xl">
+            <Dialog v-model:open="showBulkModal" @update:open="(open) => !open && resetBulkModal()">
+                <DialogContent class="max-w-3xl">
                     <DialogHeader>
-                        <DialogTitle>Création en Masse</DialogTitle>
-                        <DialogDescription>Créez plusieurs créneaux automatiquement pour une période</DialogDescription>
+                        <DialogTitle>Création en Masse de Créneaux</DialogTitle>
+                        <DialogDescription>Configurez et créez plusieurs créneaux automatiquement</DialogDescription>
                     </DialogHeader>
-                    <div class="space-y-4 py-4">
+
+                    <!-- Step Indicator -->
+                    <div class="mb-6 mt-2">
+                        <div class="flex items-center justify-between">
+                            <div
+                                v-for="step in [1, 2, 3]"
+                                :key="step"
+                                class="flex flex-1 items-center"
+                                :class="{ 'justify-end': step === 3 }"
+                            >
+                                <div class="flex items-center gap-3">
+                                    <div
+                                        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200"
+                                        :class="{
+                                            'border-primary bg-primary text-primary-foreground': bulkModalStep >= step,
+                                            'border-muted bg-muted text-muted-foreground': bulkModalStep < step,
+                                        }"
+                                    >
+                                        <Check v-if="bulkModalStep > step" class="h-5 w-5" />
+                                        <span v-else class="text-sm font-semibold">{{ step }}</span>
+                                    </div>
+                                    <div class="hidden sm:block">
+                                        <p
+                                            class="text-sm font-medium transition-colors"
+                                            :class="{
+                                                'text-foreground': bulkModalStep >= step,
+                                                'text-muted-foreground': bulkModalStep < step,
+                                            }"
+                                        >
+                                            {{
+                                                step === 1
+                                                    ? 'Médecin & Période'
+                                                    : step === 2
+                                                      ? 'Jours de travail'
+                                                      : 'Confirmation'
+                                            }}
+                                        </p>
+                                    </div>
+                                </div>
+                                <div v-if="step < 3" class="mx-4 h-[2px] flex-1 bg-border transition-colors" :class="{ 'bg-primary': bulkModalStep > step }" />
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 1: Doctor & Period Selection -->
+                    <div v-show="bulkModalStep === 1" class="space-y-6 py-4">
                         <div>
-                            <Label>Médecin *</Label>
+                            <Label class="text-base">Sélectionner le médecin *</Label>
+                            <p class="mb-3 text-sm text-muted-foreground dark:text-muted-foreground">
+                                Choisissez le médecin pour lequel créer les créneaux
+                            </p>
                             <select
                                 v-model="bulkForm.doctor_id"
                                 required
-                                class="w-full rounded border bg-background px-3 py-2 text-foreground dark:border-input dark:bg-background dark:text-foreground"
+                                class="w-full rounded-md border bg-background px-4 py-2.5 text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-input dark:bg-background dark:text-foreground"
                             >
                                 <option value="">Sélectionner un médecin</option>
                                 <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
@@ -420,38 +468,112 @@ const resetBulkModal = () => {
                                 </option>
                             </select>
                         </div>
-                        <div class="grid grid-cols-2 gap-4">
+                        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                             <div>
-                                <Label>Date de Début *</Label>
-                                <Input v-model="bulkForm.start_date" type="date" required />
+                                <Label class="text-base">Date de début *</Label>
+                                <p class="mb-3 text-sm text-muted-foreground dark:text-muted-foreground">Première date de la période</p>
+                                <Input v-model="bulkForm.start_date" type="date" required class="py-2.5" />
                             </div>
                             <div>
-                                <Label>Date de Fin *</Label>
-                                <Input v-model="bulkForm.end_date" type="date" required />
+                                <Label class="text-base">Date de fin *</Label>
+                                <p class="mb-3 text-sm text-muted-foreground dark:text-muted-foreground">Dernière date de la période</p>
+                                <Input v-model="bulkForm.end_date" type="date" required class="py-2.5" />
                             </div>
                         </div>
+                    </div>
+
+                    <!-- Step 2: Working Days Selection -->
+                    <div v-show="bulkModalStep === 2" class="space-y-6 py-4">
                         <div>
-                            <Label>Jours de Travail</Label>
-                            <div class="mt-2 flex flex-wrap gap-2">
+                            <Label class="text-base">Jours de travail</Label>
+                            <p class="mb-4 text-sm text-muted-foreground dark:text-muted-foreground">
+                                Sélectionnez les jours de la semaine où créer les créneaux
+                            </p>
+                            <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-7">
                                 <Button
                                     v-for="day in weekDays"
                                     :key="day.value"
                                     @click="toggleWorkingDay(day.value)"
                                     :variant="bulkForm.working_days.includes(day.value) ? 'default' : 'outline'"
-                                    size="sm"
+                                    size="lg"
+                                    class="h-auto flex-col gap-1 py-4"
                                 >
-                                    {{ day.label }}
+                                    <span class="text-xs font-normal">{{ day.label.substring(0, 3) }}</span>
+                                    <span class="text-sm font-semibold">{{ day.label }}</span>
                                 </Button>
                             </div>
                         </div>
-                        <div>
-                            <Label>Créneaux Horaires ({{ bulkForm.time_slots.length }} créneaux)</Label>
-                            <p class="text-sm text-muted-foreground dark:text-muted-foreground">Les créneaux standards sont pré-configurés</p>
+                        <div class="rounded-lg border bg-muted/50 p-4 dark:border-border dark:bg-muted/50">
+                            <p class="text-sm font-medium text-foreground dark:text-foreground">
+                                <span class="font-semibold">{{ bulkForm.working_days.length }}</span> jour(s) sélectionné(s)
+                            </p>
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2">
-                        <Button @click="showBulkModal = false" variant="outline">Annuler</Button>
-                        <Button @click="bulkCreate">Créer</Button>
+
+                    <!-- Step 3: Review & Confirm -->
+                    <div v-show="bulkModalStep === 3" class="space-y-6 py-4">
+                        <div class="rounded-lg border bg-card p-6 dark:border-border dark:bg-card">
+                            <h3 class="mb-4 text-lg font-semibold text-foreground dark:text-foreground">Résumé de la création</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-start justify-between border-b pb-3 dark:border-border">
+                                    <span class="text-sm text-muted-foreground dark:text-muted-foreground">Médecin</span>
+                                    <span class="text-sm font-medium text-foreground dark:text-foreground">
+                                        {{
+                                            doctors.find((d) => d.id === bulkForm.doctor_id)?.user?.name ||
+                                            (doctors.find((d) => d.id === bulkForm.doctor_id)?.first_name
+                                                ? 'Dr. ' + doctors.find((d) => d.id === bulkForm.doctor_id).first_name
+                                                : 'N/A')
+                                        }}
+                                    </span>
+                                </div>
+                                <div class="flex items-start justify-between border-b pb-3 dark:border-border">
+                                    <span class="text-sm text-muted-foreground dark:text-muted-foreground">Période</span>
+                                    <span class="text-sm font-medium text-foreground dark:text-foreground">
+                                        {{ new Date(bulkForm.start_date).toLocaleDateString('fr-FR') }} -
+                                        {{ new Date(bulkForm.end_date).toLocaleDateString('fr-FR') }}
+                                    </span>
+                                </div>
+                                <div class="flex items-start justify-between border-b pb-3 dark:border-border">
+                                    <span class="text-sm text-muted-foreground dark:text-muted-foreground">Jours de travail</span>
+                                    <span class="text-sm font-medium text-foreground dark:text-foreground">{{ bulkForm.working_days.length }} jour(s)</span>
+                                </div>
+                                <div class="flex items-start justify-between">
+                                    <span class="text-sm text-muted-foreground dark:text-muted-foreground">Créneaux par jour</span>
+                                    <span class="text-sm font-medium text-foreground dark:text-foreground">{{ bulkForm.time_slots.length }} créneaux</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="rounded-lg border border-primary/20 bg-primary/5 p-4 dark:border-primary/20 dark:bg-primary/5">
+                            <p class="text-sm text-foreground dark:text-foreground">
+                                Environ
+                                <span class="font-bold">{{
+                                    Math.floor(
+                                        ((new Date(bulkForm.end_date) - new Date(bulkForm.start_date)) / (1000 * 60 * 60 * 24) + 1) *
+                                            (bulkForm.working_days.length / 7) *
+                                            bulkForm.time_slots.length,
+                                    )
+                                }}</span>
+                                créneaux seront créés
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Navigation Buttons -->
+                    <div class="flex items-center justify-between border-t pt-4 dark:border-border">
+                        <Button v-if="bulkModalStep > 1" @click="prevBulkStep" variant="outline" size="lg">
+                            <span>Précédent</span>
+                        </Button>
+                        <div v-else />
+                        <div class="flex gap-2">
+                            <Button @click="showBulkModal = false" variant="ghost">Annuler</Button>
+                            <Button v-if="bulkModalStep < 3" @click="nextBulkStep" :disabled="bulkModalStep === 1 ? !canProceedToStep2 : !canProceedToStep3" size="lg">
+                                Suivant
+                            </Button>
+                            <Button v-else @click="bulkCreate" size="lg" class="min-w-[120px]">
+                                <Download class="mr-2 h-4 w-4" />
+                                Créer
+                            </Button>
+                        </div>
                     </div>
                 </DialogContent>
             </Dialog>
@@ -461,26 +583,27 @@ const resetBulkModal = () => {
                 <DialogContent>
                     <DialogHeader>
                         <DialogTitle>Modifier le Créneau</DialogTitle>
+                        <DialogDescription>Modifiez les détails du créneau horaire</DialogDescription>
                     </DialogHeader>
-                    <div v-if="selectedSlot" class="space-y-4 py-4">
+                    <div v-if="selectedSlot" class="space-y-5 py-4">
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <Label>Heure Début</Label>
-                                <Input v-model="selectedSlot.start_time" type="time" />
+                                <Label class="mb-2 block text-sm font-medium">Heure Début</Label>
+                                <Input v-model="selectedSlot.start_time" type="time" class="py-2.5" />
                             </div>
                             <div>
-                                <Label>Heure Fin</Label>
-                                <Input v-model="selectedSlot.end_time" type="time" />
+                                <Label class="mb-2 block text-sm font-medium">Heure Fin</Label>
+                                <Input v-model="selectedSlot.end_time" type="time" class="py-2.5" />
                             </div>
                         </div>
-                        <div class="flex items-center gap-2">
-                            <input v-model="selectedSlot.is_available" type="checkbox" id="edit-available" class="rounded" />
-                            <Label for="edit-available">Disponible</Label>
+                        <div class="flex items-center gap-3 rounded-lg border bg-muted/30 p-3 dark:border-border dark:bg-muted/30">
+                            <input v-model="selectedSlot.is_available" type="checkbox" id="edit-available" class="h-4 w-4 rounded border-gray-300" />
+                            <Label for="edit-available" class="cursor-pointer text-sm font-medium">Marquer comme disponible</Label>
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2">
-                        <Button @click="showEditModal = false" variant="outline">Annuler</Button>
-                        <Button @click="updateTimeSlot">Enregistrer</Button>
+                    <div class="flex justify-end gap-3 border-t pt-4 dark:border-border">
+                        <Button @click="showEditModal = false" variant="outline" size="lg">Annuler</Button>
+                        <Button @click="updateTimeSlot" size="lg">Enregistrer les modifications</Button>
                     </div>
                 </DialogContent>
             </Dialog>

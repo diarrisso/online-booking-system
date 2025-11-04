@@ -96,7 +96,7 @@ const cancel = () => {
 </script>
 
 <template>
-    <Head :title="`Modifier - ${hospitalization.patient.user.name}`" />
+    <Head :title="`${$t('ui.actions.edit')} - ${hospitalization.patient.user.name}`" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
@@ -107,7 +107,7 @@ const cancel = () => {
                         <Button @click="cancel" variant="ghost" size="sm">
                             <ArrowLeft class="h-4 w-4" />
                         </Button>
-                        <h1 class="text-3xl font-bold tracking-tight">Modifier l'Hospitalisation</h1>
+                        <h1 class="text-3xl font-bold tracking-tight">{{ $t('ui.hospitalizations.edit_hospitalization') }}</h1>
                     </div>
                     <p class="text-muted-foreground">{{ hospitalization.patient.user.name }}</p>
                 </div>
@@ -117,17 +117,17 @@ const cancel = () => {
                 <!-- Room & Doctor -->
                 <Card>
                     <CardHeader>
-                        <CardTitle>Chambre et Médecin Traitant</CardTitle>
-                        <CardDescription>Modifier la chambre assignée ou le médecin responsable</CardDescription>
+                        <CardTitle>{{ $t('ui.hospitalizations.room_and_doctor') }}</CardTitle>
+                        <CardDescription>{{ $t('ui.hospitalizations.room_and_doctor_description') }}</CardDescription>
                     </CardHeader>
                     <CardContent class="space-y-4">
                         <div class="grid gap-4 md:grid-cols-2">
                             <!-- Room -->
                             <div class="space-y-2">
-                                <Label for="room_id">Chambre *</Label>
+                                <Label for="room_id">{{ $t('ui.hospitalizations.room') }} *</Label>
                                 <Select v-model="form.room_id" required>
                                     <SelectTrigger id="room_id" :class="{ 'border-red-500': form.errors.room_id }">
-                                        <SelectValue placeholder="Sélectionner une chambre" />
+                                        <SelectValue :placeholder="$t('ui.hospitalizations.select_room')" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem v-for="room in rooms" :key="room.id" :value="room.id.toString()">
@@ -138,16 +138,16 @@ const cancel = () => {
                                 </Select>
                                 <p v-if="form.errors.room_id" class="text-sm text-red-500">{{ form.errors.room_id }}</p>
                                 <p class="text-sm text-muted-foreground">
-                                    Actuel: {{ hospitalization.room.room_number }} - {{ hospitalization.room.department.name }}
+                                    {{ $t('ui.hospitalizations.current_room') }}: {{ hospitalization.room.room_number }} - {{ hospitalization.room.department.name }}
                                 </p>
                             </div>
 
                             <!-- Attending Doctor -->
                             <div class="space-y-2">
-                                <Label for="attending_doctor_id">Médecin Traitant *</Label>
+                                <Label for="attending_doctor_id">{{ $t('ui.hospitalizations.attending_doctor') }} *</Label>
                                 <Select v-model="form.attending_doctor_id" required>
                                     <SelectTrigger id="attending_doctor_id" :class="{ 'border-red-500': form.errors.attending_doctor_id }">
-                                        <SelectValue placeholder="Sélectionner un médecin" />
+                                        <SelectValue :placeholder="$t('ui.hospitalizations.select_doctor')" />
                                     </SelectTrigger>
                                     <SelectContent>
                                         <SelectItem v-for="doctor in doctors" :key="doctor.id" :value="doctor.id.toString()">
@@ -158,13 +158,13 @@ const cancel = () => {
                                 <p v-if="form.errors.attending_doctor_id" class="text-sm text-red-500">
                                     {{ form.errors.attending_doctor_id }}
                                 </p>
-                                <p class="text-sm text-muted-foreground">Actuel: Dr. {{ hospitalization.attending_doctor.user.name }}</p>
+                                <p class="text-sm text-muted-foreground">{{ $t('ui.hospitalizations.current_doctor') }}: Dr. {{ hospitalization.attending_doctor.user.name }}</p>
                             </div>
                         </div>
 
                         <!-- Expected Discharge Date -->
                         <div class="space-y-2">
-                            <Label for="expected_discharge_date">Date de Sortie Prévue</Label>
+                            <Label for="expected_discharge_date">{{ $t('ui.hospitalizations.expected_discharge_date') }}</Label>
                             <Input id="expected_discharge_date" v-model="form.expected_discharge_date" type="date" />
                             <p v-if="form.errors.expected_discharge_date" class="text-sm text-red-500">
                                 {{ form.errors.expected_discharge_date }}
@@ -176,17 +176,17 @@ const cancel = () => {
                 <!-- Medical Information -->
                 <Card>
                     <CardHeader>
-                        <CardTitle>Informations Médicales</CardTitle>
-                        <CardDescription>Mettre à jour le diagnostic et le plan de traitement</CardDescription>
+                        <CardTitle>{{ $t('ui.hospitalizations.medical_information') }}</CardTitle>
+                        <CardDescription>{{ $t('ui.hospitalizations.medical_information_description') }}</CardDescription>
                     </CardHeader>
                     <CardContent class="space-y-4">
                         <!-- Diagnosis -->
                         <div class="space-y-2">
-                            <Label for="diagnosis">Diagnostic</Label>
+                            <Label for="diagnosis">{{ $t('ui.labels.diagnosis') }}</Label>
                             <Textarea
                                 id="diagnosis"
                                 v-model="form.diagnosis"
-                                placeholder="Diagnostic du patient..."
+                                :placeholder="$t('ui.hospitalizations.diagnosis_placeholder')"
                                 rows="3"
                                 :class="{ 'border-red-500': form.errors.diagnosis }"
                             />
@@ -195,11 +195,11 @@ const cancel = () => {
 
                         <!-- Treatment Plan -->
                         <div class="space-y-2">
-                            <Label for="treatment_plan">Plan de Traitement</Label>
+                            <Label for="treatment_plan">{{ $t('ui.hospitalizations.treatment_plan') }}</Label>
                             <Textarea
                                 id="treatment_plan"
                                 v-model="form.treatment_plan"
-                                placeholder="Plan de traitement..."
+                                :placeholder="$t('ui.hospitalizations.treatment_plan_placeholder')"
                                 rows="4"
                                 :class="{ 'border-red-500': form.errors.treatment_plan }"
                             />
@@ -208,8 +208,8 @@ const cancel = () => {
 
                         <!-- Notes -->
                         <div class="space-y-2">
-                            <Label for="notes">Notes</Label>
-                            <Textarea id="notes" v-model="form.notes" placeholder="Notes supplémentaires..." rows="3" />
+                            <Label for="notes">{{ $t('ui.labels.notes') }}</Label>
+                            <Textarea id="notes" v-model="form.notes" :placeholder="$t('ui.hospitalizations.notes_placeholder')" rows="3" />
                             <p v-if="form.errors.notes" class="text-sm text-red-500">{{ form.errors.notes }}</p>
                         </div>
                     </CardContent>
@@ -218,8 +218,8 @@ const cancel = () => {
                 <!-- Special Requirements -->
                 <Card>
                     <CardHeader>
-                        <CardTitle>Exigences Spéciales</CardTitle>
-                        <CardDescription>Besoins particuliers du patient</CardDescription>
+                        <CardTitle>{{ $t('ui.hospitalizations.special_requirements') }}</CardTitle>
+                        <CardDescription>{{ $t('ui.hospitalizations.special_requirements_description') }}</CardDescription>
                     </CardHeader>
                     <CardContent class="space-y-4">
                         <!-- Isolation Required -->
@@ -228,18 +228,18 @@ const cancel = () => {
                             <Label for="isolation_required" class="cursor-pointer font-normal">
                                 <div class="flex items-center gap-2">
                                     <AlertCircle class="h-4 w-4 text-orange-500" />
-                                    <span>Isolation requise</span>
+                                    <span>{{ $t('ui.hospitalizations.isolation_required') }}</span>
                                 </div>
                             </Label>
                         </div>
 
                         <!-- Special Requirements -->
                         <div class="space-y-2">
-                            <Label for="special_requirements">Exigences Spéciales</Label>
+                            <Label for="special_requirements">{{ $t('ui.hospitalizations.special_requirements') }}</Label>
                             <Textarea
                                 id="special_requirements"
                                 v-model="form.special_requirements"
-                                placeholder="Allergies, équipement spécial, restrictions alimentaires, etc..."
+                                :placeholder="$t('ui.hospitalizations.special_requirements_placeholder')"
                                 rows="4"
                             />
                         </div>
@@ -248,10 +248,10 @@ const cancel = () => {
 
                 <!-- Actions -->
                 <div class="flex justify-end gap-2">
-                    <Button @click="cancel" type="button" variant="outline" :disabled="form.processing">Annuler</Button>
+                    <Button @click="cancel" type="button" variant="outline" :disabled="form.processing">{{ $t('ui.actions.cancel') }}</Button>
                     <Button type="submit" :disabled="form.processing">
                         <Save class="mr-2 h-4 w-4" />
-                        {{ form.processing ? 'Enregistrement...' : 'Enregistrer les Modifications' }}
+                        {{ form.processing ? $t('ui.hospitalizations.saving') : $t('ui.hospitalizations.save_changes') }}
                     </Button>
                 </div>
             </form>

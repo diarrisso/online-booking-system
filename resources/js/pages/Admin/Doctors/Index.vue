@@ -416,7 +416,7 @@ const getInitials = (doctor) => {
 
             <!-- Create Modal -->
             <Dialog v-model:open="showCreateModal">
-                <DialogContent class="max-h-[90vh] max-w-2xl overflow-y-auto">
+                <DialogContent class="max-w-2xl">
                     <DialogHeader>
                         <DialogTitle>Créer un Nouveau Médecin</DialogTitle>
                         <DialogDescription>Ajoutez un nouveau médecin au cabinet médical</DialogDescription>
@@ -518,7 +518,7 @@ const getInitials = (doctor) => {
 
             <!-- Edit Modal -->
             <Dialog v-model:open="showEditModal">
-                <DialogContent class="max-h-[90vh] max-w-2xl overflow-y-auto">
+                <DialogContent class="max-w-2xl">
                     <DialogHeader>
                         <DialogTitle>Modifier le Médecin</DialogTitle>
                     </DialogHeader>

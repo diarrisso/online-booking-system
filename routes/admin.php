@@ -15,6 +15,7 @@ use App\Http\Controllers\Admin\GdprController;
 use App\Http\Controllers\Admin\HospitalizationController;
 use App\Http\Controllers\Admin\IntakeFormManagementController;
 use App\Http\Controllers\Admin\InvoiceController;
+use App\Http\Controllers\Admin\MedicalAIController;
 use App\Http\Controllers\Admin\MedicalCertificateController;
 use App\Http\Controllers\Admin\MedicalInventoryController;
 use App\Http\Controllers\Admin\MedicalRecordController;
@@ -31,6 +32,10 @@ use App\Http\Controllers\Admin\PrescriptionTemplateController;
 use App\Http\Controllers\Admin\PricingController;
 use App\Http\Controllers\Admin\RecurringInvoiceController;
 use App\Http\Controllers\Admin\SettingsController;
+use App\Http\Controllers\Admin\StaffAttendanceController;
+use App\Http\Controllers\Admin\StaffController;
+use App\Http\Controllers\Admin\StaffLeaveController;
+use App\Http\Controllers\Admin\StaffScheduleController;
 use App\Http\Controllers\Admin\SupplierController;
 use App\Http\Controllers\Admin\TimeSlotController;
 use App\Http\Controllers\Admin\WaitingRoomController;
@@ -73,6 +78,36 @@ Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('
 
     // Doctors Management
     Route::resource('doctors', DoctorController::class);
+
+    // Staff Management
+    Route::resource('staff', StaffController::class);
+
+    // Staff Schedules
+    Route::prefix('staff-schedules')->name('staff-schedules.')->group(function () {
+        Route::get('/', [StaffScheduleController::class, 'index'])->name('index');
+        Route::post('/', [StaffScheduleController::class, 'store'])->name('store');
+        Route::put('/{schedule}', [StaffScheduleController::class, 'update'])->name('update');
+        Route::delete('/{schedule}', [StaffScheduleController::class, 'destroy'])->name('destroy');
+    });
+
+    // Staff Leaves
+    Route::prefix('staff-leaves')->name('staff-leaves.')->group(function () {
+        Route::get('/', [StaffLeaveController::class, 'index'])->name('index');
+        Route::post('/', [StaffLeaveController::class, 'store'])->name('store');
+        Route::post('/{leave}/approve', [StaffLeaveController::class, 'approve'])->name('approve');
+        Route::post('/{leave}/reject', [StaffLeaveController::class, 'reject'])->name('reject');
+        Route::delete('/{leave}', [StaffLeaveController::class, 'destroy'])->name('destroy');
+    });
+
+    // Staff Attendance
+    Route::prefix('staff-attendance')->name('staff-attendance.')->group(function () {
+        Route::get('/', [StaffAttendanceController::class, 'index'])->name('index');
+        Route::post('/clock-in', [StaffAttendanceController::class, 'clockIn'])->name('clock-in');
+        Route::post('/clock-out', [StaffAttendanceController::class, 'clockOut'])->name('clock-out');
+        Route::post('/mark-absence', [StaffAttendanceController::class, 'markAbsence'])->name('mark-absence');
+        Route::put('/{attendance}', [StaffAttendanceController::class, 'update'])->name('update');
+        Route::delete('/{attendance}', [StaffAttendanceController::class, 'destroy'])->name('destroy');
+    });
 
     // Time Slots Management
     Route::resource('time-slots', TimeSlotController::class)->except(['create', 'show', 'edit']);
@@ -318,6 +353,18 @@ Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('
 
     // Patient Registration QR Code (Permanent, for clinic reception)
     Route::get('/patient-registration-qr', [PatientRegistrationQRController::class, 'show'])->name('patient-registration-qr');
+
+    // Medical AI Assistant (AI-powered medical insights)
+    Route::prefix('medical-ai')->name('medical-ai.')->group(function () {
+        Route::get('/', [MedicalAIController::class, 'index'])->name('index');
+        Route::post('/analyze-patient', [MedicalAIController::class, 'analyzePatient'])->name('analyze-patient');
+        Route::post('/generate-report', [MedicalAIController::class, 'generateReport'])->name('generate-report');
+        Route::post('/detect-interactions', [MedicalAIController::class, 'detectInteractions'])->name('detect-interactions');
+        Route::post('/suggest-diagnostic', [MedicalAIController::class, 'suggestDiagnostic'])->name('suggest-diagnostic');
+        Route::post('/generate-handover', [MedicalAIController::class, 'generateHandover'])->name('generate-handover');
+        Route::post('/analyze-trends', [MedicalAIController::class, 'analyzeTrends'])->name('analyze-trends');
+        Route::get('/statistics', [MedicalAIController::class, 'statistics'])->name('statistics');
+    });
 });
 
 // Public Waiting Room Display (no auth required)
