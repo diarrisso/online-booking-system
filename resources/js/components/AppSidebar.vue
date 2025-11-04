@@ -55,6 +55,7 @@ import { indexAll as documentsIndexAll } from '@/actions/App/Http/Controllers/Ad
 import { show as patientRegistrationQR } from '@/actions/App/Http/Controllers/Admin/PatientRegistrationQRController';
 import { index as prescriptionsIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionController';
 import { index as prescriptionTemplatesIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionTemplateController';
+import { index as staffIndex } from '@/actions/App/Http/Controllers/Admin/StaffController';
 import { index as timeSlotsIndex } from '@/actions/App/Http/Controllers/Admin/TimeSlotController';
 import { index as waitingRoomIndex } from '@/actions/App/Http/Controllers/Admin/WaitingRoomController';
 
@@ -103,6 +104,15 @@ const mainNavItems = computed<NavItem[]>(() => {
                 title: t('ui.sidebar.manage_doctors'),
                 href: doctorsIndex.url(), // ✨ Wayfinder
                 icon: Stethoscope,
+            });
+        }
+
+        // Personnel
+        if (isAdmin.value) {
+            adminItems.push({
+                title: 'Personnel',
+                href: staffIndex.url(), // ✨ Wayfinder
+                icon: UserCheck,
             });
         }
 
@@ -386,6 +396,26 @@ const mainNavItems = computed<NavItem[]>(() => {
                 title: 'Partenaires Externes',
                 icon: Activity,
                 items: partnersItems,
+            });
+        }
+
+        // AI & Analytics Section
+        const aiItems: NavItem[] = [];
+
+        // Medical AI Assistant
+        if (isAdmin.value) {
+            aiItems.push({
+                title: 'Assistant Médical IA',
+                href: route('admin.medical-ai.index'),
+                icon: Brain,
+            });
+        }
+
+        if (aiItems.length > 0) {
+            items.push({
+                title: 'IA & Analytique',
+                icon: Brain,
+                items: aiItems,
             });
         }
 
