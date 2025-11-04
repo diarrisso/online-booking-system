@@ -9,6 +9,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { Bed, Building2, Eye, Home, Plus, Search, TrendingUp, Users } from 'lucide-vue-next';
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t: $t } = useI18n();
 
 interface Hospitalization {
     id: number;
@@ -97,14 +100,7 @@ const getStatusColor = (status: string) => {
 };
 
 const getStatusLabel = (status: string) => {
-    const labels: Record<string, string> = {
-        admitted: 'Admis',
-        in_care: 'En Soins',
-        discharge_pending: 'Sortie en Attente',
-        discharged: 'Sorti',
-        transferred: 'Transféré',
-    };
-    return labels[status] || status;
+    return $t(`enums.hospitalization_status.${status}`);
 };
 
 const calculateStayDuration = (admission: string, discharge: string | null) => {
@@ -119,8 +115,8 @@ const search = () => {
         route('admin.hospitalizations.index'),
         {
             search: searchQuery.value,
-            status: statusFilter.value,
-            room_id: roomFilter.value,
+            status: statusFilter.value === 'all' ? '' : statusFilter.value,
+            room_id: roomFilter.value === 'all' ? '' : roomFilter.value,
         },
         {
             preserveState: true,
@@ -143,24 +139,24 @@ const viewRoomsDashboard = () => {
 </script>
 
 <template>
-    <Head title="Gestion des Hospitalisations" />
+    <Head :title="$t('ui.sidebar.hospitalizations')" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Hospitalisations</h1>
-                    <p class="text-muted-foreground">Gestion des admissions et séjours hospitaliers</p>
+                    <h1 class="text-3xl font-bold tracking-tight">{{ $t('ui.sidebar.hospitalizations') }}</h1>
+                    <p class="text-muted-foreground">{{ $t('ui.hospitalizations.subtitle') }}</p>
                 </div>
                 <div class="flex gap-2">
                     <Button @click="viewRoomsDashboard" variant="outline">
                         <Building2 class="mr-2 h-4 w-4" />
-                        Tableau des Chambres
+                        {{ $t('ui.hospitalizations.rooms_dashboard') }}
                     </Button>
                     <Button @click="createHospitalization">
                         <Plus class="mr-2 h-4 w-4" />
-                        Nouvelle Admission
+                        {{ $t('ui.hospitalizations.new_admission') }}
                     </Button>
                 </div>
             </div>
@@ -169,45 +165,45 @@ const viewRoomsDashboard = () => {
             <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Hospitalisations Actives</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ $t('ui.hospitalizations.stats.active_hospitalizations') }}</CardTitle>
                         <Bed class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.total_active }}</div>
-                        <p class="text-xs text-muted-foreground">Patients actuellement hospitalisés</p>
+                        <p class="text-xs text-muted-foreground">{{ $t('ui.hospitalizations.stats.currently_hospitalized') }}</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Admissions Aujourd'hui</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ $t('ui.hospitalizations.stats.admissions_today') }}</CardTitle>
                         <Users class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.admissions_today }}</div>
-                        <p class="text-xs text-muted-foreground">Nouvelles admissions</p>
+                        <p class="text-xs text-muted-foreground">{{ $t('ui.hospitalizations.stats.new_admissions') }}</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Sorties Aujourd'hui</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ $t('ui.hospitalizations.stats.discharges_today') }}</CardTitle>
                         <Home class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.discharges_today }}</div>
-                        <p class="text-xs text-muted-foreground">Patients sortis</p>
+                        <p class="text-xs text-muted-foreground">{{ $t('ui.hospitalizations.stats.patients_discharged') }}</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Durée Moyenne</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ $t('ui.hospitalizations.stats.average_stay') }}</CardTitle>
                         <TrendingUp class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div class="text-2xl font-bold">{{ stats.average_stay_days?.toFixed(1) || 0 }} jours</div>
-                        <p class="text-xs text-muted-foreground">Durée moyenne de séjour</p>
+                        <div class="text-2xl font-bold">{{ stats.average_stay_days?.toFixed(1) || 0 }} {{ $t('ui.hospitalizations.days') }}</div>
+                        <p class="text-xs text-muted-foreground">{{ $t('ui.hospitalizations.stats.average_stay_days') }}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -217,30 +213,30 @@ const viewRoomsDashboard = () => {
                 <CardHeader>
                     <div class="flex items-center justify-between">
                         <div>
-                            <CardTitle>Liste des Hospitalisations</CardTitle>
-                            <CardDescription>Toutes les admissions hospitalières</CardDescription>
+                            <CardTitle>{{ $t('ui.hospitalizations.list') }}</CardTitle>
+                            <CardDescription>{{ $t('ui.hospitalizations.all_admissions') }}</CardDescription>
                         </div>
                         <div class="flex items-center gap-2">
                             <Select v-model="statusFilter" @update:model-value="search">
                                 <SelectTrigger class="w-[150px]">
-                                    <SelectValue placeholder="Statut" />
+                                    <SelectValue :placeholder="$t('ui.hospitalizations.filter_by_status')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="">Tous</SelectItem>
-                                    <SelectItem value="admitted">Admis</SelectItem>
-                                    <SelectItem value="in_care">En Soins</SelectItem>
-                                    <SelectItem value="discharge_pending">Sortie en Attente</SelectItem>
-                                    <SelectItem value="discharged">Sorti</SelectItem>
-                                    <SelectItem value="transferred">Transféré</SelectItem>
+                                    <SelectItem value="all">{{ $t('ui.hospitalizations.all_statuses') }}</SelectItem>
+                                    <SelectItem value="admitted">{{ $t('enums.hospitalization_status.admitted') }}</SelectItem>
+                                    <SelectItem value="in_care">{{ $t('enums.hospitalization_status.in_care') }}</SelectItem>
+                                    <SelectItem value="discharge_pending">{{ $t('enums.hospitalization_status.discharge_pending') }}</SelectItem>
+                                    <SelectItem value="discharged">{{ $t('enums.hospitalization_status.discharged') }}</SelectItem>
+                                    <SelectItem value="transferred">{{ $t('enums.hospitalization_status.transferred') }}</SelectItem>
                                 </SelectContent>
                             </Select>
 
                             <Select v-model="roomFilter" @update:model-value="search">
                                 <SelectTrigger class="w-[150px]">
-                                    <SelectValue placeholder="Chambre" />
+                                    <SelectValue :placeholder="$t('ui.hospitalizations.filter_by_room')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="">Toutes</SelectItem>
+                                    <SelectItem value="all">{{ $t('ui.hospitalizations.all_rooms') }}</SelectItem>
                                     <SelectItem v-for="room in availableRooms" :key="room.id" :value="room.id.toString()">
                                         {{ room.room_number }}
                                     </SelectItem>
@@ -249,7 +245,7 @@ const viewRoomsDashboard = () => {
 
                             <div class="relative">
                                 <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                                <Input v-model="searchQuery" placeholder="Rechercher..." class="pl-8" @keyup.enter="search" />
+                                <Input v-model="searchQuery" :placeholder="$t('ui.actions.search') + '...'" class="pl-8" @keyup.enter="search" />
                             </div>
                         </div>
                     </div>
@@ -258,14 +254,14 @@ const viewRoomsDashboard = () => {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Patient</TableHead>
-                                <TableHead>Chambre</TableHead>
-                                <TableHead>Département</TableHead>
-                                <TableHead>Médecin Traitant</TableHead>
-                                <TableHead>Date Admission</TableHead>
-                                <TableHead>Durée</TableHead>
-                                <TableHead>Statut</TableHead>
-                                <TableHead class="text-right">Actions</TableHead>
+                                <TableHead>{{ $t('ui.labels.patient') }}</TableHead>
+                                <TableHead>{{ $t('ui.hospitalizations.room') }}</TableHead>
+                                <TableHead>{{ $t('ui.hospitalizations.department') }}</TableHead>
+                                <TableHead>{{ $t('ui.hospitalizations.attending_doctor') }}</TableHead>
+                                <TableHead>{{ $t('ui.hospitalizations.admission_date') }}</TableHead>
+                                <TableHead>{{ $t('ui.hospitalizations.stay_duration') }}</TableHead>
+                                <TableHead>{{ $t('ui.labels.status') }}</TableHead>
+                                <TableHead class="text-right">{{ $t('ui.labels.actions') }}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -287,12 +283,14 @@ const viewRoomsDashboard = () => {
                                 <TableCell>
                                     <div class="text-sm">{{ formatDate(hospitalization.admission_datetime) }}</div>
                                     <div v-if="hospitalization.expected_discharge_date" class="text-xs text-muted-foreground">
-                                        Sortie prévue: {{ formatDateOnly(hospitalization.expected_discharge_date) }}
+                                        {{ $t('ui.hospitalizations.expected_discharge') }}:
+                                        {{ formatDateOnly(hospitalization.expected_discharge_date) }}
                                     </div>
                                 </TableCell>
                                 <TableCell>
                                     <span class="font-medium">
-                                        {{ calculateStayDuration(hospitalization.admission_datetime, hospitalization.discharge_datetime) }} jours
+                                        {{ calculateStayDuration(hospitalization.admission_datetime, hospitalization.discharge_datetime) }}
+                                        {{ $t('ui.hospitalizations.days') }}
                                     </span>
                                 </TableCell>
                                 <TableCell>
@@ -307,7 +305,9 @@ const viewRoomsDashboard = () => {
                                 </TableCell>
                             </TableRow>
                             <TableRow v-if="hospitalizations.data.length === 0">
-                                <TableCell colspan="8" class="text-center text-muted-foreground"> Aucune hospitalisation trouvée </TableCell>
+                                <TableCell colspan="8" class="text-center text-muted-foreground">
+                                    {{ $t('ui.hospitalizations.no_hospitalizations_found') }}
+                                </TableCell>
                             </TableRow>
                         </TableBody>
                     </Table>
@@ -315,8 +315,8 @@ const viewRoomsDashboard = () => {
                     <!-- Pagination -->
                     <div v-if="hospitalizations.last_page > 1" class="mt-4 flex items-center justify-between">
                         <div class="text-sm text-muted-foreground">
-                            Page {{ hospitalizations.current_page }} sur {{ hospitalizations.last_page }} ({{ hospitalizations.total }}
-                            hospitalisations)
+                            {{ $t('ui.pagination.page') }} {{ hospitalizations.current_page }} {{ $t('ui.pagination.of') }}
+                            {{ hospitalizations.last_page }} ({{ hospitalizations.total }} {{ $t('ui.sidebar.hospitalizations').toLowerCase() }})
                         </div>
                         <div class="flex gap-2">
                             <Button
@@ -325,7 +325,7 @@ const viewRoomsDashboard = () => {
                                 variant="outline"
                                 size="sm"
                             >
-                                Précédent
+                                {{ $t('ui.actions.previous') }}
                             </Button>
                             <Button
                                 v-if="hospitalizations.current_page < hospitalizations.last_page"
@@ -333,7 +333,7 @@ const viewRoomsDashboard = () => {
                                 variant="outline"
                                 size="sm"
                             >
-                                Suivant
+                                {{ $t('ui.actions.next') }}
                             </Button>
                         </div>
                     </div>

@@ -27,7 +27,12 @@ interface Props {
     forms: {
         data: IntakeForm[];
         links: any[];
-        meta: any;
+        current_page: number;
+        last_page: number;
+        per_page: number;
+        total: number;
+        from: number;
+        to: number;
     };
     filters: {
         status?: string;
@@ -71,7 +76,7 @@ const applyFilters = () => {
 };
 
 const viewForm = (formId: number) => {
-    router.visit(route('video-conferences.join', conferenceId));
+    router.visit(route('admin.intake-forms.show', formId));
 };
 
 const formatDate = (dateString: string) => {
@@ -177,7 +182,7 @@ const formatDate = (dateString: string) => {
             <Card>
                 <CardHeader>
                     <CardTitle>Liste des Formulaires</CardTitle>
-                    <CardDescription> {{ forms.meta.total }} formulaire(s) au total </CardDescription>
+                    <CardDescription> {{ forms.total }} formulaire(s) au total </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="rounded-md border">

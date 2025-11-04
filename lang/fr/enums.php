@@ -207,4 +207,50 @@ return [
         'export' => 'Exporté',
         'print' => 'Imprimé',
     ],
+
+    // Hospitalization Status
+    'hospitalization_status' => [
+        'admitted' => 'Admis',
+        'in_care' => 'En Soins',
+        'discharge_pending' => 'Sortie en Attente',
+        'discharged' => 'Sorti',
+        'transferred' => 'Transféré',
+    ],
+
+    // Admission Type
+    'admission_type' => [
+        'emergency' => 'Urgence',
+        'scheduled' => 'Programmée',
+        'transfer' => 'Transfert',
+        'observation' => 'Observation',
+    ],
+
+    // Discharge Type
+    'discharge_type' => [
+        'normal' => 'Normale',
+        'ama' => 'Contre Avis Médical',
+        'transferred' => 'Transféré',
+        'deceased' => 'Décédé',
+    ],
+
+    // Room Status
+    'room_status' => [
+        'available' => 'Disponible',
+        'occupied' => 'Occupée',
+        'cleaning' => 'Nettoyage',
+        'maintenance' => 'Maintenance',
+        'out_of_service' => 'Hors Service',
+    ],
+
+    // Room Type
+    'room_type' => [
+        'single' => 'Chambre Individuelle',
+        'double' => 'Chambre Double',
+        'triple' => 'Chambre Triple',
+        'ward' => 'Salle Commune',
+        'icu' => 'Soins Intensifs',
+        'isolation' => 'Chambre d\'Isolement',
+        'maternity' => 'Maternité',
+        'pediatric' => 'Pédiatrie',
+    ],
 ];

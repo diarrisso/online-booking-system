@@ -187,6 +187,28 @@ return [
 
         'gdpr_export_failed' => 'Failed to export GDPR data.',
         'gdpr_deletion_failed' => 'Failed to process deletion request.',
+
+        // Hospitalization messages
+        'hospitalization_created' => 'Hospitalization created successfully',
+        'hospitalization_updated' => 'Hospitalization updated successfully',
+        'hospitalization_deleted' => 'Hospitalization deleted successfully',
+        'hospitalization_not_found' => 'Hospitalization not found',
+        'hospitalization_discharged' => 'Patient discharged successfully. Invoice generated.',
+        'hospitalization_cannot_delete_discharged' => 'Cannot delete a completed hospitalization',
+
+        'room_status_updated' => 'Room status updated',
+        'room_cannot_mark_occupied' => 'Cannot mark as occupied without hospitalization',
+
+        // Feature/Module access messages
+        'feature_not_enabled' => 'Feature not enabled',
+        'module_not_enabled_facility' => 'The ":feature" module is not enabled for this facility. Contact the administrator to activate it in application settings.',
+        'module_clinic_only' => 'The ":feature" module is only available for clinic facilities. Your facility is configured as a Private Practice.',
+
+        // Privacy & GDPR messages
+        'consent_updated' => 'Consent updated successfully',
+        'data_export_requested' => 'Data export requested. You will receive an email with download link within 24 hours.',
+        'account_deleted_success' => 'Account deleted successfully. All your data has been removed.',
+        'patient_not_found_for_user' => 'Patient not found',
     ],
 
     // Confirm messages

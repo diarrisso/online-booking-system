@@ -187,6 +187,28 @@ return [
 
         'gdpr_export_failed' => 'Échec de l\'exportation des données RGPD.',
         'gdpr_deletion_failed' => 'Échec du traitement de la demande de suppression.',
+
+        // Hospitalization messages
+        'hospitalization_created' => 'Hospitalisation créée avec succès',
+        'hospitalization_updated' => 'Hospitalisation mise à jour avec succès',
+        'hospitalization_deleted' => 'Hospitalisation supprimée avec succès',
+        'hospitalization_not_found' => 'Hospitalisation non trouvée',
+        'hospitalization_discharged' => 'Patient sorti avec succès. Facture générée.',
+        'hospitalization_cannot_delete_discharged' => 'Impossible de supprimer une hospitalisation terminée',
+
+        'room_status_updated' => 'Statut de la chambre mis à jour',
+        'room_cannot_mark_occupied' => 'Impossible de marquer comme occupée sans hospitalisation',
+
+        // Feature/Module access messages
+        'feature_not_enabled' => 'Fonctionnalité non activée',
+        'module_not_enabled_facility' => 'Le module ":feature" n\'est pas activé pour cet établissement. Contactez l\'administrateur pour l\'activer dans les paramètres de l\'application.',
+        'module_clinic_only' => 'Le module ":feature" est uniquement disponible pour les cliniques. Votre établissement est configuré comme Cabinet Privé.',
+
+        // Privacy & GDPR messages
+        'consent_updated' => 'Consentement mis à jour avec succès',
+        'data_export_requested' => 'Export de données demandé. Vous recevrez un email avec le lien de téléchargement sous 24 heures.',
+        'account_deleted_success' => 'Compte supprimé avec succès. Toutes vos données ont été supprimées.',
+        'patient_not_found_for_user' => 'Patient non trouvé',
     ],
 
     // Confirm messages

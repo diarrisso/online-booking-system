@@ -207,4 +207,50 @@ return [
         'export' => 'Exported',
         'print' => 'Printed',
     ],
+
+    // Hospitalization Status
+    'hospitalization_status' => [
+        'admitted' => 'Admitted',
+        'in_care' => 'In Care',
+        'discharge_pending' => 'Discharge Pending',
+        'discharged' => 'Discharged',
+        'transferred' => 'Transferred',
+    ],
+
+    // Admission Type
+    'admission_type' => [
+        'emergency' => 'Emergency',
+        'scheduled' => 'Scheduled',
+        'transfer' => 'Transfer',
+        'observation' => 'Observation',
+    ],
+
+    // Discharge Type
+    'discharge_type' => [
+        'normal' => 'Normal',
+        'ama' => 'Against Medical Advice',
+        'transferred' => 'Transferred',
+        'deceased' => 'Deceased',
+    ],
+
+    // Room Status
+    'room_status' => [
+        'available' => 'Available',
+        'occupied' => 'Occupied',
+        'cleaning' => 'Cleaning',
+        'maintenance' => 'Maintenance',
+        'out_of_service' => 'Out of Service',
+    ],
+
+    // Room Type
+    'room_type' => [
+        'single' => 'Single Room',
+        'double' => 'Double Room',
+        'triple' => 'Triple Room',
+        'ward' => 'Ward',
+        'icu' => 'Intensive Care Unit',
+        'isolation' => 'Isolation Room',
+        'maternity' => 'Maternity',
+        'pediatric' => 'Pediatric',
+    ],
 ];

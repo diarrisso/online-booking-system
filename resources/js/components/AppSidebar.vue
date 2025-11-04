@@ -369,6 +369,26 @@ const mainNavItems = computed<NavItem[]>(() => {
             });
         }
 
+        // External Partners Section
+        const partnersItems: NavItem[] = [];
+
+        // External Partners Portal
+        if (isAdmin.value) {
+            partnersItems.push({
+                title: 'Portail Partenaires',
+                href: route('external.login'),
+                icon: Activity,
+            });
+        }
+
+        if (partnersItems.length > 0) {
+            items.push({
+                title: 'Partenaires Externes',
+                icon: Activity,
+                items: partnersItems,
+            });
+        }
+
         // Early return for admins - they have complete menu
         return items;
     }

@@ -10,6 +10,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { AlertCircle, ArrowLeft, Save } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t: $t } = useI18n();
 
 interface Patient {
     id: number;
@@ -64,7 +67,14 @@ const availableRooms = computed(() => {
 });
 
 const submit = () => {
+    // If attending doctor is "same", set it to null (backend will handle default)
+    const formData = {
+        ...form.data(),
+        attending_doctor_id: form.attending_doctor_id === 'same' ? null : form.attending_doctor_id,
+    };
+
     form.post(route('admin.hospitalizations.store'), {
+        data: formData,
         onSuccess: () => {
             // Redirect handled by controller
         },
@@ -163,7 +173,7 @@ const cancel = () => {
                                         <SelectValue placeholder="Sélectionner un médecin" />
                                     </SelectTrigger>
                                     <SelectContent>
-                                        <SelectItem value="">Même que médecin admettant</SelectItem>
+                                        <SelectItem value="same">Même que médecin admettant</SelectItem>
                                         <SelectItem v-for="doctor in doctors" :key="doctor.id" :value="doctor.id.toString()">
                                             Dr. {{ doctor.user.name }} ({{ doctor.specialization }})
                                         </SelectItem>

@@ -187,6 +187,28 @@ return [
 
         'gdpr_export_failed' => 'DSGVO-Datenexport fehlgeschlagen.',
         'gdpr_deletion_failed' => 'Verarbeitung der Löschanfrage fehlgeschlagen.',
+
+        // Hospitalization messages
+        'hospitalization_created' => 'Hospitalisierung erfolgreich erstellt',
+        'hospitalization_updated' => 'Hospitalisierung erfolgreich aktualisiert',
+        'hospitalization_deleted' => 'Hospitalisierung erfolgreich gelöscht',
+        'hospitalization_not_found' => 'Hospitalisierung nicht gefunden',
+        'hospitalization_discharged' => 'Patient erfolgreich entlassen. Rechnung erstellt.',
+        'hospitalization_cannot_delete_discharged' => 'Abgeschlossene Hospitalisierung kann nicht gelöscht werden',
+
+        'room_status_updated' => 'Zimmerstatus aktualisiert',
+        'room_cannot_mark_occupied' => 'Kann nicht als belegt markiert werden ohne Hospitalisierung',
+
+        // Feature/Module access messages
+        'feature_not_enabled' => 'Funktion nicht aktiviert',
+        'module_not_enabled_facility' => 'Das Modul ":feature" ist für diese Einrichtung nicht aktiviert. Kontaktieren Sie den Administrator, um es in den Anwendungseinstellungen zu aktivieren.',
+        'module_clinic_only' => 'Das Modul ":feature" ist nur für Klinikeinrichtungen verfügbar. Ihre Einrichtung ist als Privatpraxis konfiguriert.',
+
+        // Privacy & GDPR messages
+        'consent_updated' => 'Einwilligung erfolgreich aktualisiert',
+        'data_export_requested' => 'Datenexport angefordert. Sie erhalten innerhalb von 24 Stunden eine E-Mail mit dem Download-Link.',
+        'account_deleted_success' => 'Konto erfolgreich gelöscht. Alle Ihre Daten wurden entfernt.',
+        'patient_not_found_for_user' => 'Patient nicht gefunden',
     ],
 
     // Confirm messages
