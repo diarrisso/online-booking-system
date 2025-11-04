@@ -7,6 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useDataExportImport } from '@/composables/features/useDataExportImport';
 import { useI18n } from '@/composables/features/useI18n';
@@ -479,12 +480,16 @@ const getInitials = (doctor) => {
                             </div>
                             <div>
                                 <Label>Spécialité *</Label>
-                                <select v-model="createForm.specialization_id" required class="w-full rounded-md border px-3 py-2">
-                                    <option value="">Sélectionner</option>
-                                    <option v-for="spec in specializations" :key="spec.id" :value="spec.id">
-                                        {{ spec.name }}
-                                    </option>
-                                </select>
+                                <Select v-model="createForm.specialization_id" required>
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Sélectionner une spécialité" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem v-for="spec in specializations" :key="spec.id" :value="spec.id.toString()">
+                                            {{ spec.name }}
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                         </div>
 
@@ -504,10 +509,10 @@ const getInitials = (doctor) => {
                             <Textarea v-model="createForm.bio" rows="3" />
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2">
+                    <DialogFooter>
                         <Button @click="showCreateModal = false" variant="outline">Annuler</Button>
                         <Button @click="createDoctor">Créer</Button>
-                    </div>
+                    </DialogFooter>
                 </DialogContent>
             </Dialog>
 
@@ -572,11 +577,16 @@ const getInitials = (doctor) => {
                         <div class="grid grid-cols-2 gap-4">
                             <div>
                                 <Label>Spécialité</Label>
-                                <select v-model="editForm.specialization_id" class="w-full rounded-md border px-3 py-2">
-                                    <option v-for="spec in specializations" :key="spec.id" :value="spec.id">
-                                        {{ spec.name }}
-                                    </option>
-                                </select>
+                                <Select v-model="editForm.specialization_id">
+                                    <SelectTrigger>
+                                        <SelectValue placeholder="Sélectionner une spécialité" />
+                                    </SelectTrigger>
+                                    <SelectContent>
+                                        <SelectItem v-for="spec in specializations" :key="spec.id" :value="spec.id.toString()">
+                                            {{ spec.name }}
+                                        </SelectItem>
+                                    </SelectContent>
+                                </Select>
                             </div>
                             <div>
                                 <Label>Tarif Consultation (€)</Label>
@@ -599,10 +609,10 @@ const getInitials = (doctor) => {
                             <Label for="edit-active">Compte actif</Label>
                         </div>
                     </div>
-                    <div class="flex justify-end gap-2">
+                    <DialogFooter>
                         <Button @click="showEditModal = false" variant="outline">Annuler</Button>
                         <Button @click="updateDoctor">Enregistrer</Button>
-                    </div>
+                    </DialogFooter>
                 </DialogContent>
             </Dialog>
 

@@ -7,8 +7,8 @@ import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
-import { Calendar, Clock, Download, Edit, Filter, Plus, Trash2 } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { Calendar, Check, Clock, Download, Edit, Filter, Plus, Trash2 } from 'lucide-vue-next';
+import { computed, ref } from 'vue';
 
 const props = defineProps({
     timeSlots: Object,
@@ -21,6 +21,7 @@ const showCreateModal = ref(false);
 const showBulkModal = ref(false);
 const showEditModal = ref(false);
 const selectedSlot = ref(null);
+const bulkModalStep = ref(1);
 
 // Form data
 const createForm = ref({
@@ -160,6 +161,55 @@ const toggleWorkingDay = (day) => {
     } else {
         bulkForm.value.working_days.push(day);
     }
+};
+
+// Bulk modal step navigation
+const canProceedToStep2 = computed(() => {
+    return bulkForm.value.doctor_id && bulkForm.value.start_date && bulkForm.value.end_date;
+});
+
+const canProceedToStep3 = computed(() => {
+    return bulkForm.value.working_days.length > 0;
+});
+
+const nextBulkStep = () => {
+    if (bulkModalStep.value < 3) {
+        bulkModalStep.value++;
+    }
+};
+
+const prevBulkStep = () => {
+    if (bulkModalStep.value > 1) {
+        bulkModalStep.value--;
+    }
+};
+
+const resetBulkModal = () => {
+    bulkModalStep.value = 1;
+    bulkForm.value = {
+        doctor_id: '',
+        start_date: '',
+        end_date: '',
+        working_days: [1, 2, 3, 4, 5],
+        time_slots: [
+            { start_time: '08:00', end_time: '08:30' },
+            { start_time: '08:30', end_time: '09:00' },
+            { start_time: '09:00', end_time: '09:30' },
+            { start_time: '09:30', end_time: '10:00' },
+            { start_time: '10:00', end_time: '10:30' },
+            { start_time: '10:30', end_time: '11:00' },
+            { start_time: '11:00', end_time: '11:30' },
+            { start_time: '11:30', end_time: '12:00' },
+            { start_time: '14:00', end_time: '14:30' },
+            { start_time: '14:30', end_time: '15:00' },
+            { start_time: '15:00', end_time: '15:30' },
+            { start_time: '15:30', end_time: '16:00' },
+            { start_time: '16:00', end_time: '16:30' },
+            { start_time: '16:30', end_time: '17:00' },
+            { start_time: '17:00', end_time: '17:30' },
+            { start_time: '17:30', end_time: '18:00' },
+        ],
+    };
 };
 </script>
 
