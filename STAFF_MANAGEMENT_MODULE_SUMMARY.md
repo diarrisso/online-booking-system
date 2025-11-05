@@ -24,7 +24,10 @@
 - ✅ `app/Models/StaffEvaluation.php`
 - ✅ `app/Services/StaffEncryptionService.php` - GDPR compliant
 
-### 🔧 Controllers (4 Contrôleurs)
+### 🔧 Controllers (5 Contrôleurs)
+
+#### Admin Controllers (Gestion par l'administrateur)
+
 1. **StaffController** (`app/Http/Controllers/Admin/StaffController.php`)
    - ✅ `index()` - Liste du personnel avec filtres
    - ✅ `create()` - Formulaire de création
@@ -43,18 +46,29 @@
    - ✅ Filtres: Date début/fin, Staff ID
    - ✅ Shift types: morning, afternoon, night, full_day
 
-3. **StaffLeaveController** (`app/Http/Controllers/Admin/StaffLeaveController.php`)
-   - ✅ `index()` - Liste des demandes de congés
-   - ✅ `store()` - Créer demande de congé
-   - ✅ `approve()` - Approuver un congé
-   - ✅ `reject()` - Rejeter un congé
+3. **StaffLeaveController** (`app/Http/Controllers/Admin/StaffLeaveController.php`) - **Admin/Manager**
+   - ✅ `index()` - Liste de TOUTES les demandes de congés
+   - ✅ `store()` - Créer demande pour un employé
+   - ✅ `approve()` - ✅ **Approuver un congé**
+   - ✅ `reject()` - ❌ **Rejeter un congé avec raison**
    - ✅ `destroy()` - Supprimer une demande
    - ✅ Upload certificat médical (si congé maladie)
    - ✅ Calcul automatique des jours
    - ✅ Mise à jour soldes de congés
    - ✅ Types: annual, sick, maternity, paternity, unpaid, compensatory
 
-4. **StaffAttendanceController** (`app/Http/Controllers/Admin/StaffAttendanceController.php`)
+#### Staff Controllers (Self-Service pour employés) 🆕
+
+4. **LeaveRequestController** (`app/Http/Controllers/Staff/LeaveRequestController.php`) - **Employé Self-Service**
+   - ✅ `index()` - Voir MES demandes + MES soldes de congés
+   - ✅ `store()` - 📝 **Soumettre MA demande de congé**
+   - ✅ `destroy()` - ❌ Annuler MA demande (seulement si pending)
+   - ✅ **Validation automatique** des soldes disponibles
+   - ✅ **Upload certificat médical** (congé maladie)
+   - ✅ **Calcul automatique** des jours entre dates
+   - ✅ **Sécurité**: L'employé ne voit que SES propres demandes
+
+5. **StaffAttendanceController** (`app/Http/Controllers/Admin/StaffAttendanceController.php`)
    - ✅ `index()` - Liste des présences
    - ✅ `clockIn()` - Pointage entrée
    - ✅ `clockOut()` - Pointage sortie
@@ -65,10 +79,12 @@
    - ✅ Gestion des pauses
    - ✅ Enregistrement IP pour audit
 
-### 🛣️ Routes (Toutes ajoutées à `routes/admin.php`)
+### 🛣️ Routes
+
+#### Routes Admin (`routes/admin.php`)
 
 ```php
-// Staff CRUD
+// Staff CRUD (Gestion par admin)
 Route::resource('staff', StaffController::class);
 
 // Plannings
@@ -96,6 +112,19 @@ Route::prefix('staff-attendance')->group(function () {
     Route::post('/mark-absence', [StaffAttendanceController::class, 'markAbsence']);
     Route::put('/{attendance}', [StaffAttendanceController::class, 'update']);
     Route::delete('/{attendance}', [StaffAttendanceController::class, 'destroy']);
+});
+```
+
+#### Routes Staff (`routes/staff.php`) 🆕 Self-Service
+
+```php
+// Self-Service Leave Requests (Employés)
+Route::middleware(['auth', 'role:staff'])->prefix('staff')->name('staff.')->group(function () {
+    Route::prefix('leaves')->name('leaves.')->group(function () {
+        Route::get('/', [LeaveRequestController::class, 'index'])->name('index');
+        Route::post('/', [LeaveRequestController::class, 'store'])->name('store');
+        Route::delete('/{leave}', [LeaveRequestController::class, 'destroy'])->name('destroy');
+    });
 });
 ```
 
@@ -201,6 +230,42 @@ Route::prefix('staff-attendance')->group(function () {
 - ✅ Pagination
 - ✅ Routes hardcodées (à remplacer par Wayfinder si besoin)
 
+#### 6. ✅ **Staff/Leaves/Index.vue** - Self-Service Employé 🆕
+**Path:** `resources/js/pages/Staff/Leaves/Index.vue`
+
+**Fonctionnalités Self-Service:**
+- ✅ **Cartes de solde** personnalisées:
+  - Affichage MES soldes par type
+  - Jours restants / totaux / utilisés
+  - Visuel clair pour chaque type de congé
+- ✅ **Historique MES demandes** avec:
+  - Badge statut avec icône (pending ⏰, approved ✅, rejected ❌)
+  - Dates de congé formatées
+  - Nombre de jours
+  - Motif complet
+  - **Alert rouge** si refusé avec raison du refus
+  - Date de soumission
+- ✅ **Dialog création demande** avec:
+  - Sélection type de congé (6 types)
+  - **Affichage solde disponible** en temps réel
+  - Dates début/fin avec validation min date (aujourd'hui)
+  - **Calcul automatique des jours**
+  - Textarea motif (obligatoire, max 1000 caractères)
+  - **Upload certificat médical** (si congé maladie)
+    - Formats: PDF, JPG, PNG
+    - Taille max: 5 Mo
+  - Bouton "Soumettre la demande"
+- ✅ **Annulation demandes pending**:
+  - Bouton ❌ uniquement pour demandes en attente
+  - Confirmation avant suppression
+  - Demandes approved/rejected en lecture seule
+- ✅ **États vides élégants**:
+  - Icône + message si aucune demande
+  - Bouton CTA "Créer votre première demande"
+- ✅ Pagination complète
+- ✅ Layout AppLayout (interface employé)
+- ✅ Responsive mobile/tablette/desktop
+
 ### 🎨 UI/UX Moderne
 
 **Composants shadcn/vue utilisés:**
@@ -220,6 +285,98 @@ Route::prefix('staff-attendance')->group(function () {
 - ✅ Responsive (mobile, tablette, desktop)
 - ✅ États vides avec icônes
 - ✅ Messages de validation clairs
+
+---
+
+## 🔄 Workflow Complet de Gestion des Congés
+
+### Workflow Standard (Employé → Manager)
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                    EMPLOYÉ (Staff Role)                      │
+│                  /staff/leaves (Self-Service)                │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                            ▼
+        📝 1. L'employé soumet sa demande de congé
+           - Type: Annuel, Maladie, Maternité, etc.
+           - Dates: début → fin
+           - Motif: obligatoire
+           - Certificat médical (si maladie)
+                            │
+                            ▼
+        ✅ 2. Validation automatique des soldes
+           - Vérifie: solde disponible >= jours demandés
+           - Bloque si solde insuffisant
+           - Calcule automatiquement les jours
+                            │
+                            ▼
+        💾 3. Demande créée avec statut "pending"
+           - Enregistrée dans staff_leaves
+           - L'employé peut annuler (tant que pending)
+                            │
+                            ▼
+┌─────────────────────────────────────────────────────────────┐
+│                  ADMIN/MANAGER (Admin Role)                  │
+│              /admin/staff-leaves (Gestion)                   │
+└─────────────────────────────────────────────────────────────┘
+                            │
+                ┌───────────┴───────────┐
+                ▼                       ▼
+        ✅ APPROUVER            ❌ REFUSER
+           │                       │
+           ▼                       ▼
+   Statut: approved        Statut: rejected
+   Solde mis à jour        + Raison du refus
+   (used_days ++)          Pas de mise à jour solde
+           │                       │
+           └───────────┬───────────┘
+                       ▼
+        📧 4. Notification employé (optionnel)
+           - Email/notification système
+           - Statut + Dates confirmées
+           - Ou raison du refus
+                       │
+                       ▼
+        🔒 5. Demande verrouillée
+           - L'employé peut seulement consulter
+           - Plus de modification/annulation possible
+```
+
+### URLs et Accès
+
+| Rôle | URL | Permissions | Actions |
+|------|-----|-------------|---------|
+| **Employé** | `/staff/leaves` | `role:staff` | Voir MES demandes, Soumettre, Annuler (pending) |
+| **Admin/Manager** | `/admin/staff-leaves` | `role:admin` | Voir TOUTES demandes, Approuver, Refuser, Créer pour un employé |
+
+### Règles de Gestion
+
+1. **Validation des soldes** 🔒
+   - Congé annuel: 25 jours/an
+   - Congé maladie: 15 jours/an
+   - Congé maternité: 112 jours
+   - Congé paternité: 28 jours
+   - Congé compensatoire: 10 jours/an
+   - Congé sans solde: illimité
+
+2. **États des demandes** 📊
+   - `pending` ⏰: En attente de validation (peut annuler)
+   - `approved` ✅: Approuvée (lecture seule, solde déduit)
+   - `rejected` ❌: Refusée (lecture seule, avec raison)
+
+3. **Sécurité** 🔐
+   - Un employé ne voit que SES propres demandes
+   - Seul l'admin/manager peut approuver/refuser
+   - Validation côté serveur des soldes disponibles
+   - Upload certificat chiffré (storage private)
+
+4. **Audit** 📝
+   - Qui a approuvé/refusé (approved_by, rejected_by)
+   - Quand (approved_at, rejected_at)
+   - Pourquoi (rejected_reason)
+   - Tout est tracé et non supprimable (soft deletes)
 
 ---
 
@@ -354,6 +511,17 @@ Route::prefix('staff-attendance')->group(function () {
 5. **build: Add Wayfinder routes for schedules, leaves, attendance** (090128e)
    - 3 contrôleurs additionnels
    - 1854 lignes TypeScript générées
+
+6. **docs: Update staff management documentation** (ca04da5)
+   - Documentation complète mise à jour
+   - Frontend 100% documenté
+
+7. **feat: Add staff self-service leave request system** (b1a4e69) 🆕
+   - LeaveRequestController.php (Staff namespace)
+   - routes/staff.php (self-service routes)
+   - Staff/Leaves/Index.vue (interface employé)
+   - 569 lignes de code
+   - Workflow complet employé → manager
 
 ---
 
