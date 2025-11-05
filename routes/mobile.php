@@ -31,7 +31,8 @@ Route::prefix('v1')->name('mobile.v1.')->group(function () {
 });
 
 // Protected routes (require Sanctum authentication)
-Route::prefix('v1')->name('mobile.v1.')->middleware(['auth:sanctum', 'role:patient'])->group(function () {
+// In development: auto-login middleware logs you in as admin automatically
+Route::prefix('v1')->name('mobile.v1.')->middleware(['dev.autologin', 'auth:sanctum', 'role:patient'])->group(function () {
 
     // Auth
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

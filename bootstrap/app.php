@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\AppointementConfirmMiddleware;
 use App\Http\Middleware\AuthenticateExternalPartner;
+use App\Http\Middleware\AutoLoginDevelopment;
 use App\Http\Middleware\CheckDataAccess;
 use App\Http\Middleware\CheckFacilityFeature;
 use App\Http\Middleware\CheckPermission;
@@ -48,6 +49,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'log.access' => CheckDataAccess::class,
             'partner.auth' => AuthenticateExternalPartner::class,
             'facility.feature' => CheckFacilityFeature::class,
+            'dev.autologin' => AutoLoginDevelopment::class,
         ]);
 
         /*$middleware->trustProxies(
@@ -55,6 +57,7 @@ return Application::configure(basePath: dirname(__DIR__))
         );*/
 
         $middleware->web(append: [
+            AutoLoginDevelopment::class,
             HandleAppearance::class,
             SetLocale::class,
             HandleInertiaRequests::class,

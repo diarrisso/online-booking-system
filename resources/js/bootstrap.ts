@@ -30,4 +30,19 @@ if (document.readyState === 'loading') {
     setCSRFToken();
 }
 
+// Refresh CSRF token on Inertia navigation to prevent stale token errors
+import { router } from '@inertiajs/vue3';
+
+router.on('navigate', () => {
+    setCSRFToken();
+});
+
+// Handle CSRF errors globally - reload page to get fresh token
+window.addEventListener('unhandledrejection', (event) => {
+    if (event.reason?.response?.status === 419) {
+        console.warn('CSRF token mismatch detected, reloading page...');
+        window.location.reload();
+    }
+});
+
 export default axios;
