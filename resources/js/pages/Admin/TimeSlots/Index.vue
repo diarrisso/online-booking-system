@@ -1,7 +1,8 @@
 <script setup>
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Card, CardContent } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogScrollContentFullWidth, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import AppLayout from '@/layouts/AppLayout.vue';
@@ -219,138 +220,148 @@ const resetBulkModal = () => {
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold text-foreground dark:text-foreground">Gestion des Créneaux Horaires</h1>
-                    <p class="mt-1 text-muted-foreground dark:text-muted-foreground">Gérez les disponibilités des médecins</p>
+                    <h1 class="flex items-center gap-3 text-3xl font-bold">
+                        <Clock class="h-8 w-8 text-primary" />
+                        Gestion des Créneaux Horaires
+                    </h1>
+                    <p class="mt-1 text-muted-foreground">Gérez les disponibilités des médecins</p>
                 </div>
-                <div class="flex gap-3">
-                    <Button @click="showBulkModal = true" variant="outline">
-                        <Download class="mr-2 h-4 w-4" />
+                <div class="flex gap-2">
+                    <Button @click="showBulkModal = true" variant="outline" size="lg">
+                        <Download class="mr-2 h-5 w-5" />
                         Création en masse
                     </Button>
-                    <Button @click="showCreateModal = true">
-                        <Plus class="mr-2 h-4 w-4" />
+                    <Button @click="showCreateModal = true" size="lg">
+                        <Plus class="mr-2 h-5 w-5" />
                         Nouveau Créneau
                     </Button>
                 </div>
             </div>
 
             <!-- Filters -->
-            <div class="rounded-lg border bg-card p-4 dark:border-border dark:bg-card">
-                <div class="flex items-end gap-4">
-                    <div class="flex-1">
-                        <Label>Médecin</Label>
-                        <select
-                            v-model="filterForm.doctor_id"
-                            class="w-full rounded border bg-background px-3 py-2 text-foreground dark:border-input dark:bg-background dark:text-foreground"
-                        >
-                            <option value="">Tous les médecins</option>
-                            <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
-                                {{ doctor.user?.name || (doctor.first_name ? 'Dr. ' + doctor.first_name : doctor.full_name || 'N/A') }}
-                            </option>
-                        </select>
+            <Card>
+                <CardContent class="pt-6">
+                    <div class="flex items-end gap-4">
+                        <div class="flex-1">
+                            <Label>Médecin</Label>
+                            <select v-model="filterForm.doctor_id" class="w-full rounded-md border px-3 py-2">
+                                <option value="">Tous les médecins</option>
+                                <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
+                                    {{ doctor.user?.name || (doctor.first_name ? 'Dr. ' + doctor.first_name : doctor.full_name || 'N/A') }}
+                                </option>
+                            </select>
+                        </div>
+                        <div class="flex-1">
+                            <Label>Date</Label>
+                            <Input v-model="filterForm.date" type="date" />
+                        </div>
+                        <div class="flex-1">
+                            <Label>Disponibilité</Label>
+                            <select v-model="filterForm.is_available" class="w-full rounded-md border px-3 py-2">
+                                <option value="">Tous</option>
+                                <option value="1">Disponible</option>
+                                <option value="0">Occupé</option>
+                            </select>
+                        </div>
+                        <div class="flex gap-2">
+                            <Button @click="applyFilters">
+                                <Filter class="mr-2 h-4 w-4" />
+                                Filtrer
+                            </Button>
+                            <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
+                        </div>
                     </div>
-                    <div class="flex-1">
-                        <Label>Date</Label>
-                        <Input v-model="filterForm.date" type="date" />
-                    </div>
-                    <div class="flex-1">
-                        <Label>Disponibilité</Label>
-                        <select
-                            v-model="filterForm.is_available"
-                            class="w-full rounded border bg-background px-3 py-2 text-foreground dark:border-input dark:bg-background dark:text-foreground"
-                        >
-                            <option value="">Tous</option>
-                            <option value="1">Disponible</option>
-                            <option value="0">Occupé</option>
-                        </select>
-                    </div>
-                    <div class="flex gap-2">
-                        <Button @click="applyFilters">
-                            <Filter class="mr-2 h-4 w-4" />
-                            Filtrer
-                        </Button>
-                        <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
-                    </div>
-                </div>
-            </div>
+                </CardContent>
+            </Card>
 
             <!-- Time Slots Table -->
-            <div class="overflow-hidden rounded-lg border bg-card dark:border-border dark:bg-card">
-                <div class="overflow-x-auto">
-                    <table class="w-full">
-                        <thead class="bg-muted dark:bg-muted">
-                            <tr>
-                                <th class="px-4 py-3 text-left text-foreground dark:text-foreground">Médecin</th>
-                                <th class="px-4 py-3 text-left text-foreground dark:text-foreground">Date</th>
-                                <th class="px-4 py-3 text-left text-foreground dark:text-foreground">Heure Début</th>
-                                <th class="px-4 py-3 text-left text-foreground dark:text-foreground">Heure Fin</th>
-                                <th class="px-4 py-3 text-left text-foreground dark:text-foreground">Statut</th>
-                                <th class="px-4 py-3 text-right text-foreground dark:text-foreground">Actions</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr
-                                v-for="slot in timeSlots.data"
-                                :key="slot.id"
-                                class="border-t hover:bg-muted/50 dark:border-border dark:hover:bg-muted/50"
-                            >
-                                <td class="px-4 py-3 text-foreground dark:text-foreground">
-                                    {{
-                                        slot.doctor?.user?.name ||
-                                        (slot.doctor?.first_name ? 'Dr. ' + slot.doctor.first_name : slot.doctor?.full_name || 'Non assigné')
-                                    }}
-                                </td>
-                                <td class="px-4 py-3 text-foreground dark:text-foreground">
-                                    <div class="flex items-center gap-2">
-                                        <Calendar class="h-4 w-4 text-muted-foreground dark:text-muted-foreground" />
-                                        {{ new Date(slot.date).toLocaleDateString('fr-FR') }}
-                                    </div>
-                                </td>
-                                <td class="px-4 py-3 text-foreground dark:text-foreground">
-                                    <div class="flex items-center gap-2">
-                                        <Clock class="h-4 w-4 text-muted-foreground dark:text-muted-foreground" />
-                                        {{ slot.start_time }}
-                                    </div>
-                                </td>
-                                <td class="px-4 py-3 text-foreground dark:text-foreground">{{ slot.end_time }}</td>
-                                <td class="px-4 py-3">
-                                    <Badge :variant="slot.is_available ? 'default' : 'secondary'">
-                                        {{ slot.is_available ? 'Disponible' : 'Occupé' }}
-                                    </Badge>
-                                </td>
-                                <td class="px-4 py-3 text-right">
-                                    <div class="flex justify-end gap-2">
-                                        <Button @click="openEditModal(slot)" size="sm" variant="outline">
-                                            <Edit class="h-4 w-4" />
-                                        </Button>
-                                        <Button @click="deleteSlot(slot.id)" size="sm" variant="destructive">
-                                            <Trash2 class="h-4 w-4" />
-                                        </Button>
-                                    </div>
-                                </td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
+            <Card>
+                <CardContent class="p-0">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-muted">
+                                <tr>
+                                    <th class="px-4 py-3 text-left">Médecin</th>
+                                    <th class="px-4 py-3 text-left">Date</th>
+                                    <th class="px-4 py-3 text-left">Heure Début</th>
+                                    <th class="px-4 py-3 text-left">Heure Fin</th>
+                                    <th class="px-4 py-3 text-left">Statut</th>
+                                    <th class="px-4 py-3 text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr v-for="slot in timeSlots.data" :key="slot.id" class="border-t hover:bg-muted/50">
+                                    <td class="px-4 py-3">
+                                        {{
+                                            slot.doctor?.user?.name ||
+                                            (slot.doctor?.first_name ? 'Dr. ' + slot.doctor.first_name : slot.doctor?.full_name || 'Non assigné')
+                                        }}
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex items-center gap-2">
+                                            <Calendar class="h-4 w-4 text-muted-foreground" />
+                                            {{ new Date(slot.date).toLocaleDateString('fr-FR') }}
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3">
+                                        <div class="flex items-center gap-2">
+                                            <Clock class="h-4 w-4 text-muted-foreground" />
+                                            {{ slot.start_time }}
+                                        </div>
+                                    </td>
+                                    <td class="px-4 py-3">{{ slot.end_time }}</td>
+                                    <td class="px-4 py-3">
+                                        <Badge :variant="slot.is_available ? 'default' : 'secondary'">
+                                            {{ slot.is_available ? 'Disponible' : 'Occupé' }}
+                                        </Badge>
+                                    </td>
+                                    <td class="px-4 py-3 text-right">
+                                        <div class="flex justify-end gap-2">
+                                            <Button @click="openEditModal(slot)" size="sm" variant="outline">
+                                                <Edit class="h-4 w-4" />
+                                            </Button>
+                                            <Button @click="deleteSlot(slot.id)" size="sm" variant="destructive">
+                                                <Trash2 class="h-4 w-4" />
+                                            </Button>
+                                        </div>
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </CardContent>
+            </Card>
 
-                <!-- Pagination -->
-                <div v-if="timeSlots.data.length > 0" class="flex items-center justify-between border-t px-4 py-3 dark:border-border">
-                    <div class="text-sm text-muted-foreground dark:text-muted-foreground">
-                        Affichage de {{ timeSlots.from }} à {{ timeSlots.to }} sur {{ timeSlots.total }} créneaux
-                    </div>
-                    <div class="flex gap-2">
-                        <Button
-                            v-for="link in timeSlots.links"
-                            :key="link.label"
-                            @click="router.get(link.url)"
-                            :disabled="!link.url"
-                            :variant="link.active ? 'default' : 'outline'"
-                            size="sm"
-                            v-html="link.label"
-                        />
-                    </div>
+            <!-- Pagination -->
+            <div v-if="timeSlots.data.length > 0" class="flex items-center justify-between">
+                <div class="text-sm text-muted-foreground">
+                    Affichage de {{ timeSlots.from }} à {{ timeSlots.to }} sur {{ timeSlots.total }} créneaux
+                </div>
+                <div class="flex gap-2">
+                    <Button
+                        v-for="link in timeSlots.links"
+                        :key="link.label"
+                        @click="router.get(link.url)"
+                        :disabled="!link.url"
+                        :variant="link.active ? 'default' : 'outline'"
+                        size="sm"
+                        v-html="link.label"
+                    />
                 </div>
             </div>
+
+            <!-- Empty State -->
+            <Card v-if="timeSlots.data.length === 0">
+                <CardContent class="py-12 text-center">
+                    <Clock class="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
+                    <h3 class="mb-2 text-lg font-semibold">Aucun créneau trouvé</h3>
+                    <p class="mb-4 text-muted-foreground">Commencez par créer des créneaux horaires pour vos médecins</p>
+                    <Button @click="showCreateModal = true">
+                        <Plus class="mr-2 h-4 w-4" />
+                        Créer un Créneau
+                    </Button>
+                </CardContent>
+            </Card>
 
             <!-- Create Modal -->
             <Dialog v-model:open="showCreateModal">
@@ -365,7 +376,7 @@ const resetBulkModal = () => {
                             <select
                                 v-model="createForm.doctor_id"
                                 required
-                                class="w-full rounded-md border bg-background px-4 py-2.5 text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-input dark:bg-background dark:text-foreground"
+                                class="w-full rounded-md border px-4 py-2.5 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                             >
                                 <option value="">Sélectionner un médecin</option>
                                 <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
@@ -387,12 +398,12 @@ const resetBulkModal = () => {
                                 <Input v-model="createForm.end_time" type="time" required class="py-2.5" />
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 rounded-lg border bg-muted/30 p-3 dark:border-border dark:bg-muted/30">
+                        <div class="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
                             <input v-model="createForm.is_available" type="checkbox" id="available" class="h-4 w-4 rounded border-gray-300" />
                             <Label for="available" class="cursor-pointer text-sm font-medium">Marquer comme disponible</Label>
                         </div>
                     </div>
-                    <div class="flex justify-end gap-3 border-t pt-4 dark:border-border">
+                    <div class="flex justify-end gap-3 border-t pt-4">
                         <Button @click="showCreateModal = false" variant="outline" size="lg">Annuler</Button>
                         <Button @click="createTimeSlot" size="lg">Créer le créneau</Button>
                     </div>
@@ -401,7 +412,7 @@ const resetBulkModal = () => {
 
             <!-- Bulk Create Modal -->
             <Dialog v-model:open="showBulkModal" @update:open="(open) => !open && resetBulkModal()">
-                <DialogContent class="max-w-3xl">
+                <DialogScrollContentFullWidth class="max-w-3xl">
                     <DialogHeader>
                         <DialogTitle>Création en Masse de Créneaux</DialogTitle>
                         <DialogDescription>Configurez et créez plusieurs créneaux automatiquement</DialogDescription>
@@ -410,12 +421,7 @@ const resetBulkModal = () => {
                     <!-- Step Indicator -->
                     <div class="mb-6 mt-2">
                         <div class="flex items-center justify-between">
-                            <div
-                                v-for="step in [1, 2, 3]"
-                                :key="step"
-                                class="flex flex-1 items-center"
-                                :class="{ 'justify-end': step === 3 }"
-                            >
+                            <div v-for="step in [1, 2, 3]" :key="step" class="flex flex-1 items-center" :class="{ 'justify-end': step === 3 }">
                                 <div class="flex items-center gap-3">
                                     <div
                                         class="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200"
@@ -435,17 +441,15 @@ const resetBulkModal = () => {
                                                 'text-muted-foreground': bulkModalStep < step,
                                             }"
                                         >
-                                            {{
-                                                step === 1
-                                                    ? 'Médecin & Période'
-                                                    : step === 2
-                                                      ? 'Jours de travail'
-                                                      : 'Confirmation'
-                                            }}
+                                            {{ step === 1 ? 'Médecin & Période' : step === 2 ? 'Jours de travail' : 'Confirmation' }}
                                         </p>
                                     </div>
                                 </div>
-                                <div v-if="step < 3" class="mx-4 h-[2px] flex-1 bg-border transition-colors" :class="{ 'bg-primary': bulkModalStep > step }" />
+                                <div
+                                    v-if="step < 3"
+                                    class="mx-4 h-[2px] flex-1 bg-border transition-colors"
+                                    :class="{ 'bg-primary': bulkModalStep > step }"
+                                />
                             </div>
                         </div>
                     </div>
@@ -454,13 +458,11 @@ const resetBulkModal = () => {
                     <div v-show="bulkModalStep === 1" class="space-y-6 py-4">
                         <div>
                             <Label class="text-base">Sélectionner le médecin *</Label>
-                            <p class="mb-3 text-sm text-muted-foreground dark:text-muted-foreground">
-                                Choisissez le médecin pour lequel créer les créneaux
-                            </p>
+                            <p class="mb-3 text-sm text-muted-foreground">Choisissez le médecin pour lequel créer les créneaux</p>
                             <select
                                 v-model="bulkForm.doctor_id"
                                 required
-                                class="w-full rounded-md border bg-background px-4 py-2.5 text-foreground transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20 dark:border-input dark:bg-background dark:text-foreground"
+                                class="w-full rounded-md border px-4 py-2.5 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                             >
                                 <option value="">Sélectionner un médecin</option>
                                 <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
@@ -471,12 +473,12 @@ const resetBulkModal = () => {
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                             <div>
                                 <Label class="text-base">Date de début *</Label>
-                                <p class="mb-3 text-sm text-muted-foreground dark:text-muted-foreground">Première date de la période</p>
+                                <p class="mb-3 text-sm text-muted-foreground">Première date de la période</p>
                                 <Input v-model="bulkForm.start_date" type="date" required class="py-2.5" />
                             </div>
                             <div>
                                 <Label class="text-base">Date de fin *</Label>
-                                <p class="mb-3 text-sm text-muted-foreground dark:text-muted-foreground">Dernière date de la période</p>
+                                <p class="mb-3 text-sm text-muted-foreground">Dernière date de la période</p>
                                 <Input v-model="bulkForm.end_date" type="date" required class="py-2.5" />
                             </div>
                         </div>
@@ -486,9 +488,7 @@ const resetBulkModal = () => {
                     <div v-show="bulkModalStep === 2" class="space-y-6 py-4">
                         <div>
                             <Label class="text-base">Jours de travail</Label>
-                            <p class="mb-4 text-sm text-muted-foreground dark:text-muted-foreground">
-                                Sélectionnez les jours de la semaine où créer les créneaux
-                            </p>
+                            <p class="mb-4 text-sm text-muted-foreground">Sélectionnez les jours de la semaine où créer les créneaux</p>
                             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-7">
                                 <Button
                                     v-for="day in weekDays"
@@ -503,8 +503,8 @@ const resetBulkModal = () => {
                                 </Button>
                             </div>
                         </div>
-                        <div class="rounded-lg border bg-muted/50 p-4 dark:border-border dark:bg-muted/50">
-                            <p class="text-sm font-medium text-foreground dark:text-foreground">
+                        <div class="rounded-lg border bg-muted/50 p-4">
+                            <p class="text-sm font-medium">
                                 <span class="font-semibold">{{ bulkForm.working_days.length }}</span> jour(s) sélectionné(s)
                             </p>
                         </div>
@@ -512,12 +512,12 @@ const resetBulkModal = () => {
 
                     <!-- Step 3: Review & Confirm -->
                     <div v-show="bulkModalStep === 3" class="space-y-6 py-4">
-                        <div class="rounded-lg border bg-card p-6 dark:border-border dark:bg-card">
-                            <h3 class="mb-4 text-lg font-semibold text-foreground dark:text-foreground">Résumé de la création</h3>
+                        <div class="rounded-lg border p-6">
+                            <h3 class="mb-4 text-lg font-semibold">Résumé de la création</h3>
                             <div class="space-y-4">
-                                <div class="flex items-start justify-between border-b pb-3 dark:border-border">
-                                    <span class="text-sm text-muted-foreground dark:text-muted-foreground">Médecin</span>
-                                    <span class="text-sm font-medium text-foreground dark:text-foreground">
+                                <div class="flex items-start justify-between border-b pb-3">
+                                    <span class="text-sm text-muted-foreground">Médecin</span>
+                                    <span class="text-sm font-medium">
                                         {{
                                             doctors.find((d) => d.id === bulkForm.doctor_id)?.user?.name ||
                                             (doctors.find((d) => d.id === bulkForm.doctor_id)?.first_name
@@ -526,25 +526,25 @@ const resetBulkModal = () => {
                                         }}
                                     </span>
                                 </div>
-                                <div class="flex items-start justify-between border-b pb-3 dark:border-border">
-                                    <span class="text-sm text-muted-foreground dark:text-muted-foreground">Période</span>
-                                    <span class="text-sm font-medium text-foreground dark:text-foreground">
+                                <div class="flex items-start justify-between border-b pb-3">
+                                    <span class="text-sm text-muted-foreground">Période</span>
+                                    <span class="text-sm font-medium">
                                         {{ new Date(bulkForm.start_date).toLocaleDateString('fr-FR') }} -
                                         {{ new Date(bulkForm.end_date).toLocaleDateString('fr-FR') }}
                                     </span>
                                 </div>
-                                <div class="flex items-start justify-between border-b pb-3 dark:border-border">
-                                    <span class="text-sm text-muted-foreground dark:text-muted-foreground">Jours de travail</span>
-                                    <span class="text-sm font-medium text-foreground dark:text-foreground">{{ bulkForm.working_days.length }} jour(s)</span>
+                                <div class="flex items-start justify-between border-b pb-3">
+                                    <span class="text-sm text-muted-foreground">Jours de travail</span>
+                                    <span class="text-sm font-medium">{{ bulkForm.working_days.length }} jour(s)</span>
                                 </div>
                                 <div class="flex items-start justify-between">
-                                    <span class="text-sm text-muted-foreground dark:text-muted-foreground">Créneaux par jour</span>
-                                    <span class="text-sm font-medium text-foreground dark:text-foreground">{{ bulkForm.time_slots.length }} créneaux</span>
+                                    <span class="text-sm text-muted-foreground">Créneaux par jour</span>
+                                    <span class="text-sm font-medium">{{ bulkForm.time_slots.length }} créneaux</span>
                                 </div>
                             </div>
                         </div>
-                        <div class="rounded-lg border border-primary/20 bg-primary/5 p-4 dark:border-primary/20 dark:bg-primary/5">
-                            <p class="text-sm text-foreground dark:text-foreground">
+                        <div class="rounded-lg border border-primary/20 bg-primary/5 p-4">
+                            <p class="text-sm">
                                 Environ
                                 <span class="font-bold">{{
                                     Math.floor(
@@ -559,14 +559,19 @@ const resetBulkModal = () => {
                     </div>
 
                     <!-- Navigation Buttons -->
-                    <div class="flex items-center justify-between border-t pt-4 dark:border-border">
+                    <div class="flex items-center justify-between border-t pt-4">
                         <Button v-if="bulkModalStep > 1" @click="prevBulkStep" variant="outline" size="lg">
                             <span>Précédent</span>
                         </Button>
                         <div v-else />
                         <div class="flex gap-2">
                             <Button @click="showBulkModal = false" variant="ghost">Annuler</Button>
-                            <Button v-if="bulkModalStep < 3" @click="nextBulkStep" :disabled="bulkModalStep === 1 ? !canProceedToStep2 : !canProceedToStep3" size="lg">
+                            <Button
+                                v-if="bulkModalStep < 3"
+                                @click="nextBulkStep"
+                                :disabled="bulkModalStep === 1 ? !canProceedToStep2 : !canProceedToStep3"
+                                size="lg"
+                            >
                                 Suivant
                             </Button>
                             <Button v-else @click="bulkCreate" size="lg" class="min-w-[120px]">
@@ -575,7 +580,7 @@ const resetBulkModal = () => {
                             </Button>
                         </div>
                     </div>
-                </DialogContent>
+                </DialogScrollContentFullWidth>
             </Dialog>
 
             <!-- Edit Modal -->
@@ -596,12 +601,12 @@ const resetBulkModal = () => {
                                 <Input v-model="selectedSlot.end_time" type="time" class="py-2.5" />
                             </div>
                         </div>
-                        <div class="flex items-center gap-3 rounded-lg border bg-muted/30 p-3 dark:border-border dark:bg-muted/30">
+                        <div class="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
                             <input v-model="selectedSlot.is_available" type="checkbox" id="edit-available" class="h-4 w-4 rounded border-gray-300" />
                             <Label for="edit-available" class="cursor-pointer text-sm font-medium">Marquer comme disponible</Label>
                         </div>
                     </div>
-                    <div class="flex justify-end gap-3 border-t pt-4 dark:border-border">
+                    <div class="flex justify-end gap-3 border-t pt-4">
                         <Button @click="showEditModal = false" variant="outline" size="lg">Annuler</Button>
                         <Button @click="updateTimeSlot" size="lg">Enregistrer les modifications</Button>
                     </div>

@@ -1,8 +1,9 @@
 import { queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../wayfinder';
 import appearance331540 from './appearance';
+import application from './application';
 /**
  * @see \App\Http\Controllers\Admin\SettingsController::index
- * @see app/Http/Controllers/Admin/SettingsController.php:12
+ * @see app/Http/Controllers/Admin/SettingsController.php:14
  * @route '/admin/settings'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -17,7 +18,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\SettingsController::index
- * @see app/Http/Controllers/Admin/SettingsController.php:12
+ * @see app/Http/Controllers/Admin/SettingsController.php:14
  * @route '/admin/settings'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -26,7 +27,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\SettingsController::index
- * @see app/Http/Controllers/Admin/SettingsController.php:12
+ * @see app/Http/Controllers/Admin/SettingsController.php:14
  * @route '/admin/settings'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -36,7 +37,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\SettingsController::index
- * @see app/Http/Controllers/Admin/SettingsController.php:12
+ * @see app/Http/Controllers/Admin/SettingsController.php:14
  * @route '/admin/settings'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -46,7 +47,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\SettingsController::update
- * @see app/Http/Controllers/Admin/SettingsController.php:17
+ * @see app/Http/Controllers/Admin/SettingsController.php:94
  * @route '/admin/settings'
  */
 export const update = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -61,7 +62,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\SettingsController::update
- * @see app/Http/Controllers/Admin/SettingsController.php:17
+ * @see app/Http/Controllers/Admin/SettingsController.php:94
  * @route '/admin/settings'
  */
 update.url = (options?: RouteQueryOptions) => {
@@ -70,7 +71,7 @@ update.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\SettingsController::update
- * @see app/Http/Controllers/Admin/SettingsController.php:17
+ * @see app/Http/Controllers/Admin/SettingsController.php:94
  * @route '/admin/settings'
  */
 update.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -126,6 +127,7 @@ const settings = {
     index: Object.assign(index, index),
     update: Object.assign(update, update),
     appearance: Object.assign(appearance, appearance331540),
+    application: Object.assign(application, application),
 };
 
 export default settings;

@@ -1,7 +1,7 @@
 import { applyUrlDefaults, queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::upload
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:304
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:321
  * @route '/patient/documents'
  */
 export const upload = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ upload.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::upload
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:304
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:321
  * @route '/patient/documents'
  */
 upload.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ upload.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::upload
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:304
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:321
  * @route '/patient/documents'
  */
 upload.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ upload.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::download
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:335
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:352
  * @route '/patient/documents/{id}/download'
  */
 export const download = (
@@ -53,7 +53,7 @@ download.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::download
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:335
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:352
  * @route '/patient/documents/{id}/download'
  */
 download.url = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -78,7 +78,7 @@ download.url = (args: { id: string | number } | [id: string | number] | string |
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::download
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:335
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:352
  * @route '/patient/documents/{id}/download'
  */
 download.get = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -88,7 +88,7 @@ download.get = (args: { id: string | number } | [id: string | number] | string |
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::download
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:335
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:352
  * @route '/patient/documents/{id}/download'
  */
 download.head = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -98,7 +98,7 @@ download.head = (args: { id: string | number } | [id: string | number] | string 
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::deleteMethod
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:349
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:366
  * @route '/patient/documents/{id}'
  */
 export const deleteMethod = (
@@ -116,7 +116,7 @@ deleteMethod.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::deleteMethod
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:349
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:366
  * @route '/patient/documents/{id}'
  */
 deleteMethod.url = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -141,7 +141,7 @@ deleteMethod.url = (args: { id: string | number } | [id: string | number] | stri
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::deleteMethod
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:349
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:366
  * @route '/patient/documents/{id}'
  */
 deleteMethod.delete = (

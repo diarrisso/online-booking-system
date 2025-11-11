@@ -3,12 +3,12 @@ defineProps<{}>();
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col justify-center bg-gray-100 py-12 sm:px-6 lg:px-8">
+    <div class="flex min-h-screen flex-col justify-center bg-gray-100 py-12 dark:bg-gray-900 sm:px-6 lg:px-8">
         <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-            <div class="bg-white px-4 py-8 shadow sm:rounded-lg sm:px-10">
+            <div class="bg-white px-4 py-8 shadow dark:bg-gray-800 dark:shadow-gray-900 sm:rounded-lg sm:px-10">
                 <div class="text-center">
                     <svg
-                        class="mx-auto h-16 w-16 text-red-500"
+                        class="mx-auto h-16 w-16 text-red-500 dark:text-red-400"
                         fill="none"
                         stroke="currentColor"
                         viewBox="0 0 24 24"
@@ -22,9 +22,9 @@ defineProps<{}>();
                         />
                     </svg>
 
-                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Link is invalid</h2>
+                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">Link is invalid</h2>
 
-                    <p class="mt-2 text-center text-sm text-gray-600">
+                    <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-300">
                         {{ message || 'The confirmation link of the meeting is invalid.' }}
                     </p>
 
@@ -40,7 +40,7 @@ defineProps<{}>();
                     <div class="mt-4">
                         <a
                             href="/contact"
-                            class="inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                            class="inline-flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
                         >
                             Contact the support
                         </a>

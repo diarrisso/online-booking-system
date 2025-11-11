@@ -1,129 +1,115 @@
 # 🎯 TODO PRIORITAIRES - À FAIRE DEMAIN
 
-**Date:** 04 Novembre 2025
-**Focus:** Gestion Personnel + Paramètres Application + Sécurité
+**Date:** 11 Novembre 2025
+**Focus:** Portail Partenaires Externes (Laboratoires) - Système complet
 
 ---
 
-## 🔴 PRIORITÉ 1: PARAMÈTRES APPLICATION (2-3h)
+## 🔴 PRIORITÉ 1: AUTHENTIFICATION PARTENAIRES (2-3h)
 
-### A. Compléter ApplicationSettingsController
+### A. Créer ExternalPartnerAuthController
 
-**Fichier:** `app/Http/Controllers/Admin/ApplicationSettingsController.php`
+**Fichier:** `app/Http/Controllers/External/AuthController.php`
 
-**À implémenter:**
-- [ ] `index()` - Afficher paramètres actuels
-- [ ] `update()` - Mise à jour avec validation stricte
-- [ ] `toggleFacilityType()` - Passer Cabinet ↔ Clinique (avec confirmation)
-- [ ] Validation: Empêcher désactivation module si données existent
+**Actions à implémenter:**
+- [ ] `showLoginForm()` - Afficher formulaire login partenaires
+- [ ] `login()` - Authentification avec email/password
+- [ ] `logout()` - Déconnexion sécurisée
+- [ ] `showForgotPasswordForm()` - Formulaire mot de passe oublié
+- [ ] `sendResetLink()` - Envoi lien de réinitialisation
 
 **Validation Rules:**
 ```php
-// Ne pas désactiver hospitalizations si des hospitalisations actives existent
-if (!$request->enable_hospitalizations) {
-    $activeHospitalizations = Hospitalization::where('status', 'active')->count();
-    if ($activeHospitalizations > 0) {
+public function loginRules(): array
+{
+    return [
+        'email' => 'required|email|exists:external_partners,email',
+        'password' => 'required|string|min:8',
+        'remember' => 'nullable|boolean',
+    ];
+}
+
+// Vérifier statut partenaire actif
+public function login(Request $request)
+{
+    $credentials = $request->validate($this->loginRules());
+
+    $partner = ExternalPartner::where('email', $credentials['email'])->first();
+
+    if (!$partner->is_active) {
         throw ValidationException::withMessages([
-            'enable_hospitalizations' => 'Cannot disable: ' . $activeHospitalizations . ' active hospitalizations'
+            'email' => 'Votre compte partenaire est désactivé. Contactez l\'administration.'
         ]);
     }
+
+    if (Auth::guard('partner')->attempt($credentials, $credentials['remember'] ?? false)) {
+        // Log connexion pour audit RGPD
+        ActivityLog::create([
+            'partner_id' => $partner->id,
+            'action' => 'login',
+            'ip_address' => $request->ip(),
+        ]);
+
+        return redirect()->route('partner.dashboard');
+    }
+
+    throw ValidationException::withMessages([
+        'email' => 'Identifiants incorrects.'
+    ]);
 }
 ```
 
-### B. Vue Settings Application
+### B. Créer Guard personnalisé pour partenaires
 
-**Fichier:** `resources/js/pages/Admin/Settings/Application.vue`
+**Fichier:** `config/auth.php`
 
-**À créer/compléter:**
-- [ ] Section "Type d'établissement"
-  - [ ] Radio buttons: Cabinet / Clinique
-  - [ ] Description de chaque type
-  - [ ] **Modale de confirmation** avant changement
+**Ajouter guard:**
+```php
+'guards' => [
+    'web' => [...],
+    'partner' => [
+        'driver' => 'session',
+        'provider' => 'partners',
+    ],
+],
 
-- [ ] Section "Modules disponibles"
-  - [ ] Toggle "Hospitalisations"
-  - [ ] Toggle "Salles d'opération"
-  - [ ] Toggle "Salles d'accouchement"
-  - [ ] Toggle "Service d'urgence"
-  - [ ] Toggle "Gestion inventaire"
-  - [ ] Badge: "Clinique uniquement" pour certains modules
-
-- [ ] Section "Vacances du cabinet"
-  - [ ] Date picker: Date début
-  - [ ] Date picker: Date fin
-  - [ ] Textarea: Message d'absence
-  - [ ] Liste des périodes de vacances enregistrées
-  - [ ] Action: Supprimer période
-
-**Composant de confirmation:**
-```vue
-<template>
-  <Dialog v-model="confirmDialog">
-    <DialogContent>
-      <DialogTitle>⚠️ Confirmer le changement</DialogTitle>
-      <DialogDescription>
-        Vous êtes sur le point de modifier le type d'établissement de
-        <strong>{{ currentType }}</strong> à <strong>{{ newType }}</strong>.
-
-        Cette action peut avoir des conséquences importantes:
-        - Activation/désactivation de modules
-        - Modification des tarifs
-        - Impact sur la facturation
-
-        Êtes-vous sûr de vouloir continuer?
-      </DialogDescription>
-      <DialogFooter>
-        <Button variant="outline" @click="confirmDialog = false">Annuler</Button>
-        <Button variant="destructive" @click="confirmChange">Confirmer</Button>
-      </DialogFooter>
-    </DialogContent>
-  </Dialog>
-</template>
+'providers' => [
+    'users' => [...],
+    'partners' => [
+        'driver' => 'eloquent',
+        'model' => App\Models\ExternalPartner::class,
+    ],
+],
 ```
 
----
+### C. Créer Middleware CheckPartnerAuth
 
-## 🔴 PRIORITÉ 2: MIDDLEWARE FACILITY FEATURE (1h)
+**Fichier:** `app/Http/Middleware/CheckPartnerAuth.php`
 
-### Créer Middleware
-
-**Fichier:** `app/Http/Middleware/CheckFacilityFeature.php`
-
-**Fonctionnalité:**
 ```php
 <?php
 
 namespace App\Http\Middleware;
 
-use App\Models\ApplicationSettings;
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
-class CheckFacilityFeature
+class CheckPartnerAuth
 {
-    public function handle(Request $request, Closure $next, string $feature): Response
+    public function handle(Request $request, Closure $next)
     {
-        $settings = ApplicationSettings::first();
+        if (!Auth::guard('partner')->check()) {
+            return redirect()->route('partner.login')
+                ->with('error', 'Veuillez vous connecter pour accéder à cette page.');
+        }
 
-        $featureMap = [
-            'hospitalizations' => 'enable_hospitalizations',
-            'operating_rooms' => 'enable_operating_rooms',
-            'delivery_rooms' => 'enable_delivery_rooms',
-            'emergency' => 'enable_emergency_rooms',
-            'inventory' => 'enable_inventory',
-        ];
-
-        $settingKey = $featureMap[$feature] ?? null;
-
-        if (!$settingKey || !$settings?->$settingKey) {
-            if ($request->expectsJson()) {
-                return response()->json([
-                    'error' => 'Feature not enabled',
-                    'message' => "The {$feature} module is not enabled for this facility"
-                ], 403);
-            }
-
-            abort(403, "Le module {$feature} n'est pas activé pour cet établissement.");
+        // Vérifier statut actif
+        $partner = Auth::guard('partner')->user();
+        if (!$partner->is_active) {
+            Auth::guard('partner')->logout();
+            return redirect()->route('partner.login')
+                ->with('error', 'Votre compte a été désactivé.');
         }
 
         return $next($request);
@@ -134,170 +120,443 @@ class CheckFacilityFeature
 **Enregistrer dans:** `bootstrap/app.php`
 ```php
 $middleware->alias([
-    // ...
-    'facility' => CheckFacilityFeature::class,
+    'partner.auth' => CheckPartnerAuth::class,
 ]);
 ```
 
-**Utilisation dans routes:**
+### D. Créer routes partenaires
+
+**Fichier:** `routes/partner.php` (nouveau fichier)
+
 ```php
-Route::middleware(['facility:hospitalizations'])->group(function () {
-    Route::resource('hospitalizations', HospitalizationController::class);
+<?php
+
+use App\Http\Controllers\External\AuthController;
+use App\Http\Controllers\External\DashboardController;
+use App\Http\Controllers\External\ResultUploadController;
+use Illuminate\Support\Facades\Route;
+
+// Routes publiques (non authentifiées)
+Route::prefix('partner')->name('partner.')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
+    Route::post('/login', [AuthController::class, 'login']);
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLink'])->name('password.email');
+});
+
+// Routes protégées (authentification requise)
+Route::prefix('partner')->name('partner.')->middleware(['partner.auth'])->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    Route::prefix('results')->name('results.')->group(function () {
+        Route::get('/', [ResultUploadController::class, 'index'])->name('index');
+        Route::get('/create', [ResultUploadController::class, 'create'])->name('create');
+        Route::post('/', [ResultUploadController::class, 'store'])->name('store');
+        Route::get('/{result}', [ResultUploadController::class, 'show'])->name('show');
+    });
 });
 ```
 
+**Enregistrer dans:** `bootstrap/app.php`
+```php
+->withRouting(
+    web: __DIR__.'/../routes/web.php',
+    api: __DIR__.'/../routes/api.php',
+    commands: __DIR__.'/../routes/console.php',
+    health: '/up',
+    then: function () {
+        Route::middleware('web')
+            ->group(base_path('routes/admin.php'));
+        Route::middleware('web')
+            ->group(base_path('routes/doctor.php'));
+        Route::middleware('web')
+            ->group(base_path('routes/patient.php'));
+        Route::middleware('web')
+            ->group(base_path('routes/partner.php')); // AJOUTER CETTE LIGNE
+    },
+)
+```
+
 ---
 
-## 🔴 PRIORITÉ 3: CHIFFREMENT DONNÉES STAFF (2h)
+## 🔴 PRIORITÉ 2: DASHBOARD PARTENAIRES (2h)
 
-### A. Créer StaffEncryptionService
+### A. Créer DashboardController
 
-**Fichier:** `app/Services/StaffEncryptionService.php`
+**Fichier:** `app/Http/Controllers/External/DashboardController.php`
 
-**Méthodes:**
 ```php
 <?php
 
-namespace App\Services;
+namespace App\Http\Controllers\External;
 
-use Illuminate\Support\Facades\Crypt;
+use App\Http\Controllers\Controller;
+use App\Models\LabResult;
+use Illuminate\Support\Facades\Auth;
+use Inertia\Inertia;
 
-class StaffEncryptionService
+class DashboardController extends Controller
 {
-    private array $sensitiveFields = [
-        'first_name',
-        'last_name',
-        'address',
-        'phone',
-        'emergency_contact_name',
-        'emergency_contact_phone',
-        'bank_account',
-        'social_security_number',
-    ];
-
-    public function encryptStaffData(array $data): array
+    public function index()
     {
-        // Chiffrer champs sensibles
-    }
+        $partner = Auth::guard('partner')->user();
 
-    public function decryptStaffData(array $data): array
-    {
-        // Déchiffrer champs sensibles
-    }
+        // Statistiques du partenaire
+        $stats = [
+            'total_results_sent' => LabResult::where('partner_id', $partner->id)->count(),
+            'pending_requests' => LabResult::where('partner_id', $partner->id)
+                ->where('status', 'pending')
+                ->count(),
+            'results_this_month' => LabResult::where('partner_id', $partner->id)
+                ->whereMonth('created_at', now()->month)
+                ->count(),
+            'results_this_week' => LabResult::where('partner_id', $partner->id)
+                ->whereBetween('created_at', [now()->startOfWeek(), now()->endOfWeek()])
+                ->count(),
+        ];
 
-    public function isSensitiveField(string $field): bool
-    {
-        return in_array($field, $this->sensitiveFields);
-    }
+        // Résultats récents
+        $recentResults = LabResult::with(['patient.user', 'doctor.user'])
+            ->where('partner_id', $partner->id)
+            ->orderBy('created_at', 'desc')
+            ->limit(10)
+            ->get();
 
-    public function getMaskedValue(string $field, ?string $value): string
-    {
-        // Affichage masqué (ex: "06****78")
-    }
+        // Demandes en attente
+        $pendingRequests = LabResult::with(['patient.user', 'doctor.user'])
+            ->where('partner_id', $partner->id)
+            ->where('status', 'pending')
+            ->orderBy('requested_at', 'asc')
+            ->get();
 
-    public function logAccess(int $staffId, string $accessedBy, string $field): void
-    {
-        // Log accès RGPD
+        return Inertia::render('External/Dashboard', [
+            'partner' => $partner,
+            'stats' => $stats,
+            'recentResults' => $recentResults,
+            'pendingRequests' => $pendingRequests,
+        ]);
     }
 }
 ```
 
-### B. Créer StaffObserver
+### B. Créer Vue Dashboard Partenaire
 
-**Fichier:** `app/Observers/StaffObserver.php`
+**Fichier:** `resources/js/pages/External/Dashboard.vue`
 
-**À implémenter:**
+**Sections:**
+1. **Statistiques (Cards)**
+   - Résultats envoyés (total)
+   - Demandes en attente
+   - Résultats ce mois
+   - Résultats cette semaine
+
+2. **Demandes d'analyses en attente**
+   - Table: Patient, Médecin, Type d'analyse, Date demande, Actions
+   - Action: "Uploader résultat"
+
+3. **Résultats récents**
+   - Liste: Patient, Type, Date upload, Statut
+   - Badge statut: En attente / Validé / Rejeté
+
+4. **Actions rapides**
+   - Bouton: "Nouveau résultat"
+   - Bouton: "Voir historique"
+
+---
+
+## 🔴 PRIORITÉ 3: UPLOAD RÉSULTATS (3-4h)
+
+### A. Créer ResultUploadController
+
+**Fichier:** `app/Http/Controllers/External/ResultUploadController.php`
+
+**Actions:**
 ```php
 <?php
 
-namespace App\Observers;
+namespace App\Http\Controllers\External;
 
-use App\Models\Staff;
-use App\Services\StaffEncryptionService;
+use App\Http\Controllers\Controller;
+use App\Http\Requests\LabResultRequest;
+use App\Models\LabResult;
+use App\Models\Patient;
+use App\Models\Doctor;
+use App\Notifications\LabResultAvailableNotification;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Inertia\Inertia;
 
-class StaffObserver
+class ResultUploadController extends Controller
 {
+    public function index(Request $request)
+    {
+        $partner = Auth::guard('partner')->user();
+
+        $query = LabResult::with(['patient.user', 'doctor.user'])
+            ->where('partner_id', $partner->id);
+
+        // Filtres
+        if ($request->status) {
+            $query->where('status', $request->status);
+        }
+
+        if ($request->search) {
+            $query->whereHas('patient.user', function ($q) use ($request) {
+                $q->where('name', 'like', '%' . $request->search . '%');
+            });
+        }
+
+        $results = $query->orderBy('created_at', 'desc')
+            ->paginate(20);
+
+        return Inertia::render('External/Results/Index', [
+            'results' => $results,
+            'filters' => $request->only(['status', 'search']),
+        ]);
+    }
+
+    public function create()
+    {
+        $partner = Auth::guard('partner')->user();
+
+        // Liste des patients (recherche AJAX recommandée)
+        $patients = Patient::with('user')->get();
+
+        // Liste des médecins
+        $doctors = Doctor::with('user')->get();
+
+        return Inertia::render('External/Results/Create', [
+            'patients' => $patients,
+            'doctors' => $doctors,
+        ]);
+    }
+
+    public function store(LabResultRequest $request)
+    {
+        $partner = Auth::guard('partner')->user();
+
+        // Upload fichier PDF
+        $path = $request->file('result_file')->store('lab-results', 'private');
+
+        // Créer résultat
+        $result = LabResult::create([
+            'partner_id' => $partner->id,
+            'patient_id' => $request->patient_id,
+            'doctor_id' => $request->doctor_id,
+            'test_type' => $request->test_type,
+            'result_date' => $request->result_date,
+            'file_path' => $path,
+            'file_name' => $request->file('result_file')->getClientOriginalName(),
+            'notes' => $request->notes,
+            'status' => 'pending', // En attente validation médecin
+        ]);
+
+        // Notifier le médecin
+        $doctor = Doctor::find($request->doctor_id);
+        $doctor->user->notify(new LabResultAvailableNotification($result));
+
+        // Log RGPD
+        ActivityLog::create([
+            'partner_id' => $partner->id,
+            'action' => 'upload_result',
+            'description' => "Upload résultat pour patient ID: {$request->patient_id}",
+            'ip_address' => $request->ip(),
+        ]);
+
+        return redirect()->route('partner.results.index')
+            ->with('success', 'Résultat uploadé avec succès. Le médecin sera notifié.');
+    }
+
+    public function show(LabResult $result)
+    {
+        $partner = Auth::guard('partner')->user();
+
+        // Vérifier autorisation
+        if ($result->partner_id !== $partner->id) {
+            abort(403, 'Non autorisé');
+        }
+
+        $result->load(['patient.user', 'doctor.user']);
+
+        return Inertia::render('External/Results/Show', [
+            'result' => $result,
+        ]);
+    }
+}
+```
+
+### B. Créer LabResultRequest
+
+**Fichier:** `app/Http/Requests/LabResultRequest.php`
+
+```php
+<?php
+
+namespace App\Http\Requests;
+
+use Illuminate\Foundation\Http\FormRequest;
+
+class LabResultRequest extends FormRequest
+{
+    public function authorize(): bool
+    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            'patient_id' => 'required|exists:patients,id',
+            'doctor_id' => 'required|exists:doctors,id',
+            'test_type' => 'required|string|max:255',
+            'result_date' => 'required|date|before_or_equal:today',
+            'result_file' => 'required|file|mimes:pdf|max:10240', // 10MB max
+            'notes' => 'nullable|string|max:1000',
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'patient_id.required' => 'Veuillez sélectionner un patient',
+            'patient_id.exists' => 'Patient invalide',
+            'doctor_id.required' => 'Veuillez sélectionner un médecin',
+            'doctor_id.exists' => 'Médecin invalide',
+            'test_type.required' => 'Le type d\'analyse est requis',
+            'result_date.required' => 'La date du résultat est requise',
+            'result_date.before_or_equal' => 'La date ne peut pas être dans le futur',
+            'result_file.required' => 'Veuillez uploader un fichier PDF',
+            'result_file.mimes' => 'Le fichier doit être au format PDF',
+            'result_file.max' => 'Le fichier ne doit pas dépasser 10 MB',
+        ];
+    }
+}
+```
+
+### C. Créer Vue Upload Résultat
+
+**Fichier:** `resources/js/pages/External/Results/Create.vue`
+
+**Formulaire:**
+1. **Sélection Patient** (Autocomplete/Select2)
+   - Recherche par nom
+   - Afficher: Nom, Date naissance, N° dossier
+
+2. **Sélection Médecin** (Select)
+   - Liste déroulante
+   - Afficher: Dr. Nom + Spécialité
+
+3. **Type d'analyse** (Select)
+   - Biologie (Hématologie, Biochimie, etc.)
+   - Imagerie (Radio, Scanner, IRM, Écho)
+   - Anatomopathologie
+   - Microbiologie
+   - Autre (champ texte)
+
+4. **Date du résultat** (Date picker)
+   - Maximum: aujourd'hui
+   - Format: JJ/MM/AAAA
+
+5. **Upload fichier PDF**
+   - Drag & drop zone
+   - Validation: PDF uniquement, max 10MB
+   - Prévisualisation nom fichier
+
+6. **Notes/Observations** (Textarea)
+   - Optionnel
+   - Max 1000 caractères
+
+**Validation côté frontend:**
+```typescript
+const form = useForm({
+    patient_id: null,
+    doctor_id: null,
+    test_type: '',
+    result_date: null,
+    result_file: null,
+    notes: '',
+});
+
+const testTypes = [
+    { value: 'hematologie', label: 'Hématologie' },
+    { value: 'biochimie', label: 'Biochimie' },
+    { value: 'radiologie', label: 'Radiologie' },
+    { value: 'scanner', label: 'Scanner' },
+    { value: 'irm', label: 'IRM' },
+    { value: 'echographie', label: 'Échographie' },
+    { value: 'anatomopathologie', label: 'Anatomopathologie' },
+    { value: 'microbiologie', label: 'Microbiologie' },
+    { value: 'autre', label: 'Autre' },
+];
+```
+
+---
+
+## 🔴 PRIORITÉ 4: NOTIFICATIONS & SÉCURITÉ (2h)
+
+### A. Créer LabResultAvailableNotification
+
+**Fichier:** `app/Notifications/LabResultAvailableNotification.php`
+
+```php
+<?php
+
+namespace App\Notifications;
+
+use App\Models\LabResult;
+use Illuminate\Bus\Queueable;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+
+class LabResultAvailableNotification extends Notification implements ShouldQueue
+{
+    use Queueable;
+
     public function __construct(
-        private StaffEncryptionService $encryptionService
+        private LabResult $result
     ) {}
 
-    public function creating(Staff $staff): void
+    public function via($notifiable): array
     {
-        // Chiffrer données avant création
-        $staff->first_name = $this->encryptionService->encryptField($staff->first_name);
-        // ...
+        return ['mail', 'database'];
     }
 
-    public function created(Staff $staff): void
+    public function toMail($notifiable): MailMessage
     {
-        // Envoyer email de bienvenue
-        // Créer compte utilisateur si nécessaire
-        // Notifier manager
+        $partner = $this->result->partner;
+        $patient = $this->result->patient;
+
+        return (new MailMessage)
+            ->subject('Nouveau résultat d\'analyse disponible')
+            ->greeting('Bonjour Dr. ' . $notifiable->name)
+            ->line('Un nouveau résultat d\'analyse est disponible pour votre patient.')
+            ->line('**Patient:** ' . $patient->user->name)
+            ->line('**Type d\'analyse:** ' . $this->result->test_type)
+            ->line('**Date du résultat:** ' . $this->result->result_date->format('d/m/Y'))
+            ->line('**Laboratoire:** ' . $partner->name)
+            ->action('Voir le résultat', route('admin.lab-results.show', $this->result))
+            ->line('Merci de consulter le résultat dès que possible.');
     }
 
-    public function updated(Staff $staff): void
+    public function toArray($notifiable): array
     {
-        // Logger modifications
-    }
-
-    public function deleted(Staff $staff): void
-    {
-        // Archiver documents
-        // Supprimer accès
+        return [
+            'result_id' => $this->result->id,
+            'patient_id' => $this->result->patient_id,
+            'test_type' => $this->result->test_type,
+            'partner_name' => $this->result->partner->name,
+        ];
     }
 }
 ```
 
-**Enregistrer dans:** `app/Providers/AppServiceProvider.php`
-```php
-use App\Models\Staff;
-use App\Observers\StaffObserver;
+### B. Créer LabResultPolicy
 
-public function boot(): void
-{
-    Staff::observe(StaffObserver::class);
-}
-```
-
----
-
-## 🔴 PRIORITÉ 4: CRUD STAFF COMPLET (3-4h)
-
-### A. Créer StaffController
-
-**Fichier:** `app/Http/Controllers/Admin/StaffController.php`
-
-**Actions à implémenter:**
-- [ ] `index()` - Liste avec filtres (département, rôle, statut)
-- [ ] `create()` - Formulaire création
-- [ ] `store()` - Enregistrement avec validation
-- [ ] `show()` - Détails personnel
-- [ ] `edit()` - Formulaire édition
-- [ ] `update()` - Mise à jour
-- [ ] `destroy()` - Suppression (soft delete)
-
-**Validation Rules:**
-```php
-public function rules(): array
-{
-    return [
-        'first_name' => 'required|string|max:255',
-        'last_name' => 'required|string|max:255',
-        'email' => 'required|email|unique:staff,email,' . $this->staff?->id,
-        'phone' => 'required|string|max:20',
-        'role' => 'required|in:doctor,nurse,receptionist,technician,cleaner,admin',
-        'department_id' => 'nullable|exists:hospital_departments,id',
-        'hire_date' => 'required|date|before_or_equal:today',
-        'contract_type' => 'required|in:full_time,part_time,contract,intern',
-        'salary' => 'required|numeric|min:0',
-        'address' => 'required|string',
-    ];
-}
-```
-
-### B. Créer StaffPolicy
-
-**Fichier:** `app/Policies/StaffPolicy.php`
+**Fichier:** `app/Policies/LabResultPolicy.php`
 
 ```php
 <?php
@@ -305,211 +564,191 @@ public function rules(): array
 namespace App\Policies;
 
 use App\Models\User;
-use App\Models\Staff;
+use App\Models\ExternalPartner;
+use App\Models\LabResult;
 
-class StaffPolicy
+class LabResultPolicy
 {
-    public function viewAny(User $user): bool
+    public function view(User $user, LabResult $result): bool
     {
-        return $user->hasPermission('view-staff');
-    }
-
-    public function view(User $user, Staff $staff): bool
-    {
-        return $user->hasPermission('view-staff');
-    }
-
-    public function create(User $user): bool
-    {
-        return $user->hasPermission('create-staff');
-    }
-
-    public function update(User $user, Staff $staff): bool
-    {
-        return $user->hasPermission('edit-staff');
-    }
-
-    public function delete(User $user, Staff $staff): bool
-    {
-        // Ne pas supprimer si personnel actif
-        if ($staff->status === 'active') {
-            return false;
+        // Médecin peut voir ses résultats
+        if ($user->doctor && $result->doctor_id === $user->doctor->id) {
+            return true;
         }
-        return $user->hasPermission('delete-staff');
+
+        // Admin peut tout voir
+        return $user->hasPermission('view-lab-results');
     }
 
-    public function viewSalary(User $user, Staff $staff): bool
+    public function viewAsPartner(ExternalPartner $partner, LabResult $result): bool
     {
-        return $user->hasPermission('view-staff-salary')
-            || $user->id === $staff->user_id;
+        // Partenaire peut voir uniquement ses propres uploads
+        return $result->partner_id === $partner->id;
+    }
+
+    public function update(User $user, LabResult $result): bool
+    {
+        // Seul le médecin concerné peut valider/rejeter
+        if ($user->doctor && $result->doctor_id === $user->doctor->id) {
+            return true;
+        }
+
+        return $user->hasPermission('edit-lab-results');
     }
 }
 ```
 
-### C. Vue Staff Index
+### C. Logs RGPD pour accès partenaires
 
-**Fichier:** `resources/js/pages/Admin/Staff/Index.vue`
+**Migration:** Ajouter champs dans `activity_logs`
 
-**Fonctionnalités:**
-- [ ] Table avec colonnes: Nom, Rôle, Département, Statut, Actions
-- [ ] Filtres: Par rôle, par département, par statut
-- [ ] Recherche: Par nom ou email
-- [ ] Pagination
-- [ ] Bouton "Ajouter personnel"
-- [ ] Actions: Voir / Éditer / Supprimer
+```php
+Schema::table('activity_logs', function (Blueprint $table) {
+    $table->foreignId('partner_id')->nullable()->constrained('external_partners')->nullOnDelete();
+});
+```
 
-**Colonnes visibles:**
-- Photo de profil
-- Nom complet (masqué si pas autorisé)
-- Rôle (badge coloré)
-- Département
-- Statut (badge: actif/inactif/congé)
-- Date d'embauche
-- Actions (dropdown)
+**Middleware automatique de logging:**
 
-### D. Vue Staff Create/Edit
+```php
+class LogPartnerActivity
+{
+    public function handle(Request $request, Closure $next)
+    {
+        $partner = Auth::guard('partner')->user();
 
-**Fichier:** `resources/js/pages/Admin/Staff/Create.vue` et `Edit.vue`
+        if ($partner) {
+            ActivityLog::create([
+                'partner_id' => $partner->id,
+                'action' => $request->route()->getName(),
+                'url' => $request->fullUrl(),
+                'method' => $request->method(),
+                'ip_address' => $request->ip(),
+                'user_agent' => $request->userAgent(),
+            ]);
+        }
 
-**Sections du formulaire:**
-1. **Informations personnelles**
-   - Prénom, Nom
-   - Email, Téléphone
-   - Adresse complète
-   - Date de naissance
-
-2. **Informations professionnelles**
-   - Rôle (select)
-   - Département (select)
-   - Type de contrat
-   - Date d'embauche
-   - Salaire (champ sécurisé, visible uniquement si autorisé)
-
-3. **Contact d'urgence**
-   - Nom
-   - Téléphone
-   - Relation
-
-4. **Informations bancaires** (optionnel)
-   - IBAN
-   - BIC
-
-5. **Documents** (upload)
-   - CV
-   - Diplômes
-   - Contrat de travail
-   - Certificat médical
+        return $next($request);
+    }
+}
+```
 
 ---
 
-## 🟡 PRIORITÉ 5: REDIS & QUEUES (1-2h)
+## 🟡 PRIORITÉ 5: INTERFACE ADMIN GESTION PARTENAIRES (2h)
 
-### A. Configuration Redis
+### A. Créer AdminPartnerController
 
-**Fichier:** `.env`
-```env
-CACHE_STORE=redis
-SESSION_DRIVER=redis
-QUEUE_CONNECTION=redis
+**Fichier:** `app/Http/Controllers/Admin/ExternalPartnerController.php`
 
-REDIS_CLIENT=phpredis
-REDIS_HOST=127.0.0.1
-REDIS_PASSWORD=null
-REDIS_PORT=6379
-REDIS_DB=0
-```
+**Actions:**
+- [ ] `index()` - Liste partenaires
+- [ ] `create()` - Formulaire création
+- [ ] `store()` - Enregistrement partenaire
+- [ ] `edit()` - Édition
+- [ ] `update()` - Mise à jour
+- [ ] `toggleStatus()` - Activer/Désactiver
+- [ ] `destroy()` - Suppression (soft delete)
 
-### B. Queues avec Priorités
+### B. Créer Vue Admin/Partners/Index.vue
 
-**Fichier:** `config/queue.php`
-```php
-'connections' => [
-    'redis' => [
-        'driver' => 'redis',
-        'connection' => 'default',
-        'queue' => env('REDIS_QUEUE', 'default'),
-        'retry_after' => 90,
-        'block_for' => null,
-        'after_commit' => false,
-    ],
-],
-```
-
-**Définir queues:**
-- `high` - Notifications urgentes
-- `default` - Jobs standards
-- `low` - Rapports, backups
-- `emails` - Tous les emails
-
-**Commande supervisord:**
-```bash
-php artisan queue:work redis --queue=high,default,low,emails --tries=3 --timeout=60
-```
-
-### C. Mettre tous les emails en queue
-
-**Vérifier que toutes les notifications implémentent:** `ShouldQueue`
-
-```php
-class WelcomeStaffEmail extends Notification implements ShouldQueue
-{
-    use Queueable;
-
-    public $queue = 'emails';
-}
-```
+**Fonctionnalités:**
+- Liste partenaires avec filtres (type, statut)
+- Colonnes: Nom, Type, Email, Téléphone, Statut, Date création, Actions
+- Actions: Activer/Désactiver, Éditer, Voir stats, Supprimer
 
 ---
 
 ## 📊 RÉCAPITULATIF DES TÂCHES
 
 ### Aujourd'hui terminé ✅
-- [x] Système partenaires externes complet
-- [x] Interface web upload résultats
-- [x] Notifications automatiques avec queue
-- [x] Chiffrement RGPD pour partenaires
-- [x] Documentation complète
+- [x] CSP Vite port fix (port 5173)
+- [x] Missing `is_available` column fix
+- [x] Missing `specialization_id` column added
+- [x] Database migrations successful
+- [x] TODO.md updated with Partner Portal
 
-### Demain (4 Nov) 🎯
-1. **Matin (3h):**
-   - [ ] ApplicationSettingsController complet
-   - [ ] Vue Application.vue avec modales confirmation
-   - [ ] Middleware CheckFacilityFeature
+### Demain (11 Nov) 🎯
 
-2. **Après-midi (4h):**
-   - [ ] StaffEncryptionService
-   - [ ] StaffObserver
-   - [ ] StaffController CRUD
-   - [ ] StaffPolicy
-   - [ ] Vues Staff (Index, Create, Edit)
+#### 1. **Matin (3h):**
+- [ ] ExternalPartnerAuthController (login/logout)
+- [ ] Guard 'partner' dans config/auth.php
+- [ ] Middleware CheckPartnerAuth
+- [ ] Routes partner.php
+- [ ] Layout External/Layout.vue
 
-3. **Fin de journée (1h):**
-   - [ ] Configuration Redis
-   - [ ] Tests rapides
-   - [ ] Documentation
+#### 2. **Après-midi (4h):**
+- [ ] DashboardController (stats partenaire)
+- [ ] ResultUploadController (CRUD résultats)
+- [ ] LabResultRequest (validation)
+- [ ] Vues External/ (Dashboard, Results/Create, Results/Index)
+- [ ] Upload fichier avec validation PDF
 
-### Estimation totale: **8 heures**
+#### 3. **Fin de journée (2h):**
+- [ ] LabResultAvailableNotification (email médecin)
+- [ ] LabResultPolicy (autorisations)
+- [ ] Logs RGPD activité partenaires
+- [ ] Tests complets du flow
+- [ ] Documentation
+
+### Estimation totale: **9 heures**
 
 ---
 
 ## 🔍 POINTS DE VÉRIFICATION
 
 Avant de commencer:
-- [ ] Vérifier si `Staff` model existe et est complet
-- [ ] Vérifier si migrations staff existent
-- [ ] Vérifier si `ApplicationSettings` est bien configuré
-- [ ] Installer/vérifier Redis
+- [ ] Vérifier si `ExternalPartner` model existe
+- [ ] Vérifier si `LabResult` model existe
+- [ ] Vérifier migrations `external_partners` et `lab_results`
+- [ ] Vérifier table `activity_logs` supporte partner_id
 
 Pendant le développement:
-- [ ] Tester chaque fonctionnalité au fur et à mesure
+- [ ] Tester authentification partenaire
+- [ ] Tester upload PDF
+- [ ] Tester notifications médecins
+- [ ] Tester restrictions d'accès
 - [ ] Formater le code avec Pint après chaque fichier
 - [ ] Committer régulièrement (toutes les 2h)
 
 Fin de journée:
-- [ ] Tests complets du flow
+- [ ] Tests complets du flow partenaire
+- [ ] Vérifier logs RGPD
 - [ ] Mise à jour TODO.md
 - [ ] Commit final avec message descriptif
 
 ---
 
+## 🔐 SÉCURITÉ & RGPD
+
+### Points critiques:
+1. **Authentification**
+   - Guard dédié 'partner' séparé de 'web'
+   - Sessions isolées
+   - Rate limiting sur login
+
+2. **Autorisations**
+   - Partenaire voit uniquement ses propres données
+   - Pas d'accès aux données autres partenaires
+   - Policy stricte sur LabResult
+
+3. **Logs RGPD**
+   - Chaque action partenaire loggée
+   - IP address + User agent
+   - Audit trail complet
+
+4. **Upload sécurisé**
+   - Validation stricte: PDF uniquement
+   - Scan antivirus (ClamAV recommandé)
+   - Stockage private (pas public)
+   - Chiffrement fichiers sensibles
+
+5. **Notifications**
+   - Queue pour performance
+   - Ne pas exposer données sensibles dans emails
+   - Lien sécurisé vers résultat
+
+---
+
 **Prêt à démarrer demain! 🚀**
+**Focus: Portail Partenaires Externes complet et fonctionnel**

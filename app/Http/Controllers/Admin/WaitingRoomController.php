@@ -55,52 +55,30 @@ class WaitingRoomController extends Controller
 
         $waitingRoomEntries = $query->get();
 
-        // Calculate statistics
+        // Calculate statistics with single optimized query (6 queries → 1 query)
+        $statsResult = \DB::table('waiting_rooms')
+            ->join('appointments', 'waiting_rooms.appointment_id', '=', 'appointments.id')
+            ->whereDate('appointments.appointment_date', $today)
+            ->selectRaw("
+                COUNT(CASE WHEN status IN ('checked_in', 'waiting') THEN 1 END) as waiting,
+                COUNT(CASE WHEN status = 'in_consultation' THEN 1 END) as in_consultation,
+                COUNT(CASE WHEN status = 'completed' THEN 1 END) as completed,
+                COUNT(*) as total,
+                COUNT(CASE WHEN priority = 'urgent' AND status IN ('checked_in', 'waiting') THEN 1 END) as urgent,
+                COUNT(CASE WHEN priority = 'high' AND status IN ('checked_in', 'waiting') THEN 1 END) as high,
+                AVG(CASE WHEN status = 'completed' AND wait_time_minutes IS NOT NULL THEN wait_time_minutes END) as avg_waiting_time
+            ")
+            ->first();
+
         $stats = [
-            'waiting' => WaitingRoom::whereHas('appointment', function ($q) use ($today) {
-                $q->whereDate('appointment_date', $today);
-            })
-                ->whereIn('status', ['checked_in', 'waiting'])
-                ->count(),
-            'in_consultation' => WaitingRoom::whereHas('appointment', function ($q) use ($today) {
-                $q->whereDate('appointment_date', $today);
-            })
-                ->where('status', 'in_consultation')
-                ->count(),
-            'completed' => WaitingRoom::whereHas('appointment', function ($q) use ($today) {
-                $q->whereDate('appointment_date', $today);
-            })
-                ->where('status', 'completed')
-                ->count(),
-            'total' => WaitingRoom::whereHas('appointment', function ($q) use ($today) {
-                $q->whereDate('appointment_date', $today);
-            })
-                ->count(),
-            'urgent' => WaitingRoom::whereHas('appointment', function ($q) use ($today) {
-                $q->whereDate('appointment_date', $today);
-            })
-                ->where('priority', 'urgent')
-                ->whereIn('status', ['checked_in', 'waiting'])
-                ->count(),
-            'high' => WaitingRoom::whereHas('appointment', function ($q) use ($today) {
-                $q->whereDate('appointment_date', $today);
-            })
-                ->where('priority', 'high')
-                ->whereIn('status', ['checked_in', 'waiting'])
-                ->count(),
+            'waiting' => $statsResult->waiting ?? 0,
+            'in_consultation' => $statsResult->in_consultation ?? 0,
+            'completed' => $statsResult->completed ?? 0,
+            'total' => $statsResult->total ?? 0,
+            'urgent' => $statsResult->urgent ?? 0,
+            'high' => $statsResult->high ?? 0,
+            'avg_waiting_time' => $statsResult->avg_waiting_time ? round($statsResult->avg_waiting_time) : 0,
         ];
-
-        // Calculate average waiting time
-        $completedToday = WaitingRoom::whereHas('appointment', function ($q) use ($today) {
-            $q->whereDate('appointment_date', $today);
-        })
-            ->where('status', 'completed')
-            ->whereNotNull('wait_time_minutes')
-            ->get();
-
-        $stats['avg_waiting_time'] = $completedToday->count() > 0
-            ? round($completedToday->avg('wait_time_minutes'))
-            : 0;
 
         return Inertia::render('Admin/WaitingRoom/Index', [
             'waitingRoomEntries' => $waitingRoomEntries,

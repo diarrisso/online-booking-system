@@ -86,7 +86,7 @@ class FamilyMemberController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Membre de la famille ajouté avec succès',
+            'message' => __('mobile.family.added'),
             'data' => $familyMember,
         ], 201);
     }
@@ -118,7 +118,7 @@ class FamilyMemberController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Membre de la famille mis à jour',
+            'message' => __('mobile.family.updated'),
             'data' => $familyMember->fresh(),
         ]);
     }
@@ -137,7 +137,7 @@ class FamilyMemberController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Membre de la famille supprimé',
+            'message' => __('mobile.family.removed'),
         ]);
     }
 }

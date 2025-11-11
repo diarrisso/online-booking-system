@@ -1,7 +1,7 @@
 import { applyUrlDefaults, queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::add
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:390
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:407
  * @route '/patient/family/add'
  */
 export const add = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ add.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::add
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:390
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:407
  * @route '/patient/family/add'
  */
 add.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ add.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::add
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:390
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:407
  * @route '/patient/family/add'
  */
 add.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -35,7 +35,7 @@ add.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::remove
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:418
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:435
  * @route '/patient/family/{id}'
  */
 export const remove = (
@@ -53,7 +53,7 @@ remove.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::remove
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:418
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:435
  * @route '/patient/family/{id}'
  */
 remove.url = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -78,7 +78,7 @@ remove.url = (args: { id: string | number } | [id: string | number] | string | n
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::remove
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:418
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:435
  * @route '/patient/family/{id}'
  */
 remove.delete = (

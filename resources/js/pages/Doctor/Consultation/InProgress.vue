@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import ImageAnalysisResults from '@/components/medical/ImageAnalysisResults.vue';
+import MedicalImageUpload from '@/components/medical/MedicalImageUpload.vue';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -7,8 +9,10 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
+import { useTranslation } from '@/composables/features/useI18n';
+import type { MedicalImageAnalysis } from '@/composables/features/useImageAnalysis';
 import { Head, useForm } from '@inertiajs/vue3';
-import { Activity, Calendar, CheckCircle2, ClipboardList, FileText, Pill, Save, Send, Stethoscope, User } from 'lucide-vue-next';
+import { Activity, Calendar, CheckCircle2, ClipboardList, FileText, Pill, Save, Scan, Send, Stethoscope, User } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
 
 interface VitalSigns {
@@ -91,6 +95,8 @@ const props = defineProps<{
     recentMessages: InternalMessage[];
 }>();
 
+const { t } = useTranslation();
+
 // Consultation form - auto-save every 30 seconds
 const consultationForm = useForm({
     chief_complaint: props.consultation.chief_complaint || '',
@@ -123,6 +129,7 @@ const messageForm = useForm({
 const showMessagePanel = ref(false);
 const lastSaved = ref<Date | null>(null);
 const autoSaveInterval = ref<number | null>(null);
+const imageAnalysisResult = ref<MedicalImageAnalysis | null>(null);
 
 // Auto-save every 30 seconds
 const startAutoSave = () => {
@@ -173,6 +180,34 @@ const quickMessage = (type: string) => {
     };
 
     messageForm.subject = subjects[type] || '';
+};
+
+// Handle medical image analysis completion
+const handleAnalysisComplete = (analysis: MedicalImageAnalysis) => {
+    imageAnalysisResult.value = analysis;
+
+    // Auto-fill consultation notes with AI suggestions if diagnosis is empty
+    if (analysis.success && !consultationForm.diagnosis && analysis.diagnosis_suggestions?.length) {
+        const topDiagnosis = analysis.diagnosis_suggestions[0];
+        consultationForm.diagnosis = topDiagnosis.diagnosis;
+
+        if (topDiagnosis.reasoning) {
+            consultationForm.diagnosis += `\n\nRaisonnement IA: ${topDiagnosis.reasoning}`;
+        }
+    }
+
+    // Auto-fill treatment plan with AI recommendations if empty
+    if (analysis.success && !consultationForm.treatment_plan && analysis.treatment_recommendations?.length) {
+        const recommendations = analysis.treatment_recommendations
+            .map((rec, idx) => `${idx + 1}. ${rec.recommendation}${rec.rationale ? ` (${rec.rationale})` : ''}`)
+            .join('\n');
+        consultationForm.treatment_plan = `Recommandations IA:\n${recommendations}`;
+    }
+
+    // Auto-fill follow-up notes if AI suggests follow-up
+    if (analysis.success && analysis.follow_up_needed && analysis.follow_up_recommendations) {
+        consultationForm.follow_up_notes = analysis.follow_up_recommendations;
+    }
 };
 
 const patientAge = computed(() => {
@@ -352,6 +387,33 @@ onUnmounted(() => {
                             <Label>Prochain rendez-vous suggéré</Label>
                             <Input v-model="consultationForm.next_appointment_date" type="date" />
                         </div>
+                    </CardContent>
+                </Card>
+
+                <!-- Medical Image Analysis (AI) -->
+                <Card>
+                    <CardHeader>
+                        <CardTitle class="flex items-center gap-2">
+                            <Scan class="h-5 w-5" />
+                            Analyse d'Images Médicales par IA
+                        </CardTitle>
+                        <CardDescription>
+                            Téléversez une radiographie, échographie, scanner ou IRM pour une analyse assistée par intelligence artificielle
+                        </CardDescription>
+                    </CardHeader>
+                    <CardContent>
+                        <MedicalImageUpload
+                            :consultation-id="consultation.id"
+                            :patient-id="patient.id"
+                            :on-analysis-complete="handleAnalysisComplete"
+                        >
+                            <template #result="{ analysis }">
+                                <div v-if="analysis" class="mt-6">
+                                    <Separator class="mb-6" />
+                                    <ImageAnalysisResults :analysis="analysis" />
+                                </div>
+                            </template>
+                        </MedicalImageUpload>
                     </CardContent>
                 </Card>
             </div>

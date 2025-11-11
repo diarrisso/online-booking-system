@@ -83,7 +83,7 @@ const expiresIn = () => {
                 </CardHeader>
                 <CardContent class="space-y-6">
                     <!-- QR Code Display -->
-                    <div class="flex justify-center rounded-lg bg-white py-8">
+                    <div class="flex justify-center rounded-lg bg-white py-8 dark:bg-gray-800">
                         <QrcodeVue :value="publicUrl" :size="300" level="H" />
                     </div>
 

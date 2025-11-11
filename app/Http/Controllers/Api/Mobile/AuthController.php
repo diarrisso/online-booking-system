@@ -116,7 +116,7 @@ class AuthController extends Controller
 
             return response()->json([
                 'success' => true,
-                'message' => 'Inscription réussie',
+                'message' => __('mobile.auth.register_success'),
                 'data' => [
                     'user' => $user,
                     'patient' => $patient,
@@ -128,7 +128,7 @@ class AuthController extends Controller
 
             return response()->json([
                 'success' => false,
-                'message' => 'Erreur lors de l\'inscription',
+                'message' => __('mobile.auth.register_error'),
                 'error' => $e->getMessage(),
             ], 500);
         }
@@ -146,14 +146,14 @@ class AuthController extends Controller
 
         if (! $user || ! Hash::check($request->password, $user->password)) {
             throw ValidationException::withMessages([
-                'email' => ['Les identifiants fournis sont incorrects.'],
+                'email' => [__('mobile.auth.invalid_credentials')],
             ]);
         }
 
         if (! $user->hasRole('patient')) {
             return response()->json([
                 'success' => false,
-                'message' => 'Accès réservé aux patients uniquement',
+                'message' => __('mobile.auth.access_denied_patient_only'),
             ], 403);
         }
 
@@ -164,7 +164,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Connexion réussie',
+            'message' => __('mobile.auth.login_success'),
             'data' => [
                 'user' => $user,
                 'patient' => $patient,
@@ -179,7 +179,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Déconnexion réussie',
+            'message' => __('mobile.auth.logout_success'),
         ]);
     }
 
@@ -210,7 +210,7 @@ class AuthController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Token rafraîchi avec succès',
+            'message' => __('mobile.auth.token_refreshed'),
             'data' => [
                 'token' => $token,
             ],

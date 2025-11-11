@@ -21,7 +21,7 @@ class VideoConferenceController extends Controller
         if (! $patient) {
             return response()->json([
                 'success' => false,
-                'message' => 'Patient not found',
+                'message' => __('mobile.error.patient_not_found'),
             ], 404);
         }
 
@@ -68,7 +68,7 @@ class VideoConferenceController extends Controller
         if (! $patient) {
             return response()->json([
                 'success' => false,
-                'message' => 'Patient not found',
+                'message' => __('mobile.error.patient_not_found'),
             ], 404);
         }
 
@@ -110,7 +110,7 @@ class VideoConferenceController extends Controller
         if (! $patient) {
             return response()->json([
                 'success' => false,
-                'message' => 'Patient not found',
+                'message' => __('mobile.error.patient_not_found'),
             ], 404);
         }
 
@@ -122,7 +122,7 @@ class VideoConferenceController extends Controller
         if (! $conference) {
             return response()->json([
                 'success' => false,
-                'message' => 'Video conference not found',
+                'message' => __('mobile.video.not_found'),
             ], 404);
         }
 
@@ -163,7 +163,7 @@ class VideoConferenceController extends Controller
         if (! $patient) {
             return response()->json([
                 'success' => false,
-                'message' => 'Patient not found',
+                'message' => __('mobile.error.patient_not_found'),
             ], 404);
         }
 
@@ -174,7 +174,7 @@ class VideoConferenceController extends Controller
         if (! $conference) {
             return response()->json([
                 'success' => false,
-                'message' => 'Video conference not found',
+                'message' => __('mobile.video.not_found'),
             ], 404);
         }
 
@@ -182,7 +182,7 @@ class VideoConferenceController extends Controller
         if (! in_array($conference->status, ['scheduled', 'active'])) {
             return response()->json([
                 'success' => false,
-                'message' => 'This video conference is not available',
+                'message' => __('mobile.video.not_available'),
             ], 400);
         }
 

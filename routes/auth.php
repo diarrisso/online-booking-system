@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\Auth\NewPasswordController;
 use App\Http\Controllers\Api\Auth\RegisteredUserController;
 use App\Http\Controllers\Api\Auth\VerifyEmailController;
 use App\Http\Controllers\Api\PatientProfileController;
+use App\Http\Controllers\Auth\PhoneAuthController;
 use App\Http\Resources\PasswordResetLinkController;
 use Illuminate\Support\Facades\Route;
 
@@ -35,6 +36,46 @@ Route::middleware('guest')->group(function () {
 
     Route::post('reset-password', [NewPasswordController::class, 'store'])
         ->name('password.store');
+
+    // Phone Authentication Routes
+    Route::prefix('phone')->name('phone.')->group(function () {
+        // API Endpoints
+        Route::post('send-code', [PhoneAuthController::class, 'sendCode'])->name('send-code');
+        Route::post('verify-code', [PhoneAuthController::class, 'verifyCode'])->name('verify-code');
+        Route::post('complete-registration', [PhoneAuthController::class, 'completeRegistration'])->name('complete-registration');
+        Route::post('check', [PhoneAuthController::class, 'checkPhone'])->name('check');
+        Route::get('countries', [PhoneAuthController::class, 'getCountries'])->name('countries');
+
+        // Pages (Inertia)
+        Route::get('verify', static function () {
+            $phoneNumber = request()->query('phone', '');
+            $purpose = request()->query('purpose', 'login');
+
+            return \Inertia\Inertia::render('auth/OtpVerification', [
+                'phoneNumber' => $phoneNumber,
+                'purpose' => $purpose,
+                'expiresAt' => now()->addMinutes(5)->toISOString(),
+            ]);
+        })->name('verify');
+
+        Route::get('complete', static function () {
+            $phoneNumber = request()->query('phone', '');
+
+            // Get password rules from config
+            $passwordRules = [
+                'min' => config('fortify.password_rules.min', 8),
+                'mixedCase' => config('fortify.password_rules.mixed_case', false),
+                'numbers' => config('fortify.password_rules.numbers', false),
+                'symbols' => config('fortify.password_rules.symbols', false),
+                'uncompromised' => config('fortify.password_rules.uncompromised', false),
+            ];
+
+            return \Inertia\Inertia::render('auth/CompleteRegistration', [
+                'phoneNumber' => $phoneNumber,
+                'appliedRules' => $passwordRules,
+            ]);
+        })->name('complete');
+    });
 });
 
 Route::middleware('auth')->group(function () {

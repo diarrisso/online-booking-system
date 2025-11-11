@@ -32,9 +32,9 @@ const getMedecin = () => {
 </script>
 
 <template>
-    <div class="flex min-h-screen flex-col justify-center bg-gray-100 py-12 sm:px-6 lg:px-8">
+    <div class="flex min-h-screen flex-col justify-center bg-gray-100 py-12 dark:bg-gray-900 sm:px-6 lg:px-8">
         <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-            <div class="bg-white px-4 py-8 shadow sm:rounded-lg sm:px-10">
+            <div class="bg-white px-4 py-8 shadow dark:bg-gray-800 dark:shadow-gray-900 sm:rounded-lg sm:px-10">
                 <div class="text-center">
                     <div class="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-green-100">
                         <svg
@@ -48,9 +48,9 @@ const getMedecin = () => {
                         </svg>
                     </div>
 
-                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900">Confirmed!</h2>
+                    <h2 class="mt-6 text-center text-3xl font-extrabold text-gray-900 dark:text-white">Confirmed!</h2>
 
-                    <p class="mt-2 text-center text-sm text-gray-600">
+                    <p class="mt-2 text-center text-sm text-gray-600 dark:text-gray-300">
                         {{ message || 'Your appointment has been successfully confirmed' }}
                     </p>
 
@@ -75,8 +75,10 @@ const getMedecin = () => {
                         </div>
                     </div>
 
-                    <div class="mt-8 border-t border-gray-200 pt-6">
-                        <p class="mb-4 text-sm text-gray-500">We will send you a reminder by email 24 hours before your appointment.</p>
+                    <div class="mt-8 border-t border-gray-200 pt-6 dark:border-gray-700">
+                        <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
+                            We will send you a reminder by email 24 hours before your appointment.
+                        </p>
 
                         <div class="flex items-center justify-center space-x-4">
                             <a
@@ -88,7 +90,7 @@ const getMedecin = () => {
 
                             <a
                                 href="/dashboard"
-                                class="flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                                class="flex items-center justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
                             >
                                 Your Dashboard
                             </a>

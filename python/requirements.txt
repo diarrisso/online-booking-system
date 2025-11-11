@@ -1,0 +1,28 @@
+# Medical AI Training Dependencies
+# 100% Local - No external APIs required
+
+# Core ML libraries
+torch>=2.0.0
+torchvision>=0.15.0
+
+# Transformers for LLaVA
+transformers>=4.35.0
+accelerate>=0.24.0
+
+# LoRA for efficient fine-tuning
+peft>=0.6.0
+
+# Image processing
+pillow>=10.0.0
+opencv-python>=4.8.0
+
+# Data handling
+numpy>=1.24.0
+pandas>=2.0.0
+
+# Progress bars
+tqdm>=4.66.0
+
+# Optional: For dataset preparation
+scikit-learn>=1.3.0
+matplotlib>=3.7.0

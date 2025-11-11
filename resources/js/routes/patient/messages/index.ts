@@ -1,7 +1,7 @@
 import { queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::send
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:434
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:451
  * @route '/patient/messages/send'
  */
 export const send = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -16,7 +16,7 @@ send.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::send
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:434
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:451
  * @route '/patient/messages/send'
  */
 send.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ send.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::send
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:434
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:451
  * @route '/patient/messages/send'
  */
 send.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

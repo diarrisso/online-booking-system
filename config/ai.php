@@ -8,11 +8,11 @@ return [
     |--------------------------------------------------------------------------
     |
     | The AI provider to use for medical analysis.
-    | Supported: "openai", "anthropic"
+    | Supported: "openai", "anthropic", "ollama"
     |
     */
 
-    'provider' => env('AI_PROVIDER', 'openai'),
+    'provider' => env('AI_PROVIDER', 'ollama'),
 
     /*
     |--------------------------------------------------------------------------
@@ -35,10 +35,27 @@ return [
     | The AI model to use.
     | OpenAI: gpt-4-turbo-preview, gpt-4, gpt-3.5-turbo
     | Anthropic: claude-3-opus-20240229, claude-3-sonnet-20240229, claude-3-haiku-20240307
+    | Ollama: llama3:70b, mistral:latest, mixtral:8x7b, gemma:7b, medllama2:latest
     |
     */
 
-    'model' => env('AI_MODEL', 'gpt-4-turbo-preview'),
+    'model' => env('AI_MODEL', 'llama3:70b'),
+
+    /*
+    |--------------------------------------------------------------------------
+    | Ollama Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Configuration for local Ollama server.
+    | Default URL: http://localhost:11434
+    | 100% GDPR compliant - data never leaves your server
+    |
+    */
+
+    'ollama' => [
+        'url' => env('OLLAMA_URL', 'http://localhost:11434'),
+        'timeout' => env('OLLAMA_TIMEOUT', 120), // Ollama peut être plus lent
+    ],
 
     /*
     |--------------------------------------------------------------------------

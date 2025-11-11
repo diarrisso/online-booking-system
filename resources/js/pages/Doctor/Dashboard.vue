@@ -3,9 +3,12 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router } from '@inertiajs/vue3';
 import { Calendar, ClipboardList, Clock, LayoutDashboard, TrendingUp, Users } from 'lucide-vue-next';
+
+const { t } = useI18n();
 
 const props = defineProps({
     doctor: Object,
@@ -58,17 +61,7 @@ const getStatusBadgeVariant = (status) => {
 };
 
 const getStatusLabel = (status) => {
-    const labels = {
-        confirmed: 'Confirmé',
-        completed: 'Complété',
-        cancelled: 'Annulé',
-        pending: 'En attente',
-        no_show: 'Absent',
-        checked_in: 'Enregistré',
-        waiting: 'En attente',
-        in_consultation: 'En consultation',
-    };
-    return labels[status] || status;
+    return t(`ui.admin.appointments.status_${status}`) || status;
 };
 
 const getInitials = (patient) => {
@@ -93,7 +86,7 @@ const viewAllPatients = () => {
                 <div>
                     <h1 class="flex items-center gap-3 text-3xl font-bold">
                         <LayoutDashboard class="h-8 w-8 text-primary" />
-                        Tableau de Bord - Dr. {{ doctor.first_name }} {{ doctor.last_name }}
+                        {{ t('ui.doctor.dashboard_title') }} - Dr. {{ doctor.first_name }} {{ doctor.last_name }}
                     </h1>
                     <p class="mt-1 text-muted-foreground">{{ doctor.specialization?.name }}</p>
                 </div>
@@ -154,10 +147,10 @@ const viewAllPatients = () => {
                     <CardContent class="pt-6">
                         <div class="flex items-center justify-between">
                             <div>
-                                <p class="text-sm text-muted-foreground">File d'Attente</p>
+                                <p class="text-sm text-muted-foreground">{{ t('ui.doctor.waiting_queue') }}</p>
                                 <p class="text-3xl font-bold">{{ statistics.waiting_room.waiting_count }}</p>
                                 <p class="mt-1 text-xs text-muted-foreground">
-                                    Temps moyen: {{ Math.round(statistics.waiting_room.avg_wait_time) }}min
+                                    {{ t('ui.doctor.avg_wait_time') }}: {{ Math.round(statistics.waiting_room.avg_wait_time) }}min
                                 </p>
                             </div>
                             <Clock class="h-12 w-12 text-orange-500 opacity-20" />
@@ -202,7 +195,7 @@ const viewAllPatients = () => {
                         </div>
                         <div v-else class="py-8 text-center text-muted-foreground">
                             <Calendar class="mx-auto mb-2 h-12 w-12 opacity-20" />
-                            <p>Aucun rendez-vous aujourd'hui</p>
+                            <p>{{ t('ui.doctor.no_appointments_today') }}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -212,9 +205,9 @@ const viewAllPatients = () => {
                     <CardHeader>
                         <CardTitle class="flex items-center gap-2">
                             <ClipboardList class="h-5 w-5 text-orange-500" />
-                            File d'Attente
+                            {{ t('ui.doctor.waiting_queue') }}
                         </CardTitle>
-                        <CardDescription>Patients en attente</CardDescription>
+                        <CardDescription>{{ t('ui.doctor.patients_waiting') }}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div v-if="waitingRoomQueue.length > 0" class="space-y-3">
@@ -235,7 +228,9 @@ const viewAllPatients = () => {
                                     </Avatar>
                                     <div>
                                         <p class="text-sm font-medium">{{ item.patient?.first_name }} {{ item.patient?.last_name }}</p>
-                                        <p class="text-xs text-muted-foreground">Arrivé à {{ formatTime(item.checked_in_at) }}</p>
+                                        <p class="text-xs text-muted-foreground">
+                                            {{ t('ui.doctor.arrived_at') }} {{ formatTime(item.checked_in_at) }}
+                                        </p>
                                     </div>
                                 </div>
                                 <Badge :variant="getStatusBadgeVariant(item.status)">
@@ -245,7 +240,7 @@ const viewAllPatients = () => {
                         </div>
                         <div v-else class="py-8 text-center text-muted-foreground">
                             <ClipboardList class="mx-auto mb-2 h-12 w-12 opacity-20" />
-                            <p>Aucun patient en attente</p>
+                            <p>{{ t('ui.doctor.no_patients_waiting') }}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -259,7 +254,7 @@ const viewAllPatients = () => {
                             <Calendar class="h-5 w-5 text-blue-500" />
                             {{ $t('ui.admin.appointments.upcoming_appointments') }}
                         </CardTitle>
-                        <CardDescription>7 prochains jours</CardDescription>
+                        <CardDescription>{{ t('ui.doctor.next_7_days') }}</CardDescription>
                     </CardHeader>
                     <CardContent>
                         <div v-if="upcomingAppointments.length > 0" class="space-y-3">
@@ -287,7 +282,7 @@ const viewAllPatients = () => {
                         </div>
                         <div v-else class="py-8 text-center text-muted-foreground">
                             <Calendar class="mx-auto mb-2 h-12 w-12 opacity-20" />
-                            <p>Aucun rendez-vous à venir</p>
+                            <p>{{ t('ui.doctor.no_upcoming_appointments') }}</p>
                         </div>
                     </CardContent>
                 </Card>
@@ -298,11 +293,11 @@ const viewAllPatients = () => {
                         <div>
                             <CardTitle class="flex items-center gap-2">
                                 <Users class="h-5 w-5 text-green-500" />
-                                Patients Récents
+                                {{ t('ui.doctor.recent_patients') }}
                             </CardTitle>
-                            <CardDescription>Dernières consultations</CardDescription>
+                            <CardDescription>{{ t('ui.doctor.last_consultations') }}</CardDescription>
                         </div>
-                        <Button @click="viewAllPatients" variant="outline" size="sm"> Voir tous </Button>
+                        <Button @click="viewAllPatients" variant="outline" size="sm"> {{ t('ui.doctor.view_all_patients') }} </Button>
                     </CardHeader>
                     <CardContent>
                         <div v-if="recentPatients.length > 0" class="space-y-3">
@@ -319,14 +314,16 @@ const viewAllPatients = () => {
                                     </Avatar>
                                     <div>
                                         <p class="text-sm font-medium">{{ patient.first_name }} {{ patient.last_name }}</p>
-                                        <p class="text-xs text-muted-foreground">{{ patient.appointments_count }} consultations</p>
+                                        <p class="text-xs text-muted-foreground">
+                                            {{ patient.appointments_count }} {{ t('ui.doctor.consultations') }}
+                                        </p>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div v-else class="py-8 text-center text-muted-foreground">
                             <Users class="mx-auto mb-2 h-12 w-12 opacity-20" />
-                            <p>Aucun patient récent</p>
+                            <p>{{ t('ui.doctor.no_patients_waiting') }}</p>
                         </div>
                     </CardContent>
                 </Card>

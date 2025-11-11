@@ -152,7 +152,7 @@ class AppointmentController extends Controller
         if ($existingAppointment) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ce créneau horaire n\'est pas disponible',
+                'message' => __('mobile.appointment.slot_unavailable'),
             ], 422);
         }
 
@@ -178,7 +178,7 @@ class AppointmentController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Rendez-vous créé avec succès',
+            'message' => __('mobile.appointment.created'),
             'data' => $appointment,
         ], 201);
     }
@@ -260,7 +260,7 @@ class AppointmentController extends Controller
         if (! in_array($appointment->status, ['pending', 'confirmed'])) {
             return response()->json([
                 'success' => false,
-                'message' => 'Ce rendez-vous ne peut pas être annulé',
+                'message' => __('mobile.appointment.cannot_cancel'),
             ], 422);
         }
 
@@ -269,18 +269,18 @@ class AppointmentController extends Controller
         if ($appointmentDateTime->isPast() || $appointmentDateTime->diffInHours(now(), false) < 24) {
             return response()->json([
                 'success' => false,
-                'message' => 'Les rendez-vous ne peuvent être annulés que 24h à l\'avance',
+                'message' => __('mobile.appointment.cancel_24h_required'),
             ], 422);
         }
 
         $appointment->update([
             'status' => 'cancelled',
-            'cancellation_reason' => $request->reason ?? 'Annulé par le patient',
+            'cancellation_reason' => $request->reason ?? __('mobile.appointment.cancelled_by_patient'),
         ]);
 
         return response()->json([
             'success' => true,
-            'message' => 'Rendez-vous annulé avec succès',
+            'message' => __('mobile.appointment.cancelled'),
             'data' => $appointment,
         ]);
     }

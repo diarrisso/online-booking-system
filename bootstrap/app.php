@@ -5,10 +5,13 @@ use App\Http\Middleware\AuthenticateExternalPartner;
 use App\Http\Middleware\AutoLoginDevelopment;
 use App\Http\Middleware\CheckDataAccess;
 use App\Http\Middleware\CheckFacilityFeature;
+use App\Http\Middleware\CheckPartnerAuth;
 use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\HandleAppearance;
 use App\Http\Middleware\HandleInertiaRequests;
+use App\Http\Middleware\SecurityHeaders;
+use App\Http\Middleware\SetApiLocale;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -25,7 +28,7 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
         then: function () {
             Route::prefix('api/mobile')
-                ->middleware('api')
+                ->middleware(['api', SetApiLocale::class])
                 ->group(base_path('routes/mobile.php'));
 
             Route::prefix('api/external')
@@ -37,6 +40,9 @@ return Application::configure(basePath: dirname(__DIR__))
 
             Route::middleware('web')
                 ->group(base_path('routes/doctor.php'));
+
+            Route::middleware('web')
+                ->group(base_path('routes/partner.php'));
         },
     )
     ->withMiddleware(function (Middleware $middleware) {
@@ -48,21 +54,38 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => CheckPermission::class,
             'log.access' => CheckDataAccess::class,
             'partner.auth' => AuthenticateExternalPartner::class,
+            'partner.web' => CheckPartnerAuth::class,
             'facility.feature' => CheckFacilityFeature::class,
             'dev.autologin' => AutoLoginDevelopment::class,
         ]);
 
-        /*$middleware->trustProxies(
-            at: '*',
-        );*/
+        // Trust proxies for correct IP detection behind reverse proxy
+        // In production with Nginx/Cloudflare/load balancer
+        $middleware->trustProxies(
+            at: env('TRUST_PROXIES', null) === '*' ? '*' : explode(',', env('TRUST_PROXIES', '127.0.0.1')),
+            headers: Illuminate\Http\Request::HEADER_X_FORWARDED_FOR |
+                     Illuminate\Http\Request::HEADER_X_FORWARDED_HOST |
+                     Illuminate\Http\Request::HEADER_X_FORWARDED_PORT |
+                     Illuminate\Http\Request::HEADER_X_FORWARDED_PROTO |
+                     Illuminate\Http\Request::HEADER_X_FORWARDED_AWS_ELB
+        );
 
-        $middleware->web(append: [
-            AutoLoginDevelopment::class,
+        // Base middleware stack (without AutoLoginDevelopment for production safety)
+        $webMiddleware = [
+            SecurityHeaders::class,  // Security headers first (XSS, CSP, etc.)
             HandleAppearance::class,
             SetLocale::class,
             HandleInertiaRequests::class,
             AddLinkHeadersForPreloadedAssets::class,
-        ]);
+        ];
+
+        // Add AutoLoginDevelopment ONLY in local environment
+        // This prevents accidental authentication bypass in production
+        if (env('APP_ENV') === 'local') {
+            array_unshift($webMiddleware, AutoLoginDevelopment::class);
+        }
+
+        $middleware->web(append: $webMiddleware);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //

@@ -6,11 +6,11 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { AlertCircle, ArrowLeft, Save } from 'lucide-vue-next';
 import { computed } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
 
@@ -167,7 +167,9 @@ const cancel = () => {
 
                             <!-- Attending Doctor (Optional) -->
                             <div class="space-y-2">
-                                <Label for="attending_doctor_id">{{ $t('ui.hospitalizations.attending_doctor') }} ({{ $t('ui.forms.optional') }})</Label>
+                                <Label for="attending_doctor_id"
+                                    >{{ $t('ui.hospitalizations.attending_doctor') }} ({{ $t('ui.forms.optional') }})</Label
+                                >
                                 <Select v-model="form.attending_doctor_id">
                                     <SelectTrigger id="attending_doctor_id">
                                         <SelectValue :placeholder="$t('ui.hospitalizations.select_doctor')" />

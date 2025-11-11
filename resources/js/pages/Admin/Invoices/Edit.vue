@@ -4,9 +4,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Save } from 'lucide-vue-next';
+
+const { t } = useI18n();
 
 interface Props {
     invoice: any;
@@ -42,7 +45,7 @@ const submit = () => {
 </script>
 
 <template>
-    <Head title="Modifier Facture" />
+    <Head :title="t('ui.admin.invoices.edit')" />
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <div class="flex items-center gap-4">
@@ -50,24 +53,26 @@ const submit = () => {
                     <ArrowLeft class="h-4 w-4" />
                 </Button>
                 <div>
-                    <h1 class="text-3xl font-bold">Modifier Facture</h1>
+                    <h1 class="text-3xl font-bold">{{ t('ui.admin.invoices.edit') }}</h1>
                     <p class="text-muted-foreground">{{ invoice.invoice_number }}</p>
                 </div>
             </div>
 
             <form @submit.prevent="submit" class="space-y-6">
                 <Card>
-                    <CardHeader><CardTitle>Informations de Base</CardTitle></CardHeader>
+                    <CardHeader
+                        ><CardTitle>{{ t('ui.admin.invoices.information') }}</CardTitle></CardHeader
+                    >
                     <CardContent class="space-y-4">
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-2">
-                                <Label>Patient *</Label>
+                                <Label>{{ t('ui.admin.invoices.patient') }} *</Label>
                                 <select v-model="form.patient_id" class="w-full rounded-md border px-3 py-2" required>
                                     <option v-for="p in patients" :key="p.id" :value="p.id">{{ p.user.name }}</option>
                                 </select>
                             </div>
                             <div class="space-y-2">
-                                <Label>Médecin *</Label>
+                                <Label>{{ t('ui.admin.invoices.doctor') }} *</Label>
                                 <select v-model="form.doctor_id" class="w-full rounded-md border px-3 py-2" required>
                                     <option v-for="d in doctors" :key="d.id" :value="d.id">Dr. {{ d.user.name }}</option>
                                 </select>
@@ -75,42 +80,44 @@ const submit = () => {
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div class="space-y-2">
-                                <Label>Date d'émission *</Label>
+                                <Label>{{ t('ui.admin.invoices.issue_date') }} *</Label>
                                 <Input v-model="form.issue_date" type="date" required />
                             </div>
                             <div class="space-y-2">
-                                <Label>Date d'échéance *</Label>
+                                <Label>{{ t('ui.admin.invoices.due_date') }} *</Label>
                                 <Input v-model="form.due_date" type="date" required />
                             </div>
                         </div>
 
                         <div class="grid grid-cols-3 gap-4">
                             <div class="space-y-2">
-                                <Label>Sous-total *</Label>
+                                <Label>{{ t('ui.admin.invoices.subtotal') }} *</Label>
                                 <Input v-model.number="form.subtotal" type="number" step="0.01" min="0" required />
                             </div>
                             <div class="space-y-2">
-                                <Label>Taux TVA (%)</Label>
+                                <Label>{{ t('ui.admin.invoices.tax_rate') }}</Label>
                                 <Input v-model.number="form.tax_rate" type="number" step="0.01" min="0" max="100" />
                             </div>
                             <div class="space-y-2">
-                                <Label>Remise</Label>
+                                <Label>{{ t('ui.admin.invoices.discount') }}</Label>
                                 <Input v-model.number="form.discount" type="number" step="0.01" min="0" />
                             </div>
                         </div>
 
                         <div class="space-y-2">
-                            <Label>Notes</Label>
+                            <Label>{{ t('ui.admin.invoices.notes') }}</Label>
                             <Textarea v-model="form.notes" rows="3" />
                         </div>
                     </CardContent>
                 </Card>
 
                 <div class="flex justify-end gap-4">
-                    <Button type="button" variant="outline" @click="router.visit(route('admin.invoices.show', invoice.id))">Annuler</Button>
+                    <Button type="button" variant="outline" @click="router.visit(route('admin.invoices.show', invoice.id))">{{
+                        t('ui.actions.cancel')
+                    }}</Button>
                     <Button type="submit" :disabled="form.processing">
                         <Save class="mr-2 h-4 w-4" />
-                        {{ form.processing ? 'Enregistrement...' : 'Enregistrer' }}
+                        {{ form.processing ? t('ui.admin.invoices.saving') : t('ui.actions.save') }}
                     </Button>
                 </div>
             </form>

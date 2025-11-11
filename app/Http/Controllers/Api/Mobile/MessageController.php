@@ -197,7 +197,7 @@ class MessageController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Message envoyé avec succès',
+            'message' => __('mobile.message.sent'),
             'data' => $message,
         ], 201);
     }
@@ -275,7 +275,7 @@ class MessageController extends Controller
         if ($message->recipient_id !== $request->user()->id) {
             return response()->json([
                 'success' => false,
-                'message' => 'Non autorisé',
+                'message' => __('mobile.message.unauthorized'),
             ], 403);
         }
 
@@ -283,7 +283,7 @@ class MessageController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Message marqué comme lu',
+            'message' => __('mobile.message.marked_read'),
         ]);
     }
 

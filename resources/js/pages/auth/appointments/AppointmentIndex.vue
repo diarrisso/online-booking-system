@@ -17,7 +17,7 @@ const page = usePage();
                 </Link>
             </div>
 
-            <div class="mb-6 rounded-lg bg-white p-4 shadow-md">
+            <div class="mb-6 rounded-lg bg-white p-4 shadow-md dark:bg-gray-800 dark:shadow-gray-900">
                 s
                 <h2 class="mb-4 text-lg font-semibold">Filter</h2>
                 <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
@@ -63,7 +63,7 @@ const page = usePage();
                 </div>
             </div>
 
-            <div class="overflow-hidden rounded-lg bg-white shadow-md">
+            <div class="overflow-hidden rounded-lg bg-white shadow-md dark:bg-gray-800 dark:shadow-gray-900">
                 <div class="overflow-x-auto">
                     <table class="min-w-full divide-y divide-gray-200">
                         <thead class="bg-gray-50 dark:bg-gray-800">
@@ -97,7 +97,9 @@ const page = usePage();
                     </table>
                 </div>
 
-                <div class="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 sm:px-6">
+                <div
+                    class="flex items-center justify-between border-t border-gray-200 bg-white px-4 py-3 dark:border-gray-700 dark:bg-gray-800 sm:px-6"
+                >
                     <div class="hidden sm:flex sm:flex-1 sm:items-center sm:justify-between">
                         <div>
                             <p class="text-sm text-gray-900 dark:text-gray-200">
@@ -114,7 +116,7 @@ const page = usePage();
                             <nav class="relative z-0 inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
                                 <a
                                     href="#"
-                                    class="relative inline-flex cursor-not-allowed items-center rounded-l-md border border-gray-300 bg-white px-2 py-2 text-sm font-medium text-gray-300"
+                                    class="relative inline-flex cursor-not-allowed items-center rounded-l-md border border-gray-300 bg-white px-2 py-2 text-sm font-medium text-gray-300 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-500"
                                 >
                                     <span class="sr-only">Vorherige</span>
                                     &laquo;
@@ -127,31 +129,31 @@ const page = usePage();
                                 </a>
                                 <a
                                     href="#"
-                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:text-gray-200"
+                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
                                 >
                                     2
                                 </a>
                                 <a
                                     href="#"
-                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:text-gray-200"
+                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
                                 >
                                     3
                                 </a>
                                 <a
                                     href="#"
-                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:text-gray-200"
+                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
                                 >
                                     4
                                 </a>
                                 <a
                                     href="#"
-                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:text-gray-200"
+                                    class="relative inline-flex items-center border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-900 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
                                 >
                                     5
                                 </a>
                                 <a
                                     href="#"
-                                    class="relative inline-flex items-center rounded-r-md border border-gray-300 bg-white px-2 py-2 text-sm font-medium text-gray-500 hover:bg-gray-50"
+                                    class="relative inline-flex items-center rounded-r-md border border-gray-300 bg-white px-2 py-2 text-sm font-medium text-gray-500 hover:bg-gray-50 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-400 dark:hover:bg-gray-600"
                                 >
                                     <span class="sr-only">Nächste</span>
                                     &raquo;

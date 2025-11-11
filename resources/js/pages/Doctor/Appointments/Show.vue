@@ -3,12 +3,15 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogDescription, DialogHeader, DialogScrollContentFullWidth, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Calendar, CheckCircle, ClipboardList, Clock, Edit, FileText, Pill, Stethoscope } from 'lucide-vue-next';
 import { ref } from 'vue';
+
+const { t } = useI18n();
 
 const props = defineProps({
     appointment: Object,
@@ -252,7 +255,7 @@ const canStartConsultation = () => {
 
             <!-- Status Update Modal -->
             <Dialog v-model:open="showStatusModal">
-                <DialogContent>
+                <DialogScrollContentFullWidth>
                     <DialogHeader>
                         <DialogTitle>{{ $t('ui.admin.appointments.change_appointment_status') }}</DialogTitle>
                         <DialogDescription>Changez le statut et ajoutez des notes</DialogDescription>
@@ -280,7 +283,7 @@ const canStartConsultation = () => {
                             Enregistrer
                         </Button>
                     </div>
-                </DialogContent>
+                </DialogScrollContentFullWidth>
             </Dialog>
         </div>
     </AppLayout>

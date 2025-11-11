@@ -144,7 +144,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Profil mis à jour avec succès',
+            'message' => __('mobile.profile.updated'),
             'data' => $patient->fresh()->load('user'),
         ]);
     }
@@ -161,7 +161,7 @@ class ProfileController extends Controller
         if (! Hash::check($validated['current_password'], $user->password)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Le mot de passe actuel est incorrect',
+                'message' => __('mobile.profile.password_incorrect'),
             ], 422);
         }
 
@@ -175,7 +175,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Mot de passe modifié avec succès',
+            'message' => __('mobile.profile.password_changed'),
         ]);
     }
 
@@ -238,7 +238,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Préférences mises à jour avec succès',
+            'message' => __('mobile.profile.preferences_updated'),
         ]);
     }
 
@@ -253,7 +253,7 @@ class ProfileController extends Controller
         if (! Hash::check($validated['password'], $user->password)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Mot de passe incorrect',
+                'message' => __('mobile.profile.password_incorrect'),
             ], 422);
         }
 
@@ -264,7 +264,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Compte supprimé avec succès',
+            'message' => __('mobile.profile.account_deleted'),
         ]);
     }
 
@@ -292,7 +292,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Photo de profil mise à jour avec succès',
+            'message' => __('mobile.profile.photo_updated'),
             'data' => [
                 'profile_photo_path' => $path,
                 'profile_photo_url' => Storage::url($path),
@@ -314,7 +314,7 @@ class ProfileController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'Photo de profil supprimée avec succès',
+            'message' => __('mobile.profile.photo_deleted'),
         ]);
     }
 }

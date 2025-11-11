@@ -3,7 +3,7 @@ import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogScrollContentFullWidth, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -285,7 +285,7 @@ const changePage = (page: number) => {
 
         <!-- Create Leave Dialog -->
         <Dialog v-model:open="showCreateDialog">
-            <DialogContent class="max-w-2xl">
+            <DialogScrollContentFullWidth class="max-w-2xl">
                 <DialogHeader>
                     <DialogTitle>Nouvelle demande de congé</DialogTitle>
                     <DialogDescription> Remplissez le formulaire ci-dessous pour soumettre votre demande </DialogDescription>
@@ -383,7 +383,7 @@ const changePage = (page: number) => {
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContentFullWidth>
         </Dialog>
     </AppLayout>
 </template>

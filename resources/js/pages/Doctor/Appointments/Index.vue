@@ -5,10 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router } from '@inertiajs/vue3';
 import { Calendar, CalendarDays, CheckCircle, Clock, Eye, FileText, Filter, XCircle } from 'lucide-vue-next';
 import { ref } from 'vue';
+
+const { t } = useI18n();
 
 const props = defineProps({
     appointments: Object,
@@ -76,14 +79,7 @@ const getStatusBadgeVariant = (status) => {
 };
 
 const getStatusLabel = (status) => {
-    const labels = {
-        confirmed: 'Confirmé',
-        completed: 'Complété',
-        cancelled: 'Annulé',
-        pending: 'En attente',
-        no_show: 'Absent',
-    };
-    return labels[status] || status;
+    return t(`ui.admin.appointments.status_${status}`);
 };
 
 const getInitials = (patient) => {
@@ -102,7 +98,7 @@ const getInitials = (patient) => {
                         <Calendar class="h-8 w-8 text-primary" />
                         {{ $t('ui.admin.appointments.my_appointments') }}
                     </h1>
-                    <p class="mt-1 text-muted-foreground">Gérez vos rendez-vous</p>
+                    <p class="mt-1 text-muted-foreground">{{ t('ui.admin.appointments.subtitle') }}</p>
                 </div>
             </div>
 
@@ -112,35 +108,35 @@ const getInitials = (patient) => {
                     <CardContent class="pt-6 text-center">
                         <Calendar class="mx-auto mb-2 h-8 w-8 text-primary" />
                         <p class="text-2xl font-bold">{{ statistics.total }}</p>
-                        <p class="text-xs text-muted-foreground">Total</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.dashboard.total') }}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent class="pt-6 text-center">
                         <CalendarDays class="mx-auto mb-2 h-8 w-8 text-blue-500" />
                         <p class="text-2xl font-bold">{{ statistics.today }}</p>
-                        <p class="text-xs text-muted-foreground">Aujourd'hui</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.dashboard.today') }}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent class="pt-6 text-center">
                         <Clock class="mx-auto mb-2 h-8 w-8 text-orange-500" />
                         <p class="text-2xl font-bold">{{ statistics.upcoming }}</p>
-                        <p class="text-xs text-muted-foreground">À venir</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.dashboard.upcoming') }}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent class="pt-6 text-center">
                         <CheckCircle class="mx-auto mb-2 h-8 w-8 text-green-500" />
                         <p class="text-2xl font-bold">{{ statistics.completed }}</p>
-                        <p class="text-xs text-muted-foreground">Complétés</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.admin.appointments.completed') }}</p>
                     </CardContent>
                 </Card>
                 <Card>
                     <CardContent class="pt-6 text-center">
                         <XCircle class="mx-auto mb-2 h-8 w-8 text-red-500" />
                         <p class="text-2xl font-bold">{{ statistics.cancelled }}</p>
-                        <p class="text-xs text-muted-foreground">Annulés</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.admin.appointments.status_cancelled') }}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -150,35 +146,35 @@ const getInitials = (patient) => {
                 <CardContent class="pt-6">
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
                         <div>
-                            <Label>Date</Label>
+                            <Label>{{ t('ui.admin.appointments.appointment_date') }}</Label>
                             <Input v-model="filterForm.date" type="date" />
                         </div>
                         <div>
-                            <Label>Statut</Label>
+                            <Label>{{ t('ui.admin.appointments.status') }}</Label>
                             <select v-model="filterForm.status" class="w-full rounded-md border bg-white px-3 py-2 dark:bg-gray-800">
-                                <option value="">Tous</option>
-                                <option value="pending">En attente</option>
-                                <option value="confirmed">Confirmé</option>
-                                <option value="completed">Complété</option>
-                                <option value="cancelled">Annulé</option>
-                                <option value="no_show">Absent</option>
+                                <option value="">{{ t('ui.admin.appointments.all_statuses') }}</option>
+                                <option value="pending">{{ t('ui.admin.appointments.status_pending') }}</option>
+                                <option value="confirmed">{{ t('ui.admin.appointments.status_confirmed') }}</option>
+                                <option value="completed">{{ t('ui.admin.appointments.status_completed') }}</option>
+                                <option value="cancelled">{{ t('ui.admin.appointments.status_cancelled') }}</option>
+                                <option value="no_show">{{ t('ui.admin.hospitalizations.no_show') }}</option>
                             </select>
                         </div>
                         <div>
-                            <Label>Date début</Label>
+                            <Label>{{ t('ui.admin.appointments.filter_by_date_from') }}</Label>
                             <Input v-model="filterForm.start_date" type="date" />
                         </div>
                         <div>
-                            <Label>Date fin</Label>
+                            <Label>{{ t('ui.admin.appointments.filter_by_date_to') }}</Label>
                             <Input v-model="filterForm.end_date" type="date" />
                         </div>
                     </div>
                     <div class="mt-4 flex gap-2">
                         <Button @click="applyFilters">
                             <Filter class="mr-2 h-4 w-4" />
-                            Filtrer
+                            {{ t('ui.actions.filter') }}
                         </Button>
-                        <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
+                        <Button @click="resetFilters" variant="outline"> {{ t('ui.admin.common.reset') }} </Button>
                     </div>
                 </CardContent>
             </Card>
@@ -228,7 +224,7 @@ const getInitials = (patient) => {
                             </div>
                             <Button @click.stop="viewAppointment(appointment)" variant="outline" size="sm">
                                 <Eye class="mr-2 h-4 w-4" />
-                                Voir
+                                {{ t('ui.actions.view') }}
                             </Button>
                         </div>
                     </CardContent>
@@ -238,7 +234,8 @@ const getInitials = (patient) => {
             <!-- Pagination -->
             <div v-if="appointments.data.length > 0" class="flex items-center justify-between">
                 <div class="text-sm text-muted-foreground">
-                    Affichage de {{ appointments.from }} à {{ appointments.to }} sur {{ appointments.total }} rendez-vous
+                    {{ t('ui.admin.appointments.showing_results') }} {{ appointments.from }} {{ t('ui.admin.common.to') }} {{ appointments.to }}
+                    {{ t('ui.admin.common.of') }} {{ appointments.total }} {{ t('ui.nav.appointments').toLowerCase() }}
                 </div>
                 <div class="flex gap-2">
                     <Button
@@ -257,8 +254,8 @@ const getInitials = (patient) => {
             <Card v-if="appointments.data.length === 0">
                 <CardContent class="py-12 text-center">
                     <Calendar class="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
-                    <h3 class="mb-2 text-lg font-semibold">Aucun rendez-vous trouvé</h3>
-                    <p class="text-muted-foreground">Aucun rendez-vous ne correspond aux critères de recherche.</p>
+                    <h3 class="mb-2 text-lg font-semibold">{{ t('ui.admin.appointments.no_appointments_found') }}</h3>
+                    <p class="text-muted-foreground">{{ t('ui.admin.appointments.no_appointments_message') }}</p>
                 </CardContent>
             </Card>
         </div>

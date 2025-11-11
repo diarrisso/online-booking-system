@@ -6,10 +6,15 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDataExportImport } from '@/composables/features/useDataExportImport';
+import { useI18n } from '@/composables/features/useI18n';
+import { getStatusColor } from '@/composables/ui/useStatusBadge';
+import { useDateFormatter } from '@/composables/utils/useDateFormatter';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { AlertCircle, Download, Eye, FileDown, FileText, FileUp, Filter, Plus, Search, Upload } from 'lucide-vue-next';
 import { ref } from 'vue';
+
+const { t } = useI18n();
 
 interface Prescription {
     id: number;
@@ -71,63 +76,36 @@ const search = () => {
 };
 
 const viewPrescription = (prescriptionId: number) => {
-    router.visit(route('video-conferences.join', conferenceId));
+    router.visit(route('admin.prescriptions.show', prescriptionId));
 };
 
 const downloadPrescription = (prescriptionId: number) => {
-    window.location.href = route('video-conferences.join', conferenceId);
+    window.location.href = route('admin.prescriptions.download', prescriptionId);
 };
 
-const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString('fr-FR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-    });
-};
-
-const getStatusBadge = (status: string) => {
-    const badges: Record<string, string> = {
-        active: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-        dispensed: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-        expired: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200',
-    };
-    return badges[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200';
-};
+// Use centralized date formatting and status colors
+const { formatDate } = useDateFormatter();
+const getStatusBadge = (status: string) => getStatusColor('prescription', status);
 
 const getStatusLabel = (status: string) => {
-    const labels: Record<string, string> = {
-        active: 'Actif',
-        dispensed: 'Délivré',
-        cancelled: 'Annulé',
-        expired: 'Expiré',
-    };
-    return labels[status] || status;
+    return t(`ui.admin.prescriptions.status_${status}`);
 };
 
 const getTypeLabel = (type: string) => {
-    const labels: Record<string, string> = {
-        initial: 'Initial',
-        renewal: 'Renouvellement',
-        chronic: 'Chronique',
-        acute: 'Aigu',
-        preventive: 'Préventif',
-    };
-    return labels[type] || type;
+    return t(`ui.admin.prescriptions.prescription_type`);
 };
 </script>
 
 <template>
-    <Head title="Ordonnances" />
+    <Head :title="t('ui.admin.prescriptions.title')" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Ordonnances</h1>
-                    <p class="text-muted-foreground">Gestion des prescriptions médicales</p>
+                    <h1 class="text-3xl font-bold tracking-tight">{{ t('ui.admin.prescriptions.title') }}</h1>
+                    <p class="text-muted-foreground">{{ t('ui.admin.prescriptions.subtitle') }}</p>
                 </div>
                 <div class="flex gap-2">
                     <!-- Export Dropdown -->
@@ -135,17 +113,17 @@ const getTypeLabel = (type: string) => {
                         <DropdownMenuTrigger as-child>
                             <Button variant="outline" size="lg">
                                 <Download class="mr-2 h-5 w-5" />
-                                Exporter
+                                {{ t('ui.admin.common.import_export.export_button') }}
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                             <DropdownMenuItem @click="exportData('xlsx')">
                                 <FileDown class="mr-2 h-4 w-4" />
-                                Excel (.xlsx)
+                                {{ t('ui.admin.common.import_export.export_excel') }}
                             </DropdownMenuItem>
                             <DropdownMenuItem @click="exportData('csv')">
                                 <FileDown class="mr-2 h-4 w-4" />
-                                CSV (.csv)
+                                {{ t('ui.admin.common.import_export.export_csv') }}
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -153,13 +131,13 @@ const getTypeLabel = (type: string) => {
                     <!-- Import Button -->
                     <Button @click="showImportDialog = true" variant="outline" size="lg">
                         <Upload class="mr-2 h-5 w-5" />
-                        Importer
+                        {{ t('ui.admin.common.import_export.import_button') }}
                     </Button>
 
                     <!-- Create Button -->
                     <Button @click="router.visit(route('admin.prescriptions.create'))" size="lg">
                         <Plus class="mr-2 h-5 w-5" />
-                        Nouvelle Ordonnance
+                        {{ t('ui.admin.prescriptions.create') }}
                     </Button>
                 </div>
             </div>
@@ -167,7 +145,7 @@ const getTypeLabel = (type: string) => {
             <!-- Filters -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Recherche et Filtres</CardTitle>
+                    <CardTitle>{{ t('ui.actions.search') }}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div class="flex gap-4">
@@ -176,7 +154,7 @@ const getTypeLabel = (type: string) => {
                                 <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     v-model="searchQuery"
-                                    placeholder="Rechercher par numéro d'ordonnance..."
+                                    :placeholder="t('ui.admin.prescriptions.search_placeholder')"
                                     class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
@@ -184,11 +162,11 @@ const getTypeLabel = (type: string) => {
                         </div>
                         <Button @click="search">
                             <Search class="mr-2 h-4 w-4" />
-                            Rechercher
+                            {{ t('ui.actions.search') }}
                         </Button>
                         <Button variant="outline">
                             <Filter class="mr-2 h-4 w-4" />
-                            Filtres Avancés
+                            {{ t('ui.actions.filter') }}
                         </Button>
                     </div>
                 </CardContent>
@@ -197,8 +175,8 @@ const getTypeLabel = (type: string) => {
             <!-- Prescriptions List -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Liste des Ordonnances</CardTitle>
-                    <CardDescription> {{ prescriptions.total }} ordonnance(s) </CardDescription>
+                    <CardTitle>{{ t('ui.admin.prescriptions.prescription_list') }}</CardTitle>
+                    <CardDescription> {{ prescriptions.total }} {{ t('ui.admin.prescriptions.prescription_count') }} </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
@@ -220,18 +198,20 @@ const getTypeLabel = (type: string) => {
                                         v-if="prescription.is_renewable"
                                         class="rounded-full bg-indigo-100 px-2 py-1 text-xs text-indigo-800 dark:bg-indigo-900 dark:text-indigo-200"
                                     >
-                                        Renouvelable
+                                        {{ t('ui.admin.prescriptions.renewable') }}
                                     </span>
                                 </div>
                                 <p class="text-sm text-muted-foreground">
-                                    <span class="font-medium">Type:</span> {{ getTypeLabel(prescription.prescription_type) }}
+                                    <span class="font-medium">{{ t('ui.labels.type') }}:</span> {{ getTypeLabel(prescription.prescription_type) }}
                                 </p>
                                 <p class="text-sm text-muted-foreground">
-                                    <span class="font-medium">Médecin:</span> Dr. {{ prescription.doctor.user.name }} -
+                                    <span class="font-medium">{{ t('ui.admin.prescriptions.doctor') }}:</span> Dr.
+                                    {{ prescription.doctor.user.name }} -
                                     {{ formatDate(prescription.prescription_date) }}
                                 </p>
                                 <p v-if="prescription.valid_until" class="text-sm text-muted-foreground">
-                                    <span class="font-medium">Valide jusqu'au:</span> {{ formatDate(prescription.valid_until) }}
+                                    <span class="font-medium">{{ t('ui.admin.prescriptions.valid_until') }}:</span>
+                                    {{ formatDate(prescription.valid_until) }}
                                 </p>
                             </div>
                             <div class="flex gap-2">
@@ -246,18 +226,21 @@ const getTypeLabel = (type: string) => {
 
                         <div v-if="prescriptions.data.length === 0" class="py-12 text-center">
                             <FileText class="mx-auto h-12 w-12 text-muted-foreground" />
-                            <h3 class="mt-4 text-lg font-semibold">Aucune ordonnance trouvée</h3>
-                            <p class="mt-2 text-sm text-muted-foreground">Créez votre première ordonnance pour commencer</p>
+                            <h3 class="mt-4 text-lg font-semibold">{{ t('ui.admin.prescriptions.no_prescriptions_found') }}</h3>
+                            <p class="mt-2 text-sm text-muted-foreground">{{ t('ui.admin.prescriptions.no_prescriptions_message') }}</p>
                             <Button class="mt-4" @click="router.visit(route('admin.prescriptions.create'))">
                                 <Plus class="mr-2 h-4 w-4" />
-                                Créer une Ordonnance
+                                {{ t('ui.admin.prescriptions.create_prescription') }}
                             </Button>
                         </div>
                     </div>
 
                     <!-- Pagination -->
                     <div v-if="prescriptions.last_page > 1" class="mt-6 flex items-center justify-between">
-                        <div class="text-sm text-muted-foreground">Page {{ prescriptions.current_page }} sur {{ prescriptions.last_page }}</div>
+                        <div class="text-sm text-muted-foreground">
+                            {{ t('ui.admin.common.page') }} {{ prescriptions.current_page }} {{ t('ui.admin.common.of') }}
+                            {{ prescriptions.last_page }}
+                        </div>
                         <div class="flex gap-2">
                             <Button
                                 variant="outline"
@@ -265,7 +248,7 @@ const getTypeLabel = (type: string) => {
                                 :disabled="prescriptions.current_page === 1"
                                 @click="router.visit(route('admin.prescriptions.index', { page: prescriptions.current_page - 1 }))"
                             >
-                                Précédent
+                                {{ t('ui.admin.common.previous') }}
                             </Button>
                             <Button
                                 variant="outline"
@@ -273,7 +256,7 @@ const getTypeLabel = (type: string) => {
                                 :disabled="prescriptions.current_page === prescriptions.last_page"
                                 @click="router.visit(route('admin.prescriptions.index', { page: prescriptions.current_page + 1 }))"
                             >
-                                Suivant
+                                {{ t('ui.admin.common.next') }}
                             </Button>
                         </div>
                     </div>
@@ -284,24 +267,25 @@ const getTypeLabel = (type: string) => {
             <Dialog v-model:open="showImportDialog">
                 <DialogContent class="sm:max-w-[500px]">
                     <DialogHeader>
-                        <DialogTitle>Importer des Ordonnances</DialogTitle>
-                        <DialogDescription> Importez des ordonnances depuis un fichier Excel ou CSV </DialogDescription>
+                        <DialogTitle>{{ t('ui.admin.common.import_export.import_prescriptions_title') }}</DialogTitle>
+                        <DialogDescription> {{ t('ui.admin.common.import_export.import_description_prescriptions') }} </DialogDescription>
                     </DialogHeader>
 
                     <div class="space-y-4 py-4">
                         <div class="space-y-2">
-                            <Label for="import-file">Fichier à Importer</Label>
+                            <Label for="import-file">{{ t('ui.admin.common.import_export.file_label') }}</Label>
                             <Input id="import-file" type="file" accept=".xlsx,.csv,.xls" @change="handleFileChange" class="cursor-pointer" />
-                            <p class="text-sm text-muted-foreground">Formats acceptés: .xlsx, .csv, .xls (max 10MB)</p>
+                            <p class="text-sm text-muted-foreground">{{ t('ui.admin.common.import_export.file_formats') }}</p>
                         </div>
 
                         <div class="rounded-lg bg-blue-50 p-3 dark:bg-blue-950">
                             <p class="text-sm text-blue-900 dark:text-blue-100">
-                                <strong>Besoin d'un modèle?</strong> Téléchargez le fichier modèle pour voir le format requis.
+                                <strong>{{ t('ui.admin.common.import_export.template_section_title') }}</strong>
+                                {{ t('ui.admin.common.import_export.template_section_description') }}
                             </p>
                             <Button @click="downloadTemplate" variant="outline" size="sm" class="mt-2">
                                 <Download class="mr-2 h-3 w-3" />
-                                Télécharger le Modèle
+                                {{ t('ui.admin.common.import_export.download_template') }}
                             </Button>
                         </div>
 
@@ -309,10 +293,10 @@ const getTypeLabel = (type: string) => {
                             <div class="flex gap-2">
                                 <AlertCircle class="h-5 w-5 text-orange-600" />
                                 <div class="text-sm text-orange-900 dark:text-orange-100">
-                                    <p class="font-medium">Attention</p>
+                                    <p class="font-medium">{{ t('ui.admin.common.import_export.warning_title') }}</p>
                                     <ul class="ml-4 mt-1 list-disc space-y-1">
-                                        <li>Les doublons seront ignorés</li>
-                                        <li>Les erreurs seront rapportées</li>
+                                        <li>{{ t('ui.admin.common.import_export.warning_duplicates') }}</li>
+                                        <li>{{ t('ui.admin.common.import_export.warning_errors') }}</li>
                                     </ul>
                                 </div>
                             </div>
@@ -320,10 +304,12 @@ const getTypeLabel = (type: string) => {
                     </div>
 
                     <DialogFooter>
-                        <Button variant="outline" @click="showImportDialog = false"> Annuler </Button>
+                        <Button variant="outline" @click="showImportDialog = false"> {{ t('ui.actions.cancel') }} </Button>
                         <Button @click="importData" :disabled="!importFile || isImporting">
                             <FileUp class="mr-2 h-4 w-4" />
-                            {{ isImporting ? 'Import en cours...' : 'Importer' }}
+                            {{
+                                isImporting ? t('ui.admin.common.import_export.import_in_progress') : t('ui.admin.common.import_export.import_button')
+                            }}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

@@ -71,3 +71,15 @@ createInertiaApp({
 
 // 🎨 Gère dark/light mode au chargement
 initializeTheme();
+
+// 🔧 Enregistrer le Service Worker pour le mode offline
+if ('serviceWorker' in navigator && import.meta.env.PROD) {
+    window.addEventListener('load', async () => {
+        const { registerServiceWorker } = await import('./utils/registerSW');
+        const result = await registerServiceWorker();
+
+        if (result.isRegistered) {
+            console.log('✅ PWA activé avec succès - Mode offline disponible');
+        }
+    });
+}

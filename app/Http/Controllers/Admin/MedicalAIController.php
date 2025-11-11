@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Patient;
+use App\Models\Setting;
 use App\Services\AI\MedicalAIAgent;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -14,7 +15,7 @@ class MedicalAIController extends Controller
     public function __construct(
         private MedicalAIAgent $aiAgent
     ) {
-        $this->middleware(['auth', 'role:admin']);
+        //
     }
 
     /**
@@ -31,15 +32,15 @@ class MedicalAIController extends Controller
                 'first_name' => $patient->first_name,
                 'last_name' => $patient->last_name,
                 'email' => $patient->user?->email,
-                'date_of_birth' => $patient->date_of_birth->format('Y-m-d'),
-                'age' => $patient->date_of_birth->age,
+                'date_of_birth' => $patient->date_of_birth?->format('Y-m-d'),
+                'age' => $patient->date_of_birth?->age,
             ]);
 
         return Inertia::render('Admin/MedicalAI/Index', [
             'patients' => $patients,
-            'ai_enabled' => config('ai.enabled'),
-            'ai_provider' => config('ai.provider'),
-            'ai_model' => config('ai.model'),
+            'ai_enabled' => Setting::get('ai_enabled', config('ai.enabled', false)),
+            'ai_provider' => Setting::get('ai_provider', config('ai.provider', 'openai')),
+            'ai_model' => Setting::get('ai_model', config('ai.model', 'gpt-4-turbo-preview')),
         ]);
     }
 
@@ -52,9 +53,9 @@ class MedicalAIController extends Controller
             'patient_id' => 'required|exists:patients,id',
         ]);
 
-        if (! config('ai.enabled')) {
+        if (! Setting::get('ai_enabled', config('ai.enabled', false))) {
             return response()->json([
-                'error' => 'AI features are disabled. Enable them in .env (AI_ENABLED=true)',
+                'error' => 'AI features are disabled. Enable them in Settings → IA',
             ], 403);
         }
 
@@ -102,9 +103,9 @@ class MedicalAIController extends Controller
             'end_date' => 'nullable|date|after_or_equal:start_date',
         ]);
 
-        if (! config('ai.enabled')) {
+        if (! Setting::get('ai_enabled', config('ai.enabled', false))) {
             return response()->json([
-                'error' => 'AI features are disabled.',
+                'error' => 'AI features are disabled. Enable them in Settings → IA',
             ], 403);
         }
 
@@ -153,9 +154,9 @@ class MedicalAIController extends Controller
             'medications.*.name' => 'required|string',
         ]);
 
-        if (! config('ai.enabled')) {
+        if (! Setting::get('ai_enabled', config('ai.enabled', false))) {
             return response()->json([
-                'error' => 'AI features are disabled.',
+                'error' => 'AI features are disabled. Enable them in Settings → IA',
             ], 403);
         }
 
@@ -192,9 +193,9 @@ class MedicalAIController extends Controller
             'patient_history' => 'nullable|array',
         ]);
 
-        if (! config('ai.enabled')) {
+        if (! Setting::get('ai_enabled', config('ai.enabled', false))) {
             return response()->json([
-                'error' => 'AI features are disabled.',
+                'error' => 'AI features are disabled. Enable them in Settings → IA',
             ], 403);
         }
 
@@ -234,9 +235,9 @@ class MedicalAIController extends Controller
             'purpose' => 'required|in:referral,transfer',
         ]);
 
-        if (! config('ai.enabled')) {
+        if (! Setting::get('ai_enabled', config('ai.enabled', false))) {
             return response()->json([
-                'error' => 'AI features are disabled.',
+                'error' => 'AI features are disabled. Enable them in Settings → IA',
             ], 403);
         }
 
@@ -281,9 +282,9 @@ class MedicalAIController extends Controller
             'parameter' => 'required|string',
         ]);
 
-        if (! config('ai.enabled')) {
+        if (! Setting::get('ai_enabled', config('ai.enabled', false))) {
             return response()->json([
-                'error' => 'AI features are disabled.',
+                'error' => 'AI features are disabled. Enable them in Settings → IA',
             ], 403);
         }
 

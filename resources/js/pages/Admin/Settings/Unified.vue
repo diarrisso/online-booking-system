@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
-import { Bell, Building, Calendar, Clock, ExternalLink, Globe, Mail, Package2, Palette, Phone, Save, Settings } from 'lucide-vue-next';
+import { Bell, Brain, Building, Calendar, Clock, ExternalLink, Globe, Mail, Package2, Palette, Phone, Save, Settings } from 'lucide-vue-next';
 import { ref } from 'vue';
 
 interface Props {
@@ -53,6 +53,13 @@ interface Props {
         fallback_locale: string;
         app_name: string;
         default_theme: string;
+
+        // AI
+        ai_enabled?: boolean;
+        ai_provider?: string;
+        ai_api_key?: string;
+        ai_model?: string;
+        ollama_url?: string;
     };
     countries: Array<{ code: string; name: string; currency: string; vat: number }>;
     currencies: Array<{ code: string; name: string; symbol: string }>;
@@ -112,6 +119,13 @@ const form = useForm({
     fallback_locale: props.settings.fallback_locale,
     app_name: props.settings.app_name,
     default_theme: props.settings.default_theme || 'system',
+
+    // AI
+    ai_enabled: props.settings.ai_enabled ?? false,
+    ai_provider: props.settings.ai_provider ?? 'ollama',
+    ai_api_key: props.settings.ai_api_key ?? '',
+    ai_model: props.settings.ai_model ?? 'llama3:70b',
+    ollama_url: props.settings.ollama_url ?? 'http://localhost:11434',
 });
 
 const submit = () => {
@@ -141,7 +155,7 @@ const submit = () => {
 
             <form @submit.prevent="submit">
                 <Tabs v-model="activeTab" class="space-y-6">
-                    <TabsList class="grid w-full grid-cols-4">
+                    <TabsList class="grid w-full grid-cols-5">
                         <TabsTrigger value="general">
                             <Building class="mr-2 h-4 w-4" />
                             Général
@@ -153,6 +167,10 @@ const submit = () => {
                         <TabsTrigger value="appearance">
                             <Palette class="mr-2 h-4 w-4" />
                             Apparence
+                        </TabsTrigger>
+                        <TabsTrigger value="ai">
+                            <Brain class="mr-2 h-4 w-4" />
+                            IA
                         </TabsTrigger>
                         <TabsTrigger value="partners">
                             <ExternalLink class="mr-2 h-4 w-4" />
@@ -473,6 +491,164 @@ const submit = () => {
                                             </SelectContent>
                                         </Select>
                                     </div>
+                                </div>
+                            </CardContent>
+                        </Card>
+                    </TabsContent>
+
+                    <!-- AI Tab -->
+                    <TabsContent value="ai" class="space-y-6">
+                        <Card>
+                            <CardHeader>
+                                <div class="flex items-center gap-2">
+                                    <Brain class="h-5 w-5 text-purple-500" />
+                                    <CardTitle>Assistant Médical IA</CardTitle>
+                                </div>
+                                <CardDescription>Configuration de l'intelligence artificielle pour l'analyse médicale</CardDescription>
+                            </CardHeader>
+                            <CardContent class="space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div class="space-y-0.5">
+                                        <Label>Activer l'IA</Label>
+                                        <p class="text-sm text-muted-foreground">
+                                            Active les fonctionnalités d'analyse et de génération de rapports médicaux
+                                        </p>
+                                    </div>
+                                    <Switch v-model:checked="form.ai_enabled" />
+                                </div>
+
+                                <div class="space-y-2">
+                                    <Label for="ai_provider">Fournisseur IA</Label>
+                                    <Select v-model="form.ai_provider" :disabled="!form.ai_enabled">
+                                        <SelectTrigger id="ai_provider">
+                                            <SelectValue placeholder="Sélectionner un fournisseur" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <SelectItem value="ollama"> Ollama (Local - 100% RGPD) ⭐ </SelectItem>
+                                            <SelectItem value="anthropic">Anthropic (Claude)</SelectItem>
+                                            <SelectItem value="openai">OpenAI (GPT-4)</SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <p class="text-xs text-muted-foreground">
+                                        <span v-if="form.ai_provider === 'ollama'">
+                                            🔒 <strong>Ollama</strong> : IA locale - Les données ne quittent JAMAIS votre serveur (100% RGPD)
+                                        </span>
+                                        <span v-else-if="form.ai_provider === 'anthropic'">
+                                            Anthropic Claude est recommandé pour une meilleure conformité RGPD en Europe
+                                        </span>
+                                        <span v-else> OpenAI (USA) - Attention aux données médicales (RGPD) </span>
+                                    </p>
+                                </div>
+
+                                <!-- Ollama URL (only for local AI) -->
+                                <div v-if="form.ai_provider === 'ollama'" class="space-y-2">
+                                    <Label for="ollama_url">URL Serveur Ollama</Label>
+                                    <Input
+                                        id="ollama_url"
+                                        v-model="form.ollama_url"
+                                        :disabled="!form.ai_enabled"
+                                        placeholder="http://localhost:11434"
+                                    />
+                                    <p class="text-xs text-muted-foreground">
+                                        URL de votre serveur Ollama local (par défaut: http://localhost:11434)
+                                    </p>
+                                </div>
+
+                                <!-- API Key (only for cloud providers) -->
+                                <div v-if="form.ai_provider !== 'ollama'" class="space-y-2">
+                                    <Label for="ai_api_key">Clé API</Label>
+                                    <Input
+                                        id="ai_api_key"
+                                        v-model="form.ai_api_key"
+                                        type="password"
+                                        :disabled="!form.ai_enabled"
+                                        :placeholder="form.ai_api_key === '********' ? 'Clé masquée (non modifiée)' : 'sk-...'"
+                                    />
+                                    <p class="text-xs text-muted-foreground">
+                                        <span v-if="form.ai_provider === 'openai'">
+                                            Obtenez votre clé sur
+                                            <a href="https://platform.openai.com/api-keys" target="_blank" class="text-primary underline">
+                                                platform.openai.com
+                                            </a>
+                                        </span>
+                                        <span v-else-if="form.ai_provider === 'anthropic'">
+                                            Obtenez votre clé sur
+                                            <a href="https://console.anthropic.com" target="_blank" class="text-primary underline">
+                                                console.anthropic.com
+                                            </a>
+                                        </span>
+                                    </p>
+                                </div>
+
+                                <div class="space-y-2">
+                                    <Label for="ai_model">Modèle IA</Label>
+                                    <Select v-model="form.ai_model" :disabled="!form.ai_enabled">
+                                        <SelectTrigger id="ai_model">
+                                            <SelectValue placeholder="Sélectionner un modèle" />
+                                        </SelectTrigger>
+                                        <SelectContent>
+                                            <!-- Ollama Models (Local) -->
+                                            <SelectItem v-if="form.ai_provider === 'ollama'" value="llama3:70b">
+                                                Llama 3 70B (Recommandé - Meilleur qualité)
+                                            </SelectItem>
+                                            <SelectItem v-if="form.ai_provider === 'ollama'" value="llama3:8b"> Llama 3 8B (Rapide) </SelectItem>
+                                            <SelectItem v-if="form.ai_provider === 'ollama'" value="mistral:latest">
+                                                Mistral Latest (Très bon)
+                                            </SelectItem>
+                                            <SelectItem v-if="form.ai_provider === 'ollama'" value="mixtral:8x7b">
+                                                Mixtral 8x7B (Puissant)
+                                            </SelectItem>
+                                            <SelectItem v-if="form.ai_provider === 'ollama'" value="gemma:7b"> Gemma 7B (Google) </SelectItem>
+                                            <SelectItem v-if="form.ai_provider === 'ollama'" value="medllama2:latest">
+                                                MedLlama2 (Spécialisé médical)
+                                            </SelectItem>
+
+                                            <!-- OpenAI Models (Cloud) -->
+                                            <SelectItem v-if="form.ai_provider === 'openai'" value="gpt-4-turbo-preview">
+                                                GPT-4 Turbo (Recommandé)
+                                            </SelectItem>
+                                            <SelectItem v-if="form.ai_provider === 'openai'" value="gpt-4">GPT-4</SelectItem>
+                                            <SelectItem v-if="form.ai_provider === 'openai'" value="gpt-3.5-turbo">
+                                                GPT-3.5 Turbo (Économique)
+                                            </SelectItem>
+
+                                            <!-- Anthropic Claude Models (Cloud) -->
+                                            <SelectItem v-if="form.ai_provider === 'anthropic'" value="claude-3-opus-20240229">
+                                                Claude 3 Opus (Le plus puissant)
+                                            </SelectItem>
+                                            <SelectItem v-if="form.ai_provider === 'anthropic'" value="claude-3-sonnet-20240229">
+                                                Claude 3 Sonnet (Recommandé)
+                                            </SelectItem>
+                                            <SelectItem v-if="form.ai_provider === 'anthropic'" value="claude-3-haiku-20240307">
+                                                Claude 3 Haiku (Économique)
+                                            </SelectItem>
+                                        </SelectContent>
+                                    </Select>
+                                    <p class="text-xs text-muted-foreground">
+                                        <span v-if="form.ai_provider === 'ollama'">
+                                            💡 Llama 3 70B offre la meilleure qualité. Assurez-vous d'avoir téléchargé le modèle :
+                                            <code>ollama pull {{ form.ai_model }}</code>
+                                        </span>
+                                        <span v-else> Les modèles "Turbo" et "Haiku" sont plus économiques mais légèrement moins précis </span>
+                                    </p>
+                                </div>
+
+                                <div class="mt-6 rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-950">
+                                    <h4 class="flex items-center gap-2 font-semibold text-blue-900 dark:text-blue-100">
+                                        <Brain class="h-4 w-4" />
+                                        Fonctionnalités IA Disponibles
+                                    </h4>
+                                    <ul class="mt-2 space-y-1 text-sm text-blue-800 dark:text-blue-200">
+                                        <li>• Analyse complète de dossier patient</li>
+                                        <li>• Génération de rapports médicaux</li>
+                                        <li>• Détection d'interactions médicamenteuses</li>
+                                        <li>• Suggestions de diagnostics différentiels</li>
+                                        <li>• Résumés de transmission</li>
+                                        <li>• Analyse de tendances des paramètres vitaux</li>
+                                    </ul>
+                                    <p class="mt-3 text-xs text-blue-700 dark:text-blue-300">
+                                        Accédez aux fonctionnalités IA via le menu <strong>IA & Analytique</strong> après activation
+                                    </p>
                                 </div>
                             </CardContent>
                         </Card>

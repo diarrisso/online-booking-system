@@ -45,7 +45,7 @@ return [
         ],
 
         'fitness' => [
-            'title' => 'Arbeitsunfähigkeitsbescheinigung',
+            'title' => 'Arbeitsfähigkeitsbescheinigung',
             'fit_for_work' => 'Der Patient ist arbeitsfähig',
             'fit_with_restrictions' => 'Der Patient ist mit folgenden Einschränkungen arbeitsfähig',
             'restrictions' => 'Einschränkungen',

@@ -137,7 +137,7 @@ class DocumentController extends Controller
         if (! Storage::exists($document->file_path)) {
             return response()->json([
                 'success' => false,
-                'message' => 'Fichier introuvable',
+                'message' => __('mobile.document.file_not_found'),
             ], 404);
         }
 
@@ -174,7 +174,7 @@ class DocumentController extends Controller
         if (! $prescription->pdf_path || ! Storage::disk('public')->exists($prescription->pdf_path)) {
             return response()->json([
                 'success' => false,
-                'message' => 'PDF non disponible',
+                'message' => __('mobile.document.pdf_unavailable'),
             ], 404);
         }
 
@@ -209,7 +209,7 @@ class DocumentController extends Controller
         if (! $certificate->pdf_path || ! Storage::disk('public')->exists($certificate->pdf_path)) {
             return response()->json([
                 'success' => false,
-                'message' => 'PDF non disponible',
+                'message' => __('mobile.document.pdf_unavailable'),
             ], 404);
         }
 
@@ -244,7 +244,7 @@ class DocumentController extends Controller
         if (! $invoice->pdf_path || ! Storage::disk('public')->exists($invoice->pdf_path)) {
             return response()->json([
                 'success' => false,
-                'message' => 'PDF non disponible',
+                'message' => __('mobile.document.pdf_unavailable'),
             ], 404);
         }
 

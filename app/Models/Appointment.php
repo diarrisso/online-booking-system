@@ -2,6 +2,9 @@
 
 namespace App\Models;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -133,5 +136,138 @@ class Appointment extends Model
         }
 
         return false;
+    }
+
+    /**
+     * Scope: Appointments for today
+     * Usage: Appointment::today()->get()
+     */
+    #[Scope]
+    public function today(Builder $query): Builder
+    {
+        return $query->whereDate('appointment_date', Carbon::today());
+    }
+
+    /**
+     * Scope: Upcoming appointments
+     * Usage: Appointment::upcoming()->get()
+     */
+    #[Scope]
+    public function upcoming(Builder $query): Builder
+    {
+        return $query->whereDate('appointment_date', '>=', Carbon::today())
+            ->whereNotIn('status', ['cancelled', 'completed']);
+    }
+
+    /**
+     * Scope: Past appointments
+     * Usage: Appointment::past()->get()
+     */
+    #[Scope]
+    public function past(Builder $query): Builder
+    {
+        return $query->where(function (Builder $q) {
+            $q->whereDate('appointment_date', '<', Carbon::today())
+                ->orWhere('status', 'completed');
+        });
+    }
+
+    /**
+     * Scope: Filter by doctor
+     * Usage: Appointment::forDoctor(1)->get()
+     */
+    #[Scope]
+    public function forDoctor(Builder $query, int $doctorId): Builder
+    {
+        return $query->where('doctor_id', $doctorId);
+    }
+
+    /**
+     * Scope: Pending confirmation appointments
+     * Usage: Appointment::pendingConfirmation()->get()
+     */
+    #[Scope]
+    public function pendingConfirmation(Builder $query): Builder
+    {
+        return $query->where('status', 'pending')
+            ->whereDate('appointment_date', '>=', Carbon::today());
+    }
+
+    /**
+     * Scope: Confirmed appointments
+     * Usage: Appointment::confirmed()->get()
+     */
+    #[Scope]
+    public function confirmed(Builder $query): Builder
+    {
+        return $query->where('status', 'confirmed');
+    }
+
+    /**
+     * Scope: Appointments this week
+     * Usage: Appointment::thisWeek()->get()
+     */
+    #[Scope]
+    public function thisWeek(Builder $query): Builder
+    {
+        return $query->whereBetween('appointment_date', [
+            Carbon::now()->startOfWeek(),
+            Carbon::now()->endOfWeek(),
+        ]);
+    }
+
+    /**
+     * Scope: Appointments this month
+     * Usage: Appointment::thisMonth()->get()
+     */
+    #[Scope]
+    public function thisMonth(Builder $query): Builder
+    {
+        return $query->whereYear('appointment_date', Carbon::now()->year)
+            ->whereMonth('appointment_date', Carbon::now()->month);
+    }
+
+    /**
+     * Scope: Filter by date range
+     * Usage: Appointment::betweenDates('2025-01-01', '2025-01-31')->get()
+     */
+    #[Scope]
+    public function betweenDates(Builder $query, string $from, string $to): Builder
+    {
+        return $query->whereBetween('appointment_date', [$from, $to]);
+    }
+
+    /**
+     * Scope: Appointments with insurance
+     * Usage: Appointment::withInsurance()->get()
+     */
+    #[Scope]
+    public function withInsurance(Builder $query): Builder
+    {
+        return $query->whereNotNull('insurance_id');
+    }
+
+    /**
+     * Scope: Cancelled appointments
+     * Usage: Appointment::cancelled()->get()
+     */
+    #[Scope]
+    public function cancelled(Builder $query): Builder
+    {
+        return $query->where('status', 'cancelled');
+    }
+
+    /**
+     * Scope: Search appointments by patient name
+     * Usage: Appointment::searchPatient('john')->get()
+     */
+    #[Scope]
+    public function searchPatient(Builder $query, string $search): Builder
+    {
+        return $query->whereHas('patient', function (Builder $q) use ($search) {
+            $q->where('first_name', 'like', "%{$search}%")
+                ->orWhere('last_name', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%");
+        });
     }
 }

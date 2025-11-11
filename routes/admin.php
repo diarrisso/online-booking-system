@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AccessLogsController;
 use App\Http\Controllers\Admin\AccountingExportController;
+use App\Http\Controllers\Admin\ApiKeyManagementController;
 use App\Http\Controllers\Admin\AppearanceSettingsController;
 use App\Http\Controllers\Admin\ApplicationSettingsController;
 use App\Http\Controllers\Admin\AppointmentController;
@@ -11,12 +12,14 @@ use App\Http\Controllers\Admin\DataRetentionController;
 use App\Http\Controllers\Admin\DeliveryRoomController;
 use App\Http\Controllers\Admin\DoctorController;
 use App\Http\Controllers\Admin\EmergencyController;
+use App\Http\Controllers\Admin\ExternalPartnerManagementController;
 use App\Http\Controllers\Admin\GdprController;
 use App\Http\Controllers\Admin\HospitalizationController;
 use App\Http\Controllers\Admin\IntakeFormManagementController;
 use App\Http\Controllers\Admin\InvoiceController;
 use App\Http\Controllers\Admin\MedicalAIController;
 use App\Http\Controllers\Admin\MedicalCertificateController;
+use App\Http\Controllers\Admin\MedicalImageAnalysisController;
 use App\Http\Controllers\Admin\MedicalInventoryController;
 use App\Http\Controllers\Admin\MedicalRecordController;
 use App\Http\Controllers\Admin\NotificationPreferenceController;
@@ -252,6 +255,19 @@ Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('
     Route::resource('suppliers', SupplierController::class);
     Route::post('suppliers/{supplier}/toggle', [SupplierController::class, 'toggle'])->name('suppliers.toggle');
 
+    // External Partners Management (Laboratories, Imaging Centers)
+    Route::prefix('partners')->name('partners.')->group(function () {
+        Route::get('/', [ExternalPartnerManagementController::class, 'index'])->name('index');
+        Route::get('/create', [ExternalPartnerManagementController::class, 'create'])->name('create');
+        Route::post('/', [ExternalPartnerManagementController::class, 'store'])->name('store');
+        Route::get('/{partner}', [ExternalPartnerManagementController::class, 'show'])->name('show');
+        Route::get('/{partner}/edit', [ExternalPartnerManagementController::class, 'edit'])->name('edit');
+        Route::put('/{partner}', [ExternalPartnerManagementController::class, 'update'])->name('update');
+        Route::delete('/{partner}', [ExternalPartnerManagementController::class, 'destroy'])->name('destroy');
+        Route::post('/{partner}/reset-password', [ExternalPartnerManagementController::class, 'resetPassword'])->name('reset-password');
+        Route::post('/{partner}/toggle-status', [ExternalPartnerManagementController::class, 'toggleStatus'])->name('toggle-status');
+    });
+
     // Payments Management
     Route::resource('payments', PaymentController::class)->except(['edit', 'update']);
     Route::post('payments/process-online', [PaymentController::class, 'processOnlinePayment'])->name('payments.process-online');
@@ -364,6 +380,22 @@ Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('
         Route::post('/generate-handover', [MedicalAIController::class, 'generateHandover'])->name('generate-handover');
         Route::post('/analyze-trends', [MedicalAIController::class, 'analyzeTrends'])->name('analyze-trends');
         Route::get('/statistics', [MedicalAIController::class, 'statistics'])->name('statistics');
+
+        // Medical Image Analysis (X-ray, ultrasound, CT, MRI, etc.) - 100% Local
+        Route::post('/analyze-image', [MedicalImageAnalysisController::class, 'analyze'])->name('analyze-image');
+        Route::post('/reanalyze-image', [MedicalImageAnalysisController::class, 'reanalyze'])->name('reanalyze-image');
+        Route::post('/compare-images', [MedicalImageAnalysisController::class, 'compare'])->name('compare-images');
+        Route::get('/image-history/{patient}', [MedicalImageAnalysisController::class, 'history'])->name('image-history');
+    });
+
+    // API Keys Management (Secure API access control)
+    Route::prefix('api-keys')->name('api-keys.')->group(function () {
+        Route::get('/', [ApiKeyManagementController::class, 'index'])->name('index');
+        Route::post('/', [ApiKeyManagementController::class, 'store'])->name('store');
+        Route::delete('/{id}', [ApiKeyManagementController::class, 'destroy'])->name('destroy');
+        Route::post('/revoke-all', [ApiKeyManagementController::class, 'revokeAll'])->name('revoke-all');
+        Route::get('/statistics', [ApiKeyManagementController::class, 'statistics'])->name('statistics');
+        Route::post('/cleanup-expired', [ApiKeyManagementController::class, 'cleanupExpired'])->name('cleanup-expired');
     });
 });
 

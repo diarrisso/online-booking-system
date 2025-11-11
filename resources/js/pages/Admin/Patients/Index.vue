@@ -3,8 +3,15 @@ import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import DialogScrollContent from '@/components/ui/dialog/DialogScrollContent.vue';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogScrollContentFullWidth,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import FormSteps from '@/components/ui/FormSteps.vue';
 import { Input } from '@/components/ui/input';
@@ -410,7 +417,7 @@ const calculateAge = (dob) => {
 
             <!-- Create Modal -->
             <Dialog v-model:open="showCreateModal" @update:open="(open) => !open && createSteps.reset()">
-                <DialogScrollContent class="max-w-3xl">
+                <DialogScrollContentFullWidth class="max-w-3xl">
                     <DialogHeader>
                         <DialogTitle>Créer un Nouveau Patient</DialogTitle>
                         <DialogDescription>Étape {{ createSteps.currentStep.value }} sur {{ createSteps.totalSteps }}</DialogDescription>
@@ -593,12 +600,12 @@ const calculateAge = (dob) => {
                             <span v-else>Créer le Patient</span>
                         </Button>
                     </div>
-                </DialogScrollContent>
+                </DialogScrollContentFullWidth>
             </Dialog>
 
             <!-- Edit Modal -->
             <Dialog v-model:open="showEditModal" @update:open="(open) => !open && editSteps.reset()">
-                <DialogScrollContent class="max-w-3xl">
+                <DialogScrollContentFullWidth class="max-w-3xl">
                     <DialogHeader>
                         <DialogTitle>Modifier le Patient</DialogTitle>
                         <DialogDescription>Étape {{ editSteps.currentStep.value }} sur {{ editSteps.totalSteps }}</DialogDescription>
@@ -754,12 +761,12 @@ const calculateAge = (dob) => {
                             <span v-else>Enregistrer</span>
                         </Button>
                     </div>
-                </DialogScrollContent>
+                </DialogScrollContentFullWidth>
             </Dialog>
 
             <!-- View Modal -->
             <Dialog v-model:open="showViewModal">
-                <DialogScrollContent class="max-w-3xl">
+                <DialogScrollContentFullWidth class="max-w-3xl">
                     <DialogHeader>
                         <DialogTitle>Dossier Patient</DialogTitle>
                     </DialogHeader>
@@ -853,7 +860,7 @@ const calculateAge = (dob) => {
                             </div>
                         </div>
                     </div>
-                </DialogScrollContent>
+                </DialogScrollContentFullWidth>
             </Dialog>
 
             <!-- Import Dialog -->

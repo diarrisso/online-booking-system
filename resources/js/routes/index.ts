@@ -234,6 +234,46 @@ home.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see routes/web.php:15
+ * @route '/offline'
+ */
+export const offline = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: offline.url(options),
+    method: 'get',
+});
+
+offline.definition = {
+    methods: ['get', 'head'],
+    url: '/offline',
+} satisfies RouteDefinition<['get', 'head']>;
+
+/**
+ * @see routes/web.php:15
+ * @route '/offline'
+ */
+offline.url = (options?: RouteQueryOptions) => {
+    return offline.definition.url + queryParams(options);
+};
+
+/**
+ * @see routes/web.php:15
+ * @route '/offline'
+ */
+offline.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: offline.url(options),
+    method: 'get',
+});
+
+/**
+ * @see routes/web.php:15
+ * @route '/offline'
+ */
+offline.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: offline.url(options),
+    method: 'head',
+});
+
+/**
+ * @see routes/web.php:20
  * @route '/features'
  */
 export const features = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -247,7 +287,7 @@ features.definition = {
 } satisfies RouteDefinition<['get', 'head']>;
 
 /**
- * @see routes/web.php:15
+ * @see routes/web.php:20
  * @route '/features'
  */
 features.url = (options?: RouteQueryOptions) => {
@@ -255,7 +295,7 @@ features.url = (options?: RouteQueryOptions) => {
 };
 
 /**
- * @see routes/web.php:15
+ * @see routes/web.php:20
  * @route '/features'
  */
 features.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -264,7 +304,7 @@ features.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 
 /**
- * @see routes/web.php:15
+ * @see routes/web.php:20
  * @route '/features'
  */
 features.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -273,7 +313,7 @@ features.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 });
 
 /**
- * @see routes/web.php:19
+ * @see routes/web.php:24
  * @route '/about'
  */
 export const about = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -287,7 +327,7 @@ about.definition = {
 } satisfies RouteDefinition<['get', 'head']>;
 
 /**
- * @see routes/web.php:19
+ * @see routes/web.php:24
  * @route '/about'
  */
 about.url = (options?: RouteQueryOptions) => {
@@ -295,7 +335,7 @@ about.url = (options?: RouteQueryOptions) => {
 };
 
 /**
- * @see routes/web.php:19
+ * @see routes/web.php:24
  * @route '/about'
  */
 about.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -304,7 +344,7 @@ about.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 
 /**
- * @see routes/web.php:19
+ * @see routes/web.php:24
  * @route '/about'
  */
 about.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -313,7 +353,7 @@ about.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 });
 
 /**
- * @see routes/web.php:23
+ * @see routes/web.php:28
  * @route '/pricing'
  */
 export const pricing = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -327,7 +367,7 @@ pricing.definition = {
 } satisfies RouteDefinition<['get', 'head']>;
 
 /**
- * @see routes/web.php:23
+ * @see routes/web.php:28
  * @route '/pricing'
  */
 pricing.url = (options?: RouteQueryOptions) => {
@@ -335,7 +375,7 @@ pricing.url = (options?: RouteQueryOptions) => {
 };
 
 /**
- * @see routes/web.php:23
+ * @see routes/web.php:28
  * @route '/pricing'
  */
 pricing.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -344,7 +384,7 @@ pricing.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 
 /**
- * @see routes/web.php:23
+ * @see routes/web.php:28
  * @route '/pricing'
  */
 pricing.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -353,7 +393,7 @@ pricing.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 });
 
 /**
- * @see routes/web.php:27
+ * @see routes/web.php:32
  * @route '/contact'
  */
 export const contact = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -367,7 +407,7 @@ contact.definition = {
 } satisfies RouteDefinition<['get', 'head']>;
 
 /**
- * @see routes/web.php:27
+ * @see routes/web.php:32
  * @route '/contact'
  */
 contact.url = (options?: RouteQueryOptions) => {
@@ -375,7 +415,7 @@ contact.url = (options?: RouteQueryOptions) => {
 };
 
 /**
- * @see routes/web.php:27
+ * @see routes/web.php:32
  * @route '/contact'
  */
 contact.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -384,7 +424,7 @@ contact.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 
 /**
- * @see routes/web.php:27
+ * @see routes/web.php:32
  * @route '/contact'
  */
 contact.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -393,7 +433,7 @@ contact.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 });
 
 /**
- * @see routes/web.php:33
+ * @see routes/web.php:38
  * @route '/dashboard'
  */
 export const dashboard = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -407,7 +447,7 @@ dashboard.definition = {
 } satisfies RouteDefinition<['get', 'head']>;
 
 /**
- * @see routes/web.php:33
+ * @see routes/web.php:38
  * @route '/dashboard'
  */
 dashboard.url = (options?: RouteQueryOptions) => {
@@ -415,7 +455,7 @@ dashboard.url = (options?: RouteQueryOptions) => {
 };
 
 /**
- * @see routes/web.php:33
+ * @see routes/web.php:38
  * @route '/dashboard'
  */
 dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -424,7 +464,7 @@ dashboard.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 });
 
 /**
- * @see routes/web.php:33
+ * @see routes/web.php:38
  * @route '/dashboard'
  */
 dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

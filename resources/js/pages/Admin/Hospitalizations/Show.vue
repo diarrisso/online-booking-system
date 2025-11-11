@@ -2,15 +2,15 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogScrollContentFullWidth, DialogTitle } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Textarea } from '@/components/ui/textarea';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { AlertCircle, ArrowLeft, Calendar, Clock, Edit, LogOut, Receipt, User } from 'lucide-vue-next';
 import { ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
 
@@ -401,11 +401,13 @@ const viewInvoice = () => {
 
         <!-- Discharge Modal -->
         <Dialog v-model:open="showDischargeModal">
-            <DialogContent class="max-w-2xl">
+            <DialogScrollContentFullWidth class="max-w-2xl">
                 <form @submit.prevent="submitDischarge">
                     <DialogHeader>
                         <DialogTitle>{{ $t('ui.hospitalizations.discharge_patient') }}</DialogTitle>
-                        <DialogDescription>{{ $t('ui.hospitalizations.fill_discharge_info') }} {{ hospitalization.patient.user.name }}</DialogDescription>
+                        <DialogDescription
+                            >{{ $t('ui.hospitalizations.fill_discharge_info') }} {{ hospitalization.patient.user.name }}</DialogDescription
+                        >
                     </DialogHeader>
 
                     <div class="space-y-4 py-4">
@@ -478,7 +480,9 @@ const viewInvoice = () => {
 
                         <div class="flex items-center space-x-2">
                             <input id="generate_invoice" v-model="dischargeForm.generate_invoice" type="checkbox" class="h-4 w-4" />
-                            <Label for="generate_invoice" class="cursor-pointer font-normal">{{ $t('ui.hospitalizations.generate_invoice_automatically') }}</Label>
+                            <Label for="generate_invoice" class="cursor-pointer font-normal">{{
+                                $t('ui.hospitalizations.generate_invoice_automatically')
+                            }}</Label>
                         </div>
                     </div>
 
@@ -491,7 +495,7 @@ const viewInvoice = () => {
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContentFullWidth>
         </Dialog>
     </AppLayout>
 </template>

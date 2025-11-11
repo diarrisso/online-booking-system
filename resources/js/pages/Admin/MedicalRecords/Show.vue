@@ -2,9 +2,12 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import EncryptedField from '@/components/ui/EncryptedField.vue';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { ArrowLeft, Edit, Trash2 } from 'lucide-vue-next';
+
+const { t } = useI18n();
 
 interface Props {
     medicalRecord: any;
@@ -21,14 +24,14 @@ const formatDate = (date: string) => {
 };
 
 const deleteRecord = () => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce dossier médical ?')) {
+    if (confirm(t('ui.admin.medical_records.delete_confirm'))) {
         router.delete(route('admin.medical-records.destroy', props.medicalRecord.id));
     }
 };
 </script>
 
 <template>
-    <Head :title="`Dossier Médical #${medicalRecord.id}`" />
+    <Head :title="`${t('ui.admin.medical_records.title')} #${medicalRecord.id}`" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
@@ -39,18 +42,18 @@ const deleteRecord = () => {
                         <ArrowLeft class="h-4 w-4" />
                     </Button>
                     <div>
-                        <h1 class="text-3xl font-bold tracking-tight">Dossier Médical</h1>
+                        <h1 class="text-3xl font-bold tracking-tight">{{ t('ui.admin.medical_records.view') }}</h1>
                         <p class="text-muted-foreground">{{ medicalRecord.patient?.user?.name }}</p>
                     </div>
                 </div>
                 <div class="flex gap-2">
                     <Button variant="outline" @click="router.visit(route('admin.medical-records.edit', medicalRecord.id))">
                         <Edit class="mr-2 h-4 w-4" />
-                        Modifier
+                        {{ t('ui.actions.edit') }}
                     </Button>
                     <Button variant="destructive" @click="deleteRecord">
                         <Trash2 class="mr-2 h-4 w-4" />
-                        Supprimer
+                        {{ t('ui.actions.delete') }}
                     </Button>
                 </div>
             </div>
@@ -58,20 +61,20 @@ const deleteRecord = () => {
             <!-- Patient Info -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Informations Patient</CardTitle>
+                    <CardTitle>{{ t('ui.admin.patients.personal_information') }}</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-2">
                     <div class="grid grid-cols-2 gap-4">
                         <div>
-                            <p class="text-sm font-medium text-muted-foreground">Patient</p>
+                            <p class="text-sm font-medium text-muted-foreground">{{ t('ui.admin.medical_records.patient') }}</p>
                             <p class="text-lg">{{ medicalRecord.patient?.user?.name }}</p>
                         </div>
                         <div>
-                            <p class="text-sm font-medium text-muted-foreground">Médecin</p>
+                            <p class="text-sm font-medium text-muted-foreground">{{ t('ui.admin.medical_records.doctor') }}</p>
                             <p class="text-lg">Dr. {{ medicalRecord.doctor?.user?.name }}</p>
                         </div>
                         <div>
-                            <p class="text-sm font-medium text-muted-foreground">Date de Visite</p>
+                            <p class="text-sm font-medium text-muted-foreground">{{ t('ui.admin.medical_records.visit_date') }}</p>
                             <p class="text-lg">{{ formatDate(medicalRecord.visit_date) }}</p>
                         </div>
                     </div>
@@ -81,28 +84,38 @@ const deleteRecord = () => {
             <!-- Consultation Details -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Détails de la Consultation</CardTitle>
+                    <CardTitle>{{ t('ui.admin.medical_records.subtitle') }}</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-4">
                     <EncryptedField
                         v-if="medicalRecord.chief_complaint"
                         :value="medicalRecord.chief_complaint"
-                        label="Motif de Consultation"
+                        :label="t('ui.admin.medical_records.chief_complaint')"
                         variant="card"
                     />
 
-                    <EncryptedField v-if="medicalRecord.symptoms" :value="medicalRecord.symptoms" label="Symptômes" variant="card" />
+                    <EncryptedField
+                        v-if="medicalRecord.symptoms"
+                        :value="medicalRecord.symptoms"
+                        :label="t('ui.labels.description')"
+                        variant="card"
+                    />
 
-                    <EncryptedField v-if="medicalRecord.diagnosis" :value="medicalRecord.diagnosis" label="Diagnostic" variant="card" />
+                    <EncryptedField
+                        v-if="medicalRecord.diagnosis"
+                        :value="medicalRecord.diagnosis"
+                        :label="t('ui.admin.medical_records.diagnosis')"
+                        variant="card"
+                    />
 
                     <EncryptedField
                         v-if="medicalRecord.treatment_plan"
                         :value="medicalRecord.treatment_plan"
-                        label="Plan de Traitement"
+                        :label="t('ui.hospitalizations.treatment_plan')"
                         variant="card"
                     />
 
-                    <EncryptedField v-if="medicalRecord.notes" :value="medicalRecord.notes" label="Notes" variant="card" />
+                    <EncryptedField v-if="medicalRecord.notes" :value="medicalRecord.notes" :label="t('ui.labels.notes')" variant="card" />
                 </CardContent>
             </Card>
         </div>

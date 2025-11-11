@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { ArrowLeft, DollarSign, Download, Edit, Send, Trash2 } from 'lucide-vue-next';
+
+const { t } = useI18n();
 
 interface Props {
     invoice: any;
@@ -39,7 +42,7 @@ const getStatusBadge = (status: string) => {
 };
 
 const deleteInvoice = () => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer cette facture ?')) {
+    if (confirm(t('ui.admin.invoices.delete_confirm'))) {
         router.delete(route('admin.invoices.destroy', props.invoice.id));
     }
 };
@@ -54,7 +57,7 @@ const sendToInsurance = () => {
 </script>
 
 <template>
-    <Head :title="`Facture ${invoice.invoice_number}`" />
+    <Head :title="`${t('ui.admin.invoices.title')} ${invoice.invoice_number}`" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
@@ -65,22 +68,22 @@ const sendToInsurance = () => {
                         <ArrowLeft class="h-4 w-4" />
                     </Button>
                     <div>
-                        <h1 class="text-3xl font-bold tracking-tight">Facture</h1>
+                        <h1 class="text-3xl font-bold tracking-tight">{{ t('ui.admin.invoices.title') }}</h1>
                         <p class="text-muted-foreground">{{ invoice.invoice_number }}</p>
                     </div>
                 </div>
                 <div class="flex gap-2">
                     <Button variant="outline" @click="downloadPdf">
                         <Download class="mr-2 h-4 w-4" />
-                        Télécharger PDF
+                        {{ t('ui.actions.download') }} PDF
                     </Button>
                     <Button variant="outline" @click="router.visit(route('admin.invoices.edit', invoice.id))">
                         <Edit class="mr-2 h-4 w-4" />
-                        Modifier
+                        {{ t('ui.actions.edit') }}
                     </Button>
                     <Button variant="destructive" @click="deleteInvoice">
                         <Trash2 class="mr-2 h-4 w-4" />
-                        Supprimer
+                        {{ t('ui.actions.delete') }}
                     </Button>
                 </div>
             </div>
@@ -89,19 +92,19 @@ const sendToInsurance = () => {
             <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                 <Card>
                     <CardHeader>
-                        <CardTitle>Informations Client</CardTitle>
+                        <CardTitle>{{ t('ui.admin.invoices.client_information') }}</CardTitle>
                     </CardHeader>
                     <CardContent class="space-y-2">
                         <div>
-                            <p class="text-sm font-medium text-muted-foreground">Patient</p>
+                            <p class="text-sm font-medium text-muted-foreground">{{ t('ui.admin.invoices.patient') }}</p>
                             <p class="text-lg">{{ invoice.patient?.user?.name }}</p>
                         </div>
                         <div>
-                            <p class="text-sm font-medium text-muted-foreground">Médecin</p>
+                            <p class="text-sm font-medium text-muted-foreground">{{ t('ui.admin.invoices.doctor') }}</p>
                             <p class="text-lg">Dr. {{ invoice.doctor?.user?.name }}</p>
                         </div>
                         <div v-if="invoice.insurance">
-                            <p class="text-sm font-medium text-muted-foreground">Assurance</p>
+                            <p class="text-sm font-medium text-muted-foreground">{{ t('ui.admin.invoices.insurance') }}</p>
                             <p class="text-lg">{{ invoice.insurance?.name }}</p>
                         </div>
                     </CardContent>
@@ -109,19 +112,19 @@ const sendToInsurance = () => {
 
                 <Card>
                     <CardHeader>
-                        <CardTitle>Détails Facture</CardTitle>
+                        <CardTitle>{{ t('ui.admin.invoices.invoice_details') }}</CardTitle>
                     </CardHeader>
                     <CardContent class="space-y-2">
                         <div>
-                            <p class="text-sm font-medium text-muted-foreground">Date d'émission</p>
+                            <p class="text-sm font-medium text-muted-foreground">{{ t('ui.admin.invoices.issue_date') }}</p>
                             <p class="text-lg">{{ formatDate(invoice.issue_date) }}</p>
                         </div>
                         <div v-if="invoice.due_date">
-                            <p class="text-sm font-medium text-muted-foreground">Date d'échéance</p>
+                            <p class="text-sm font-medium text-muted-foreground">{{ t('ui.admin.invoices.due_date') }}</p>
                             <p class="text-lg">{{ formatDate(invoice.due_date) }}</p>
                         </div>
                         <div>
-                            <p class="text-sm font-medium text-muted-foreground">Statut</p>
+                            <p class="text-sm font-medium text-muted-foreground">{{ t('ui.admin.invoices.status') }}</p>
                             <span class="mt-1 inline-block rounded-full px-3 py-1 text-sm" :class="getStatusBadge(invoice.status)">
                                 {{ invoice.status }}
                             </span>
@@ -133,7 +136,7 @@ const sendToInsurance = () => {
             <!-- Invoice Items -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Détails de la Facturation</CardTitle>
+                    <CardTitle>{{ t('ui.admin.invoices.billing_details') }}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-2">
@@ -144,7 +147,9 @@ const sendToInsurance = () => {
                         >
                             <div class="flex-1">
                                 <p class="font-medium">{{ item.description }}</p>
-                                <p class="text-sm text-muted-foreground">Quantité: {{ item.quantity }} × {{ formatCurrency(item.unit_price) }}</p>
+                                <p class="text-sm text-muted-foreground">
+                                    {{ t('ui.admin.invoices.quantity') }}: {{ item.quantity }} × {{ formatCurrency(item.unit_price) }}
+                                </p>
                             </div>
                             <p class="font-semibold">{{ formatCurrency(item.amount) }}</p>
                         </div>
@@ -152,23 +157,23 @@ const sendToInsurance = () => {
 
                     <div class="mt-6 space-y-2 border-t pt-4">
                         <div class="flex justify-between">
-                            <span class="text-muted-foreground">Sous-total</span>
+                            <span class="text-muted-foreground">{{ t('ui.admin.invoices.subtotal') }}</span>
                             <span class="font-medium">{{ formatCurrency(invoice.subtotal) }}</span>
                         </div>
                         <div v-if="invoice.tax_amount > 0" class="flex justify-between">
-                            <span class="text-muted-foreground">TVA ({{ invoice.tax_rate }}%)</span>
+                            <span class="text-muted-foreground">{{ t('ui.admin.invoices.tax') }} ({{ invoice.tax_rate }}%)</span>
                             <span class="font-medium">{{ formatCurrency(invoice.tax_amount) }}</span>
                         </div>
                         <div class="flex justify-between border-t pt-2 text-lg font-bold">
-                            <span>Total</span>
+                            <span>{{ t('ui.admin.invoices.total') }}</span>
                             <span>{{ formatCurrency(invoice.total) }}</span>
                         </div>
                         <div class="flex justify-between text-green-600 dark:text-green-400">
-                            <span>Montant payé</span>
+                            <span>{{ t('ui.admin.invoices.paid_amount') }}</span>
                             <span class="font-semibold">{{ formatCurrency(invoice.paid_amount) }}</span>
                         </div>
                         <div class="flex justify-between font-semibold text-red-600 dark:text-red-400">
-                            <span>Solde restant</span>
+                            <span>{{ t('ui.admin.invoices.balance_remaining') }}</span>
                             <span>{{ formatCurrency(invoice.balance) }}</span>
                         </div>
                     </div>
@@ -178,7 +183,7 @@ const sendToInsurance = () => {
             <!-- Payments -->
             <Card v-if="invoice.payments && invoice.payments.length > 0">
                 <CardHeader>
-                    <CardTitle>Historique des Paiements</CardTitle>
+                    <CardTitle>{{ t('ui.admin.invoices.payment_history') }}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-2">
@@ -189,7 +194,7 @@ const sendToInsurance = () => {
                         >
                             <div>
                                 <p class="font-medium">{{ formatDate(payment.payment_date) }}</p>
-                                <p class="text-sm text-muted-foreground">Méthode: {{ payment.payment_method }}</p>
+                                <p class="text-sm text-muted-foreground">{{ t('ui.admin.invoices.payment_method') }}: {{ payment.payment_method }}</p>
                             </div>
                             <p class="font-semibold text-green-600 dark:text-green-400">{{ formatCurrency(payment.amount) }}</p>
                         </div>
@@ -200,7 +205,7 @@ const sendToInsurance = () => {
             <!-- Notes -->
             <Card v-if="invoice.notes">
                 <CardHeader>
-                    <CardTitle>Notes</CardTitle>
+                    <CardTitle>{{ t('ui.admin.invoices.notes') }}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <p class="whitespace-pre-line">{{ invoice.notes }}</p>
@@ -210,16 +215,16 @@ const sendToInsurance = () => {
             <!-- Actions -->
             <Card v-if="invoice.balance > 0">
                 <CardHeader>
-                    <CardTitle>Actions</CardTitle>
+                    <CardTitle>{{ t('ui.admin.invoices.actions') }}</CardTitle>
                 </CardHeader>
                 <CardContent class="flex gap-4">
                     <Button variant="outline">
                         <DollarSign class="mr-2 h-4 w-4" />
-                        Enregistrer un paiement
+                        {{ t('ui.admin.invoices.record_payment') }}
                     </Button>
                     <Button variant="outline" @click="sendToInsurance" :disabled="invoice.sent_to_insurance">
                         <Send class="mr-2 h-4 w-4" />
-                        {{ invoice.sent_to_insurance ? "Envoyé à l'assurance" : "Envoyer à l'assurance" }}
+                        {{ invoice.sent_to_insurance ? t('ui.admin.invoices.sent_to_insurance') : t('ui.admin.invoices.send_to_insurance') }}
                     </Button>
                 </CardContent>
             </Card>

@@ -5,6 +5,30 @@ declare global {
     function route(name: string, params?: Record<string, any>): string;
 }
 
+/**
+ * Configuration constants for data export/import functionality
+ */
+const EXPORT_IMPORT_CONFIG = {
+    ROUTES: {
+        EXPORT: 'admin.data-management.export',
+        IMPORT: 'admin.data-management.import',
+        TEMPLATE: 'admin.data-management.download-template',
+    },
+    FORM: {
+        METHOD: 'POST',
+        TARGET: '_blank',
+    },
+    FIELDS: {
+        TOKEN: '_token',
+        MODEL: 'model',
+        FORMAT: 'format',
+        FILE: 'file',
+    },
+    SELECTORS: {
+        CSRF_TOKEN: 'meta[name="csrf-token"]',
+    },
+} as const;
+
 export function useDataExportImport(modelName: string) {
     const importFile = ref<File | null>(null);
     const isImporting = ref(false);
@@ -15,28 +39,28 @@ export function useDataExportImport(modelName: string) {
      */
     const exportData = (format: 'xlsx' | 'csv' = 'xlsx') => {
         const form = document.createElement('form');
-        form.method = 'POST';
-        form.action = route('admin.data-management.export');
-        form.target = '_blank';
+        form.method = EXPORT_IMPORT_CONFIG.FORM.METHOD;
+        form.action = route(EXPORT_IMPORT_CONFIG.ROUTES.EXPORT);
+        form.target = EXPORT_IMPORT_CONFIG.FORM.TARGET;
 
         // CSRF token
         const csrfInput = document.createElement('input');
         csrfInput.type = 'hidden';
-        csrfInput.name = '_token';
-        csrfInput.value = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        csrfInput.name = EXPORT_IMPORT_CONFIG.FIELDS.TOKEN;
+        csrfInput.value = document.querySelector(EXPORT_IMPORT_CONFIG.SELECTORS.CSRF_TOKEN)?.getAttribute('content') || '';
         form.appendChild(csrfInput);
 
         // Model name
         const modelInput = document.createElement('input');
         modelInput.type = 'hidden';
-        modelInput.name = 'model';
+        modelInput.name = EXPORT_IMPORT_CONFIG.FIELDS.MODEL;
         modelInput.value = modelName;
         form.appendChild(modelInput);
 
         // Format
         const formatInput = document.createElement('input');
         formatInput.type = 'hidden';
-        formatInput.name = 'format';
+        formatInput.name = EXPORT_IMPORT_CONFIG.FIELDS.FORMAT;
         formatInput.value = format;
         form.appendChild(formatInput);
 
@@ -67,13 +91,16 @@ export function useDataExportImport(modelName: string) {
         isImporting.value = true;
 
         const formData = new FormData();
-        formData.append('model', modelName);
-        formData.append('file', importFile.value);
-        formData.append('_token', document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '');
+        formData.append(EXPORT_IMPORT_CONFIG.FIELDS.MODEL, modelName);
+        formData.append(EXPORT_IMPORT_CONFIG.FIELDS.FILE, importFile.value);
+        formData.append(
+            EXPORT_IMPORT_CONFIG.FIELDS.TOKEN,
+            document.querySelector(EXPORT_IMPORT_CONFIG.SELECTORS.CSRF_TOKEN)?.getAttribute('content') || '',
+        );
 
         try {
-            const response = await fetch(route('admin.data-management.import'), {
-                method: 'POST',
+            const response = await fetch(route(EXPORT_IMPORT_CONFIG.ROUTES.IMPORT), {
+                method: EXPORT_IMPORT_CONFIG.FORM.METHOD,
                 body: formData,
             });
 
@@ -101,7 +128,7 @@ export function useDataExportImport(modelName: string) {
      * Download import template
      */
     const downloadTemplate = () => {
-        window.location.href = route('admin.data-management.download-template', { model: modelName });
+        window.location.href = route(EXPORT_IMPORT_CONFIG.ROUTES.TEMPLATE, { model: modelName });
     };
 
     return {

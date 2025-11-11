@@ -2,12 +2,21 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogScrollContentFullWidth,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDataExportImport } from '@/composables/features/useDataExportImport';
 import { useI18n } from '@/composables/features/useI18n';
+import { useDateFormatter } from '@/composables/utils/useDateFormatter';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
@@ -55,12 +64,34 @@ const filterForm = ref({
     to_date: props.filters?.to_date || '',
 });
 
-const statusOptions = [
-    { value: 'ausstehend', label: 'En Attente', color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200', icon: AlertCircle },
-    { value: 'bestätigt', label: 'Confirmé', color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200', icon: CheckCircle },
-    { value: 'abgeschlossen', label: 'Terminé', color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200', icon: CalendarCheck },
-    { value: 'cancelled', label: 'Annulé', color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200', icon: XCircle },
+const getStatusOptions = () => [
+    {
+        value: 'ausstehend',
+        label: t('ui.admin.appointments.status_pending'),
+        color: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
+        icon: AlertCircle,
+    },
+    {
+        value: 'bestätigt',
+        label: t('ui.admin.appointments.status_confirmed'),
+        color: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
+        icon: CheckCircle,
+    },
+    {
+        value: 'abgeschlossen',
+        label: t('ui.admin.appointments.status_completed'),
+        color: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
+        icon: CalendarCheck,
+    },
+    {
+        value: 'cancelled',
+        label: t('ui.admin.appointments.status_cancelled'),
+        color: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
+        icon: XCircle,
+    },
 ];
+
+const statusOptions = getStatusOptions();
 
 // View appointment details
 const viewAppointment = (appointment) => {
@@ -90,7 +121,7 @@ const updateStatus = async () => {
 
 // Delete appointment
 const deleteAppointment = async (id) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer ce rendez-vous ?')) return;
+    if (!confirm(t('ui.admin.appointments.delete_confirm'))) return;
 
     try {
         await axios.delete(route('admin.appointments.destroy', id));
@@ -121,8 +152,11 @@ const getStatusConfig = (status) => {
     return statusOptions.find((s) => s.value === status) || statusOptions[0];
 };
 
+// Use centralized date/time formatting
+const { formatDate: formatDateFn, formatTime: formatTimeFn } = useDateFormatter();
+
 const formatDate = (date) => {
-    return new Date(date).toLocaleDateString('fr-FR', {
+    return formatDateFn(date, {
         day: '2-digit',
         month: 'long',
         year: 'numeric',
@@ -130,7 +164,7 @@ const formatDate = (date) => {
 };
 
 const formatTime = (time) => {
-    return time?.substring(0, 5) || '';
+    return formatTimeFn(time);
 };
 </script>
 
@@ -142,9 +176,9 @@ const formatTime = (time) => {
                 <div>
                     <h1 class="flex items-center gap-3 text-3xl font-bold">
                         <CalendarCheck class="h-8 w-8 text-primary" />
-                        Gestion des Rendez-vous
+                        {{ t('ui.admin.appointments.title') }}
                     </h1>
-                    <p class="mt-1 text-muted-foreground">Gérez tous les rendez-vous du cabinet</p>
+                    <p class="mt-1 text-muted-foreground">{{ t('ui.admin.appointments.subtitle') }}</p>
                 </div>
                 <div class="flex gap-2">
                     <!-- Export Dropdown -->
@@ -176,7 +210,7 @@ const formatTime = (time) => {
                     <!-- Create Button -->
                     <Button @click="router.visit(route('admin.appointments.create'))" size="lg">
                         <Plus class="mr-2 h-5 w-5" />
-                        Nouveau Rendez-vous
+                        {{ t('ui.admin.appointments.create_appointment') }}
                     </Button>
                 </div>
             </div>
@@ -186,40 +220,40 @@ const formatTime = (time) => {
                 <CardContent class="pt-6">
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-5">
                         <div class="md:col-span-2">
-                            <Label>Rechercher</Label>
+                            <Label>{{ t('ui.admin.appointments.search_label') }}</Label>
                             <div class="relative">
                                 <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
                                     v-model="filterForm.search"
-                                    placeholder="Patient, médecin..."
+                                    :placeholder="t('ui.admin.appointments.search_placeholder')"
                                     class="border-gray-300 bg-white pl-10 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                 />
                             </div>
                         </div>
                         <div>
-                            <Label>Statut</Label>
+                            <Label>{{ t('ui.admin.appointments.status') }}</Label>
                             <select v-model="filterForm.status" class="w-full rounded-md border px-3 py-2">
-                                <option value="">Tous</option>
+                                <option value="">{{ t('ui.admin.appointments.all_statuses') }}</option>
                                 <option v-for="status in statusOptions" :key="status.value" :value="status.value">
                                     {{ status.label }}
                                 </option>
                             </select>
                         </div>
                         <div>
-                            <Label>Date Début</Label>
+                            <Label>{{ t('ui.admin.appointments.filter_by_date_from') }}</Label>
                             <Input v-model="filterForm.from_date" type="date" />
                         </div>
                         <div>
-                            <Label>Date Fin</Label>
+                            <Label>{{ t('ui.admin.appointments.filter_by_date_to') }}</Label>
                             <Input v-model="filterForm.to_date" type="date" />
                         </div>
                     </div>
                     <div class="mt-4 flex gap-2">
                         <Button @click="applyFilters">
                             <Filter class="mr-2 h-4 w-4" />
-                            Filtrer
+                            {{ t('ui.admin.appointments.filter_button') }}
                         </Button>
-                        <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
+                        <Button @click="resetFilters" variant="outline">{{ t('ui.admin.appointments.reset_button') }}</Button>
                     </div>
                 </CardContent>
             </Card>
@@ -231,13 +265,13 @@ const formatTime = (time) => {
                         <table class="w-full">
                             <thead class="bg-muted">
                                 <tr>
-                                    <th class="px-4 py-3 text-left">Patient</th>
-                                    <th class="px-4 py-3 text-left">Type</th>
-                                    <th class="px-4 py-3 text-left">Date</th>
-                                    <th class="px-4 py-3 text-left">Heure</th>
-                                    <th class="px-4 py-3 text-left">Médecin</th>
-                                    <th class="px-4 py-3 text-left">Statut</th>
-                                    <th class="px-4 py-3 text-right">Actions</th>
+                                    <th class="px-4 py-3 text-left">{{ t('ui.admin.appointments.table_patient') }}</th>
+                                    <th class="px-4 py-3 text-left">{{ t('ui.admin.appointments.table_type') }}</th>
+                                    <th class="px-4 py-3 text-left">{{ t('ui.admin.appointments.table_date') }}</th>
+                                    <th class="px-4 py-3 text-left">{{ t('ui.admin.appointments.table_time') }}</th>
+                                    <th class="px-4 py-3 text-left">{{ t('ui.admin.appointments.table_doctor') }}</th>
+                                    <th class="px-4 py-3 text-left">{{ t('ui.admin.appointments.table_status') }}</th>
+                                    <th class="px-4 py-3 text-right">{{ t('ui.admin.appointments.table_actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -305,7 +339,7 @@ const formatTime = (time) => {
             <!-- Pagination -->
             <div v-if="appointments.data.length > 0" class="flex items-center justify-between">
                 <div class="text-sm text-muted-foreground">
-                    Affichage de {{ appointments.from }} à {{ appointments.to }} sur {{ appointments.total }} rendez-vous
+                    {{ t('ui.admin.appointments.showing_from_to', { from: appointments.from, to: appointments.to, total: appointments.total }) }}
                 </div>
                 <div class="flex gap-2">
                     <Button
@@ -324,20 +358,20 @@ const formatTime = (time) => {
             <Card v-if="appointments.data.length === 0">
                 <CardContent class="py-12 text-center">
                     <CalendarCheck class="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
-                    <h3 class="mb-2 text-lg font-semibold">Aucun rendez-vous trouvé</h3>
-                    <p class="mb-4 text-muted-foreground">Commencez par créer un nouveau rendez-vous</p>
+                    <h3 class="mb-2 text-lg font-semibold">{{ t('ui.admin.appointments.no_appointments_found') }}</h3>
+                    <p class="mb-4 text-muted-foreground">{{ t('ui.admin.appointments.no_appointments_message') }}</p>
                     <Button @click="router.visit(route('admin.appointments.create'))">
                         <Plus class="mr-2 h-4 w-4" />
-                        Nouveau Rendez-vous
+                        {{ t('ui.admin.appointments.create_appointment') }}
                     </Button>
                 </CardContent>
             </Card>
 
             <!-- View Modal -->
             <Dialog v-model:open="showViewModal">
-                <DialogContent class="max-w-2xl">
+                <DialogScrollContentFullWidth class="max-w-2xl">
                     <DialogHeader>
-                        <DialogTitle>Détails du Rendez-vous</DialogTitle>
+                        <DialogTitle>{{ t('ui.admin.appointments.appointment_details') }}</DialogTitle>
                     </DialogHeader>
                     <div v-if="selectedAppointment" class="space-y-6">
                         <!-- Status Badge -->
@@ -346,14 +380,14 @@ const formatTime = (time) => {
                                 <component :is="getStatusConfig(selectedAppointment.status).icon" class="mr-2 h-5 w-5" />
                                 {{ getStatusConfig(selectedAppointment.status).label }}
                             </Badge>
-                            <Badge v-if="selectedAppointment.is_first_visit" variant="secondary"> Première Visite </Badge>
+                            <Badge v-if="selectedAppointment.is_first_visit" variant="secondary">{{ t('ui.admin.appointments.first_visit') }}</Badge>
                         </div>
 
                         <!-- Patient Info -->
                         <div class="space-y-2">
                             <h4 class="flex items-center gap-2 text-lg font-semibold">
                                 <User class="h-5 w-5" />
-                                Patient
+                                {{ t('ui.admin.appointments.patient_label') }}
                             </h4>
                             <div class="space-y-1 pl-7">
                                 <p class="font-medium">{{ selectedAppointment.patient?.first_name }} {{ selectedAppointment.patient?.last_name }}</p>
@@ -369,14 +403,14 @@ const formatTime = (time) => {
                         <!-- Appointment Info -->
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <Label class="text-muted-foreground">Date</Label>
+                                <Label class="text-muted-foreground">{{ t('ui.admin.appointments.date_label') }}</Label>
                                 <p class="mt-1 flex items-center gap-2 font-medium">
                                     <Calendar class="h-4 w-4" />
                                     {{ formatDate(selectedAppointment.appointment_date) }}
                                 </p>
                             </div>
                             <div>
-                                <Label class="text-muted-foreground">Heure</Label>
+                                <Label class="text-muted-foreground">{{ t('ui.admin.appointments.time_label') }}</Label>
                                 <p class="mt-1 flex items-center gap-2 font-medium">
                                     <Clock class="h-4 w-4" />
                                     {{ formatTime(selectedAppointment.time_slot?.start_time) }} -
@@ -384,11 +418,11 @@ const formatTime = (time) => {
                                 </p>
                             </div>
                             <div>
-                                <Label class="text-muted-foreground">Type de Rendez-vous</Label>
+                                <Label class="text-muted-foreground">{{ t('ui.admin.appointments.appointment_type_label') }}</Label>
                                 <p class="mt-1 font-medium">{{ selectedAppointment.appointment_type?.name }}</p>
                             </div>
                             <div>
-                                <Label class="text-muted-foreground">Médecin</Label>
+                                <Label class="text-muted-foreground">{{ t('ui.admin.appointments.doctor_label') }}</Label>
                                 <p class="mt-1 font-medium">
                                     Dr. {{ selectedAppointment.time_slot?.doctor?.first_name }}
                                     {{ selectedAppointment.time_slot?.doctor?.last_name }}
@@ -398,29 +432,29 @@ const formatTime = (time) => {
 
                         <!-- Insurance -->
                         <div v-if="selectedAppointment.insurance">
-                            <Label class="text-muted-foreground">Assurance</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.admin.appointments.insurance_label') }}</Label>
                             <p class="mt-1 font-medium">{{ selectedAppointment.insurance?.name }}</p>
                         </div>
 
                         <!-- Note -->
                         <div v-if="selectedAppointment.note">
-                            <Label class="text-muted-foreground">Note</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.admin.appointments.note_label') }}</Label>
                             <p class="mt-2 rounded-md bg-muted p-3">{{ selectedAppointment.note }}</p>
                         </div>
                     </div>
-                </DialogContent>
+                </DialogScrollContentFullWidth>
             </Dialog>
 
             <!-- Status Change Modal -->
             <Dialog v-model:open="showStatusModal">
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Changer le Statut</DialogTitle>
-                        <DialogDescription>Mettez à jour le statut du rendez-vous</DialogDescription>
+                        <DialogTitle>{{ t('ui.admin.appointments.change_status') }}</DialogTitle>
+                        <DialogDescription>{{ t('ui.admin.appointments.update_status_description') }}</DialogDescription>
                     </DialogHeader>
                     <div class="space-y-4 py-4">
                         <div class="space-y-2">
-                            <Label>Nouveau Statut</Label>
+                            <Label>{{ t('ui.admin.appointments.new_status_label') }}</Label>
                             <div class="grid grid-cols-2 gap-3">
                                 <Button
                                     v-for="status in statusOptions"
@@ -437,8 +471,8 @@ const formatTime = (time) => {
                         </div>
                     </div>
                     <div class="flex justify-end gap-2">
-                        <Button @click="showStatusModal = false" variant="outline">Annuler</Button>
-                        <Button @click="updateStatus">Enregistrer</Button>
+                        <Button @click="showStatusModal = false" variant="outline">{{ t('ui.admin.appointments.cancel_button') }}</Button>
+                        <Button @click="updateStatus">{{ t('ui.admin.appointments.save_button') }}</Button>
                     </div>
                 </DialogContent>
             </Dialog>

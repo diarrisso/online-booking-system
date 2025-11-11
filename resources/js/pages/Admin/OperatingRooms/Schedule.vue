@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogDescription, DialogFooter, DialogHeader, DialogScrollContentFullWidth, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -208,7 +208,7 @@ const submit = () => {
 
         <!-- Create Surgery Dialog -->
         <Dialog v-model:open="showCreateDialog">
-            <DialogContent class="max-h-[90vh] max-w-3xl overflow-y-auto">
+            <DialogScrollContentFullWidth class="max-w-3xl">
                 <DialogHeader>
                     <DialogTitle>Programmer une Intervention</DialogTitle>
                     <DialogDescription>Planifier une intervention chirurgicale</DialogDescription>
@@ -345,7 +345,7 @@ const submit = () => {
                         </Button>
                     </DialogFooter>
                 </form>
-            </DialogContent>
+            </DialogScrollContentFullWidth>
         </Dialog>
     </AppLayout>
 </template>

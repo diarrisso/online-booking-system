@@ -11,6 +11,11 @@ Route::get('/', static function () {
     return Inertia::render('Welcome');
 })->name('home');
 
+// Offline Page
+Route::get('/offline', static function () {
+    return Inertia::render('Offline');
+})->name('offline');
+
 // Marketing Pages
 Route::get('/features', static function () {
     return Inertia::render('Features');

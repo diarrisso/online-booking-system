@@ -2,220 +2,225 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Head, Link, router } from '@inertiajs/vue3';
+import PartnerLayout from '@/layouts/PartnerLayout.vue';
+import { router } from '@inertiajs/vue3';
+import { Calendar, FileText, Plus, TrendingUp } from 'lucide-vue-next';
 
-interface Partner {
-    id: number;
-    name: string;
-    type: string;
-    contact_email: string;
-}
-
-interface Document {
-    id: number;
-    patient_id: number;
-    patient_identifier: string;
-    document_type: string;
-    uploaded_at: string;
-    status: string;
-}
-
-interface Stats {
-    total_submissions: number;
-    pending_orders: number;
-    today_submissions: number;
-}
-
-defineProps<{
-    partner: Partner;
-    recentDocuments: Document[];
-    stats: Stats;
+const props = defineProps<{
+    stats: {
+        total_results: number;
+        pending_results: number;
+        this_month: number;
+        this_week: number;
+    };
+    recentResults: Array<{
+        id: number;
+        patient_id: number;
+        reference_number: string;
+        test_type: string;
+        test_name: string;
+        result_date: string;
+        status: string;
+        is_critical: boolean;
+        created_at: string;
+    }>;
 }>();
 
-const logout = () => {
-    router.post('/partners/logout');
+const getStatusVariant = (status: string) => {
+    switch (status) {
+        case 'pending':
+            return 'secondary';
+        case 'read':
+            return 'outline';
+        case 'validated':
+            return 'success';
+        default:
+            return 'secondary';
+    }
 };
 
-const getDocumentTypeBadge = (type: string) => {
-    const badges: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
-        laboratory_result: { label: 'Résultat Labo', variant: 'default' },
-        imaging_result: { label: 'Imagerie', variant: 'secondary' },
-        pathology_report: { label: 'Pathologie', variant: 'outline' },
-        other: { label: 'Autre', variant: 'outline' },
-    };
-    return badges[type] || { label: type, variant: 'outline' };
+const getStatusLabel = (status: string) => {
+    switch (status) {
+        case 'pending':
+            return 'En attente';
+        case 'read':
+            return 'Lu';
+        case 'validated':
+            return 'Validé';
+        case 'rejected':
+            return 'Rejeté';
+        default:
+            return status;
+    }
 };
 
-const getPartnerTypeLabel = (type: string) => {
-    const labels: Record<string, string> = {
-        laboratory: 'Laboratoire',
-        imaging_center: "Centre d'imagerie",
-        pharmacy: 'Pharmacie',
-        supplier: 'Fournisseur',
-        other: 'Autre',
-    };
-    return labels[type] || type;
+const viewResult = (id: number) => {
+    router.visit(route('partner.results.show', id));
+};
+
+const goToResults = () => {
+    router.visit(route('partner.results.index'));
+};
+
+const createNewResult = () => {
+    router.visit(route('partner.results.create'));
 };
 </script>
 
 <template>
-    <div>
-        <Head title="Portail Partenaire - Tableau de bord" />
-
-        <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
+    <PartnerLayout title="Dashboard Partenaire">
+        <div class="space-y-6">
             <!-- Header -->
-            <header class="bg-white shadow dark:bg-gray-800">
-                <div class="mx-auto max-w-7xl px-4 py-4 sm:px-6 lg:px-8">
-                    <div class="flex items-center justify-between">
-                        <div>
-                            <h1 class="text-2xl font-bold text-gray-900 dark:text-white">
-                                {{ partner.name }}
-                            </h1>
-                            <p class="text-sm text-gray-600 dark:text-gray-400">
-                                {{ getPartnerTypeLabel(partner.type) }}
-                            </p>
-                        </div>
-                        <div class="flex items-center gap-4">
-                            <Button variant="outline" @click="logout"> Déconnexion </Button>
-                        </div>
-                    </div>
+            <div class="flex items-center justify-between">
+                <div>
+                    <h2 class="text-3xl font-bold tracking-tight">Dashboard</h2>
+                    <p class="text-muted-foreground">Vue d'ensemble de votre activité</p>
                 </div>
-            </header>
+                <Button @click="createNewResult" size="lg">
+                    <Plus class="mr-2 h-4 w-4" />
+                    Nouveau Résultat
+                </Button>
+            </div>
 
-            <!-- Main Content -->
-            <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
-                <!-- Stats Cards -->
-                <div class="mb-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-                    <Card>
-                        <CardHeader class="pb-3">
-                            <CardDescription>Total des envois</CardDescription>
-                            <CardTitle class="text-3xl">{{ stats.total_submissions }}</CardTitle>
-                        </CardHeader>
-                    </Card>
-
-                    <Card>
-                        <CardHeader class="pb-3">
-                            <CardDescription>Envois aujourd'hui</CardDescription>
-                            <CardTitle class="text-3xl text-blue-600">{{ stats.today_submissions }}</CardTitle>
-                        </CardHeader>
-                    </Card>
-
-                    <Card>
-                        <CardHeader class="pb-3">
-                            <CardDescription>Commandes en attente</CardDescription>
-                            <CardTitle class="text-3xl text-orange-600">{{ stats.pending_orders }}</CardTitle>
-                        </CardHeader>
-                    </Card>
-                </div>
-
-                <!-- Quick Actions -->
-                <div class="mb-8">
-                    <Card>
-                        <CardHeader>
-                            <CardTitle>Actions rapides</CardTitle>
-                            <CardDescription> Téléverser des résultats pour vos patients </CardDescription>
-                        </CardHeader>
-                        <CardContent>
-                            <div class="flex gap-4">
-                                <Link href="/partners/upload">
-                                    <Button size="lg" class="w-full">
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            class="mr-2 h-5 w-5"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor"
-                                        >
-                                            <path
-                                                stroke-linecap="round"
-                                                stroke-linejoin="round"
-                                                stroke-width="2"
-                                                d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"
-                                            />
-                                        </svg>
-                                        Téléverser des résultats
-                                    </Button>
-                                </Link>
-                            </div>
-                        </CardContent>
-                    </Card>
-                </div>
-
-                <!-- Recent Documents -->
+            <!-- Stats Cards -->
+            <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>
-                    <CardHeader>
-                        <CardTitle>Envois récents</CardTitle>
-                        <CardDescription> Les 10 derniers documents téléversés </CardDescription>
+                    <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle class="text-sm font-medium">Total Résultats</CardTitle>
+                        <FileText class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
-                        <div v-if="recentDocuments.length === 0" class="py-8 text-center text-gray-500">Aucun document téléversé pour le moment</div>
-
-                        <div v-else class="space-y-4">
-                            <div
-                                v-for="doc in recentDocuments"
-                                :key="doc.id"
-                                class="flex items-center justify-between rounded-lg bg-gray-50 p-4 transition hover:bg-gray-100 dark:bg-gray-800 dark:hover:bg-gray-700"
-                            >
-                                <div class="flex-1">
-                                    <div class="mb-1 flex items-center gap-2">
-                                        <Badge :variant="getDocumentTypeBadge(doc.document_type).variant">
-                                            {{ getDocumentTypeBadge(doc.document_type).label }}
-                                        </Badge>
-                                        <span class="text-sm text-gray-600 dark:text-gray-400"> Patient: {{ doc.patient_identifier }} </span>
-                                    </div>
-                                    <p class="text-xs text-gray-500 dark:text-gray-400">Téléversé le {{ doc.uploaded_at }}</p>
-                                </div>
-
-                                <div>
-                                    <Badge variant="outline" class="bg-green-50 text-green-700 dark:bg-green-900/20 dark:text-green-300">
-                                        <svg
-                                            xmlns="http://www.w3.org/2000/svg"
-                                            class="mr-1 h-4 w-4"
-                                            fill="none"
-                                            viewBox="0 0 24 24"
-                                            stroke="currentColor"
-                                        >
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-                                        </svg>
-                                        Livré
-                                    </Badge>
-                                </div>
-                            </div>
-                        </div>
+                        <div class="text-2xl font-bold">{{ stats.total_results }}</div>
+                        <p class="text-xs text-muted-foreground">Tous les résultats envoyés</p>
                     </CardContent>
                 </Card>
 
-                <!-- RGPD Notice -->
-                <div class="mt-6">
-                    <Card class="border-blue-200 bg-blue-50 dark:border-blue-800 dark:bg-blue-900/20">
-                        <CardContent class="pt-6">
-                            <div class="flex items-start gap-3">
-                                <svg
-                                    xmlns="http://www.w3.org/2000/svg"
-                                    class="mt-0.5 h-5 w-5 text-blue-600 dark:text-blue-400"
-                                    fill="none"
-                                    viewBox="0 0 24 24"
-                                    stroke="currentColor"
-                                >
-                                    <path
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        stroke-width="2"
-                                        d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"
-                                    />
-                                </svg>
-                                <div class="text-sm text-blue-800 dark:text-blue-200">
-                                    <p class="mb-1 font-semibold">Conformité RGPD</p>
-                                    <p>
-                                        Toutes les données patients sont chiffrées de bout en bout. Seuls les identifiants patients (numéro
-                                        d'assurance ou ID) sont visibles. Les noms, adresses et autres informations personnelles sont protégés.
-                                    </p>
-                                </div>
+                <Card>
+                    <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle class="text-sm font-medium">En Attente</CardTitle>
+                        <TrendingUp class="h-4 w-4 text-amber-600" />
+                    </CardHeader>
+                    <CardContent>
+                        <div class="text-2xl font-bold">{{ stats.pending_results }}</div>
+                        <p class="text-xs text-muted-foreground">Non lus par le médecin</p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle class="text-sm font-medium">Ce Mois</CardTitle>
+                        <Calendar class="h-4 w-4 text-blue-600" />
+                    </CardHeader>
+                    <CardContent>
+                        <div class="text-2xl font-bold">{{ stats.this_month }}</div>
+                        <p class="text-xs text-muted-foreground">Résultats ce mois-ci</p>
+                    </CardContent>
+                </Card>
+
+                <Card>
+                    <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
+                        <CardTitle class="text-sm font-medium">Cette Semaine</CardTitle>
+                        <TrendingUp class="h-4 w-4 text-green-600" />
+                    </CardHeader>
+                    <CardContent>
+                        <div class="text-2xl font-bold">{{ stats.this_week }}</div>
+                        <p class="text-xs text-muted-foreground">Résultats cette semaine</p>
+                    </CardContent>
+                </Card>
+            </div>
+
+            <!-- Recent Results -->
+            <Card>
+                <CardHeader>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <CardTitle>Résultats Récents</CardTitle>
+                            <CardDescription>Les 10 derniers résultats uploadés</CardDescription>
+                        </div>
+                        <Button variant="outline" size="sm" @click="goToResults">Voir tout</Button>
+                    </div>
+                </CardHeader>
+                <CardContent>
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="border-b">
+                                <tr class="text-left">
+                                    <th class="pb-3 text-sm font-medium">Référence</th>
+                                    <th class="pb-3 text-sm font-medium">Patient ID</th>
+                                    <th class="pb-3 text-sm font-medium">Type d'Analyse</th>
+                                    <th class="pb-3 text-sm font-medium">Nom de l'Analyse</th>
+                                    <th class="pb-3 text-sm font-medium">Date Résultat</th>
+                                    <th class="pb-3 text-sm font-medium">Statut</th>
+                                    <th class="pb-3 text-sm font-medium">Date Envoi</th>
+                                    <th class="pb-3 text-right text-sm font-medium">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y">
+                                <tr v-for="result in recentResults" :key="result.id" class="group hover:bg-muted/50">
+                                    <td class="py-3">
+                                        <div class="flex items-center gap-2">
+                                            <code class="rounded bg-muted px-2 py-1 font-mono text-xs">{{ result.reference_number }}</code>
+                                            <Badge v-if="result.is_critical" variant="destructive" class="text-xs">Urgent</Badge>
+                                        </div>
+                                    </td>
+                                    <td class="py-3">
+                                        <Badge variant="outline" class="font-mono">Patient #{{ result.patient_id }}</Badge>
+                                    </td>
+                                    <td class="py-3 text-sm">{{ result.test_type }}</td>
+                                    <td class="py-3">
+                                        <div class="max-w-xs truncate text-sm">{{ result.test_name }}</div>
+                                    </td>
+                                    <td class="py-3 text-sm text-muted-foreground">{{ result.result_date }}</td>
+                                    <td class="py-3">
+                                        <Badge :variant="getStatusVariant(result.status)">{{ getStatusLabel(result.status) }}</Badge>
+                                    </td>
+                                    <td class="py-3 text-sm text-muted-foreground">{{ result.created_at }}</td>
+                                    <td class="py-3 text-right">
+                                        <Button variant="ghost" size="sm" @click="viewResult(result.id)">Voir</Button>
+                                    </td>
+                                </tr>
+
+                                <tr v-if="recentResults.length === 0">
+                                    <td colspan="8" class="py-12 text-center text-muted-foreground">
+                                        Aucun résultat récent. Uploadez votre premier résultat pour commencer.
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </CardContent>
+            </Card>
+
+            <!-- Quick Actions -->
+            <div class="grid gap-4 md:grid-cols-2">
+                <Card class="cursor-pointer transition-colors hover:bg-muted/50" @click="createNewResult">
+                    <CardHeader>
+                        <div class="flex items-center gap-3">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                                <Plus class="h-5 w-5 text-primary" />
                             </div>
-                        </CardContent>
-                    </Card>
-                </div>
-            </main>
+                            <div>
+                                <CardTitle class="text-lg">Uploader un Résultat</CardTitle>
+                                <CardDescription>Nouveau résultat d'analyse ou d'imagerie</CardDescription>
+                            </div>
+                        </div>
+                    </CardHeader>
+                </Card>
+
+                <Card class="cursor-pointer transition-colors hover:bg-muted/50" @click="goToResults">
+                    <CardHeader>
+                        <div class="flex items-center gap-3">
+                            <div class="flex h-10 w-10 items-center justify-center rounded-full bg-primary/10">
+                                <FileText class="h-5 w-5 text-primary" />
+                            </div>
+                            <div>
+                                <CardTitle class="text-lg">Consulter les Résultats</CardTitle>
+                                <CardDescription>Voir tous les résultats uploadés</CardDescription>
+                            </div>
+                        </div>
+                    </CardHeader>
+                </Card>
+            </div>
         </div>
-    </div>
+    </PartnerLayout>
 </template>

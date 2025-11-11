@@ -47,8 +47,16 @@ class PatientDashboardController extends Controller
             'medications' => $this->getSampleMedicationReminders($patient),
         ];
 
-        // Get consultations (completed appointments)
-        $consultations = Appointment::with(['doctor.user', 'doctor.specialization', 'appointmentType'])
+        // Get consultations (completed appointments) - OPTIMIZED with eager loading
+        $consultations = Appointment::query()
+            ->select(['appointments.id', 'appointments.appointment_date', 'appointments.notes', 'appointments.status', 'appointments.doctor_id', 'appointments.appointment_type_id'])
+            ->with([
+                'doctor' => fn ($q) => $q->select(['id', 'user_id', 'specialization_id'])->with([
+                    'user' => fn ($q) => $q->select(['id', 'name']),
+                    'specialization' => fn ($q) => $q->select(['id', 'name']),
+                ]),
+                'appointmentType' => fn ($q) => $q->select(['id', 'name']),
+            ])
             ->where('patient_id', $patient->id)
             ->where('status', 'completed')
             ->orderBy('appointment_date', 'desc')
@@ -70,8 +78,16 @@ class PatientDashboardController extends Controller
             })
             ->toArray();
 
-        // Get upcoming appointments
-        $upcomingAppointments = Appointment::with(['doctor.user', 'appointmentType', 'timeSlot'])
+        // Get upcoming appointments - OPTIMIZED with eager loading
+        $upcomingAppointments = Appointment::query()
+            ->select(['appointments.id', 'appointments.appointment_date', 'appointments.status', 'appointments.doctor_id', 'appointments.appointment_type_id', 'appointments.time_slot_id'])
+            ->with([
+                'doctor' => fn ($q) => $q->select(['id', 'user_id'])->with([
+                    'user' => fn ($q) => $q->select(['id', 'name']),
+                ]),
+                'appointmentType' => fn ($q) => $q->select(['id', 'name']),
+                'timeSlot' => fn ($q) => $q->select(['id', 'start_time', 'end_time']),
+            ])
             ->where('patient_id', $patient->id)
             ->where('status', 'confirmed')
             ->where('appointment_date', '>=', now())
@@ -101,8 +117,9 @@ class PatientDashboardController extends Controller
                 ->count();
         }
 
-        // Get last checkup date
-        $lastCheckup = Appointment::where('patient_id', $patient->id)
+        // Get last checkup date - OPTIMIZED with select
+        $lastCheckup = Appointment::select(['appointment_date'])
+            ->where('patient_id', $patient->id)
             ->where('status', 'completed')
             ->orderBy('appointment_date', 'desc')
             ->first();

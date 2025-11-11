@@ -1,7 +1,7 @@
 import { queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Admin\DashboardController::index
- * @see app/Http/Controllers/Admin/DashboardController.php:27
+ * @see app/Http/Controllers/Admin/DashboardController.php:26
  * @route '/admin/dashboard'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\DashboardController::index
- * @see app/Http/Controllers/Admin/DashboardController.php:27
+ * @see app/Http/Controllers/Admin/DashboardController.php:26
  * @route '/admin/dashboard'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\DashboardController::index
- * @see app/Http/Controllers/Admin/DashboardController.php:27
+ * @see app/Http/Controllers/Admin/DashboardController.php:26
  * @route '/admin/dashboard'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\DashboardController::index
- * @see app/Http/Controllers/Admin/DashboardController.php:27
+ * @see app/Http/Controllers/Admin/DashboardController.php:26
  * @route '/admin/dashboard'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -45,7 +45,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\DashboardController::statistics
- * @see app/Http/Controllers/Admin/DashboardController.php:261
+ * @see app/Http/Controllers/Admin/DashboardController.php:246
  * @route '/admin/statistics'
  */
 export const statistics = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ statistics.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\DashboardController::statistics
- * @see app/Http/Controllers/Admin/DashboardController.php:261
+ * @see app/Http/Controllers/Admin/DashboardController.php:246
  * @route '/admin/statistics'
  */
 statistics.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ statistics.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\DashboardController::statistics
- * @see app/Http/Controllers/Admin/DashboardController.php:261
+ * @see app/Http/Controllers/Admin/DashboardController.php:246
  * @route '/admin/statistics'
  */
 statistics.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -79,7 +79,7 @@ statistics.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\DashboardController::statistics
- * @see app/Http/Controllers/Admin/DashboardController.php:261
+ * @see app/Http/Controllers/Admin/DashboardController.php:246
  * @route '/admin/statistics'
  */
 statistics.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

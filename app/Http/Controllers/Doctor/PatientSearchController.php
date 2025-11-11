@@ -3,15 +3,14 @@
 namespace App\Http\Controllers\Doctor;
 
 use App\Http\Controllers\Controller;
-use App\Models\Patient;
 use App\Models\Appointment;
 use App\Models\Consultation;
-use App\Models\Prescription;
 use App\Models\MedicalCertificate;
-use Illuminate\Http\Request;
+use App\Models\Patient;
+use App\Models\Prescription;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 
 class PatientSearchController extends Controller
 {
@@ -21,7 +20,7 @@ class PatientSearchController extends Controller
      */
     public function search(Request $request): JsonResponse
     {
-        $query = $request->input('query', '');
+        $query = trim($request->input('query', ''));
 
         if (strlen($query) < 2) {
             return response()->json([
@@ -32,9 +31,14 @@ class PatientSearchController extends Controller
             ]);
         }
 
+        // Limit query length for security (prevent DoS)
+        if (strlen($query) > 100) {
+            $query = substr($query, 0, 100);
+        }
+
         $doctorId = auth()->user()->doctor->id;
 
-        // Search patients that have had appointments with this doctor
+        // Search patients that have had appointments with this doctor - OPTIMIZED
         $patients = Patient::query()
             ->whereHas('appointments', function ($q) use ($doctorId) {
                 $q->where('doctor_id', $doctorId);
@@ -42,9 +46,20 @@ class PatientSearchController extends Controller
             ->where(function ($q) use ($query) {
                 $q->where('first_name', 'like', "%{$query}%")
                     ->orWhere('last_name', 'like', "%{$query}%")
-                    ->orWhere(DB::raw("CONCAT(first_name, ' ', last_name)"), 'like', "%{$query}%");
+                    ->orWhereRaw("CONCAT(first_name, ' ', last_name) LIKE ?", ["%{$query}%"]);
             })
-            ->with(['user'])
+            ->with([
+                'user' => fn ($q) => $q->select(['id', 'name', 'email']),
+                // Eager load next appointment to avoid N+1
+                'appointments' => fn ($q) => $q
+                    ->select(['id', 'patient_id', 'doctor_id', 'appointment_date', 'appointment_time', 'status'])
+                    ->where('doctor_id', $doctorId)
+                    ->whereIn('status', ['pending', 'confirmed', 'checked_in'])
+                    ->whereDate('appointment_date', '>=', today())
+                    ->orderBy('appointment_date')
+                    ->orderBy('appointment_time')
+                    ->limit(1),
+            ])
             ->withCount([
                 'consultations as total_consultations' => function ($q) use ($doctorId) {
                     $q->whereHas('appointment', function ($q2) use ($doctorId) {
@@ -72,17 +87,10 @@ class PatientSearchController extends Controller
             ->limit(20)
             ->get();
 
-        // Add next appointment for each patient
-        $patients->each(function ($patient) use ($doctorId) {
-            $nextAppointment = Appointment::where('patient_id', $patient->id)
-                ->where('doctor_id', $doctorId)
-                ->whereIn('status', ['pending', 'confirmed', 'checked_in'])
-                ->whereDate('appointment_date', '>=', today())
-                ->orderBy('appointment_date')
-                ->orderBy('appointment_time')
-                ->first();
-
-            $patient->next_appointment = $nextAppointment;
+        // Map next appointment from eager loaded relationship (no additional queries!)
+        $patients->each(function ($patient) {
+            $patient->next_appointment = $patient->appointments->first();
+            unset($patient->appointments); // Remove collection, keep only first
         });
 
         return response()->json([
@@ -106,7 +114,7 @@ class PatientSearchController extends Controller
             ->where('doctor_id', $doctorId)
             ->exists();
 
-        if (!$hasAccess) {
+        if (! $hasAccess) {
             return response()->json([
                 'success' => false,
                 'message' => 'Vous n\'avez pas accès à ce dossier patient',
@@ -248,7 +256,7 @@ class PatientSearchController extends Controller
             ->where('doctor_id', $doctorId)
             ->exists();
 
-        if (!$hasAccess) {
+        if (! $hasAccess) {
             return response()->json([
                 'success' => false,
                 'message' => 'Accès refusé',

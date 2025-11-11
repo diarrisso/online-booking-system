@@ -60,8 +60,8 @@ const resendConfirmation = () => {
 </script>
 
 <template>
-    <div class="flex min-h-screen items-center justify-center bg-gray-100">
-        <div class="w-full max-w-md rounded-lg bg-white p-8 shadow-xl">
+    <div class="flex min-h-screen items-center justify-center bg-gray-100 dark:bg-gray-900">
+        <div class="w-full max-w-md rounded-lg bg-white p-8 shadow-xl dark:bg-gray-800 dark:shadow-gray-900">
             <div class="text-center">
                 <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-yellow-100">
                     <svg class="h-6 w-6 text-yellow-600" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -74,10 +74,10 @@ const resendConfirmation = () => {
                     </svg>
                 </div>
 
-                <h2 class="mt-3 text-xl font-medium text-gray-900">Confirmation of required appointments</h2>
+                <h2 class="mt-3 text-xl font-medium text-gray-900 dark:text-white">Confirmation of required appointments</h2>
 
                 <div class="mt-4">
-                    <p class="text-sm text-gray-500">
+                    <p class="text-sm text-gray-500 dark:text-gray-400">
                         Before accessing your profile, you must confirm your appointment. Please check your email for the confirmation link.
                     </p>
 
@@ -95,7 +95,9 @@ const resendConfirmation = () => {
                     </div>
 
                     <div class="mt-6">
-                        <p class="mb-4 text-sm text-gray-500">If you have not received the confirmation email, you can request a new :</p>
+                        <p class="mb-4 text-sm text-gray-500 dark:text-gray-400">
+                            If you have not received the confirmation email, you can request a new :
+                        </p>
                         <div v-if="appointment" class="space-y-4">
                             <button
                                 @click="resendConfirmation"
@@ -108,7 +110,7 @@ const resendConfirmation = () => {
 
                             <Link
                                 :href="route('appointments.index')"
-                                class="flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+                                class="flex w-full justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-200 dark:hover:bg-gray-600"
                             >
                                 Back to appointments
                             </Link>

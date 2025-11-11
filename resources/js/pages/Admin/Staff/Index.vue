@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue';
-import { router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/Admin/AdminLayout.vue';
+import { create, destroy, edit, index, show } from '@/actions/App/Http/Controllers/Admin/StaffController';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Search, UserPlus, Edit, Trash2, Eye, Users, Clock, Calendar } from 'lucide-vue-next';
-import { index, create, show, edit, destroy } from '@/actions/App/Http/Controllers/Admin/StaffController';
+import AppLayout from '@/layouts/AppLayout.vue';
+import { router } from '@inertiajs/vue3';
+import { Calendar, Clock, Edit, Eye, Search, Trash2, UserPlus, Users } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface Staff {
     id: number;
@@ -63,7 +63,7 @@ const positionLabels: Record<string, string> = {
     receptionist: 'Réceptionniste',
     technician: 'Technicien(ne)',
     administrator: 'Administrateur/trice',
-    cleaner: 'Agent d\'entretien',
+    cleaner: "Agent d'entretien",
     security: 'Agent de sécurité',
     other: 'Autre',
 };
@@ -104,7 +104,7 @@ const search = () => {
         {
             preserveState: true,
             preserveScroll: true,
-        }
+        },
     );
 };
 
@@ -151,21 +151,19 @@ const changePage = (page: number) => {
         {
             preserveState: true,
             preserveScroll: true,
-        }
+        },
     );
 };
 </script>
 
 <template>
-    <AdminLayout>
+    <AppLayout>
         <div class="space-y-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
                     <h1 class="text-3xl font-bold tracking-tight">Gestion du Personnel</h1>
-                    <p class="mt-2 text-muted-foreground">
-                        Gérez les employés, leurs horaires, congés et présences
-                    </p>
+                    <p class="mt-2 text-muted-foreground">Gérez les employés, leurs horaires, congés et présences</p>
                 </div>
                 <Button @click="handleCreate">
                     <UserPlus class="mr-2 h-4 w-4" />
@@ -226,12 +224,7 @@ const changePage = (page: number) => {
                         <!-- Search -->
                         <div class="relative md:col-span-2">
                             <Search class="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                            <Input
-                                v-model="searchQuery"
-                                placeholder="Rechercher par nom, email, numéro..."
-                                class="pl-9"
-                                @keyup.enter="search"
-                            />
+                            <Input v-model="searchQuery" placeholder="Rechercher par nom, email, numéro..." class="pl-9" @keyup.enter="search" />
                         </div>
 
                         <!-- Position Filter -->
@@ -304,15 +297,9 @@ const changePage = (page: number) => {
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr
-                                    v-for="member in props.staff.data"
-                                    :key="member.id"
-                                    class="border-b last:border-0 hover:bg-muted/50"
-                                >
+                                <tr v-for="member in props.staff.data" :key="member.id" class="border-b last:border-0 hover:bg-muted/50">
                                     <td class="py-4 text-sm">{{ member.employee_number }}</td>
-                                    <td class="py-4 text-sm font-medium">
-                                        {{ member.first_name }} {{ member.last_name }}
-                                    </td>
+                                    <td class="py-4 text-sm font-medium">{{ member.first_name }} {{ member.last_name }}</td>
                                     <td class="py-4 text-sm text-muted-foreground">{{ member.email }}</td>
                                     <td class="py-4 text-sm text-muted-foreground">{{ member.phone }}</td>
                                     <td class="py-4 text-sm">{{ positionLabels[member.position] }}</td>
@@ -324,18 +311,10 @@ const changePage = (page: number) => {
                                     </td>
                                     <td class="py-4 text-right">
                                         <div class="flex justify-end gap-2">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                @click="handleShow(member.id)"
-                                            >
+                                            <Button variant="ghost" size="icon" @click="handleShow(member.id)">
                                                 <Eye class="h-4 w-4" />
                                             </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                @click="handleEdit(member.id)"
-                                            >
+                                            <Button variant="ghost" size="icon" @click="handleEdit(member.id)">
                                                 <Edit class="h-4 w-4" />
                                             </Button>
                                             <Button
@@ -352,20 +331,14 @@ const changePage = (page: number) => {
                         </table>
 
                         <!-- Empty State -->
-                        <div
-                            v-if="props.staff.data.length === 0"
-                            class="flex flex-col items-center justify-center py-12"
-                        >
+                        <div v-if="props.staff.data.length === 0" class="flex flex-col items-center justify-center py-12">
                             <Users class="h-12 w-12 text-muted-foreground" />
                             <p class="mt-4 text-sm text-muted-foreground">Aucun membre du personnel trouvé</p>
                         </div>
                     </div>
 
                     <!-- Pagination -->
-                    <div
-                        v-if="props.staff.last_page > 1"
-                        class="mt-4 flex items-center justify-between"
-                    >
+                    <div v-if="props.staff.last_page > 1" class="mt-4 flex items-center justify-between">
                         <div class="text-sm text-muted-foreground">
                             Page {{ props.staff.current_page }} sur {{ props.staff.last_page }} ({{ props.staff.total }} résultats)
                         </div>
@@ -391,5 +364,5 @@ const changePage = (page: number) => {
                 </CardContent>
             </Card>
         </div>
-    </AdminLayout>
+    </AppLayout>
 </template>

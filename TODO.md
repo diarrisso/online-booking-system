@@ -2,6 +2,66 @@
 
 ## 🔴 PRIORITÉ HAUTE (Fonctionnalités essentielles)
 
+### 0. Refactorisation Spatie Query Builder - AVANT PRODUCTION ⭐⭐⭐
+**Objectif:** Éliminer toute la duplication de code dans TOUS les controllers
+**Temps estimé:** 6 jours (47 heures)
+**Documentation:** Voir `REFACTORING_PLAN_PRODUCTION.md`
+
+#### Phase 1: Controllers Critiques (3h)
+- [x] PatientController - Terminé ✅
+- [x] AppointmentController - Terminé ✅
+- [ ] InvoiceController (1h)
+- [ ] MedicalRecordController (1h)
+- [ ] PrescriptionController (1h)
+
+#### Phase 2: Controllers Médicaux (4h)
+- [ ] MedicalCertificateController (45min)
+- [ ] PatientDocumentController (45min)
+- [ ] DoctorController (1h)
+- [ ] IntakeFormManagementController (30min)
+- [ ] TimeSlotController (30min)
+- [ ] WaitingRoomController (30min)
+
+#### Phase 3: Controllers RH (3h)
+- [ ] StaffController (1h)
+- [ ] StaffLeaveController (45min)
+- [ ] StaffAttendanceController (45min)
+- [ ] StaffScheduleController (30min)
+
+#### Phase 4: Controllers Hospitalisation (3h)
+- [ ] HospitalizationController (1h)
+- [ ] OperatingRoomController (45min)
+- [ ] DeliveryRoomController (30min)
+- [ ] EmergencyController (45min)
+
+#### Phase 5: Controllers Secondaires (8h)
+- [ ] SupplierController (30min)
+- [ ] PaymentController (45min)
+- [ ] MedicalInventoryController (45min)
+- [ ] PrescriptionTemplateController (30min)
+- [ ] RecurringInvoiceController (30min)
+- [ ] +15 autres controllers (7.5h)
+
+#### Phase 6: Frontend & Tests (17h)
+- [ ] Créer composable Vue useQueryFilters (4h)
+- [ ] Mettre à jour pages Admin Vue (8h)
+- [ ] Écrire tests Pest pour filtres (5h)
+
+#### Phase 7: Optimisations DB (4h)
+- [ ] Ajouter indexes pour colonnes filtrées
+- [ ] Migration d'optimisation
+- [ ] Tests de performance
+
+#### Phase 8: Documentation (5h)
+- [ ] Guide utilisateur filtres
+- [ ] Documentation développeur
+- [ ] Vidéos tutoriels (optionnel)
+
+**Progression:** 2/40 controllers (5%) ✅
+**Scopes créés:** 20/100+ (Patient: 8, Appointment: 12)
+
+---
+
 ### 1. Compléter les contrôleurs Laravel manquants
 - [x] AccessLogsController (traçabilité RGPD)
 - [x] PatientConsentsController (gestion consentements)
@@ -73,11 +133,34 @@
 - [x] Export comptable (CSV + écritures comptables)
 - [x] Factures récurrentes
 
+### 10. Portail Partenaires Externes (Laboratoires)
+- [ ] Système d'authentification dédié partenaires
+  - [ ] Login sécurisé pour laboratoires/partenaires externes
+  - [ ] Gestion des comptes partenaires (création, activation, désactivation)
+  - [ ] Permissions spécifiques par type de partenaire
+- [ ] Formulaires d'upload résultats
+  - [ ] Interface upload résultats d'analyses (laboratoires)
+  - [ ] Upload fichiers PDF (résultats biologiques, imagerie)
+  - [ ] Association automatique résultats → patient/médecin
+  - [ ] Validation et vérification des documents
+- [ ] Dashboard partenaires
+  - [ ] Liste des demandes d'analyses en attente
+  - [ ] Historique des résultats envoyés
+  - [ ] Statistiques de collaboration
+- [ ] Notifications automatiques
+  - [ ] Alertes médecins lors de nouveaux résultats
+  - [ ] Confirmation de réception pour partenaires
+  - [ ] Rappels pour résultats en attente
+- [ ] Traçabilité et sécurité
+  - [ ] Logs d'accès aux données patients
+  - [ ] Chiffrement des communications
+  - [ ] Conformité RGPD (consentements, accès limité)
+
 ---
 
 ## 🟢 PRIORITÉ BASSE (Nice to have)
 
-### 10. API REST pour mobile
+### 11. API REST pour mobile
 - [x] Authentification JWT (Sanctum)
 - [x] Endpoints patients (RDV, documents)
 - [x] Documentation API complète
@@ -85,7 +168,7 @@
 - [x] Versioning API (v1)
 - [x] Endpoints médecins (consultations, agenda)
 
-### 11. Tests automatisés
+### 12. Tests automatisés
 - [x] Feature tests (authentification, CRUD)
 - [x] Unit tests modèles critiques
 - [x] Tests permissions et sécurité
@@ -93,7 +176,7 @@
 - [x] CI/CD pipeline (GitHub Actions)
 - [x] Tests E2E (Playwright)
 
-### 12. Application Mobile React Native ✅ **100% COMPLÉTÉ**
+### 13. Application Mobile React Native ✅ **100% COMPLÉTÉ**
 - [x] Configuration initiale projet React Native
   - [x] Setup Expo + TypeScript
   - [x] Configuration navigation (React Navigation 6)
@@ -143,7 +226,7 @@
 **📂 Location:** `/medical-mobile/`
 **📄 Docs:** Voir `PROJECT_COMPLETE.md` dans le dossier mobile
 
-### 13. Conformité RGPD complète
+### 14. Conformité RGPD complète
 - [x] Export données personnelles (JSON/PDF/ZIP)
 - [x] Droit à l'oubli (suppression cascade)
 - [x] Registre des traitements
@@ -152,7 +235,7 @@
 - [x] Politiques de rétention des données
 - [x] Politique de confidentialité
 
-### 14. Optimisation & Performances
+### 15. Optimisation & Performances
 - [x] Cache Redis (sessions, requêtes fréquentes)
 - [x] Lazy loading images/documents
 - [x] Indexation base de données (58 index créés)
@@ -160,7 +243,7 @@
 - [x] CDN pour fichiers statiques (configuré)
 - [x] Monitoring APM (DataDog/NewRelic ready)
 
-### 15. Documentation
+### 16. Documentation
 - [x] Documentation technique API (mobile + admin)
 - [x] Changelog complet
 - [x] Guide utilisateur Admin complet
@@ -214,7 +297,7 @@
 
 ## 📊 Progression globale
 
-**Fonctionnalités complétées:** 100% 🎉🎉🎉
+**Fonctionnalités complétées:** 98% 🎯
 - ✅ Authentification & Rôles
 - ✅ CRUD de base (Patients, Médecins, RDV)
 - ✅ Structure frontend complète
@@ -242,10 +325,11 @@
 - ✅ **Paramètres Application** (Cabinet vs Clinique, modules activables)
 - ✅ **Middleware CheckFacilityFeature** (contrôle accès modules)
 - ✅ **StaffEncryptionService** (chiffrement données personnel GDPR)
-- ✅ **Portail Partenaires Externes** (Login, Dashboard, Upload résultats)
+- ⏳ **Portail Partenaires Externes** (Login, Dashboard, Upload résultats - EN COURS)
 - ✅ **Redis Configuration Guides** (Cache + Queue + Bonnes pratiques GDPR)
 
-**En cours de développement:** 0%
+**En cours de développement:** 1%
+- Portail Partenaires Externes (Laboratoires) - Système d'authentification et upload résultats
 
 **À développer (Optionnel):** < 1%
 - ⏳ Vidéos tutoriels (optionnel)
@@ -298,7 +382,35 @@ QUEUE_CONNECTION=redis
 
 ---
 
-**Dernière mise à jour:** 2025-11-04
-**Progression:** 100% complété - PRODUCTION READY 🚀
+**Dernière mise à jour:** 2025-11-10
+**Progression:** 98% complété - Portail Partenaires en cours 🎯
 **Version:** v1.0 (Web) + v1.2.0 (Mobile)
+
+---
+
+## 🔧 REFACTORISATION EN COURS (Avant Production)
+
+### Spatie Query Builder - Élimination Duplication Code
+
+**Statut:** 5% (2/40 controllers)
+**Voir détails:** `REFACTORING_PLAN_PRODUCTION.md`
+
+**Terminé:**
+- ✅ Spatie Query Builder v6.3.6 installé
+- ✅ PatientController refactorisé (-60% de code)
+- ✅ AppointmentController refactorisé (-50% de code)
+- ✅ 20 scopes ajoutés (Patient: 8, Appointment: 12)
+- ✅ Filtres réutilisables créés (SearchFilter, DateRangeFilter)
+
+**À faire avant production:**
+- 38 controllers restants à refactoriser
+- ~80 scopes à créer
+- Composable Vue useQueryFilters
+- Tests Pest pour tous les filtres
+- Optimisations indexes DB
+
+**Planning:** 6 jours (2 semaines en rythme normal)
+
+---
+
 **Généré avec Claude Code**

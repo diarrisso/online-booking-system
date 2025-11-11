@@ -45,7 +45,7 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::index
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:127
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:144
  * @route '/patient/profile'
  */
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -60,7 +60,7 @@ index.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::index
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:127
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:144
  * @route '/patient/profile'
  */
 index.url = (options?: RouteQueryOptions) => {
@@ -69,7 +69,7 @@ index.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::index
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:127
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:144
  * @route '/patient/profile'
  */
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -79,7 +79,7 @@ index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::index
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:127
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:144
  * @route '/patient/profile'
  */
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
@@ -89,7 +89,7 @@ index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::updateProfile
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:249
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:266
  * @route '/patient/profile'
  */
 export const updateProfile = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -104,7 +104,7 @@ updateProfile.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::updateProfile
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:249
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:266
  * @route '/patient/profile'
  */
 updateProfile.url = (options?: RouteQueryOptions) => {
@@ -113,7 +113,7 @@ updateProfile.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::updateProfile
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:249
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:266
  * @route '/patient/profile'
  */
 updateProfile.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
@@ -123,7 +123,7 @@ updateProfile.patch = (options?: RouteQueryOptions): RouteDefinition<'patch'> =>
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::updatePassword
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:287
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:304
  * @route '/patient/password'
  */
 export const updatePassword = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -138,7 +138,7 @@ updatePassword.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::updatePassword
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:287
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:304
  * @route '/patient/password'
  */
 updatePassword.url = (options?: RouteQueryOptions) => {
@@ -147,7 +147,7 @@ updatePassword.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::updatePassword
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:287
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:304
  * @route '/patient/password'
  */
 updatePassword.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -157,7 +157,7 @@ updatePassword.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::uploadDocument
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:304
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:321
  * @route '/patient/documents'
  */
 export const uploadDocument = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -172,7 +172,7 @@ uploadDocument.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::uploadDocument
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:304
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:321
  * @route '/patient/documents'
  */
 uploadDocument.url = (options?: RouteQueryOptions) => {
@@ -181,7 +181,7 @@ uploadDocument.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::uploadDocument
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:304
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:321
  * @route '/patient/documents'
  */
 uploadDocument.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -191,7 +191,7 @@ uploadDocument.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => 
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::downloadDocument
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:335
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:352
  * @route '/patient/documents/{id}/download'
  */
 export const downloadDocument = (
@@ -209,7 +209,7 @@ downloadDocument.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::downloadDocument
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:335
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:352
  * @route '/patient/documents/{id}/download'
  */
 downloadDocument.url = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -234,7 +234,7 @@ downloadDocument.url = (args: { id: string | number } | [id: string | number] | 
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::downloadDocument
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:335
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:352
  * @route '/patient/documents/{id}/download'
  */
 downloadDocument.get = (
@@ -247,7 +247,7 @@ downloadDocument.get = (
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::downloadDocument
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:335
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:352
  * @route '/patient/documents/{id}/download'
  */
 downloadDocument.head = (
@@ -260,7 +260,7 @@ downloadDocument.head = (
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::deleteDocument
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:349
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:366
  * @route '/patient/documents/{id}'
  */
 export const deleteDocument = (
@@ -278,7 +278,7 @@ deleteDocument.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::deleteDocument
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:349
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:366
  * @route '/patient/documents/{id}'
  */
 deleteDocument.url = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -303,7 +303,7 @@ deleteDocument.url = (args: { id: string | number } | [id: string | number] | st
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::deleteDocument
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:349
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:366
  * @route '/patient/documents/{id}'
  */
 deleteDocument.delete = (
@@ -316,7 +316,7 @@ deleteDocument.delete = (
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::cancelAppointment
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:369
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:386
  * @route '/patient/appointments/{id}/cancel'
  */
 export const cancelAppointment = (
@@ -334,7 +334,7 @@ cancelAppointment.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::cancelAppointment
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:369
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:386
  * @route '/patient/appointments/{id}/cancel'
  */
 cancelAppointment.url = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -359,7 +359,7 @@ cancelAppointment.url = (args: { id: string | number } | [id: string | number] |
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::cancelAppointment
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:369
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:386
  * @route '/patient/appointments/{id}/cancel'
  */
 cancelAppointment.post = (
@@ -372,7 +372,7 @@ cancelAppointment.post = (
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::addFamilyMember
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:390
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:407
  * @route '/patient/family/add'
  */
 export const addFamilyMember = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -387,7 +387,7 @@ addFamilyMember.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::addFamilyMember
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:390
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:407
  * @route '/patient/family/add'
  */
 addFamilyMember.url = (options?: RouteQueryOptions) => {
@@ -396,7 +396,7 @@ addFamilyMember.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::addFamilyMember
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:390
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:407
  * @route '/patient/family/add'
  */
 addFamilyMember.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -406,7 +406,7 @@ addFamilyMember.post = (options?: RouteQueryOptions): RouteDefinition<'post'> =>
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::removeFamilyMember
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:418
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:435
  * @route '/patient/family/{id}'
  */
 export const removeFamilyMember = (
@@ -424,7 +424,7 @@ removeFamilyMember.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::removeFamilyMember
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:418
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:435
  * @route '/patient/family/{id}'
  */
 removeFamilyMember.url = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -449,7 +449,7 @@ removeFamilyMember.url = (args: { id: string | number } | [id: string | number] 
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::removeFamilyMember
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:418
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:435
  * @route '/patient/family/{id}'
  */
 removeFamilyMember.delete = (
@@ -462,7 +462,7 @@ removeFamilyMember.delete = (
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::sendMessage
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:434
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:451
  * @route '/patient/messages/send'
  */
 export const sendMessage = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -477,7 +477,7 @@ sendMessage.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::sendMessage
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:434
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:451
  * @route '/patient/messages/send'
  */
 sendMessage.url = (options?: RouteQueryOptions) => {
@@ -486,7 +486,7 @@ sendMessage.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::sendMessage
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:434
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:451
  * @route '/patient/messages/send'
  */
 sendMessage.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({

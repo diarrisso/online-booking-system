@@ -1,11 +1,13 @@
 import { queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../wayfinder';
 import appointments from './appointments';
 import certificates from './certificates';
+import doctor from './doctor';
 import documents from './documents';
 import family from './family';
 import invoices from './invoices';
 import messages from './messages';
 import prescriptions from './prescriptions';
+import privacy from './privacy';
 import profile from './profile';
 import videoConferences from './video-conferences';
 /**
@@ -203,6 +205,8 @@ const v1 = {
     messages: Object.assign(messages, messages),
     family: Object.assign(family, family),
     videoConferences: Object.assign(videoConferences, videoConferences),
+    privacy: Object.assign(privacy, privacy),
+    doctor: Object.assign(doctor, doctor),
 };
 
 export default v1;

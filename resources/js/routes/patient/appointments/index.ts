@@ -1,7 +1,7 @@
 import { applyUrlDefaults, queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::cancel
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:369
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:386
  * @route '/patient/appointments/{id}/cancel'
  */
 export const cancel = (
@@ -19,7 +19,7 @@ cancel.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::cancel
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:369
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:386
  * @route '/patient/appointments/{id}/cancel'
  */
 cancel.url = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions) => {
@@ -44,7 +44,7 @@ cancel.url = (args: { id: string | number } | [id: string | number] | string | n
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::cancel
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:369
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:386
  * @route '/patient/appointments/{id}/cancel'
  */
 cancel.post = (args: { id: string | number } | [id: string | number] | string | number, options?: RouteQueryOptions): RouteDefinition<'post'> => ({

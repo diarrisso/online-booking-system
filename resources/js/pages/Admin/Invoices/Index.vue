@@ -6,10 +6,15 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDataExportImport } from '@/composables/features/useDataExportImport';
+import { useI18n } from '@/composables/features/useI18n';
+import { getStatusColor } from '@/composables/ui/useStatusBadge';
+import { useDateFormatter } from '@/composables/utils/useDateFormatter';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { AlertCircle, DollarSign, Download, Eye, FileDown, FileUp, Plus, Receipt, Search, TrendingUp, Upload } from 'lucide-vue-next';
 import { ref } from 'vue';
+
+const { t } = useI18n();
 
 interface Invoice {
     id: number;
@@ -51,41 +56,18 @@ const searchQuery = ref('');
 
 const { exportData, handleFileChange, importData, downloadTemplate, importFile, isImporting, showImportDialog } = useDataExportImport('invoices');
 
-const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat('fr-FR', {
-        style: 'currency',
-        currency: 'EUR',
-    }).format(amount);
-};
-
-const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString('fr-FR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-    });
-};
-
-const getStatusColor = (status: string) => {
-    const colors: Record<string, string> = {
-        draft: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200',
-        pending: 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200',
-        partial: 'bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200',
-        paid: 'bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200',
-        overdue: 'bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200',
-        cancelled: 'bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200',
-    };
-    return colors[status] || '';
-};
+// Use centralized date/currency formatting and status colors
+const { formatCurrency, formatDate } = useDateFormatter();
+const getInvoiceStatusColor = (status: string) => getStatusColor('invoice', status);
 
 const getStatusLabel = (status: string) => {
     const labels: Record<string, string> = {
-        draft: 'Brouillon',
-        pending: 'En Attente',
-        partial: 'Partiellement Payée',
-        paid: 'Payée',
-        overdue: 'En Retard',
-        cancelled: 'Annulée',
+        draft: t('ui.admin.invoices.status_draft'),
+        pending: t('ui.admin.invoices.status_pending'),
+        partial: t('ui.admin.invoices.status_paid'), // Reusing paid key for partial
+        paid: t('ui.admin.invoices.status_paid'),
+        overdue: t('ui.admin.invoices.status_overdue'),
+        cancelled: t('ui.admin.invoices.status_cancelled'),
     };
     return labels[status] || status;
 };
@@ -104,24 +86,24 @@ const search = () => {
 };
 
 const viewInvoice = (invoiceId: number) => {
-    router.visit(route('video-conferences.join', conferenceId));
+    router.visit(route('admin.invoices.show', invoiceId));
 };
 
 const downloadInvoice = (invoiceId: number) => {
-    window.location.href = route('video-conferences.join', conferenceId);
+    window.location.href = route('admin.invoices.download', invoiceId);
 };
 </script>
 
 <template>
-    <Head title="Facturation" />
+    <Head :title="t('ui.admin.invoices.title')" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Facturation</h1>
-                    <p class="text-muted-foreground">Gestion des factures et paiements</p>
+                    <h1 class="text-3xl font-bold tracking-tight">{{ t('ui.admin.invoices.title') }}</h1>
+                    <p class="text-muted-foreground">{{ t('ui.admin.invoices.subtitle') }}</p>
                 </div>
                 <div class="flex gap-2">
                     <!-- Export Dropdown -->
@@ -129,17 +111,17 @@ const downloadInvoice = (invoiceId: number) => {
                         <DropdownMenuTrigger as-child>
                             <Button variant="outline" size="lg">
                                 <Download class="mr-2 h-5 w-5" />
-                                Exporter
+                                {{ t('ui.admin.common.import_export.export_button') }}
                             </Button>
                         </DropdownMenuTrigger>
                         <DropdownMenuContent align="end">
                             <DropdownMenuItem @click="exportData('xlsx')">
                                 <FileDown class="mr-2 h-4 w-4" />
-                                Excel (.xlsx)
+                                {{ t('ui.admin.common.import_export.export_excel') }}
                             </DropdownMenuItem>
                             <DropdownMenuItem @click="exportData('csv')">
                                 <FileDown class="mr-2 h-4 w-4" />
-                                CSV (.csv)
+                                {{ t('ui.admin.common.import_export.export_csv') }}
                             </DropdownMenuItem>
                         </DropdownMenuContent>
                     </DropdownMenu>
@@ -147,13 +129,13 @@ const downloadInvoice = (invoiceId: number) => {
                     <!-- Import Button -->
                     <Button @click="showImportDialog = true" variant="outline" size="lg">
                         <Upload class="mr-2 h-5 w-5" />
-                        Importer
+                        {{ t('ui.admin.common.import_export.import_button') }}
                     </Button>
 
                     <!-- Create Button -->
                     <Button @click="router.visit(route('admin.invoices.create'))" size="lg">
                         <Plus class="mr-2 h-5 w-5" />
-                        Nouvelle Facture
+                        {{ t('ui.admin.invoices.create') }}
                     </Button>
                 </div>
             </div>
@@ -162,45 +144,45 @@ const downloadInvoice = (invoiceId: number) => {
             <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Chiffre d'Affaires Total</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.admin.invoices.total_revenue') }}</CardTitle>
                         <DollarSign class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(stats.total_revenue) }}</div>
-                        <p class="text-xs text-muted-foreground">Revenus totaux</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.admin.invoices.total_revenue') }}</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Payé ce Mois</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.admin.invoices.paid_this_month') }}</CardTitle>
                         <TrendingUp class="h-4 w-4 text-green-500 dark:text-green-400" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(stats.paid_this_month) }}</div>
-                        <p class="text-xs text-muted-foreground">Paiements reçus</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.admin.invoices.paid_this_month') }}</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">En Attente</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.admin.invoices.pending_amount') }}</CardTitle>
                         <AlertCircle class="h-4 w-4 text-yellow-500 dark:text-yellow-400" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(stats.pending_amount) }}</div>
-                        <p class="text-xs text-muted-foreground">Montants en attente</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.admin.invoices.pending_amount') }}</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">En Retard</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.admin.invoices.overdue_amount') }}</CardTitle>
                         <AlertCircle class="h-4 w-4 text-red-500 dark:text-red-400" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(stats.overdue_amount) }}</div>
-                        <p class="text-xs text-muted-foreground">Impayés en retard</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.admin.invoices.overdue_amount') }}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -208,7 +190,7 @@ const downloadInvoice = (invoiceId: number) => {
             <!-- Search -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Recherche</CardTitle>
+                    <CardTitle>{{ t('ui.actions.search') }}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div class="flex gap-4">
@@ -217,7 +199,7 @@ const downloadInvoice = (invoiceId: number) => {
                                 <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     v-model="searchQuery"
-                                    placeholder="Rechercher par patient, numéro de facture..."
+                                    :placeholder="t('ui.admin.invoices.search_placeholder')"
                                     class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
@@ -225,7 +207,7 @@ const downloadInvoice = (invoiceId: number) => {
                         </div>
                         <Button @click="search">
                             <Search class="mr-2 h-4 w-4" />
-                            Rechercher
+                            {{ t('ui.actions.search') }}
                         </Button>
                     </div>
                 </CardContent>
@@ -234,8 +216,8 @@ const downloadInvoice = (invoiceId: number) => {
             <!-- Invoices List -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Liste des Factures</CardTitle>
-                    <CardDescription> {{ invoices.total }} facture(s) </CardDescription>
+                    <CardTitle>{{ t('ui.admin.invoices.invoice_list') }}</CardTitle>
+                    <CardDescription> {{ invoices.total }} {{ t('ui.admin.invoices.invoice_count') }} </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
@@ -250,17 +232,26 @@ const downloadInvoice = (invoiceId: number) => {
                                     <p class="text-sm font-medium leading-none">
                                         {{ invoice.invoice_number }}
                                     </p>
-                                    <span :class="['rounded px-2 py-1 text-xs', getStatusColor(invoice.payment_status)]">
+                                    <span :class="['rounded px-2 py-1 text-xs', getInvoiceStatusColor(invoice.payment_status)]">
                                         {{ getStatusLabel(invoice.payment_status) }}
                                     </span>
                                 </div>
-                                <p class="text-sm text-muted-foreground"><span class="font-medium">Patient:</span> {{ invoice.patient.user.name }}</p>
+                                <p class="text-sm text-muted-foreground">
+                                    <span class="font-medium">{{ t('ui.admin.invoices.patient') }}:</span> {{ invoice.patient.user.name }}
+                                </p>
                                 <div class="flex gap-4 text-sm text-muted-foreground">
-                                    <span><span class="font-medium">Date:</span> {{ formatDate(invoice.issue_date) }}</span>
-                                    <span><span class="font-medium">Échéance:</span> {{ formatDate(invoice.due_date) }}</span>
-                                    <span><span class="font-medium">Montant:</span> {{ formatCurrency(invoice.total) }}</span>
+                                    <span
+                                        ><span class="font-medium">{{ t('ui.labels.date') }}:</span> {{ formatDate(invoice.issue_date) }}</span
+                                    >
+                                    <span
+                                        ><span class="font-medium">{{ t('ui.admin.invoices.due_date') }}:</span>
+                                        {{ formatDate(invoice.due_date) }}</span
+                                    >
+                                    <span
+                                        ><span class="font-medium">{{ t('ui.labels.total') }}:</span> {{ formatCurrency(invoice.total) }}</span
+                                    >
                                     <span v-if="invoice.balance > 0" class="text-red-600 dark:text-red-400">
-                                        <span class="font-medium">Reste:</span> {{ formatCurrency(invoice.balance) }}
+                                        <span class="font-medium">{{ t('ui.admin.invoices.balance') }}:</span> {{ formatCurrency(invoice.balance) }}
                                     </span>
                                 </div>
                             </div>
@@ -276,18 +267,20 @@ const downloadInvoice = (invoiceId: number) => {
 
                         <div v-if="invoices.data.length === 0" class="py-12 text-center">
                             <Receipt class="mx-auto h-12 w-12 text-muted-foreground" />
-                            <h3 class="mt-4 text-lg font-semibold">Aucune facture trouvée</h3>
-                            <p class="mt-2 text-sm text-muted-foreground">Créez votre première facture pour commencer</p>
+                            <h3 class="mt-4 text-lg font-semibold">{{ t('ui.admin.invoices.no_invoices_found') }}</h3>
+                            <p class="mt-2 text-sm text-muted-foreground">{{ t('ui.admin.invoices.no_invoices_message') }}</p>
                             <Button class="mt-4" @click="router.visit(route('admin.invoices.create'))">
                                 <Plus class="mr-2 h-4 w-4" />
-                                Créer une Facture
+                                {{ t('ui.admin.invoices.create_invoice') }}
                             </Button>
                         </div>
                     </div>
 
                     <!-- Pagination -->
                     <div v-if="invoices.last_page > 1" class="mt-6 flex items-center justify-between">
-                        <div class="text-sm text-muted-foreground">Page {{ invoices.current_page }} sur {{ invoices.last_page }}</div>
+                        <div class="text-sm text-muted-foreground">
+                            {{ t('ui.admin.common.page') }} {{ invoices.current_page }} {{ t('ui.admin.common.of') }} {{ invoices.last_page }}
+                        </div>
                         <div class="flex gap-2">
                             <Button
                                 variant="outline"
@@ -295,7 +288,7 @@ const downloadInvoice = (invoiceId: number) => {
                                 :disabled="invoices.current_page === 1"
                                 @click="router.visit(route('admin.invoices.index', { page: invoices.current_page - 1 }))"
                             >
-                                Précédent
+                                {{ t('ui.admin.common.previous') }}
                             </Button>
                             <Button
                                 variant="outline"
@@ -303,7 +296,7 @@ const downloadInvoice = (invoiceId: number) => {
                                 :disabled="invoices.current_page === invoices.last_page"
                                 @click="router.visit(route('admin.invoices.index', { page: invoices.current_page + 1 }))"
                             >
-                                Suivant
+                                {{ t('ui.admin.common.next') }}
                             </Button>
                         </div>
                     </div>
@@ -314,24 +307,25 @@ const downloadInvoice = (invoiceId: number) => {
             <Dialog v-model:open="showImportDialog">
                 <DialogContent class="sm:max-w-[500px]">
                     <DialogHeader>
-                        <DialogTitle>Importer des Factures</DialogTitle>
-                        <DialogDescription> Importez des factures depuis un fichier Excel ou CSV </DialogDescription>
+                        <DialogTitle>{{ t('ui.admin.common.import_export.import_invoices_title') }}</DialogTitle>
+                        <DialogDescription> {{ t('ui.admin.common.import_export.import_description_invoices') }} </DialogDescription>
                     </DialogHeader>
 
                     <div class="space-y-4 py-4">
                         <div class="space-y-2">
-                            <Label for="import-file">Fichier à Importer</Label>
+                            <Label for="import-file">{{ t('ui.admin.common.import_export.file_label') }}</Label>
                             <Input id="import-file" type="file" accept=".xlsx,.csv,.xls" @change="handleFileChange" class="cursor-pointer" />
-                            <p class="text-sm text-muted-foreground">Formats acceptés: .xlsx, .csv, .xls (max 10MB)</p>
+                            <p class="text-sm text-muted-foreground">{{ t('ui.admin.common.import_export.file_formats') }}</p>
                         </div>
 
                         <div class="rounded-lg bg-blue-50 p-3 dark:bg-blue-950">
                             <p class="text-sm text-blue-900 dark:text-blue-100">
-                                <strong>Besoin d'un modèle?</strong> Téléchargez le fichier modèle pour voir le format requis.
+                                <strong>{{ t('ui.admin.common.import_export.template_section_title') }}</strong>
+                                {{ t('ui.admin.common.import_export.template_section_description') }}
                             </p>
                             <Button @click="downloadTemplate" variant="outline" size="sm" class="mt-2">
                                 <Download class="mr-2 h-3 w-3" />
-                                Télécharger le Modèle
+                                {{ t('ui.admin.common.import_export.download_template') }}
                             </Button>
                         </div>
 
@@ -339,10 +333,10 @@ const downloadInvoice = (invoiceId: number) => {
                             <div class="flex gap-2">
                                 <AlertCircle class="h-5 w-5 text-orange-600" />
                                 <div class="text-sm text-orange-900 dark:text-orange-100">
-                                    <p class="font-medium">Attention</p>
+                                    <p class="font-medium">{{ t('ui.admin.common.import_export.warning_title') }}</p>
                                     <ul class="ml-4 mt-1 list-disc space-y-1">
-                                        <li>Les doublons seront ignorés</li>
-                                        <li>Les erreurs seront rapportées</li>
+                                        <li>{{ t('ui.admin.common.import_export.warning_duplicates') }}</li>
+                                        <li>{{ t('ui.admin.common.import_export.warning_errors') }}</li>
                                     </ul>
                                 </div>
                             </div>
@@ -350,10 +344,12 @@ const downloadInvoice = (invoiceId: number) => {
                     </div>
 
                     <DialogFooter>
-                        <Button variant="outline" @click="showImportDialog = false"> Annuler </Button>
+                        <Button variant="outline" @click="showImportDialog = false"> {{ t('ui.actions.cancel') }} </Button>
                         <Button @click="importData" :disabled="!importFile || isImporting">
                             <FileUp class="mr-2 h-4 w-4" />
-                            {{ isImporting ? 'Import en cours...' : 'Importer' }}
+                            {{
+                                isImporting ? t('ui.admin.common.import_export.import_in_progress') : t('ui.admin.common.import_export.import_button')
+                            }}
                         </Button>
                     </DialogFooter>
                 </DialogContent>

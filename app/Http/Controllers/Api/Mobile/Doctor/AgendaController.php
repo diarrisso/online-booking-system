@@ -73,7 +73,7 @@ class AgendaController extends Controller
         if (! $doctor) {
             return response()->json([
                 'success' => false,
-                'message' => 'Utilisateur non associé à un médecin',
+                'message' => __('mobile.doctor.not_associated'),
             ], 403);
         }
 
@@ -85,7 +85,7 @@ class AgendaController extends Controller
         } catch (\Exception $e) {
             return response()->json([
                 'success' => false,
-                'message' => 'Format de date invalide',
+                'message' => __('mobile.doctor.invalid_date_format'),
             ], 422);
         }
 

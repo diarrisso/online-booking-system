@@ -18,7 +18,7 @@ class PrivacyController extends Controller
 
         if (! $patient) {
             return response()->json([
-                'error' => 'Patient not found',
+                'error' => __('mobile.error.patient_not_found'),
             ], 404);
         }
 
@@ -53,7 +53,7 @@ class PrivacyController extends Controller
 
         if (! $patient) {
             return response()->json([
-                'error' => 'Patient not found',
+                'error' => __('mobile.error.patient_not_found'),
             ], 404);
         }
 
@@ -67,7 +67,7 @@ class PrivacyController extends Controller
         ]);
 
         return response()->json([
-            'message' => 'Consent updated successfully',
+            'message' => __('mobile.privacy.consent_updated'),
             'data' => [
                 'id' => $consent->id,
                 'granted' => (bool) $consent->given,
@@ -90,7 +90,7 @@ class PrivacyController extends Controller
 
         if (! $patient) {
             return response()->json([
-                'error' => 'Patient not found',
+                'error' => __('mobile.error.patient_not_found'),
             ], 404);
         }
 
@@ -101,7 +101,7 @@ class PrivacyController extends Controller
         // In production, this should be a queued job that sends email when ready
 
         return response()->json([
-            'message' => 'Data export requested successfully. You will receive an email with download link within 24 hours.',
+            'message' => __('mobile.privacy.data_export_requested'),
             'download_url' => null, // Will be sent via email
             'expires_at' => now()->addDays(7)->toIso8601String(),
             'format' => $format,
@@ -121,7 +121,7 @@ class PrivacyController extends Controller
 
         if (! $patient) {
             return response()->json([
-                'error' => 'Patient not found',
+                'error' => __('mobile.error.patient_not_found'),
             ], 404);
         }
 
@@ -148,7 +148,7 @@ class PrivacyController extends Controller
         $request->user()->tokens()->delete();
 
         return response()->json([
-            'message' => 'Account deleted successfully. All your data has been removed.',
+            'message' => __('mobile.privacy.account_deleted'),
         ]);
     }
 
@@ -160,17 +160,7 @@ class PrivacyController extends Controller
         // TODO: Store privacy policy in database or CMS
         // For now, return static content
 
-        $content = "Politique de Confidentialité\n\n"
-            .'Nous prenons la protection de vos données personnelles très au sérieux. '
-            .'Conformément au RGPD, vos données sont collectées uniquement avec votre consentement '
-            ."et utilisées exclusivement pour la gestion de vos soins médicaux.\n\n"
-            ."Vos droits:\n"
-            ."- Droit d'accès à vos données\n"
-            ."- Droit de rectification\n"
-            ."- Droit à l'effacement (droit à l'oubli)\n"
-            ."- Droit à la portabilité de vos données\n"
-            ."- Droit d'opposition\n\n"
-            .'Toutes vos données médicales sont chiffrées et stockées de manière sécurisée.';
+        $content = __('mobile.privacy.policy_content');
 
         return response()->json([
             'content' => $content,
@@ -183,13 +173,7 @@ class PrivacyController extends Controller
      */
     public function getDataRetentionPolicy(): JsonResponse
     {
-        $content = "Politique de Conservation des Données\n\n"
-            ."Conformément aux obligations légales et réglementaires:\n\n"
-            ."- Données médicales: conservées 20 ans après le dernier contact\n"
-            ."- Données administratives: conservées 10 ans\n"
-            ."- Documents médicaux: conservées selon obligations légales\n"
-            ."- Données de facturation: conservées 10 ans (obligations fiscales)\n\n"
-            .'Après ces délais, vos données sont supprimées définitivement de nos systèmes.';
+        $content = __('mobile.privacy.retention_content');
 
         return response()->json([
             'content' => $content,
@@ -201,14 +185,13 @@ class PrivacyController extends Controller
      */
     private function formatConsentType(string $type): string
     {
-        return match ($type) {
-            'data_processing' => 'Traitement des données personnelles',
-            'medical_data' => 'Données médicales',
-            'marketing' => 'Communications marketing',
-            'third_party_sharing' => 'Partage avec tiers',
-            'telemedicine' => 'Télémédecine',
-            default => ucfirst(str_replace('_', ' ', $type))
-        };
+        $translationKey = "mobile.privacy.consent_type.{$type}";
+
+        if (__($translationKey) !== $translationKey) {
+            return __($translationKey);
+        }
+
+        return ucfirst(str_replace('_', ' ', $type));
     }
 
     /**
@@ -216,13 +199,12 @@ class PrivacyController extends Controller
      */
     private function getDefaultDescription(string $type): string
     {
-        return match ($type) {
-            'data_processing' => 'J\'autorise le traitement de mes données personnelles pour la gestion de mon dossier médical.',
-            'medical_data' => 'J\'autorise la collecte et le traitement de mes données médicales.',
-            'marketing' => 'J\'accepte de recevoir des communications marketing (newsletters, offres).',
-            'third_party_sharing' => 'J\'autorise le partage de mes données avec des partenaires tiers (laboratoires, pharmacies).',
-            'telemedicine' => 'J\'accepte l\'utilisation de la télémédecine (consultations vidéo).',
-            default => 'Consentement pour '.$type
-        };
+        $translationKey = "mobile.privacy.consent_description.{$type}";
+
+        if (__($translationKey) !== $translationKey) {
+            return __($translationKey);
+        }
+
+        return __('mobile.privacy.consent_description.default', ['type' => $type]);
     }
 }

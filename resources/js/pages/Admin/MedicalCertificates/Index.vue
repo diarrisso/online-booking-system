@@ -2,10 +2,15 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useI18n } from '@/composables/features/useI18n';
+import { getStatusColor } from '@/composables/ui/useStatusBadge';
+import { useDateFormatter } from '@/composables/utils/useDateFormatter';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { Download, Eye, FileText, Filter, Plus, Search } from 'lucide-vue-next';
 import { ref } from 'vue';
+
+const { t } = useI18n();
 
 interface MedicalCertificate {
     id: number;
@@ -64,80 +69,48 @@ const search = () => {
 };
 
 const viewCertificate = (certificateId: number) => {
-    router.visit(route('video-conferences.join', conferenceId));
+    router.visit(route('admin.medical-certificates.show', certificateId));
 };
 
 const downloadCertificate = (certificateId: number) => {
-    window.location.href = route('video-conferences.join', conferenceId);
+    window.location.href = route('admin.medical-certificates.download', certificateId);
 };
 
-const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString('fr-FR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-    });
-};
+// Use centralized date formatting and status colors
+const { formatDate } = useDateFormatter();
 
 const getCertificateTypeLabel = (type: string) => {
-    const types: Record<string, string> = {
-        sick_leave: 'Arrêt de travail',
-        fitness_to_work: 'Aptitude au travail',
-        sports: 'Certificat sport',
-        school: 'Certificat scolaire',
-        disability: 'Invalidité',
-        death: 'Décès',
-        birth: 'Naissance',
-        vaccination: 'Vaccination',
-        general: 'Général',
-        driving: 'Permis de conduire',
-        travel: 'Voyage',
-    };
-    return types[type] || type;
+    return t(`ui.admin.medical_certificates.type_${type}`);
 };
 
-const getStatusBadge = (status: string) => {
-    const badges: Record<string, string> = {
-        active: 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400',
-        expired: 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300',
-        amended: 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400',
-        cancelled: 'bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400',
-    };
-    return badges[status] || 'bg-gray-100 text-gray-800 dark:bg-gray-800 dark:text-gray-300';
-};
+const getStatusBadge = (status: string) => getStatusColor('certificate', status);
 
 const getStatusLabel = (status: string) => {
-    const labels: Record<string, string> = {
-        active: 'Actif',
-        expired: 'Expiré',
-        amended: 'Modifié',
-        cancelled: 'Annulé',
-    };
-    return labels[status] || status;
+    return t(`ui.admin.medical_certificates.status_${status}`);
 };
 </script>
 
 <template>
-    <Head title="Certificats Médicaux" />
+    <Head :title="t('ui.admin.medical_certificates.title')" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Certificats Médicaux</h1>
-                    <p class="text-muted-foreground">Gestion des certificats médicaux</p>
+                    <h1 class="text-3xl font-bold tracking-tight">{{ t('ui.admin.medical_certificates.title') }}</h1>
+                    <p class="text-muted-foreground">{{ t('ui.admin.medical_certificates.subtitle') }}</p>
                 </div>
                 <Button @click="router.visit(route('admin.medical-certificates.create'))">
                     <Plus class="mr-2 h-4 w-4" />
-                    Nouveau Certificat
+                    {{ t('ui.admin.medical_certificates.create') }}
                 </Button>
             </div>
 
             <!-- Filters -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Recherche et Filtres</CardTitle>
+                    <CardTitle>{{ t('ui.admin.medical_records.search_and_filters') }}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div class="flex gap-4">
@@ -146,7 +119,7 @@ const getStatusLabel = (status: string) => {
                                 <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     v-model="searchQuery"
-                                    placeholder="Rechercher par numéro de certificat..."
+                                    :placeholder="t('ui.admin.medical_certificates.search_placeholder')"
                                     class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
@@ -154,11 +127,11 @@ const getStatusLabel = (status: string) => {
                         </div>
                         <Button @click="search">
                             <Search class="mr-2 h-4 w-4" />
-                            Rechercher
+                            {{ t('ui.actions.search') }}
                         </Button>
                         <Button variant="outline">
                             <Filter class="mr-2 h-4 w-4" />
-                            Filtres Avancés
+                            {{ t('ui.admin.medical_records.advanced_filters') }}
                         </Button>
                     </div>
                 </CardContent>
@@ -167,8 +140,8 @@ const getStatusLabel = (status: string) => {
             <!-- Certificates List -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Liste des Certificats</CardTitle>
-                    <CardDescription> {{ certificates.total }} certificat(s) médical(aux) </CardDescription>
+                    <CardTitle>{{ t('ui.admin.medical_certificates.certificate_list') }}</CardTitle>
+                    <CardDescription> {{ certificates.total }} {{ t('ui.admin.medical_certificates.certificate_count') }} </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
@@ -181,21 +154,25 @@ const getStatusLabel = (status: string) => {
                                 <div class="flex items-center gap-2">
                                     <FileText class="h-5 w-5 text-blue-500" />
                                     <p class="text-sm font-medium leading-none">
-                                        {{ certificate.certificate_number }} - {{ certificate.patient?.user?.name || 'Patient inconnu' }}
+                                        {{ certificate.certificate_number }} -
+                                        {{ certificate.patient?.user?.name || t('ui.admin.patients.unknown_patient') }}
                                     </p>
                                     <span class="rounded-full px-2 py-1 text-xs" :class="getStatusBadge(certificate.status)">
                                         {{ getStatusLabel(certificate.status) }}
                                     </span>
                                 </div>
                                 <p class="text-sm text-muted-foreground">
-                                    <span class="font-medium">Type:</span> {{ getCertificateTypeLabel(certificate.certificate_type) }}
+                                    <span class="font-medium">{{ t('ui.admin.medical_certificates.certificate_type') }}:</span>
+                                    {{ getCertificateTypeLabel(certificate.certificate_type) }}
                                 </p>
                                 <p class="text-sm text-muted-foreground">
-                                    <span class="font-medium">Médecin:</span> Dr. {{ certificate.doctor?.user?.name || 'Médecin inconnu' }} -
+                                    <span class="font-medium">{{ t('ui.admin.medical_certificates.doctor') }}:</span> Dr.
+                                    {{ certificate.doctor?.user?.name || t('ui.admin.doctors.unknown_doctor') }} -
                                     {{ formatDate(certificate.issue_date) }}
                                 </p>
                                 <p v-if="certificate.valid_until" class="text-sm text-muted-foreground">
-                                    <span class="font-medium">Valide jusqu'au:</span> {{ formatDate(certificate.valid_until) }}
+                                    <span class="font-medium">{{ t('ui.admin.medical_certificates.valid_until') }}:</span>
+                                    {{ formatDate(certificate.valid_until) }}
                                 </p>
                             </div>
                             <div class="flex gap-2">
@@ -210,18 +187,20 @@ const getStatusLabel = (status: string) => {
 
                         <div v-if="certificates.data.length === 0" class="py-12 text-center">
                             <FileText class="mx-auto h-12 w-12 text-muted-foreground" />
-                            <h3 class="mt-4 text-lg font-semibold">Aucun certificat trouvé</h3>
-                            <p class="mt-2 text-sm text-muted-foreground">Créez votre premier certificat médical pour commencer</p>
+                            <h3 class="mt-4 text-lg font-semibold">{{ t('ui.admin.medical_certificates.no_certificates_found') }}</h3>
+                            <p class="mt-2 text-sm text-muted-foreground">{{ t('ui.admin.medical_certificates.no_certificates_message') }}</p>
                             <Button class="mt-4" @click="router.visit(route('admin.medical-certificates.create'))">
                                 <Plus class="mr-2 h-4 w-4" />
-                                Créer un Certificat
+                                {{ t('ui.admin.medical_certificates.create_certificate') }}
                             </Button>
                         </div>
                     </div>
 
                     <!-- Pagination -->
                     <div v-if="certificates.last_page > 1" class="mt-6 flex items-center justify-between">
-                        <div class="text-sm text-muted-foreground">Page {{ certificates.current_page }} sur {{ certificates.last_page }}</div>
+                        <div class="text-sm text-muted-foreground">
+                            {{ t('ui.admin.common.page') }} {{ certificates.current_page }} {{ t('ui.admin.common.of') }} {{ certificates.last_page }}
+                        </div>
                         <div class="flex gap-2">
                             <Button
                                 variant="outline"
@@ -229,7 +208,7 @@ const getStatusLabel = (status: string) => {
                                 :disabled="certificates.current_page === 1"
                                 @click="router.visit(route('admin.medical-certificates.index', { page: certificates.current_page - 1 }))"
                             >
-                                Précédent
+                                {{ t('ui.admin.common.previous') }}
                             </Button>
                             <Button
                                 variant="outline"
@@ -237,7 +216,7 @@ const getStatusLabel = (status: string) => {
                                 :disabled="certificates.current_page === certificates.last_page"
                                 @click="router.visit(route('admin.medical-certificates.index', { page: certificates.current_page + 1 }))"
                             >
-                                Suivant
+                                {{ t('ui.admin.common.next') }}
                             </Button>
                         </div>
                     </div>

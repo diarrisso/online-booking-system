@@ -27,15 +27,19 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
 <template>
     <DialogPortal>
         <DialogOverlay
-            class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 py-6 sm:py-10"
+            class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-black/80 backdrop-blur-sm data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 py-4 sm:py-6 md:py-10"
         >
             <DialogContent
                 :class="
                     cn(
-                        'relative z-50 grid w-full max-w-lg gap-4 border border-border bg-background p-4 sm:p-6 shadow-lg duration-200 rounded-lg md:w-full mx-4',
+                        'relative z-50 grid w-full max-w-lg gap-3 sm:gap-4 border border-border bg-background p-4 sm:p-6 shadow-lg duration-200 rounded-lg mx-3 sm:mx-4 my-4',
                         props.class,
                     )
                 "
+                :style="{
+                    maxWidth: 'calc(100vw - 1.5rem)',
+                    minHeight: 'auto'
+                }"
                 v-bind="forwarded"
                 @pointer-down-outside="
                     (event) => {
@@ -49,7 +53,10 @@ const forwarded = useForwardPropsEmits(delegatedProps, emits);
             >
                 <slot />
 
-                <DialogClose class="absolute right-3 top-3 rounded-md p-0.5 transition-colors hover:bg-secondary">
+                <DialogClose
+                    class="absolute right-3 top-3 sm:right-4 sm:top-4 rounded-md p-1.5 transition-colors hover:bg-secondary focus:outline-none focus:ring-2 focus:ring-gray-400 focus:ring-offset-2 touch-manipulation z-10"
+                    aria-label="Close dialog"
+                >
                     <X class="h-4 w-4" />
                     <span class="sr-only">Close</span>
                 </DialogClose>

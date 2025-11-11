@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/Admin/AdminLayout.vue';
+import { edit, index } from '@/actions/App/Http/Controllers/Admin/StaffController';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Edit, Mail, Phone, Calendar, Clock, Award, AlertCircle } from 'lucide-vue-next';
-import { index, edit } from '@/actions/App/Http/Controllers/Admin/StaffController';
+import { router } from '@inertiajs/vue3';
+import { AlertCircle, ArrowLeft, Award, Calendar, Clock, Edit, Mail, Phone } from 'lucide-vue-next';
 
 interface Staff {
     id: number;
@@ -52,7 +51,7 @@ const positionLabels: Record<string, string> = {
     receptionist: 'Réceptionniste',
     technician: 'Technicien(ne)',
     administrator: 'Administrateur/trice',
-    cleaner: 'Agent d\'entretien',
+    cleaner: "Agent d'entretien",
     security: 'Agent de sécurité',
     other: 'Autre',
 };
@@ -108,12 +107,8 @@ const formatDate = (date: string) => {
                         <ArrowLeft class="h-4 w-4" />
                     </Button>
                     <div>
-                        <h1 class="text-3xl font-bold tracking-tight">
-                            {{ props.staff.first_name }} {{ props.staff.last_name }}
-                        </h1>
-                        <p class="mt-2 text-muted-foreground">
-                            {{ positionLabels[props.staff.position] }} - N° {{ props.staff.employee_number }}
-                        </p>
+                        <h1 class="text-3xl font-bold tracking-tight">{{ props.staff.first_name }} {{ props.staff.last_name }}</h1>
+                        <p class="mt-2 text-muted-foreground">{{ positionLabels[props.staff.position] }} - N° {{ props.staff.employee_number }}</p>
                     </div>
                 </div>
                 <div class="flex items-center gap-4">
@@ -279,9 +274,7 @@ const formatDate = (date: string) => {
                                     >
                                         <div>
                                             <p class="font-medium">{{ formatDate(schedule.date) }}</p>
-                                            <p class="text-sm text-muted-foreground">
-                                                {{ schedule.start_time }} - {{ schedule.end_time }}
-                                            </p>
+                                            <p class="text-sm text-muted-foreground">{{ schedule.start_time }} - {{ schedule.end_time }}</p>
                                         </div>
                                         <Badge>{{ schedule.shift_type }}</Badge>
                                     </div>
@@ -312,9 +305,7 @@ const formatDate = (date: string) => {
                                     >
                                         <div>
                                             <p class="font-medium">{{ formatDate(record.date) }}</p>
-                                            <p class="text-sm text-muted-foreground">
-                                                {{ record.clock_in }} - {{ record.clock_out || 'En cours' }}
-                                            </p>
+                                            <p class="text-sm text-muted-foreground">{{ record.clock_in }} - {{ record.clock_out || 'En cours' }}</p>
                                         </div>
                                         <Badge>{{ record.status }}</Badge>
                                     </div>
@@ -371,11 +362,7 @@ const formatDate = (date: string) => {
                         <CardContent>
                             <div v-if="props.staff.evaluations && props.staff.evaluations.length > 0">
                                 <div class="space-y-2">
-                                    <div
-                                        v-for="evaluation in props.staff.evaluations"
-                                        :key="evaluation.id"
-                                        class="rounded-lg border p-4"
-                                    >
+                                    <div v-for="evaluation in props.staff.evaluations" :key="evaluation.id" class="rounded-lg border p-4">
                                         <div class="flex items-center justify-between">
                                             <p class="font-medium">{{ formatDate(evaluation.date) }}</p>
                                             <Badge>Score: {{ evaluation.score }}/100</Badge>

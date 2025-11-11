@@ -34,7 +34,7 @@ Route::prefix('language')->name('api.language.')->group(function () {
 });
 
 // Routes requiring authentication
-Route::middleware(['auth'])->group(function () {
+Route::middleware(['auth', 'throttle:api'])->group(function () {
 
     // Patient Documents
     Route::prefix('documents')->name('api.documents.')->group(function () {

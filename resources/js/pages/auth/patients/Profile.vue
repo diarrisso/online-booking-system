@@ -33,9 +33,9 @@ async function handleSubmit() {
 </script>
 
 <template>
-    <div class="min-h-screen bg-gray-50">
+    <div class="min-h-screen bg-gray-50 dark:bg-gray-900">
         <!-- Header -->
-        <header class="bg-white shadow-md">
+        <header class="bg-white shadow-md dark:bg-gray-800 dark:shadow-gray-900">
             <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
                 <div class="flex h-20 items-center justify-between">
                     <div class="flex items-center space-x-2">
@@ -103,11 +103,13 @@ async function handleSubmit() {
         </div>
 
         <div v-if="loading" class="flex items-center justify-center py-12">
-            <div class="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600"></div>
+            <div
+                class="h-12 w-12 animate-spin rounded-full border-4 border-gray-200 border-t-blue-600 dark:border-gray-700 dark:border-t-blue-400"
+            ></div>
         </div>
 
         <div v-else class="container mx-auto px-4 pb-12">
-            <div class="overflow-hidden rounded-lg bg-white shadow-lg">
+            <div class="overflow-hidden rounded-lg bg-white shadow-lg dark:bg-gray-800 dark:shadow-gray-900">
                 <div class="border-b border-gray-200 bg-gray-50 px-6 py-5 dark:border-gray-700 dark:bg-gray-800">
                     <h2 class="text-xl font-semibold text-gray-800 dark:text-white">Patient Information</h2>
                     <p class="mt-1 text-sm text-gray-800 dark:text-gray-300">

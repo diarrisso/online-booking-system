@@ -147,7 +147,7 @@ const closeConfirmation = () => {
                      class="p-4 bg-gray-50 dark:bg-gray-700 flex flex-col sm:flex-row justify-center sm:justify-end gap-3">
                     <Button
                         @click="confirmCancel"
-                        class="bg-white border border-red-500 text-red-500 hover:bg-red-50"
+                        class="bg-white border border-red-500 text-red-500 hover:bg-red-50 dark:bg-gray-800 dark:border-red-400 dark:text-red-400 dark:hover:bg-red-950"
                         :disabled="loading"
                     >
                         Termin absagen

@@ -191,4 +191,81 @@ class SmsService
 
         return true;
     }
+
+    /**
+     * Send OTP code for phone authentication
+     */
+    public function sendOtp(string $phoneNumber, string $code, ?string $appName = null): bool
+    {
+        $appName = $appName ?? config('app.name', 'Cabinet Médical');
+
+        $message = "Votre code de vérification {$appName} est: {$code}\n\nValable 5 minutes.\nNe partagez jamais ce code.";
+
+        return $this->send($phoneNumber, $message);
+    }
+
+    /**
+     * Validate phone number format (international)
+     */
+    public static function validatePhoneNumber(string $phoneNumber): bool
+    {
+        // Format international: +XXX XXXXXXXXX
+        return preg_match('/^\+[1-9]\d{1,14}$/', $phoneNumber) === 1;
+    }
+
+    /**
+     * Format phone number to international format
+     */
+    public static function formatPhoneNumber(string $phoneNumber, string $countryCode = '224'): string
+    {
+        // Remove all non-numeric characters except +
+        $phoneNumber = preg_replace('/[^\d+]/', '', $phoneNumber);
+
+        // Replace 00 with +
+        if (str_starts_with($phoneNumber, '00')) {
+            $phoneNumber = '+'.substr($phoneNumber, 2);
+        }
+
+        // Add default country code if missing
+        if (! str_starts_with($phoneNumber, '+')) {
+            $phoneNumber = '+'.$countryCode.$phoneNumber;
+        }
+
+        return $phoneNumber;
+    }
+
+    /**
+     * Get list of supported countries for phone auth
+     */
+    public static function getSupportedCountries(): array
+    {
+        return [
+            // West Africa
+            ['code' => 'GN', 'dial_code' => '+224', 'name' => 'Guinée', 'flag' => '🇬🇳'],
+            ['code' => 'CI', 'dial_code' => '+225', 'name' => 'Côte d\'Ivoire', 'flag' => '🇨🇮'],
+            ['code' => 'SN', 'dial_code' => '+221', 'name' => 'Sénégal', 'flag' => '🇸🇳'],
+            ['code' => 'ML', 'dial_code' => '+223', 'name' => 'Mali', 'flag' => '🇲🇱'],
+            ['code' => 'BF', 'dial_code' => '+226', 'name' => 'Burkina Faso', 'flag' => '🇧🇫'],
+            ['code' => 'NE', 'dial_code' => '+227', 'name' => 'Niger', 'flag' => '🇳🇪'],
+            ['code' => 'TG', 'dial_code' => '+228', 'name' => 'Togo', 'flag' => '🇹🇬'],
+            ['code' => 'BJ', 'dial_code' => '+229', 'name' => 'Bénin', 'flag' => '🇧🇯'],
+
+            // Central Africa
+            ['code' => 'CM', 'dial_code' => '+237', 'name' => 'Cameroun', 'flag' => '🇨🇲'],
+            ['code' => 'GA', 'dial_code' => '+241', 'name' => 'Gabon', 'flag' => '🇬🇦'],
+            ['code' => 'CG', 'dial_code' => '+242', 'name' => 'Congo', 'flag' => '🇨🇬'],
+            ['code' => 'CD', 'dial_code' => '+243', 'name' => 'RD Congo', 'flag' => '🇨🇩'],
+
+            // Maghreb
+            ['code' => 'MA', 'dial_code' => '+212', 'name' => 'Maroc', 'flag' => '🇲🇦'],
+            ['code' => 'DZ', 'dial_code' => '+213', 'name' => 'Algérie', 'flag' => '🇩🇿'],
+            ['code' => 'TN', 'dial_code' => '+216', 'name' => 'Tunisie', 'flag' => '🇹🇳'],
+
+            // Europe
+            ['code' => 'FR', 'dial_code' => '+33', 'name' => 'France', 'flag' => '🇫🇷'],
+            ['code' => 'DE', 'dial_code' => '+49', 'name' => 'Allemagne', 'flag' => '🇩🇪'],
+            ['code' => 'BE', 'dial_code' => '+32', 'name' => 'Belgique', 'flag' => '🇧🇪'],
+            ['code' => 'CH', 'dial_code' => '+41', 'name' => 'Suisse', 'flag' => '🇨🇭'],
+        ];
+    }
 }

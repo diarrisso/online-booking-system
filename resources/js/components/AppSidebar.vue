@@ -14,6 +14,7 @@ import {
     Baby,
     BarChart3,
     Bed,
+    Brain,
     ClipboardList,
     Clock,
     Database,
@@ -382,11 +383,11 @@ const mainNavItems = computed<NavItem[]>(() => {
         // External Partners Section
         const partnersItems: NavItem[] = [];
 
-        // External Partners Portal
+        // External Partners Management
         if (isAdmin.value) {
             partnersItems.push({
-                title: 'Portail Partenaires',
-                href: route('external.login'),
+                title: 'Gestion des Partenaires',
+                href: route('admin.partners.index'),
                 icon: Activity,
             });
         }

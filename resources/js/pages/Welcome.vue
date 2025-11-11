@@ -105,6 +105,13 @@ const footerSections = [
         ],
     },
     {
+        titleKey: 'ui.homepage.footer.partners',
+        links: [
+            { labelKey: 'ui.homepage.footer.partners_login', href: '/partner/login' },
+            { labelKey: 'ui.homepage.footer.partners_portal', href: '/partner/login' },
+        ],
+    },
+    {
         titleKey: 'ui.homepage.footer.legal',
         links: [
             { labelKey: 'ui.homepage.footer.legal_privacy', href: '#privacy' },

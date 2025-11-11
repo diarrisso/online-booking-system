@@ -11,52 +11,85 @@ use App\Models\Doctor;
 use App\Models\Insurance;
 use App\Models\Patient;
 use App\Models\TimeSlot;
+use App\QueryFilters\SearchFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class AppointmentController extends Controller
 {
     /**
-     * Display a listing of appointments
+     * Display a listing of appointments with advanced filtering
      */
     public function index(Request $request): Response
     {
-        $query = Appointment::with(['patient', 'appointmentType', 'timeSlot', 'user', 'insurance']);
+        $appointments = QueryBuilder::for(Appointment::class)
+            ->with(['patient', 'appointmentType', 'timeSlot', 'user', 'insurance', 'doctor'])
+            ->allowedFilters([
+                // Search by patient name/email
+                AllowedFilter::custom('search', new SearchFilter([
+                    'patient.first_name',
+                    'patient.last_name',
+                    'patient.email',
+                ])),
 
-        // Filter by status
-        if ($request->has('status') && $request->status !== 'all') {
-            $query->where('status', $request->status);
-        }
+                // Status filter (handle 'all' value)
+                AllowedFilter::callback('status', function ($query, $value) {
+                    if ($value !== 'all') {
+                        $query->where('status', $value);
+                    }
+                }),
 
-        // Filter by date range
-        if ($request->has('from_date')) {
-            $query->whereDate('appointment_date', '>=', $request->from_date);
-        }
+                // Date range filters
+                AllowedFilter::callback('from_date', function ($query, $value) {
+                    $query->whereDate('appointment_date', '>=', $value);
+                }),
+                AllowedFilter::callback('to_date', function ($query, $value) {
+                    $query->whereDate('appointment_date', '<=', $value);
+                }),
 
-        if ($request->has('to_date')) {
-            $query->whereDate('appointment_date', '<=', $request->to_date);
-        }
+                // Exact filters
+                AllowedFilter::exact('doctor_id'),
+                AllowedFilter::exact('appointment_type_id'),
+                AllowedFilter::exact('patient_id'),
 
-        // Search
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->whereHas('patient', function ($q) use ($search) {
-                $q->where('first_name', 'like', "%{$search}%")
-                    ->orWhere('last_name', 'like', "%{$search}%")
-                    ->orWhere('email', 'like', "%{$search}%");
-            });
-        }
-
-        $appointments = $query->orderBy('appointment_date', 'desc')
-            ->paginate(20);
+                // Model scopes
+                AllowedFilter::scope('today'),
+                AllowedFilter::scope('upcoming'),
+                AllowedFilter::scope('past'),
+                AllowedFilter::scope('confirmed'),
+                AllowedFilter::scope('pending_confirmation', 'pendingConfirmation'),
+                AllowedFilter::scope('this_week', 'thisWeek'),
+                AllowedFilter::scope('this_month', 'thisMonth'),
+                AllowedFilter::scope('cancelled'),
+                AllowedFilter::scope('with_insurance', 'withInsurance'),
+            ])
+            ->allowedSorts([
+                'appointment_date',
+                'created_at',
+                'status',
+            ])
+            ->defaultSort('-appointment_date')
+            ->paginate($request->get('per_page', 20))
+            ->withQueryString();
 
         return Inertia::render('Admin/Appointments/Index', [
             'appointments' => $appointments,
-            'filters' => $request->only(['status', 'from_date', 'to_date', 'search']),
+            'filters' => $request->only([
+                'status',
+                'from_date',
+                'to_date',
+                'search',
+                'doctor_id',
+                'appointment_type_id',
+                'sort',
+                'per_page',
+            ]),
         ]);
     }
 

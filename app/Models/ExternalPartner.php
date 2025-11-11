@@ -3,13 +3,14 @@
 namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 
-class ExternalPartner extends Model
+class ExternalPartner extends Authenticatable
 {
-    use HasFactory, SoftDeletes;
+    use HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -19,6 +20,8 @@ class ExternalPartner extends Model
         'contact_name',
         'contact_email',
         'contact_phone',
+        'email',
+        'password',
         'address',
         'city',
         'postal_code',
@@ -27,11 +30,19 @@ class ExternalPartner extends Model
         'status',
         'allowed_endpoints',
         'metadata',
+        'last_login_at',
+        'last_login_ip',
+    ];
+
+    protected $hidden = [
+        'password',
+        'remember_token',
     ];
 
     protected $casts = [
         'allowed_endpoints' => 'array',
         'metadata' => 'array',
+        'last_login_at' => 'datetime',
     ];
 
     /**

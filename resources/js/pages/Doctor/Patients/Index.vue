@@ -5,10 +5,13 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router } from '@inertiajs/vue3';
 import { Activity, Calendar, Eye, FileText, Filter, Mail, Phone, Search, Users } from 'lucide-vue-next';
 import { ref } from 'vue';
+
+const { t } = useI18n();
 
 const props = defineProps({
     patients: Object,
@@ -65,7 +68,7 @@ const getGenderBadgeVariant = (gender) => {
 };
 
 const getGenderLabel = (gender) => {
-    return gender === 'male' ? 'Homme' : gender === 'female' ? 'Femme' : 'Autre';
+    return gender === 'male' ? t('ui.doctor.male') : gender === 'female' ? t('ui.doctor.female') : t('ui.doctor.other');
 };
 </script>
 
@@ -77,9 +80,9 @@ const getGenderLabel = (gender) => {
                 <div>
                     <h1 class="flex items-center gap-3 text-3xl font-bold">
                         <Users class="h-8 w-8 text-primary" />
-                        Mes Patients
+                        {{ t('ui.doctor.my_patients') }}
                     </h1>
-                    <p class="mt-1 text-muted-foreground">Gérez les patients que vous suivez</p>
+                    <p class="mt-1 text-muted-foreground">{{ t('ui.doctor.manage_patients') }}</p>
                 </div>
             </div>
 
@@ -114,32 +117,32 @@ const getGenderLabel = (gender) => {
                 <CardContent class="pt-6">
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
                         <div class="md:col-span-2">
-                            <Label>Rechercher</Label>
+                            <Label>{{ t('ui.admin.common.search') }}</Label>
                             <div class="relative">
                                 <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
                                     v-model="filterForm.search"
-                                    placeholder="Nom, prénom, téléphone, email..."
+                                    :placeholder="t('ui.doctor.search_placeholder')"
                                     class="pl-10"
                                     @keyup.enter="applyFilters"
                                 />
                             </div>
                         </div>
                         <div>
-                            <Label>Genre</Label>
+                            <Label>{{ t('ui.doctor.filter_by_gender') }}</Label>
                             <select v-model="filterForm.gender" class="w-full rounded-md border bg-white px-3 py-2 dark:bg-gray-800">
-                                <option value="">Tous</option>
-                                <option value="male">Homme</option>
-                                <option value="female">Femme</option>
-                                <option value="other">Autre</option>
+                                <option value="">{{ t('ui.doctor.all_genders') }}</option>
+                                <option value="male">{{ t('ui.doctor.male') }}</option>
+                                <option value="female">{{ t('ui.doctor.female') }}</option>
+                                <option value="other">{{ t('ui.doctor.other') }}</option>
                             </select>
                         </div>
                         <div class="flex items-end gap-2">
                             <Button @click="applyFilters" class="flex-1">
                                 <Filter class="mr-2 h-4 w-4" />
-                                Filtrer
+                                {{ t('ui.actions.filter') }}
                             </Button>
-                            <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
+                            <Button @click="resetFilters" variant="outline"> {{ t('ui.admin.common.reset') }} </Button>
                         </div>
                     </div>
                 </CardContent>

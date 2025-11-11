@@ -138,7 +138,8 @@ const cancel = () => {
                                 </Select>
                                 <p v-if="form.errors.room_id" class="text-sm text-red-500">{{ form.errors.room_id }}</p>
                                 <p class="text-sm text-muted-foreground">
-                                    {{ $t('ui.hospitalizations.current_room') }}: {{ hospitalization.room.room_number }} - {{ hospitalization.room.department.name }}
+                                    {{ $t('ui.hospitalizations.current_room') }}: {{ hospitalization.room.room_number }} -
+                                    {{ hospitalization.room.department.name }}
                                 </p>
                             </div>
 
@@ -158,7 +159,9 @@ const cancel = () => {
                                 <p v-if="form.errors.attending_doctor_id" class="text-sm text-red-500">
                                     {{ form.errors.attending_doctor_id }}
                                 </p>
-                                <p class="text-sm text-muted-foreground">{{ $t('ui.hospitalizations.current_doctor') }}: Dr. {{ hospitalization.attending_doctor.user.name }}</p>
+                                <p class="text-sm text-muted-foreground">
+                                    {{ $t('ui.hospitalizations.current_doctor') }}: Dr. {{ hospitalization.attending_doctor.user.name }}
+                                </p>
                             </div>
                         </div>
 

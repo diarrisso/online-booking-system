@@ -1,7 +1,7 @@
 import { queryParams, type RouteDefinition, type RouteQueryOptions } from './../../wayfinder';
 /**
  * @see \App\Http\Controllers\Admin\WaitingRoomController::display
- * @see app/Http/Controllers/Admin/WaitingRoomController.php:403
+ * @see app/Http/Controllers/Admin/WaitingRoomController.php:381
  * @route '/waiting-room/display'
  */
 export const display = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -16,7 +16,7 @@ display.definition = {
 
 /**
  * @see \App\Http\Controllers\Admin\WaitingRoomController::display
- * @see app/Http/Controllers/Admin/WaitingRoomController.php:403
+ * @see app/Http/Controllers/Admin/WaitingRoomController.php:381
  * @route '/waiting-room/display'
  */
 display.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ display.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Admin\WaitingRoomController::display
- * @see app/Http/Controllers/Admin/WaitingRoomController.php:403
+ * @see app/Http/Controllers/Admin/WaitingRoomController.php:381
  * @route '/waiting-room/display'
  */
 display.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -35,7 +35,7 @@ display.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Admin\WaitingRoomController::display
- * @see app/Http/Controllers/Admin/WaitingRoomController.php:403
+ * @see app/Http/Controllers/Admin/WaitingRoomController.php:381
  * @route '/waiting-room/display'
  */
 display.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

@@ -188,13 +188,17 @@ class Patient extends Model
             : null;
     }
 
+    /**
+     * Scope: Filter by age range
+     * Usage: Patient::whereAgeBetween(18, 65)->get()
+     */
     #[Scope]
-    public function patientWhereAgeBetween(Builder $query, ?int $minAge = null, ?int $maxAge = null): Builder
+    public function whereAgeBetween(Builder $query, ?int $minAge = null, ?int $maxAge = null): Builder
     {
         $today = Carbon::today();
 
         if ($minAge !== null) {
-            $maxDate = $today->subYears($minAge);
+            $maxDate = $today->copy()->subYears($minAge);
             $query->where('date_of_birth', '<=', $maxDate->toDateString());
         }
 
@@ -204,5 +208,88 @@ class Patient extends Model
         }
 
         return $query;
+    }
+
+    /**
+     * Scope: Active patients (not soft deleted, with active user)
+     * Usage: Patient::active()->get()
+     */
+    #[Scope]
+    public function active(Builder $query): Builder
+    {
+        return $query->whereNull('deleted_at')
+            ->whereHas('user', fn (Builder $q) => $q->where('active', true));
+    }
+
+    /**
+     * Scope: Patients with insurance
+     * Usage: Patient::hasInsurance()->get()
+     */
+    #[Scope]
+    public function hasInsurance(Builder $query): Builder
+    {
+        return $query->whereHas('insurances', function (Builder $q) {
+            $q->wherePivot('is_primary', true);
+        });
+    }
+
+    /**
+     * Scope: Recently created patients (last 7 days)
+     * Usage: Patient::recentlyCreated()->get()
+     */
+    #[Scope]
+    public function recentlyCreated(Builder $query): Builder
+    {
+        return $query->where('created_at', '>=', Carbon::now()->subDays(7));
+    }
+
+    /**
+     * Scope: Filter by doctor
+     * Usage: Patient::forDoctor(1)->get()
+     */
+    #[Scope]
+    public function forDoctor(Builder $query, int $doctorId): Builder
+    {
+        return $query->where('primary_doctor_id', $doctorId);
+    }
+
+    /**
+     * Scope: Patients without primary doctor
+     * Usage: Patient::withoutPrimaryDoctor()->get()
+     */
+    #[Scope]
+    public function withoutPrimaryDoctor(Builder $query): Builder
+    {
+        return $query->whereNull('primary_doctor_id');
+    }
+
+    /**
+     * Scope: Full text search across patient fields
+     * Usage: Patient::search('john doe')->get()
+     */
+    #[Scope]
+    public function search(Builder $query, string $search): Builder
+    {
+        return $query->where(function (Builder $q) use ($search) {
+            $q->where('first_name', 'like', "%{$search}%")
+                ->orWhere('last_name', 'like', "%{$search}%")
+                ->orWhere('phone', 'like', "%{$search}%")
+                ->orWhere('email', 'like', "%{$search}%")
+                ->orWhereHas('user', fn (Builder $subQ) => $subQ->where('email', 'like', "%{$search}%")
+                );
+        });
+    }
+
+    /**
+     * Scope: Patients with upcoming appointments
+     * Usage: Patient::withUpcomingAppointments()->get()
+     */
+    #[Scope]
+    public function withUpcomingAppointments(Builder $query): Builder
+    {
+        return $query->whereHas('appointments', function (Builder $q) {
+            $q->whereDate('appointment_date', '>=', Carbon::today())
+                ->whereNotIn('status', ['cancelled', 'completed']);
+        });
     }
 }

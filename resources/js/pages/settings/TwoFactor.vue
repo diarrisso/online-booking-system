@@ -184,7 +184,10 @@ onMounted(() => {
                                 <p class="mb-4 text-sm text-muted-foreground">
                                     {{ t('ui.two_factor.scan_qr_description') }}
                                 </p>
-                                <div class="flex justify-center rounded-lg border bg-white p-4" v-html="qrCode"></div>
+                                <div
+                                    class="flex justify-center rounded-lg border bg-white p-4 dark:border-gray-700 dark:bg-gray-800"
+                                    v-html="qrCode"
+                                ></div>
                             </div>
 
                             <!-- Confirm Code -->

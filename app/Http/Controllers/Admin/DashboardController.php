@@ -7,14 +7,12 @@ use App\Models\AccessLog;
 use App\Models\Appointment;
 use App\Models\Doctor;
 use App\Models\Invoice;
-use App\Models\MedicalCertificate;
 use App\Models\MedicalInventoryItem;
-use App\Models\MedicalRecord;
 use App\Models\Patient;
 use App\Models\PatientDocument;
-use App\Models\Prescription;
 use App\Models\User;
 use App\Models\WaitingRoom;
+use App\Services\AggregateStatsCacheService;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -23,124 +21,111 @@ class DashboardController extends Controller
 {
     /**
      * Display the admin dashboard
+     * OPTIMIZED: 25+ queries → 3 queries using aggregation
      */
-    public function index(): Response
+    public function index(AggregateStatsCacheService $cacheService): Response
     {
-        // Calculate month-over-month trends
-        $lastMonthPatientsCount = Patient::whereMonth('created_at', now()->subMonth()->month)
-            ->whereYear('created_at', now()->subMonth()->year)
-            ->count();
-        $lastMonthRevenueTotal = Invoice::whereMonth('created_at', now()->subMonth()->month)
-            ->whereYear('created_at', now()->subMonth()->year)
-            ->sum('total') ?? 0;
-        $lastMonthAppointmentsCount = Appointment::whereMonth('created_at', now()->subMonth()->month)
-            ->whereYear('created_at', now()->subMonth()->year)
-            ->count();
+        // Get cached aggregate statistics (RGPD compliant - no personal data)
+        $cachedStats = $cacheService->getDashboardStats();
 
-        // Current month stats
-        $currentMonthPatientsCount = Patient::whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->count();
-        $currentMonthRevenueTotal = Invoice::whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->sum('total') ?? 0;
-        $currentMonthAppointmentsCount = Appointment::whereMonth('created_at', now()->month)
-            ->whereYear('created_at', now()->year)
-            ->count();
+        // Calculate trends from cached stats
+        $patientStats = (array) $cachedStats['patients'];
+        $appointmentStats = (array) $cachedStats['appointments'];
+        $revenueStats = (array) $cachedStats['revenue'];
+        $inventoryAlerts = $cachedStats['inventory'];
 
-        // Calculate trends
-        $patientsTrend = $lastMonthPatientsCount > 0
-            ? round((($currentMonthPatientsCount - $lastMonthPatientsCount) / $lastMonthPatientsCount) * 100, 1)
-            : 0;
-        $revenueTrend = $lastMonthRevenueTotal > 0
-            ? round((($currentMonthRevenueTotal - $lastMonthRevenueTotal) / $lastMonthRevenueTotal) * 100, 1)
-            : 0;
-        $appointmentsTrend = $lastMonthAppointmentsCount > 0
-            ? round((($currentMonthAppointmentsCount - $lastMonthAppointmentsCount) / $lastMonthAppointmentsCount) * 100, 1)
+        $patientsTrend = ($patientStats['new_last_month'] ?? 0) > 0
+            ? round(((($patientStats['new_this_month'] ?? 0) - ($patientStats['new_last_month'] ?? 0)) / ($patientStats['new_last_month'] ?? 1)) * 100, 1)
             : 0;
 
-        // Attendance rate (completed vs total for this month)
-        $totalScheduledThisMonth = Appointment::whereMonth('appointment_date', now()->month)
-            ->whereYear('appointment_date', now()->year)
-            ->whereNotIn('status', ['cancelled'])
-            ->count();
-        $completedThisMonth = Appointment::whereMonth('appointment_date', now()->month)
-            ->whereYear('appointment_date', now()->year)
-            ->where('status', 'completed')
-            ->count();
-        $attendanceRate = $totalScheduledThisMonth > 0
-            ? round(($completedThisMonth / $totalScheduledThisMonth) * 100, 1)
+        $appointmentsTrend = ($appointmentStats->created_last_month ?? 0) > 0
+            ? round(((($appointmentStats->created_this_month ?? 0) - ($appointmentStats->created_last_month ?? 0)) / ($appointmentStats->created_last_month ?? 1)) * 100, 1)
             : 0;
 
-        // Inventory alerts
-        $lowStockItems = MedicalInventoryItem::whereColumn('quantity', '<=', 'minimum_stock')
-            ->where('quantity', '>', 0)
-            ->count();
-        $expiredItems = MedicalInventoryItem::where('expiration_date', '<', now())
-            ->count();
+        $revenueTrend = ($revenueStats->revenue_last_month ?? 0) > 0
+            ? round(((($revenueStats->revenue_this_month ?? 0) - ($revenueStats->revenue_last_month ?? 0)) / ($revenueStats->revenue_last_month ?? 1)) * 100, 1)
+            : 0;
 
-        // Statistics
+        // Calculate attendance rate
+        $totalScheduled = $appointmentStats->scheduled_this_month ?? 0;
+        $completedMonth = $appointmentStats->completed_this_month ?? 0;
+        $attendanceRate = $totalScheduled > 0
+            ? round(($completedMonth / $totalScheduled) * 100, 1)
+            : 0;
+
+        // Aggregate medical stats (1 query for multiple counts)
+        $medicalStats = DB::select("
+            SELECT
+                (SELECT COUNT(*) FROM medical_records) as total_medical_records,
+                (SELECT COUNT(*) FROM medical_records WHERE MONTH(created_at) = ? AND YEAR(created_at) = ?) as medical_records_this_month,
+                (SELECT COUNT(*) FROM prescriptions) as total_prescriptions,
+                (SELECT COUNT(*) FROM prescriptions WHERE MONTH(created_at) = ? AND YEAR(created_at) = ?) as prescriptions_this_month,
+                (SELECT COUNT(*) FROM prescriptions WHERE status = 'active') as active_prescriptions,
+                (SELECT COUNT(*) FROM medical_certificates) as total_certificates,
+                (SELECT COUNT(*) FROM medical_certificates WHERE MONTH(issue_date) = ? AND YEAR(issue_date) = ?) as certificates_this_month,
+                (SELECT COUNT(*) FROM patient_documents) as total_documents,
+                (SELECT COUNT(*) FROM patient_documents WHERE MONTH(created_at) = ? AND YEAR(created_at) = ?) as documents_this_month
+        ", [
+            now()->month, now()->year,
+            now()->month, now()->year,
+            now()->month, now()->year,
+            now()->month, now()->year,
+        ])[0];
+
+        // Statistics (using cached and aggregated data)
         $stats = [
-            // Patients
-            'total_patients' => Patient::count(),
-            'new_patients_this_month' => $currentMonthPatientsCount,
-            'new_patients_this_week' => Patient::where('created_at', '>=', now()->subDays(7))->count(),
+            // Patients (from cache)
+            'total_patients' => $patientStats['total_patients'] ?? 0,
+            'new_patients_this_month' => $patientStats['new_this_month'] ?? 0,
+            'new_patients_this_week' => $patientStats['new_this_week'] ?? 0,
             'patients_trend' => $patientsTrend,
 
-            // Doctors
-            'total_doctors' => Doctor::count(),
-            'active_doctors' => Doctor::whereHas('user', function ($q) {
-                $q->whereNotNull('email_verified_at');
-            })->count(),
+            // Doctors (from cache)
+            'total_doctors' => $cachedStats['doctors']->total_doctors ?? 0,
+            'active_doctors' => $cachedStats['doctors']->active_doctors ?? 0,
 
-            // Appointments
-            'total_appointments' => Appointment::count(),
-            'pending_appointments' => Appointment::where('status', 'pending')->count(),
-            'confirmed_appointments' => Appointment::where('status', 'confirmed')->count(),
-            'completed_appointments' => Appointment::where('status', 'completed')->count(),
-            'cancelled_appointments' => Appointment::where('status', 'cancelled')->count(),
-            'today_appointments' => Appointment::whereDate('appointment_date', today())->count(),
-            'this_week_appointments' => Appointment::whereBetween('appointment_date', [now()->startOfWeek(), now()->endOfWeek()])->count(),
-            'appointments_this_month' => $currentMonthAppointmentsCount,
+            // Appointments (from cache)
+            'total_appointments' => $appointmentStats->total ?? 0,
+            'pending_appointments' => $appointmentStats->pending ?? 0,
+            'confirmed_appointments' => $appointmentStats->confirmed ?? 0,
+            'completed_appointments' => $appointmentStats->completed ?? 0,
+            'cancelled_appointments' => $appointmentStats->cancelled ?? 0,
+            'today_appointments' => $appointmentStats->today ?? 0,
+            'this_week_appointments' => $appointmentStats->this_week ?? 0,
+            'appointments_this_month' => $appointmentStats->created_this_month ?? 0,
             'appointments_trend' => $appointmentsTrend,
             'attendance_rate' => $attendanceRate,
 
-            // Medical stats
-            'total_medical_records' => MedicalRecord::count(),
-            'medical_records_this_month' => MedicalRecord::whereMonth('created_at', now()->month)->count(),
-            'total_prescriptions' => Prescription::count(),
-            'prescriptions_this_month' => Prescription::whereMonth('created_at', now()->month)->count(),
-            'active_prescriptions' => Prescription::where('status', 'active')->count(),
-            'total_certificates' => MedicalCertificate::count(),
-            'certificates_this_month' => MedicalCertificate::whereMonth('issue_date', now()->month)->count(),
+            // Medical stats (from aggregated query)
+            'total_medical_records' => $medicalStats->total_medical_records ?? 0,
+            'medical_records_this_month' => $medicalStats->medical_records_this_month ?? 0,
+            'total_prescriptions' => $medicalStats->total_prescriptions ?? 0,
+            'prescriptions_this_month' => $medicalStats->prescriptions_this_month ?? 0,
+            'active_prescriptions' => $medicalStats->active_prescriptions ?? 0,
+            'total_certificates' => $medicalStats->total_certificates ?? 0,
+            'certificates_this_month' => $medicalStats->certificates_this_month ?? 0,
 
-            // Financial stats
-            'total_revenue' => Invoice::sum('total') ?? 0,
-            'revenue_this_month' => $currentMonthRevenueTotal,
-            'revenue_this_week' => Invoice::where('created_at', '>=', now()->subDays(7))->sum('total') ?? 0,
+            // Financial stats (from cache)
+            'total_revenue' => $revenueStats->total_paid ?? 0,
+            'revenue_this_month' => $revenueStats->revenue_this_month ?? 0,
+            'revenue_this_week' => $revenueStats->revenue_this_week ?? 0,
             'revenue_trend' => $revenueTrend,
-            'pending_payments' => Invoice::where('payment_status', '!=', 'paid')->sum('balance') ?? 0,
-            'paid_invoices' => Invoice::where('payment_status', 'paid')->count(),
-            'overdue_invoices' => Invoice::where('payment_status', 'overdue')->count(),
+            'pending_payments' => $revenueStats->total_pending ?? 0,
+            'paid_invoices' => $revenueStats->invoices_paid ?? 0,
+            'overdue_invoices' => $revenueStats->invoices_overdue ?? 0,
 
-            // Documents
-            'total_documents' => PatientDocument::count(),
-            'documents_this_month' => PatientDocument::whereMonth('created_at', now()->month)->count(),
+            // Documents (from aggregated query)
+            'total_documents' => $medicalStats->total_documents ?? 0,
+            'documents_this_month' => $medicalStats->documents_this_month ?? 0,
 
-            // Waiting room (aujourd'hui)
-            'waiting_patients' => Appointment::whereDate('appointment_date', today())
-                ->whereIn('status', ['checked_in', 'waiting'])
-                ->count(),
-            'in_consultation' => Appointment::whereDate('appointment_date', today())
-                ->where('status', 'in_consultation')
-                ->count(),
-            'today_consultations' => Appointment::whereDate('appointment_date', today())
-                ->where('status', 'completed')
-                ->count(),
+            // Waiting room (from cache)
+            'waiting_patients' => $appointmentStats->waiting_today ?? 0,
+            'in_consultation' => $appointmentStats->in_consultation_today ?? 0,
+            'today_consultations' => $appointmentStats->completed_today ?? 0,
 
-            // Inventory alerts
-            'low_stock_items' => $lowStockItems,
-            'expired_items' => $expiredItems,
+            // Inventory alerts (from cache)
+            'low_stock_items' => $inventoryAlerts['low_stock'] ?? 0,
+            'expired_items' => $inventoryAlerts['expired'] ?? 0,
         ];
 
         // Recent appointments

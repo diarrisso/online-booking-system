@@ -2,10 +2,13 @@
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { Download, Eye, FileText, Filter, Lock, Plus, Search } from 'lucide-vue-next';
 import { ref } from 'vue';
+
+const { t } = useI18n();
 
 interface MedicalRecord {
     id: number;
@@ -79,26 +82,26 @@ const formatDate = (date: string) => {
 </script>
 
 <template>
-    <Head title="Dossiers Médicaux" />
+    <Head :title="t('ui.admin.medical_records.title')" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Dossiers Médicaux</h1>
-                    <p class="text-muted-foreground">Gestion des consultations et dossiers patients</p>
+                    <h1 class="text-3xl font-bold tracking-tight">{{ t('ui.admin.medical_records.title') }}</h1>
+                    <p class="text-muted-foreground">{{ t('ui.admin.medical_records.subtitle') }}</p>
                 </div>
                 <Button @click="router.visit(route('admin.medical-records.create'))">
                     <Plus class="mr-2 h-4 w-4" />
-                    Nouveau Dossier
+                    {{ t('ui.admin.medical_records.create_record') }}
                 </Button>
             </div>
 
             <!-- Filters -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Recherche et Filtres</CardTitle>
+                    <CardTitle>{{ t('ui.admin.medical_records.search_and_filters') }}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div class="flex gap-4">
@@ -107,7 +110,7 @@ const formatDate = (date: string) => {
                                 <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     v-model="searchQuery"
-                                    placeholder="Rechercher par patient, diagnostic..."
+                                    :placeholder="t('ui.admin.medical_records.search_placeholder')"
                                     class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
@@ -115,11 +118,11 @@ const formatDate = (date: string) => {
                         </div>
                         <Button @click="search">
                             <Search class="mr-2 h-4 w-4" />
-                            Rechercher
+                            {{ t('ui.actions.search') }}
                         </Button>
                         <Button variant="outline">
                             <Filter class="mr-2 h-4 w-4" />
-                            Filtres Avancés
+                            {{ t('ui.admin.medical_records.advanced_filters') }}
                         </Button>
                     </div>
                 </CardContent>
@@ -128,8 +131,8 @@ const formatDate = (date: string) => {
             <!-- Medical Records List -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Liste des Dossiers</CardTitle>
-                    <CardDescription> {{ medicalRecords.total }} dossier(s) médical(aux) </CardDescription>
+                    <CardTitle>{{ t('ui.admin.medical_records.record_list') }}</CardTitle>
+                    <CardDescription>{{ medicalRecords.total }} {{ t('ui.admin.medical_records.record_count') }}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
@@ -147,10 +150,12 @@ const formatDate = (date: string) => {
                                     <Lock v-if="record.is_locked" class="h-4 w-4 text-amber-500" />
                                 </div>
                                 <p class="max-w-[60vw] truncate break-words text-sm text-muted-foreground">
-                                    <span class="font-medium">Diagnostic:</span> {{ record.diagnosis || 'Non renseigné' }}
+                                    <span class="font-medium">{{ t('ui.admin.medical_records.diagnosis') }}:</span>
+                                    {{ record.diagnosis || t('ui.admin.medical_records.diagnosis_not_provided') }}
                                 </p>
                                 <p class="max-w-[60vw] truncate text-sm text-muted-foreground">
-                                    <span class="font-medium">Médecin:</span> Dr. {{ record.doctor.user.name }} - {{ formatDate(record.visit_date) }}
+                                    <span class="font-medium">{{ t('ui.admin.medical_records.doctor') }}:</span> Dr. {{ record.doctor.user.name }} -
+                                    {{ formatDate(record.visit_date) }}
                                 </p>
                             </div>
                             <div class="flex gap-2">
@@ -165,18 +170,21 @@ const formatDate = (date: string) => {
 
                         <div v-if="medicalRecords.data.length === 0" class="py-12 text-center">
                             <FileText class="mx-auto h-12 w-12 text-muted-foreground" />
-                            <h3 class="mt-4 text-lg font-semibold">Aucun dossier trouvé</h3>
-                            <p class="mt-2 text-sm text-muted-foreground">Créez votre premier dossier médical pour commencer</p>
+                            <h3 class="mt-4 text-lg font-semibold">{{ t('ui.admin.medical_records.no_records_found') }}</h3>
+                            <p class="mt-2 text-sm text-muted-foreground">{{ t('ui.admin.medical_records.no_records_message') }}</p>
                             <Button class="mt-4" @click="router.visit(route('admin.medical-records.create'))">
                                 <Plus class="mr-2 h-4 w-4" />
-                                Créer un Dossier
+                                {{ t('ui.admin.medical_records.create_record') }}
                             </Button>
                         </div>
                     </div>
 
                     <!-- Pagination -->
                     <div v-if="medicalRecords.last_page > 1" class="mt-6 flex items-center justify-between">
-                        <div class="text-sm text-muted-foreground">Page {{ medicalRecords.current_page }} sur {{ medicalRecords.last_page }}</div>
+                        <div class="text-sm text-muted-foreground">
+                            {{ t('ui.admin.common.page') }} {{ medicalRecords.current_page }} {{ t('ui.admin.common.of') }}
+                            {{ medicalRecords.last_page }}
+                        </div>
                         <div class="flex gap-2">
                             <Button
                                 variant="outline"
@@ -184,7 +192,7 @@ const formatDate = (date: string) => {
                                 :disabled="medicalRecords.current_page === 1"
                                 @click="router.visit(route('admin.medical-records.index', { page: medicalRecords.current_page - 1 }))"
                             >
-                                Précédent
+                                {{ t('ui.admin.common.previous') }}
                             </Button>
                             <Button
                                 variant="outline"
@@ -192,7 +200,7 @@ const formatDate = (date: string) => {
                                 :disabled="medicalRecords.current_page === medicalRecords.last_page"
                                 @click="router.visit(route('admin.medical-records.index', { page: medicalRecords.current_page + 1 }))"
                             >
-                                Suivant
+                                {{ t('ui.admin.common.next') }}
                             </Button>
                         </div>
                     </div>

@@ -1,16 +1,15 @@
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useForm, router } from '@inertiajs/vue3';
-import AdminLayout from '@/layouts/Admin/AdminLayout.vue';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Calendar, Check, X, Clock } from 'lucide-vue-next';
+import { router, useForm } from '@inertiajs/vue3';
+import { Calendar, Check, Clock, X } from 'lucide-vue-next';
+import { ref } from 'vue';
 
 interface Staff {
     id: number;
@@ -127,7 +126,7 @@ const approveLeave = (leave: Leave) => {
             {},
             {
                 preserveScroll: true,
-            }
+            },
         );
     }
 };
@@ -153,7 +152,7 @@ const rejectLeave = () => {
                     rejectForm.reset();
                     selectedLeave.value = null;
                 },
-            }
+            },
         );
     }
 };
@@ -175,7 +174,7 @@ const changePage = (page: number) => {
         {
             preserveState: true,
             preserveScroll: true,
-        }
+        },
     );
 };
 </script>
@@ -187,9 +186,7 @@ const changePage = (page: number) => {
             <div class="flex items-center justify-between">
                 <div>
                     <h1 class="text-3xl font-bold tracking-tight">Gestion des congés</h1>
-                    <p class="mt-2 text-muted-foreground">
-                        Demandes de congés et soldes disponibles
-                    </p>
+                    <p class="mt-2 text-muted-foreground">Demandes de congés et soldes disponibles</p>
                 </div>
                 <Button @click="showCreateDialog = true">
                     <Calendar class="mr-2 h-4 w-4" />
@@ -208,9 +205,7 @@ const changePage = (page: number) => {
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ balance.remaining_days }}</div>
-                        <p class="text-xs text-muted-foreground">
-                            sur {{ balance.total_days }} jours disponibles
-                        </p>
+                        <p class="text-xs text-muted-foreground">sur {{ balance.total_days }} jours disponibles</p>
                     </CardContent>
                 </Card>
             </div>
@@ -236,16 +231,10 @@ const changePage = (page: number) => {
                                 </tr>
                             </thead>
                             <tbody>
-                                <tr
-                                    v-for="leave in props.leaves.data"
-                                    :key="leave.id"
-                                    class="border-b last:border-0 hover:bg-muted/50"
-                                >
+                                <tr v-for="leave in props.leaves.data" :key="leave.id" class="border-b last:border-0 hover:bg-muted/50">
                                     <td class="py-4">
                                         <div>
-                                            <p class="font-medium">
-                                                {{ leave.staff.first_name }} {{ leave.staff.last_name }}
-                                            </p>
+                                            <p class="font-medium">{{ leave.staff.first_name }} {{ leave.staff.last_name }}</p>
                                             <p class="text-sm text-muted-foreground">
                                                 {{ leave.staff.employee_number }}
                                             </p>
@@ -271,18 +260,10 @@ const changePage = (page: number) => {
                                     </td>
                                     <td class="py-4 text-right">
                                         <div v-if="leave.status === 'pending'" class="flex justify-end gap-2">
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                @click="approveLeave(leave)"
-                                            >
+                                            <Button variant="ghost" size="icon" @click="approveLeave(leave)">
                                                 <Check class="h-4 w-4 text-green-600" />
                                             </Button>
-                                            <Button
-                                                variant="ghost"
-                                                size="icon"
-                                                @click="showRejectForm(leave)"
-                                            >
+                                            <Button variant="ghost" size="icon" @click="showRejectForm(leave)">
                                                 <X class="h-4 w-4 text-destructive" />
                                             </Button>
                                         </div>
@@ -295,23 +276,15 @@ const changePage = (page: number) => {
                         </table>
 
                         <!-- Empty State -->
-                        <div
-                            v-if="props.leaves.data.length === 0"
-                            class="flex flex-col items-center justify-center py-12"
-                        >
+                        <div v-if="props.leaves.data.length === 0" class="flex flex-col items-center justify-center py-12">
                             <Calendar class="h-12 w-12 text-muted-foreground" />
                             <p class="mt-4 text-sm text-muted-foreground">Aucune demande de congé</p>
                         </div>
                     </div>
 
                     <!-- Pagination -->
-                    <div
-                        v-if="props.leaves.last_page > 1"
-                        class="mt-4 flex items-center justify-between"
-                    >
-                        <div class="text-sm text-muted-foreground">
-                            Page {{ props.leaves.current_page }} sur {{ props.leaves.last_page }}
-                        </div>
+                    <div v-if="props.leaves.last_page > 1" class="mt-4 flex items-center justify-between">
+                        <div class="text-sm text-muted-foreground">Page {{ props.leaves.current_page }} sur {{ props.leaves.last_page }}</div>
                         <div class="flex gap-2">
                             <Button
                                 variant="outline"
@@ -340,9 +313,7 @@ const changePage = (page: number) => {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Nouvelle demande de congé</DialogTitle>
-                    <DialogDescription>
-                        Créer une demande de congé pour un membre du personnel
-                    </DialogDescription>
+                    <DialogDescription> Créer une demande de congé pour un membre du personnel </DialogDescription>
                 </DialogHeader>
 
                 <form @submit.prevent="submitLeaveRequest" class="space-y-4">
@@ -353,11 +324,7 @@ const changePage = (page: number) => {
                                 <SelectValue placeholder="Sélectionner un employé" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem
-                                    v-for="member in props.staff"
-                                    :key="member.id"
-                                    :value="member.id.toString()"
-                                >
+                                <SelectItem v-for="member in props.staff" :key="member.id" :value="member.id.toString()">
                                     {{ member.first_name }} {{ member.last_name }} ({{ member.employee_number }})
                                 </SelectItem>
                             </SelectContent>
@@ -390,12 +357,7 @@ const changePage = (page: number) => {
                     <div class="grid gap-4 md:grid-cols-2">
                         <div class="space-y-2">
                             <Label for="start_date">Date de début *</Label>
-                            <Input
-                                id="start_date"
-                                v-model="leaveForm.start_date"
-                                type="date"
-                                required
-                            />
+                            <Input id="start_date" v-model="leaveForm.start_date" type="date" required />
                             <span v-if="leaveForm.errors.start_date" class="text-sm text-destructive">
                                 {{ leaveForm.errors.start_date }}
                             </span>
@@ -403,12 +365,7 @@ const changePage = (page: number) => {
 
                         <div class="space-y-2">
                             <Label for="end_date">Date de fin *</Label>
-                            <Input
-                                id="end_date"
-                                v-model="leaveForm.end_date"
-                                type="date"
-                                required
-                            />
+                            <Input id="end_date" v-model="leaveForm.end_date" type="date" required />
                             <span v-if="leaveForm.errors.end_date" class="text-sm text-destructive">
                                 {{ leaveForm.errors.end_date }}
                             </span>
@@ -416,29 +373,19 @@ const changePage = (page: number) => {
                     </div>
 
                     <div v-if="calculateDays() > 0" class="rounded-lg bg-muted p-3">
-                        <p class="text-sm">
-                            <span class="font-medium">Durée:</span> {{ calculateDays() }} jour(s)
-                        </p>
+                        <p class="text-sm"><span class="font-medium">Durée:</span> {{ calculateDays() }} jour(s)</p>
                     </div>
 
                     <div class="space-y-2">
                         <Label for="reason">Motif *</Label>
-                        <Textarea
-                            id="reason"
-                            v-model="leaveForm.reason"
-                            placeholder="Raison de la demande de congé"
-                            rows="3"
-                            required
-                        />
+                        <Textarea id="reason" v-model="leaveForm.reason" placeholder="Raison de la demande de congé" rows="3" required />
                         <span v-if="leaveForm.errors.reason" class="text-sm text-destructive">
                             {{ leaveForm.errors.reason }}
                         </span>
                     </div>
 
                     <DialogFooter>
-                        <Button type="button" variant="outline" @click="showCreateDialog = false">
-                            Annuler
-                        </Button>
+                        <Button type="button" variant="outline" @click="showCreateDialog = false"> Annuler </Button>
                         <Button type="submit" :disabled="leaveForm.processing">
                             {{ leaveForm.processing ? 'Création...' : 'Créer la demande' }}
                         </Button>
@@ -452,9 +399,7 @@ const changePage = (page: number) => {
             <DialogContent>
                 <DialogHeader>
                     <DialogTitle>Refuser la demande de congé</DialogTitle>
-                    <DialogDescription>
-                        Indiquez la raison du refus de cette demande
-                    </DialogDescription>
+                    <DialogDescription> Indiquez la raison du refus de cette demande </DialogDescription>
                 </DialogHeader>
 
                 <form @submit.prevent="rejectLeave" class="space-y-4">
@@ -473,9 +418,7 @@ const changePage = (page: number) => {
                     </div>
 
                     <DialogFooter>
-                        <Button type="button" variant="outline" @click="showRejectDialog = false">
-                            Annuler
-                        </Button>
+                        <Button type="button" variant="outline" @click="showRejectDialog = false"> Annuler </Button>
                         <Button type="submit" variant="destructive" :disabled="rejectForm.processing">
                             {{ rejectForm.processing ? 'Refus...' : 'Refuser la demande' }}
                         </Button>

@@ -8,6 +8,7 @@ use App\Http\Requests\UpdatePatientRequest;
 use App\Models\Patient;
 use App\Models\Role;
 use App\Models\User;
+use App\QueryFilters\SearchFilter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -15,57 +16,77 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class PatientController extends Controller
 {
     /**
-     * Display a listing of patients
+     * Display a listing of patients with advanced filtering
      */
     public function index(Request $request): Response
     {
-        $query = Patient::with(['user', 'primaryDoctor.user']);
+        $patients = QueryBuilder::for(Patient::class)
+            ->with(['user', 'primaryDoctor.user'])
+            ->allowedFilters([
+                // Multi-column search using custom filter
+                AllowedFilter::custom('search', new SearchFilter([
+                    'first_name',
+                    'last_name',
+                    'phone',
+                    'national_id',
+                    'email',
+                    'user.email',
+                ])),
 
-        // Search
-        if ($request->has('search') && $request->search) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('first_name', 'like', "%{$search}%")
-                    ->orWhere('last_name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhere('national_id', 'like', "%{$search}%")
-                    ->orWhereHas('user', function ($q) use ($search) {
-                        $q->where('email', 'like', "%{$search}%");
-                    });
-            });
-        }
+                // Exact filters
+                AllowedFilter::exact('gender'),
+                AllowedFilter::exact('blood_type'),
+                AllowedFilter::exact('primary_doctor_id'),
 
-        // Filter by gender
-        if ($request->has('gender') && $request->gender) {
-            $query->where('gender', $request->gender);
-        }
+                // Partial filters (LIKE queries)
+                AllowedFilter::partial('city'),
+                AllowedFilter::partial('postal_code'),
 
-        // Filter by blood type
-        if ($request->has('blood_type') && $request->blood_type) {
-            $query->where('blood_type', $request->blood_type);
-        }
-
-        $patients = $query->orderBy('created_at', 'desc')->paginate(15);
+                // Model scopes
+                AllowedFilter::scope('active'),
+                AllowedFilter::scope('has_insurance', 'hasInsurance'),
+                AllowedFilter::scope('recently_created', 'recentlyCreated'),
+                AllowedFilter::scope('without_primary_doctor', 'withoutPrimaryDoctor'),
+                AllowedFilter::scope('with_upcoming_appointments', 'withUpcomingAppointments'),
+            ])
+            ->allowedSorts([
+                'created_at',
+                'first_name',
+                'last_name',
+                'date_of_birth',
+                'email',
+            ])
+            ->defaultSort('-created_at')
+            ->paginate($request->get('per_page', 15))
+            ->withQueryString();
 
         // Get all doctors for the dropdown
         $doctors = \App\Models\Doctor::with('user')
             ->get()
-            ->map(function ($doctor) {
-                return [
-                    'id' => $doctor->id,
-                    'name' => $doctor->user->name ?? 'N/A',
-                    'specialization' => $doctor->specialization->name ?? 'N/A',
-                ];
-            });
+            ->map(fn ($doctor) => [
+                'id' => $doctor->id,
+                'name' => $doctor->user->name ?? 'N/A',
+                'specialization' => $doctor->specialization->name ?? 'N/A',
+            ]);
 
         return Inertia::render('Admin/Patients/Index', [
             'patients' => $patients,
             'doctors' => $doctors,
-            'filters' => $request->only(['search', 'gender', 'blood_type']),
+            'filters' => $request->only([
+                'search',
+                'gender',
+                'blood_type',
+                'primary_doctor_id',
+                'city',
+                'sort',
+                'per_page',
+            ]),
         ]);
     }
 

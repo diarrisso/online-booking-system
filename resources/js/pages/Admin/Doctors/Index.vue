@@ -3,7 +3,15 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import {
+    Dialog,
+    DialogContent,
+    DialogDescription,
+    DialogFooter,
+    DialogHeader,
+    DialogScrollContentFullWidth,
+    DialogTitle,
+} from '@/components/ui/dialog';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -416,7 +424,7 @@ const getInitials = (doctor) => {
 
             <!-- Create Modal -->
             <Dialog v-model:open="showCreateModal">
-                <DialogContent class="max-w-2xl">
+                <DialogScrollContentFullWidth class="max-w-2xl">
                     <DialogHeader>
                         <DialogTitle>Créer un Nouveau Médecin</DialogTitle>
                         <DialogDescription>Ajoutez un nouveau médecin au cabinet médical</DialogDescription>
@@ -513,12 +521,12 @@ const getInitials = (doctor) => {
                         <Button @click="showCreateModal = false" variant="outline">Annuler</Button>
                         <Button @click="createDoctor">Créer</Button>
                     </DialogFooter>
-                </DialogContent>
+                </DialogScrollContentFullWidth>
             </Dialog>
 
             <!-- Edit Modal -->
             <Dialog v-model:open="showEditModal">
-                <DialogContent class="max-w-2xl">
+                <DialogScrollContentFullWidth class="max-w-2xl">
                     <DialogHeader>
                         <DialogTitle>Modifier le Médecin</DialogTitle>
                     </DialogHeader>
@@ -613,12 +621,12 @@ const getInitials = (doctor) => {
                         <Button @click="showEditModal = false" variant="outline">Annuler</Button>
                         <Button @click="updateDoctor">Enregistrer</Button>
                     </DialogFooter>
-                </DialogContent>
+                </DialogScrollContentFullWidth>
             </Dialog>
 
             <!-- View Modal -->
             <Dialog v-model:open="showViewModal">
-                <DialogContent class="max-w-2xl">
+                <DialogScrollContentFullWidth class="max-w-2xl">
                     <DialogHeader>
                         <DialogTitle>Détails du Médecin</DialogTitle>
                     </DialogHeader>
@@ -670,7 +678,7 @@ const getInitials = (doctor) => {
                             <p class="mt-2">{{ selectedDoctor.bio }}</p>
                         </div>
                     </div>
-                </DialogContent>
+                </DialogScrollContentFullWidth>
             </Dialog>
 
             <!-- Import Dialog -->

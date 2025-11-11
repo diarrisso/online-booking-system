@@ -29,8 +29,6 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
-        'is_admin',
-        'role',
         'avatar',
         'phone',
         'address',
@@ -38,6 +36,17 @@ class User extends Authenticatable
         'postal_code',
         'timezone',
         'locale',
+    ];
+
+    /**
+     * The attributes that aren't mass assignable.
+     * Protects critical security fields from mass assignment attacks.
+     *
+     * @var list<string>
+     */
+    protected $guarded = [
+        'is_admin',
+        'role',
     ];
 
     /**

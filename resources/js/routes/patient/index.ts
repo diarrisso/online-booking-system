@@ -53,7 +53,7 @@ dashboard.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::profile
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:127
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:144
  * @route '/patient/profile'
  */
 export const profile = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -68,7 +68,7 @@ profile.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::profile
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:127
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:144
  * @route '/patient/profile'
  */
 profile.url = (options?: RouteQueryOptions) => {
@@ -77,7 +77,7 @@ profile.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::profile
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:127
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:144
  * @route '/patient/profile'
  */
 profile.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
@@ -87,7 +87,7 @@ profile.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::profile
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:127
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:144
  * @route '/patient/profile'
  */
 profile.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({

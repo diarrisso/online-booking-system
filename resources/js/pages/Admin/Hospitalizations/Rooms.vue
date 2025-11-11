@@ -4,11 +4,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { Activity, ArrowLeft, Bed, CheckCircle, Clock, Eye, Settings, Wrench, XCircle } from 'lucide-vue-next';
 import { ref } from 'vue';
-import { useI18n } from 'vue-i18n';
 
 const { t: $t } = useI18n();
 
@@ -197,7 +197,8 @@ const updateRoomStatus = () => {
                     <CardHeader>
                         <CardTitle>{{ departmentName }}</CardTitle>
                         <CardDescription>
-                            {{ rooms.length }} chambre(s) - {{ rooms.filter((r) => r.status === 'available').length }} disponible(s)
+                            {{ rooms.length }} {{ $t('ui.hospitalizations.rooms_count') }} -
+                            {{ rooms.filter((r) => r.status === 'available').length }} {{ $t('ui.hospitalizations.available_count') }}
                         </CardDescription>
                     </CardHeader>
                     <CardContent>
@@ -213,22 +214,27 @@ const updateRoomStatus = () => {
                                             {{ getStatusLabel(room.status) }}
                                         </Badge>
                                     </div>
-                                    <div class="text-sm text-muted-foreground">{{ room.room_type }} - Étage {{ room.floor }}</div>
+                                    <div class="text-sm text-muted-foreground">
+                                        {{ room.room_type }} - {{ $t('ui.hospitalizations.floor') }} {{ room.floor }}
+                                    </div>
                                 </CardHeader>
                                 <CardContent class="space-y-3">
                                     <!-- Capacity -->
                                     <div class="flex items-center justify-between text-sm">
-                                        <span class="text-muted-foreground">Capacité:</span>
-                                        <span class="font-medium">{{ room.occupied_beds }}/{{ room.capacity }} lits</span>
+                                        <span class="text-muted-foreground">{{ $t('ui.hospitalizations.capacity') }}:</span>
+                                        <span class="font-medium"
+                                            >{{ room.occupied_beds }}/{{ room.capacity }} {{ $t('ui.hospitalizations.beds') }}</span
+                                        >
                                     </div>
 
                                     <!-- Current Patient -->
                                     <div v-if="room.current_hospitalization" class="space-y-2">
-                                        <div class="text-sm font-medium text-muted-foreground">Patient:</div>
+                                        <div class="text-sm font-medium text-muted-foreground">{{ $t('ui.hospitalizations.patient') }}:</div>
                                         <div class="rounded-md bg-muted p-2">
                                             <p class="text-sm font-medium">{{ room.current_hospitalization.patient.user.name }}</p>
                                             <p class="text-xs text-muted-foreground">
-                                                Depuis: {{ formatDate(room.current_hospitalization.admission_datetime) }}
+                                                {{ $t('ui.hospitalizations.since') }}:
+                                                {{ formatDate(room.current_hospitalization.admission_datetime) }}
                                             </p>
                                         </div>
                                     </div>
@@ -243,11 +249,11 @@ const updateRoomStatus = () => {
                                             class="flex-1"
                                         >
                                             <Eye class="mr-1 h-3 w-3" />
-                                            Voir
+                                            {{ $t('ui.actions.view') }}
                                         </Button>
                                         <Button @click="openStatusModal(room)" variant="ghost" size="sm" class="flex-1">
                                             <Settings class="mr-1 h-3 w-3" />
-                                            Statut
+                                            {{ $t('ui.labels.status') }}
                                         </Button>
                                     </div>
                                 </CardContent>
@@ -263,25 +269,26 @@ const updateRoomStatus = () => {
             <DialogContent>
                 <form @submit.prevent="updateRoomStatus">
                     <DialogHeader>
-                        <DialogTitle>Modifier le Statut de la Chambre</DialogTitle>
+                        <DialogTitle>{{ $t('ui.hospitalizations.update_room_status') }}</DialogTitle>
                         <DialogDescription v-if="selectedRoom">
-                            Chambre {{ selectedRoom.room_number }} - Statut actuel: {{ getStatusLabel(selectedRoom.status) }}
+                            {{ $t('ui.hospitalizations.room') }} {{ selectedRoom.room_number }} - {{ $t('ui.hospitalizations.current_status') }}:
+                            {{ getStatusLabel(selectedRoom.status) }}
                         </DialogDescription>
                     </DialogHeader>
 
                     <div class="space-y-4 py-4">
                         <div class="space-y-2">
-                            <label for="status" class="text-sm font-medium">Nouveau Statut</label>
+                            <label for="status" class="text-sm font-medium">{{ $t('ui.hospitalizations.new_status') }}</label>
                             <Select v-model="statusForm.status" required>
                                 <SelectTrigger id="status">
-                                    <SelectValue placeholder="Sélectionner un statut" />
+                                    <SelectValue :placeholder="$t('ui.hospitalizations.select_status')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="available">Disponible</SelectItem>
-                                    <SelectItem value="occupied">Occupée</SelectItem>
-                                    <SelectItem value="cleaning">Nettoyage</SelectItem>
-                                    <SelectItem value="maintenance">Maintenance</SelectItem>
-                                    <SelectItem value="out_of_service">Hors Service</SelectItem>
+                                    <SelectItem value="available">{{ getStatusLabel('available') }}</SelectItem>
+                                    <SelectItem value="occupied">{{ getStatusLabel('occupied') }}</SelectItem>
+                                    <SelectItem value="cleaning">{{ getStatusLabel('cleaning') }}</SelectItem>
+                                    <SelectItem value="maintenance">{{ getStatusLabel('maintenance') }}</SelectItem>
+                                    <SelectItem value="out_of_service">{{ getStatusLabel('out_of_service') }}</SelectItem>
                                 </SelectContent>
                             </Select>
                             <p v-if="statusForm.errors.status" class="text-sm text-red-500">{{ statusForm.errors.status }}</p>
@@ -301,10 +308,10 @@ const updateRoomStatus = () => {
                             variant="outline"
                             :disabled="statusForm.processing"
                         >
-                            Annuler
+                            {{ $t('ui.actions.cancel') }}
                         </Button>
                         <Button type="submit" :disabled="statusForm.processing">
-                            {{ statusForm.processing ? 'Mise à jour...' : 'Mettre à Jour' }}
+                            {{ statusForm.processing ? $t('ui.hospitalizations.updating') : $t('ui.hospitalizations.update_status') }}
                         </Button>
                     </DialogFooter>
                 </form>

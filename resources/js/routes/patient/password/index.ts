@@ -1,7 +1,7 @@
 import { queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../wayfinder';
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::update
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:287
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:304
  * @route '/patient/password'
  */
 export const update = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({
@@ -16,7 +16,7 @@ update.definition = {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::update
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:287
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:304
  * @route '/patient/password'
  */
 update.url = (options?: RouteQueryOptions) => {
@@ -25,7 +25,7 @@ update.url = (options?: RouteQueryOptions) => {
 
 /**
  * @see \App\Http\Controllers\Patient\PatientDashboardController::update
- * @see app/Http/Controllers/Patient/PatientDashboardController.php:287
+ * @see app/Http/Controllers/Patient/PatientDashboardController.php:304
  * @route '/patient/password'
  */
 update.put = (options?: RouteQueryOptions): RouteDefinition<'put'> => ({

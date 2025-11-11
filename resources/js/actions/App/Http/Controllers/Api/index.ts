@@ -1,5 +1,6 @@
 import Auth from './Auth';
 import DoctorController from './DoctorController';
+import External from './External';
 import LanguageController from './LanguageController';
 import Mobile from './Mobile';
 import PatientDocumentController from './PatientDocumentController';
@@ -18,6 +19,7 @@ const Api = {
     DoctorController: Object.assign(DoctorController, DoctorController),
     Settings: Object.assign(Settings, Settings),
     Mobile: Object.assign(Mobile, Mobile),
+    External: Object.assign(External, External),
 };
 
 export default Api;

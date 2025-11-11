@@ -32,7 +32,7 @@ Route::prefix('v1')->name('mobile.v1.')->group(function () {
 
 // Protected routes (require Sanctum authentication)
 // In development: auto-login middleware logs you in as admin automatically
-Route::prefix('v1')->name('mobile.v1.')->middleware(['dev.autologin', 'auth:sanctum', 'role:patient'])->group(function () {
+Route::prefix('v1')->name('mobile.v1.')->middleware(['dev.autologin', 'auth:sanctum', 'role:patient', 'throttle:api'])->group(function () {
 
     // Auth
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -79,13 +79,13 @@ Route::prefix('v1')->name('mobile.v1.')->middleware(['dev.autologin', 'auth:sanc
     Route::prefix('profile')->name('profile.')->group(function () {
         Route::get('/', [ProfileController::class, 'show'])->name('show');
         Route::put('/', [ProfileController::class, 'update'])->name('update');
-        Route::post('/password', [ProfileController::class, 'updatePassword'])->name('update-password');
-        Route::post('/photo', [ProfileController::class, 'uploadPhoto'])->name('upload-photo');
+        Route::post('/password', [ProfileController::class, 'updatePassword'])->name('update-password')->middleware('throttle:api-sensitive');
+        Route::post('/photo', [ProfileController::class, 'uploadPhoto'])->name('upload-photo')->middleware('throttle:api-upload');
         Route::delete('/photo', [ProfileController::class, 'deletePhoto'])->name('delete-photo');
         Route::get('/medical-history', [ProfileController::class, 'medicalHistory'])->name('medical-history');
         Route::get('/notification-preferences', [ProfileController::class, 'notificationPreferences'])->name('notification-preferences');
         Route::put('/notification-preferences', [ProfileController::class, 'updateNotificationPreferences'])->name('update-notification-preferences');
-        Route::delete('/delete-account', [ProfileController::class, 'deleteAccount'])->name('delete-account');
+        Route::delete('/delete-account', [ProfileController::class, 'deleteAccount'])->name('delete-account')->middleware('throttle:api-critical');
     });
 
     // Messages (Communication patient-doctor)
@@ -119,15 +119,15 @@ Route::prefix('v1')->name('mobile.v1.')->middleware(['dev.autologin', 'auth:sanc
     Route::prefix('privacy')->name('privacy.')->group(function () {
         Route::get('/consents', [PrivacyController::class, 'getConsents'])->name('consents');
         Route::post('/consents/{id}', [PrivacyController::class, 'updateConsent'])->name('update-consent');
-        Route::post('/export-data', [PrivacyController::class, 'exportData'])->name('export-data');
-        Route::post('/delete-account', [PrivacyController::class, 'deleteAccount'])->name('delete-account');
+        Route::post('/export-data', [PrivacyController::class, 'exportData'])->name('export-data')->middleware('throttle:api-export');
+        Route::post('/delete-account', [PrivacyController::class, 'deleteAccount'])->name('delete-account')->middleware('throttle:api-critical');
         Route::get('/policy', [PrivacyController::class, 'getPrivacyPolicy'])->name('policy');
         Route::get('/data-retention', [PrivacyController::class, 'getDataRetentionPolicy'])->name('data-retention');
     });
 });
 
 // Doctor routes (mobile app)
-Route::prefix('v1/doctor')->name('mobile.v1.doctor.')->middleware(['auth:sanctum', 'role:doctor'])->group(function () {
+Route::prefix('v1/doctor')->name('mobile.v1.doctor.')->middleware(['auth:sanctum', 'role:doctor', 'throttle:api'])->group(function () {
     // Patient Search & Medical Records
     Route::prefix('patients')->name('patients.')->group(function () {
         Route::get('/search', [\App\Http\Controllers\Doctor\PatientSearchController::class, 'search'])->name('search');
