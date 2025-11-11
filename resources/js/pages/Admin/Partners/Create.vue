@@ -17,6 +17,7 @@ const form = useForm({
     contact_email: '',
     contact_phone: '',
     email: '',
+    password: '',
     address: '',
     city: '',
     postal_code: '',
@@ -293,7 +294,22 @@ const goBack = () => {
                                         :class="{ 'border-destructive': form.errors.email }"
                                     />
                                     <p v-if="form.errors.email" class="mt-1 text-sm text-destructive">{{ form.errors.email }}</p>
-                                    <p class="mt-1 text-xs text-muted-foreground">Un mot de passe temporaire sera généré automatiquement.</p>
+                                </div>
+
+                                <div>
+                                    <Label for="password">Mot de Passe (optionnel)</Label>
+                                    <Input
+                                        id="password"
+                                        v-model="form.password"
+                                        type="password"
+                                        placeholder="Laisser vide pour génération automatique"
+                                        class="mt-1.5"
+                                        :class="{ 'border-destructive': form.errors.password }"
+                                    />
+                                    <p v-if="form.errors.password" class="mt-1 text-sm text-destructive">{{ form.errors.password }}</p>
+                                    <p class="mt-1 text-xs text-muted-foreground">
+                                        💡 Si laissé vide, un mot de passe sécurisé sera généré automatiquement
+                                    </p>
                                 </div>
                             </CardContent>
                         </Card>

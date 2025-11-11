@@ -70,6 +70,7 @@ class ExternalPartnerManagementController extends Controller
             'contact_email' => 'required|email|max:255',
             'contact_phone' => 'required|string|max:20',
             'email' => 'required|email|max:255|unique:external_partners,email',
+            'password' => 'nullable|string|min:8',
             'address' => 'required|string',
             'city' => 'required|string|max:255',
             'postal_code' => 'required|string|max:10',
@@ -77,8 +78,9 @@ class ExternalPartnerManagementController extends Controller
             'website' => 'nullable|url|max:255',
         ]);
 
-        // Générer un mot de passe temporaire
-        $temporaryPassword = Str::random(12);
+        // Utiliser le mot de passe fourni ou en générer un automatiquement
+        $temporaryPassword = $validated['password'] ?? Str::random(12);
+        $displayPassword = $validated['password'] ? null : $temporaryPassword;
 
         $partner = ExternalPartner::create([
             ...$validated,
@@ -89,8 +91,11 @@ class ExternalPartnerManagementController extends Controller
         // TODO: Envoyer email avec identifiants de connexion
         // Mail::to($partner->email)->send(new PartnerAccountCreated($partner, $temporaryPassword));
 
-        return redirect()->route('admin.partners.index')
-            ->with('success', "Partenaire créé avec succès. Mot de passe temporaire: {$temporaryPassword}");
+        $message = $displayPassword
+            ? "Partenaire créé avec succès. Mot de passe temporaire: {$displayPassword}"
+            : 'Partenaire créé avec succès. Le mot de passe défini a été enregistré.';
+
+        return redirect()->route('admin.partners.index')->with('success', $message);
     }
 
     /**
