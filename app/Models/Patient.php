@@ -49,17 +49,17 @@ class Patient extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function appointments(): hasMany
+    public function appointments(): HasMany
     {
         return $this->hasMany(Appointment::class);
     }
 
-    public function insurance(): belongsTo
+    public function insurance(): BelongsTo
     {
         return $this->belongsTo(Insurance::class);
     }
 
-    public function treatments(): hasMany
+    public function treatments(): HasMany
     {
         return $this->hasMany(Treatment::class);
     }
@@ -139,6 +139,22 @@ class Patient extends Model
     }
 
     /**
+     * Alias for medicalCertificates() - used by AI services
+     */
+    public function certificates(): HasMany
+    {
+        return $this->medicalCertificates();
+    }
+
+    /**
+     * Get all laboratory results
+     */
+    public function laboratoryResults(): HasMany
+    {
+        return $this->hasMany(LaboratoryResult::class);
+    }
+
+    /**
      * Get all invoices
      */
     public function invoices(): HasMany
@@ -152,14 +168,6 @@ class Patient extends Model
     public function medicalDocuments(): HasMany
     {
         return $this->hasMany(MedicalDocument::class);
-    }
-
-    /**
-     * Get emergency contact relationship
-     */
-    public function emergencyContact(): BelongsTo
-    {
-        return $this->belongsTo(EmergencyContact::class, 'emergency_contact_id');
     }
 
     /**
@@ -211,14 +219,23 @@ class Patient extends Model
     }
 
     /**
-     * Scope: Active patients (not soft deleted, with active user)
+     * Scope: Active patients (not soft deleted)
      * Usage: Patient::active()->get()
      */
     #[Scope]
     public function active(Builder $query): Builder
     {
-        return $query->whereNull('deleted_at')
-            ->whereHas('user', fn (Builder $q) => $q->where('active', true));
+        return $query->whereNull('deleted_at');
+    }
+
+    /**
+     * Scope: Inactive patients (soft deleted)
+     * Usage: Patient::inactive()->get()
+     */
+    #[Scope]
+    public function inactive(Builder $query): Builder
+    {
+        return $query->whereNotNull('deleted_at');
     }
 
     /**
@@ -228,9 +245,7 @@ class Patient extends Model
     #[Scope]
     public function hasInsurance(Builder $query): Builder
     {
-        return $query->whereHas('insurances', function (Builder $q) {
-            $q->wherePivot('is_primary', true);
-        });
+        return $query->whereHas('insurances');
     }
 
     /**

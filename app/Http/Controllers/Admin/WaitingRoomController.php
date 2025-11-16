@@ -5,26 +5,54 @@ namespace App\Http\Controllers\Admin;
 use App\Events\PatientCalled;
 use App\Events\PatientCheckedIn;
 use App\Events\WaitingRoomUpdated;
+use App\Http\Controllers\Concerns\HasQueryFiltering;
 use App\Http\Controllers\Controller;
 use App\Models\Appointment;
 use App\Models\Patient;
 use App\Models\WaitingRoom;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class WaitingRoomController extends Controller
 {
+    use HasQueryFiltering;
+
     public function index(Request $request)
     {
-        // Get waiting room entries for today
-        $today = now()->toDateString();
+        // Build base query with filters
+        $queryBuilder = QueryBuilder::for(WaitingRoom::class)
+            ->allowedFilters([
+                AllowedFilter::scope('today'),
+                AllowedFilter::scope('status', 'byStatus'),
+                AllowedFilter::scope('doctor_id', 'forDoctor'),
+                AllowedFilter::scope('patient_id', 'forPatient'),
+                AllowedFilter::scope('priority', 'byPriority'),
+                AllowedFilter::scope('waiting'),
+                AllowedFilter::scope('in_consultation', 'inConsultation'),
+                AllowedFilter::scope('completed'),
+                AllowedFilter::scope('no_show', 'noShow'),
+                AllowedFilter::scope('urgent'),
+                AllowedFilter::scope('high_priority', 'highPriority'),
+                AllowedFilter::scope('with_wait_time', 'withWaitTime'),
+            ])
+            ->allowedSorts(['queue_position', 'checked_in_at', 'priority'])
+            ->with(['appointment.timeSlot', 'patient.user', 'doctor.user']);
 
-        $query = WaitingRoom::query()
-            ->with(['appointment.timeSlot', 'patient.user', 'doctor.user'])
-            ->whereHas('appointment', function ($q) use ($today) {
-                $q->whereDate('appointment_date', $today);
-            })
-            // Priority-based ordering: urgent first, then by queue position and check-in time
+        // Apply default filters: today's entries only
+        $today = now()->toDateString();
+        $queryBuilder->whereHas('appointment', function ($q) use ($today) {
+            $q->whereDate('appointment_date', $today);
+        });
+
+        // Apply default status filter if not specified
+        if (! $request->has('status') && ! $request->has('filter')) {
+            $queryBuilder->whereIn('status', ['checked_in', 'waiting', 'in_consultation']);
+        }
+
+        // Apply priority-based ordering + queue position + check-in time
+        $queryBuilder
             ->orderByRaw("CASE
                 WHEN priority = 'urgent' THEN 1
                 WHEN priority = 'high' THEN 2
@@ -35,38 +63,20 @@ class WaitingRoomController extends Controller
             ->orderBy('queue_position', 'asc')
             ->orderBy('checked_in_at', 'asc');
 
-        // Filter by status
-        if ($request->has('status')) {
-            $query->where('status', $request->status);
-        } else {
-            // Default: show waiting and in_consultation
-            $query->whereIn('status', ['checked_in', 'waiting', 'in_consultation']);
-        }
-
-        // Filter by doctor
-        if ($request->has('doctor_id')) {
-            $query->where('doctor_id', $request->doctor_id);
-        }
-
-        // Filter by priority
-        if ($request->has('priority')) {
-            $query->where('priority', $request->priority);
-        }
-
-        $waitingRoomEntries = $query->get();
+        $waitingRoomEntries = $queryBuilder->get();
 
         // Calculate statistics with single optimized query (6 queries → 1 query)
         $statsResult = \DB::table('waiting_rooms')
             ->join('appointments', 'waiting_rooms.appointment_id', '=', 'appointments.id')
             ->whereDate('appointments.appointment_date', $today)
             ->selectRaw("
-                COUNT(CASE WHEN status IN ('checked_in', 'waiting') THEN 1 END) as waiting,
-                COUNT(CASE WHEN status = 'in_consultation' THEN 1 END) as in_consultation,
-                COUNT(CASE WHEN status = 'completed' THEN 1 END) as completed,
+                COUNT(CASE WHEN waiting_rooms.status IN ('checked_in', 'waiting') THEN 1 END) as waiting,
+                COUNT(CASE WHEN waiting_rooms.status = 'in_consultation' THEN 1 END) as in_consultation,
+                COUNT(CASE WHEN waiting_rooms.status = 'completed' THEN 1 END) as completed,
                 COUNT(*) as total,
-                COUNT(CASE WHEN priority = 'urgent' AND status IN ('checked_in', 'waiting') THEN 1 END) as urgent,
-                COUNT(CASE WHEN priority = 'high' AND status IN ('checked_in', 'waiting') THEN 1 END) as high,
-                AVG(CASE WHEN status = 'completed' AND wait_time_minutes IS NOT NULL THEN wait_time_minutes END) as avg_waiting_time
+                COUNT(CASE WHEN waiting_rooms.priority = 'urgent' AND waiting_rooms.status IN ('checked_in', 'waiting') THEN 1 END) as urgent,
+                COUNT(CASE WHEN waiting_rooms.priority = 'high' AND waiting_rooms.status IN ('checked_in', 'waiting') THEN 1 END) as high,
+                AVG(CASE WHEN waiting_rooms.status = 'completed' AND waiting_rooms.wait_time_minutes IS NOT NULL THEN waiting_rooms.wait_time_minutes END) as avg_waiting_time
             ")
             ->first();
 

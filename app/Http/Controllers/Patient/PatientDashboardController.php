@@ -151,7 +151,7 @@ class PatientDashboardController extends Controller
         ])->where('user_id', $user->id)->first();
 
         if (! $patient) {
-            return Inertia::render('patient/Profile', [
+            return Inertia::render('Patient/Profile', [
                 'patient' => null,
                 'needsProfile' => true,
             ]);
@@ -232,7 +232,7 @@ class PatientDashboardController extends Controller
                 });
         }
 
-        return Inertia::render('patient/Profile', [
+        return Inertia::render('Patient/Profile', [
             'patient' => [
                 'first_name' => $patient->first_name,
                 'last_name' => $patient->last_name,

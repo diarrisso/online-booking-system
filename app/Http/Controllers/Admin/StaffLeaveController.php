@@ -10,6 +10,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class StaffLeaveController extends Controller
 {
@@ -18,26 +20,43 @@ class StaffLeaveController extends Controller
      */
     public function index(Request $request): Response
     {
-        $query = StaffLeave::with('staff', 'approvedBy')
-            ->when($request->status, fn ($q) => $q->where('status', $request->status))
-            ->when($request->leave_type, fn ($q) => $q->where('leave_type', $request->leave_type))
-            ->when($request->staff_id, fn ($q) => $q->where('staff_id', $request->staff_id));
+        $leaves = QueryBuilder::for(StaffLeave::class)
+            ->allowedFilters([
+                AllowedFilter::scope('status'),
+                AllowedFilter::scope('leave_type', 'leaveType'),
+                AllowedFilter::scope('staff_id', 'forStaff'),
+                AllowedFilter::scope('pending'),
+                AllowedFilter::scope('approved'),
+                AllowedFilter::scope('rejected'),
+                AllowedFilter::scope('current'),
+                AllowedFilter::scope('upcoming'),
+            ])
+            ->allowedSorts([
+                'start_date',
+                'end_date',
+                'total_days',
+                'status',
+                'leave_type',
+                'created_at',
+            ])
+            ->defaultSort('-created_at')
+            ->with(['staff', 'approver'])
+            ->paginate($request->input('per_page', 20))
+            ->withQueryString();
 
-        $leaves = $query->latest()->paginate(20);
-
-        $staff = Staff::where('status', 'active')->get();
+        $staff = Staff::query()->active()->get();
 
         $stats = [
-            'pending' => StaffLeave::where('status', 'pending')->count(),
-            'approved' => StaffLeave::where('status', 'approved')->count(),
-            'rejected' => StaffLeave::where('status', 'rejected')->count(),
+            'pending' => StaffLeave::query()->pending()->count(),
+            'approved' => StaffLeave::query()->approved()->count(),
+            'rejected' => StaffLeave::query()->rejected()->count(),
         ];
 
         return Inertia::render('Admin/Staff/Leaves', [
             'leaves' => $leaves,
             'staff' => $staff,
             'stats' => $stats,
-            'filters' => $request->only(['status', 'leave_type', 'staff_id']),
+            'filters' => $request->only(['filter', 'sort']),
         ]);
     }
 

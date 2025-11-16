@@ -22,8 +22,8 @@ class UserObserver
             $patientRole = Role::where('name', Role::PATIENT)->first();
 
             if ($patientRole) {
-                // Assign patient role to the new user
-                $user->assignRole($patientRole);
+                // Assign patient role to the new user (use syncWithoutDetaching to avoid duplicates)
+                $user->roles()->syncWithoutDetaching([$patientRole->id]);
 
                 Log::info('Default patient role assigned to new user', [
                     'user_id' => $user->id,

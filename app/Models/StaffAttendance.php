@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -44,7 +46,8 @@ class StaffAttendance extends Model
     /**
      * Scope: Today's attendance
      */
-    public function scopeToday($query)
+    #[Scope]
+    public function today(Builder $query): Builder
     {
         return $query->whereDate('date', now());
     }
@@ -52,7 +55,8 @@ class StaffAttendance extends Model
     /**
      * Scope: This week's attendance
      */
-    public function scopeThisWeek($query)
+    #[Scope]
+    public function thisWeek(Builder $query): Builder
     {
         return $query->whereBetween('date', [
             now()->startOfWeek(),
@@ -63,7 +67,8 @@ class StaffAttendance extends Model
     /**
      * Scope: This month's attendance
      */
-    public function scopeThisMonth($query)
+    #[Scope]
+    public function thisMonth(Builder $query): Builder
     {
         return $query->whereMonth('date', now()->month)
             ->whereYear('date', now()->year);
@@ -72,15 +77,35 @@ class StaffAttendance extends Model
     /**
      * Scope: Filter by status
      */
-    public function scopeStatus($query, string $status)
+    #[Scope]
+    public function status(Builder $query, string $status): Builder
     {
         return $query->where('status', $status);
     }
 
     /**
+     * Scope: Filter by staff
+     */
+    #[Scope]
+    public function forStaff(Builder $query, int $staffId): Builder
+    {
+        return $query->where('staff_id', $staffId);
+    }
+
+    /**
+     * Scope: Filter by date range
+     */
+    #[Scope]
+    public function dateBetween(Builder $query, string $startDate, string $endDate): Builder
+    {
+        return $query->whereBetween('date', [$startDate, $endDate]);
+    }
+
+    /**
      * Scope: Present records
      */
-    public function scopePresent($query)
+    #[Scope]
+    public function present(Builder $query): Builder
     {
         return $query->where('status', 'present');
     }
@@ -88,7 +113,8 @@ class StaffAttendance extends Model
     /**
      * Scope: Late arrivals
      */
-    public function scopeLate($query)
+    #[Scope]
+    public function late(Builder $query): Builder
     {
         return $query->where('status', 'late');
     }
@@ -96,7 +122,8 @@ class StaffAttendance extends Model
     /**
      * Scope: Absences
      */
-    public function scopeAbsent($query)
+    #[Scope]
+    public function absent(Builder $query): Builder
     {
         return $query->where('status', 'absent');
     }

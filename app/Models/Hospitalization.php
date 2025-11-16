@@ -201,6 +201,44 @@ class Hospitalization extends Model
     }
 
     /**
+     * Scope: Filter by room
+     */
+    #[Scope]
+    protected function forRoom(Builder $query, int $roomId): void
+    {
+        $query->where('room_id', $roomId);
+    }
+
+    /**
+     * Scope: Filter by patient
+     */
+    #[Scope]
+    protected function forPatient(Builder $query, int $patientId): void
+    {
+        $query->where('patient_id', $patientId);
+    }
+
+    /**
+     * Scope: Search by patient name
+     */
+    #[Scope]
+    protected function search(Builder $query, string $search): void
+    {
+        $query->whereHas('patient.user', function ($q) use ($search) {
+            $q->where('name', 'LIKE', '%'.$search.'%');
+        });
+    }
+
+    /**
+     * Scope: Discharged today
+     */
+    #[Scope]
+    protected function dischargedToday(Builder $query): void
+    {
+        $query->whereDate('discharge_datetime', now());
+    }
+
+    /**
      * Check if hospitalization is currently active
      */
     public function isActive(): bool

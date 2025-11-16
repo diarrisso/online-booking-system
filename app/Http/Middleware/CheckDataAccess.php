@@ -75,7 +75,7 @@ class CheckDataAccess
         if ($resourceId) {
             AccessLog::create([
                 'user_id' => auth()->id(),
-                'user_role' => auth()->user()->role,
+                'user_role' => auth()->user()->roles->first()?->name ?? 'unknown',
                 'patient_id' => $this->extractPatientId($request),
                 'resource_type' => $this->extractResourceType($request),
                 'resource_id' => is_object($resourceId) ? $resourceId->id : $resourceId,
@@ -137,7 +137,7 @@ class CheckDataAccess
 
     protected function getDeviceType(?string $userAgent): ?string
     {
-        if (!$userAgent) {
+        if (! $userAgent) {
             return null;
         }
 
@@ -153,7 +153,7 @@ class CheckDataAccess
 
     protected function getBrowser(?string $userAgent): ?string
     {
-        if (!$userAgent) {
+        if (! $userAgent) {
             return null;
         }
 
@@ -175,7 +175,7 @@ class CheckDataAccess
 
     protected function getPlatform(?string $userAgent): ?string
     {
-        if (!$userAgent) {
+        if (! $userAgent) {
             return null;
         }
 

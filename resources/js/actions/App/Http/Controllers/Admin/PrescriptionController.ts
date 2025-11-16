@@ -1,619 +1,572 @@
-import { applyUrlDefaults, queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../../../wayfinder';
+import { queryParams, type RouteQueryOptions, type RouteDefinition, applyUrlDefaults } from './../../../../../wayfinder'
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::index
- * @see app/Http/Controllers/Admin/PrescriptionController.php:31
- * @route '/admin/prescriptions'
- */
+* @see \App\Http\Controllers\Admin\PrescriptionController::index
+* @see app/Http/Controllers/Admin/PrescriptionController.php:33
+* @route '/admin/prescriptions'
+*/
 export const index = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: index.url(options),
     method: 'get',
-});
+})
 
 index.definition = {
-    methods: ['get', 'head'],
+    methods: ["get","head"],
     url: '/admin/prescriptions',
-} satisfies RouteDefinition<['get', 'head']>;
+} satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::index
- * @see app/Http/Controllers/Admin/PrescriptionController.php:31
- * @route '/admin/prescriptions'
- */
+* @see \App\Http\Controllers\Admin\PrescriptionController::index
+* @see app/Http/Controllers/Admin/PrescriptionController.php:33
+* @route '/admin/prescriptions'
+*/
 index.url = (options?: RouteQueryOptions) => {
-    return index.definition.url + queryParams(options);
-};
+    return index.definition.url + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::index
- * @see app/Http/Controllers/Admin/PrescriptionController.php:31
- * @route '/admin/prescriptions'
- */
+* @see \App\Http\Controllers\Admin\PrescriptionController::index
+* @see app/Http/Controllers/Admin/PrescriptionController.php:33
+* @route '/admin/prescriptions'
+*/
 index.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: index.url(options),
     method: 'get',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::index
- * @see app/Http/Controllers/Admin/PrescriptionController.php:31
- * @route '/admin/prescriptions'
- */
+* @see \App\Http\Controllers\Admin\PrescriptionController::index
+* @see app/Http/Controllers/Admin/PrescriptionController.php:33
+* @route '/admin/prescriptions'
+*/
 index.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: index.url(options),
     method: 'head',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::create
- * @see app/Http/Controllers/Admin/PrescriptionController.php:66
- * @route '/admin/prescriptions/create'
- */
+* @see \App\Http\Controllers\Admin\PrescriptionController::show
+* @see app/Http/Controllers/Admin/PrescriptionController.php:112
+* @route '/admin/prescriptions/{prescription}'
+*/
+export const show = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+show.definition = {
+    methods: ["get","head"],
+    url: '/admin/prescriptions/{prescription}',
+} satisfies RouteDefinition<["get","head"]>
+
+/**
+* @see \App\Http\Controllers\Admin\PrescriptionController::show
+* @see app/Http/Controllers/Admin/PrescriptionController.php:112
+* @route '/admin/prescriptions/{prescription}'
+*/
+show.url = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
+    if (typeof args === 'string' || typeof args === 'number') {
+        args = { prescription: args }
+    }
+
+    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
+        args = { prescription: args.id }
+    }
+
+    if (Array.isArray(args)) {
+        args = {
+            prescription: args[0],
+        }
+    }
+
+    args = applyUrlDefaults(args)
+
+    const parsedArgs = {
+        prescription: typeof args.prescription === 'object'
+        ? args.prescription.id
+        : args.prescription,
+    }
+
+    return show.definition.url
+            .replace('{prescription}', parsedArgs.prescription.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
+
+/**
+* @see \App\Http\Controllers\Admin\PrescriptionController::show
+* @see app/Http/Controllers/Admin/PrescriptionController.php:112
+* @route '/admin/prescriptions/{prescription}'
+*/
+show.get = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
+    url: show.url(args, options),
+    method: 'get',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\PrescriptionController::show
+* @see app/Http/Controllers/Admin/PrescriptionController.php:112
+* @route '/admin/prescriptions/{prescription}'
+*/
+show.head = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
+    url: show.url(args, options),
+    method: 'head',
+})
+
+/**
+* @see \App\Http\Controllers\Admin\PrescriptionController::create
+* @see app/Http/Controllers/Admin/PrescriptionController.php:75
+* @route '/admin/prescriptions/create'
+*/
 export const create = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: create.url(options),
     method: 'get',
-});
+})
 
 create.definition = {
-    methods: ['get', 'head'],
+    methods: ["get","head"],
     url: '/admin/prescriptions/create',
-} satisfies RouteDefinition<['get', 'head']>;
+} satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::create
- * @see app/Http/Controllers/Admin/PrescriptionController.php:66
- * @route '/admin/prescriptions/create'
- */
+* @see \App\Http\Controllers\Admin\PrescriptionController::create
+* @see app/Http/Controllers/Admin/PrescriptionController.php:75
+* @route '/admin/prescriptions/create'
+*/
 create.url = (options?: RouteQueryOptions) => {
-    return create.definition.url + queryParams(options);
-};
+    return create.definition.url + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::create
- * @see app/Http/Controllers/Admin/PrescriptionController.php:66
- * @route '/admin/prescriptions/create'
- */
+* @see \App\Http\Controllers\Admin\PrescriptionController::create
+* @see app/Http/Controllers/Admin/PrescriptionController.php:75
+* @route '/admin/prescriptions/create'
+*/
 create.get = (options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: create.url(options),
     method: 'get',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::create
- * @see app/Http/Controllers/Admin/PrescriptionController.php:66
- * @route '/admin/prescriptions/create'
- */
+* @see \App\Http\Controllers\Admin\PrescriptionController::create
+* @see app/Http/Controllers/Admin/PrescriptionController.php:75
+* @route '/admin/prescriptions/create'
+*/
 create.head = (options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: create.url(options),
     method: 'head',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::store
- * @see app/Http/Controllers/Admin/PrescriptionController.php:77
- * @route '/admin/prescriptions'
- */
+* @see \App\Http\Controllers\Admin\PrescriptionController::store
+* @see app/Http/Controllers/Admin/PrescriptionController.php:86
+* @route '/admin/prescriptions'
+*/
 export const store = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
-});
+})
 
 store.definition = {
-    methods: ['post'],
+    methods: ["post"],
     url: '/admin/prescriptions',
-} satisfies RouteDefinition<['post']>;
+} satisfies RouteDefinition<["post"]>
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::store
- * @see app/Http/Controllers/Admin/PrescriptionController.php:77
- * @route '/admin/prescriptions'
- */
+* @see \App\Http\Controllers\Admin\PrescriptionController::store
+* @see app/Http/Controllers/Admin/PrescriptionController.php:86
+* @route '/admin/prescriptions'
+*/
 store.url = (options?: RouteQueryOptions) => {
-    return store.definition.url + queryParams(options);
-};
+    return store.definition.url + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::store
- * @see app/Http/Controllers/Admin/PrescriptionController.php:77
- * @route '/admin/prescriptions'
- */
+* @see \App\Http\Controllers\Admin\PrescriptionController::store
+* @see app/Http/Controllers/Admin/PrescriptionController.php:86
+* @route '/admin/prescriptions'
+*/
 store.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: store.url(options),
     method: 'post',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::show
- * @see app/Http/Controllers/Admin/PrescriptionController.php:103
- * @route '/admin/prescriptions/{prescription}'
- */
-export const show = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'get'> => ({
-    url: show.url(args, options),
-    method: 'get',
-});
-
-show.definition = {
-    methods: ['get', 'head'],
-    url: '/admin/prescriptions/{prescription}',
-} satisfies RouteDefinition<['get', 'head']>;
-
-/**
- * @see \App\Http\Controllers\Admin\PrescriptionController::show
- * @see app/Http/Controllers/Admin/PrescriptionController.php:103
- * @route '/admin/prescriptions/{prescription}'
- */
-show.url = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-) => {
-    if (typeof args === 'string' || typeof args === 'number') {
-        args = { prescription: args };
-    }
-
-    if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-        args = { prescription: args.id };
-    }
-
-    if (Array.isArray(args)) {
-        args = {
-            prescription: args[0],
-        };
-    }
-
-    args = applyUrlDefaults(args);
-
-    const parsedArgs = {
-        prescription: typeof args.prescription === 'object' ? args.prescription.id : args.prescription,
-    };
-
-    return show.definition.url.replace('{prescription}', parsedArgs.prescription.toString()).replace(/\/+$/, '') + queryParams(options);
-};
-
-/**
- * @see \App\Http\Controllers\Admin\PrescriptionController::show
- * @see app/Http/Controllers/Admin/PrescriptionController.php:103
- * @route '/admin/prescriptions/{prescription}'
- */
-show.get = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'get'> => ({
-    url: show.url(args, options),
-    method: 'get',
-});
-
-/**
- * @see \App\Http\Controllers\Admin\PrescriptionController::show
- * @see app/Http/Controllers/Admin/PrescriptionController.php:103
- * @route '/admin/prescriptions/{prescription}'
- */
-show.head = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'head'> => ({
-    url: show.url(args, options),
-    method: 'head',
-});
-
-/**
- * @see \App\Http\Controllers\Admin\PrescriptionController::edit
- * @see app/Http/Controllers/Admin/PrescriptionController.php:118
- * @route '/admin/prescriptions/{prescription}/edit'
- */
-export const edit = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'get'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::edit
+* @see app/Http/Controllers/Admin/PrescriptionController.php:127
+* @route '/admin/prescriptions/{prescription}/edit'
+*/
+export const edit = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
-});
+})
 
 edit.definition = {
-    methods: ['get', 'head'],
+    methods: ["get","head"],
     url: '/admin/prescriptions/{prescription}/edit',
-} satisfies RouteDefinition<['get', 'head']>;
+} satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::edit
- * @see app/Http/Controllers/Admin/PrescriptionController.php:118
- * @route '/admin/prescriptions/{prescription}/edit'
- */
-edit.url = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-) => {
+* @see \App\Http\Controllers\Admin\PrescriptionController::edit
+* @see app/Http/Controllers/Admin/PrescriptionController.php:127
+* @route '/admin/prescriptions/{prescription}/edit'
+*/
+edit.url = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { prescription: args };
+        args = { prescription: args }
     }
 
     if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-        args = { prescription: args.id };
+        args = { prescription: args.id }
     }
 
     if (Array.isArray(args)) {
         args = {
             prescription: args[0],
-        };
+        }
     }
 
-    args = applyUrlDefaults(args);
+    args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        prescription: typeof args.prescription === 'object' ? args.prescription.id : args.prescription,
-    };
+        prescription: typeof args.prescription === 'object'
+        ? args.prescription.id
+        : args.prescription,
+    }
 
-    return edit.definition.url.replace('{prescription}', parsedArgs.prescription.toString()).replace(/\/+$/, '') + queryParams(options);
-};
+    return edit.definition.url
+            .replace('{prescription}', parsedArgs.prescription.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::edit
- * @see app/Http/Controllers/Admin/PrescriptionController.php:118
- * @route '/admin/prescriptions/{prescription}/edit'
- */
-edit.get = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'get'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::edit
+* @see app/Http/Controllers/Admin/PrescriptionController.php:127
+* @route '/admin/prescriptions/{prescription}/edit'
+*/
+edit.get = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: edit.url(args, options),
     method: 'get',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::edit
- * @see app/Http/Controllers/Admin/PrescriptionController.php:118
- * @route '/admin/prescriptions/{prescription}/edit'
- */
-edit.head = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'head'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::edit
+* @see app/Http/Controllers/Admin/PrescriptionController.php:127
+* @route '/admin/prescriptions/{prescription}/edit'
+*/
+edit.head = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: edit.url(args, options),
     method: 'head',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::update
- * @see app/Http/Controllers/Admin/PrescriptionController.php:130
- * @route '/admin/prescriptions/{prescription}'
- */
-export const update = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'put'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::update
+* @see app/Http/Controllers/Admin/PrescriptionController.php:139
+* @route '/admin/prescriptions/{prescription}'
+*/
+export const update = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
-});
+})
 
 update.definition = {
-    methods: ['put', 'patch'],
+    methods: ["put","patch"],
     url: '/admin/prescriptions/{prescription}',
-} satisfies RouteDefinition<['put', 'patch']>;
+} satisfies RouteDefinition<["put","patch"]>
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::update
- * @see app/Http/Controllers/Admin/PrescriptionController.php:130
- * @route '/admin/prescriptions/{prescription}'
- */
-update.url = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-) => {
+* @see \App\Http\Controllers\Admin\PrescriptionController::update
+* @see app/Http/Controllers/Admin/PrescriptionController.php:139
+* @route '/admin/prescriptions/{prescription}'
+*/
+update.url = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { prescription: args };
+        args = { prescription: args }
     }
 
     if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-        args = { prescription: args.id };
+        args = { prescription: args.id }
     }
 
     if (Array.isArray(args)) {
         args = {
             prescription: args[0],
-        };
+        }
     }
 
-    args = applyUrlDefaults(args);
+    args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        prescription: typeof args.prescription === 'object' ? args.prescription.id : args.prescription,
-    };
+        prescription: typeof args.prescription === 'object'
+        ? args.prescription.id
+        : args.prescription,
+    }
 
-    return update.definition.url.replace('{prescription}', parsedArgs.prescription.toString()).replace(/\/+$/, '') + queryParams(options);
-};
+    return update.definition.url
+            .replace('{prescription}', parsedArgs.prescription.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::update
- * @see app/Http/Controllers/Admin/PrescriptionController.php:130
- * @route '/admin/prescriptions/{prescription}'
- */
-update.put = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'put'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::update
+* @see app/Http/Controllers/Admin/PrescriptionController.php:139
+* @route '/admin/prescriptions/{prescription}'
+*/
+update.put = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'put'> => ({
     url: update.url(args, options),
     method: 'put',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::update
- * @see app/Http/Controllers/Admin/PrescriptionController.php:130
- * @route '/admin/prescriptions/{prescription}'
- */
-update.patch = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'patch'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::update
+* @see app/Http/Controllers/Admin/PrescriptionController.php:139
+* @route '/admin/prescriptions/{prescription}'
+*/
+update.patch = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'patch'> => ({
     url: update.url(args, options),
     method: 'patch',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::destroy
- * @see app/Http/Controllers/Admin/PrescriptionController.php:155
- * @route '/admin/prescriptions/{prescription}'
- */
-export const destroy = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'delete'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::destroy
+* @see app/Http/Controllers/Admin/PrescriptionController.php:164
+* @route '/admin/prescriptions/{prescription}'
+*/
+export const destroy = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
-});
+})
 
 destroy.definition = {
-    methods: ['delete'],
+    methods: ["delete"],
     url: '/admin/prescriptions/{prescription}',
-} satisfies RouteDefinition<['delete']>;
+} satisfies RouteDefinition<["delete"]>
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::destroy
- * @see app/Http/Controllers/Admin/PrescriptionController.php:155
- * @route '/admin/prescriptions/{prescription}'
- */
-destroy.url = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-) => {
+* @see \App\Http\Controllers\Admin\PrescriptionController::destroy
+* @see app/Http/Controllers/Admin/PrescriptionController.php:164
+* @route '/admin/prescriptions/{prescription}'
+*/
+destroy.url = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { prescription: args };
+        args = { prescription: args }
     }
 
     if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-        args = { prescription: args.id };
+        args = { prescription: args.id }
     }
 
     if (Array.isArray(args)) {
         args = {
             prescription: args[0],
-        };
+        }
     }
 
-    args = applyUrlDefaults(args);
+    args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        prescription: typeof args.prescription === 'object' ? args.prescription.id : args.prescription,
-    };
+        prescription: typeof args.prescription === 'object'
+        ? args.prescription.id
+        : args.prescription,
+    }
 
-    return destroy.definition.url.replace('{prescription}', parsedArgs.prescription.toString()).replace(/\/+$/, '') + queryParams(options);
-};
+    return destroy.definition.url
+            .replace('{prescription}', parsedArgs.prescription.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::destroy
- * @see app/Http/Controllers/Admin/PrescriptionController.php:155
- * @route '/admin/prescriptions/{prescription}'
- */
-destroy.delete = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'delete'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::destroy
+* @see app/Http/Controllers/Admin/PrescriptionController.php:164
+* @route '/admin/prescriptions/{prescription}'
+*/
+destroy.delete = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'delete'> => ({
     url: destroy.url(args, options),
     method: 'delete',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::downloadPdf
- * @see app/Http/Controllers/Admin/PrescriptionController.php:167
- * @route '/admin/prescriptions/{prescription}/download'
- */
-export const downloadPdf = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'get'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::downloadPdf
+* @see app/Http/Controllers/Admin/PrescriptionController.php:176
+* @route '/admin/prescriptions/{prescription}/download'
+*/
+export const downloadPdf = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: downloadPdf.url(args, options),
     method: 'get',
-});
+})
 
 downloadPdf.definition = {
-    methods: ['get', 'head'],
+    methods: ["get","head"],
     url: '/admin/prescriptions/{prescription}/download',
-} satisfies RouteDefinition<['get', 'head']>;
+} satisfies RouteDefinition<["get","head"]>
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::downloadPdf
- * @see app/Http/Controllers/Admin/PrescriptionController.php:167
- * @route '/admin/prescriptions/{prescription}/download'
- */
-downloadPdf.url = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-) => {
+* @see \App\Http\Controllers\Admin\PrescriptionController::downloadPdf
+* @see app/Http/Controllers/Admin/PrescriptionController.php:176
+* @route '/admin/prescriptions/{prescription}/download'
+*/
+downloadPdf.url = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { prescription: args };
+        args = { prescription: args }
     }
 
     if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-        args = { prescription: args.id };
+        args = { prescription: args.id }
     }
 
     if (Array.isArray(args)) {
         args = {
             prescription: args[0],
-        };
+        }
     }
 
-    args = applyUrlDefaults(args);
+    args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        prescription: typeof args.prescription === 'object' ? args.prescription.id : args.prescription,
-    };
+        prescription: typeof args.prescription === 'object'
+        ? args.prescription.id
+        : args.prescription,
+    }
 
-    return downloadPdf.definition.url.replace('{prescription}', parsedArgs.prescription.toString()).replace(/\/+$/, '') + queryParams(options);
-};
+    return downloadPdf.definition.url
+            .replace('{prescription}', parsedArgs.prescription.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::downloadPdf
- * @see app/Http/Controllers/Admin/PrescriptionController.php:167
- * @route '/admin/prescriptions/{prescription}/download'
- */
-downloadPdf.get = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'get'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::downloadPdf
+* @see app/Http/Controllers/Admin/PrescriptionController.php:176
+* @route '/admin/prescriptions/{prescription}/download'
+*/
+downloadPdf.get = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'get'> => ({
     url: downloadPdf.url(args, options),
     method: 'get',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::downloadPdf
- * @see app/Http/Controllers/Admin/PrescriptionController.php:167
- * @route '/admin/prescriptions/{prescription}/download'
- */
-downloadPdf.head = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'head'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::downloadPdf
+* @see app/Http/Controllers/Admin/PrescriptionController.php:176
+* @route '/admin/prescriptions/{prescription}/download'
+*/
+downloadPdf.head = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'head'> => ({
     url: downloadPdf.url(args, options),
     method: 'head',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::markAsDispensed
- * @see app/Http/Controllers/Admin/PrescriptionController.php:202
- * @route '/admin/prescriptions/{prescription}/dispensed'
- */
-export const markAsDispensed = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'post'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::markAsDispensed
+* @see app/Http/Controllers/Admin/PrescriptionController.php:211
+* @route '/admin/prescriptions/{prescription}/dispensed'
+*/
+export const markAsDispensed = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: markAsDispensed.url(args, options),
     method: 'post',
-});
+})
 
 markAsDispensed.definition = {
-    methods: ['post'],
+    methods: ["post"],
     url: '/admin/prescriptions/{prescription}/dispensed',
-} satisfies RouteDefinition<['post']>;
+} satisfies RouteDefinition<["post"]>
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::markAsDispensed
- * @see app/Http/Controllers/Admin/PrescriptionController.php:202
- * @route '/admin/prescriptions/{prescription}/dispensed'
- */
-markAsDispensed.url = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-) => {
+* @see \App\Http\Controllers\Admin\PrescriptionController::markAsDispensed
+* @see app/Http/Controllers/Admin/PrescriptionController.php:211
+* @route '/admin/prescriptions/{prescription}/dispensed'
+*/
+markAsDispensed.url = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { prescription: args };
+        args = { prescription: args }
     }
 
     if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-        args = { prescription: args.id };
+        args = { prescription: args.id }
     }
 
     if (Array.isArray(args)) {
         args = {
             prescription: args[0],
-        };
+        }
     }
 
-    args = applyUrlDefaults(args);
+    args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        prescription: typeof args.prescription === 'object' ? args.prescription.id : args.prescription,
-    };
+        prescription: typeof args.prescription === 'object'
+        ? args.prescription.id
+        : args.prescription,
+    }
 
-    return markAsDispensed.definition.url.replace('{prescription}', parsedArgs.prescription.toString()).replace(/\/+$/, '') + queryParams(options);
-};
+    return markAsDispensed.definition.url
+            .replace('{prescription}', parsedArgs.prescription.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::markAsDispensed
- * @see app/Http/Controllers/Admin/PrescriptionController.php:202
- * @route '/admin/prescriptions/{prescription}/dispensed'
- */
-markAsDispensed.post = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'post'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::markAsDispensed
+* @see app/Http/Controllers/Admin/PrescriptionController.php:211
+* @route '/admin/prescriptions/{prescription}/dispensed'
+*/
+markAsDispensed.post = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: markAsDispensed.url(args, options),
     method: 'post',
-});
+})
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::renew
- * @see app/Http/Controllers/Admin/PrescriptionController.php:222
- * @route '/admin/prescriptions/{prescription}/renew'
- */
-export const renew = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'post'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::renew
+* @see app/Http/Controllers/Admin/PrescriptionController.php:231
+* @route '/admin/prescriptions/{prescription}/renew'
+*/
+export const renew = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: renew.url(args, options),
     method: 'post',
-});
+})
 
 renew.definition = {
-    methods: ['post'],
+    methods: ["post"],
     url: '/admin/prescriptions/{prescription}/renew',
-} satisfies RouteDefinition<['post']>;
+} satisfies RouteDefinition<["post"]>
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::renew
- * @see app/Http/Controllers/Admin/PrescriptionController.php:222
- * @route '/admin/prescriptions/{prescription}/renew'
- */
-renew.url = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-) => {
+* @see \App\Http\Controllers\Admin\PrescriptionController::renew
+* @see app/Http/Controllers/Admin/PrescriptionController.php:231
+* @route '/admin/prescriptions/{prescription}/renew'
+*/
+renew.url = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions) => {
     if (typeof args === 'string' || typeof args === 'number') {
-        args = { prescription: args };
+        args = { prescription: args }
     }
 
     if (typeof args === 'object' && !Array.isArray(args) && 'id' in args) {
-        args = { prescription: args.id };
+        args = { prescription: args.id }
     }
 
     if (Array.isArray(args)) {
         args = {
             prescription: args[0],
-        };
+        }
     }
 
-    args = applyUrlDefaults(args);
+    args = applyUrlDefaults(args)
 
     const parsedArgs = {
-        prescription: typeof args.prescription === 'object' ? args.prescription.id : args.prescription,
-    };
+        prescription: typeof args.prescription === 'object'
+        ? args.prescription.id
+        : args.prescription,
+    }
 
-    return renew.definition.url.replace('{prescription}', parsedArgs.prescription.toString()).replace(/\/+$/, '') + queryParams(options);
-};
+    return renew.definition.url
+            .replace('{prescription}', parsedArgs.prescription.toString())
+            .replace(/\/+$/, '') + queryParams(options)
+}
 
 /**
- * @see \App\Http\Controllers\Admin\PrescriptionController::renew
- * @see app/Http/Controllers/Admin/PrescriptionController.php:222
- * @route '/admin/prescriptions/{prescription}/renew'
- */
-renew.post = (
-    args: { prescription: number | { id: number } } | [prescription: number | { id: number }] | number | { id: number },
-    options?: RouteQueryOptions,
-): RouteDefinition<'post'> => ({
+* @see \App\Http\Controllers\Admin\PrescriptionController::renew
+* @see app/Http/Controllers/Admin/PrescriptionController.php:231
+* @route '/admin/prescriptions/{prescription}/renew'
+*/
+renew.post = (args: { prescription: number | { id: number } } | [prescription: number | { id: number } ] | number | { id: number }, options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: renew.url(args, options),
     method: 'post',
-});
+})
 
-const PrescriptionController = { index, create, store, show, edit, update, destroy, downloadPdf, markAsDispensed, renew };
+const PrescriptionController = { index, show, create, store, edit, update, destroy, downloadPdf, markAsDispensed, renew }
 
-export default PrescriptionController;
+export default PrescriptionController

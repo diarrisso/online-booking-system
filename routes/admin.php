@@ -50,6 +50,13 @@ use Illuminate\Support\Facades\Route;
 |--------------------------------------------------------------------------
 */
 
+// Shared access routes (Admin or Doctor)
+Route::middleware(['auth', 'role:admin|doctor', 'log.access'])->prefix('admin')->name('admin.')->group(function () {
+    // Prescriptions - read-only for doctors
+    Route::get('prescriptions', [PrescriptionController::class, 'index'])->name('prescriptions.index');
+    Route::get('prescriptions/{prescription}', [PrescriptionController::class, 'show'])->name('prescriptions.show');
+});
+
 Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('admin.')->group(function () {
 
     // Dashboard
@@ -113,7 +120,7 @@ Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('
     });
 
     // Time Slots Management
-    Route::resource('time-slots', TimeSlotController::class)->except(['create', 'show', 'edit']);
+    Route::resource('time-slots', TimeSlotController::class)->except(['show', 'edit']);
     Route::post('/time-slots/bulk', [TimeSlotController::class, 'bulkCreate'])->name('time-slots.bulk');
 
     // Settings
@@ -190,7 +197,7 @@ Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('
     Route::post('recurring-invoices/{recurringInvoice}/generate', [RecurringInvoiceController::class, 'generateNow'])->name('recurring-invoices.generate');
 
     // Prescriptions Management
-    Route::resource('prescriptions', PrescriptionController::class);
+    Route::resource('prescriptions', PrescriptionController::class)->except(['index', 'show']);
     Route::get('prescriptions/{prescription}/download', [PrescriptionController::class, 'downloadPdf'])->name('prescriptions.download');
     Route::post('prescriptions/{prescription}/dispensed', [PrescriptionController::class, 'markAsDispensed'])->name('prescriptions.dispensed');
     Route::post('prescriptions/{prescription}/renew', [PrescriptionController::class, 'renew'])->name('prescriptions.renew');
@@ -382,10 +389,16 @@ Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('
         Route::get('/statistics', [MedicalAIController::class, 'statistics'])->name('statistics');
 
         // Medical Image Analysis (X-ray, ultrasound, CT, MRI, etc.) - 100% Local
+        Route::get('/image-analysis', [MedicalImageAnalysisController::class, 'index'])->name('image-analysis');
         Route::post('/analyze-image', [MedicalImageAnalysisController::class, 'analyze'])->name('analyze-image');
         Route::post('/reanalyze-image', [MedicalImageAnalysisController::class, 'reanalyze'])->name('reanalyze-image');
         Route::post('/compare-images', [MedicalImageAnalysisController::class, 'compare'])->name('compare-images');
         Route::get('/image-history/{patient}', [MedicalImageAnalysisController::class, 'history'])->name('image-history');
+
+        // Analysis History CRUD
+        Route::get('/analyses', [MedicalImageAnalysisController::class, 'list'])->name('analyses.list');
+        Route::get('/analyses/{analysis}', [MedicalImageAnalysisController::class, 'show'])->name('analyses.show');
+        Route::delete('/analyses/{analysis}', [MedicalImageAnalysisController::class, 'destroy'])->name('analyses.destroy');
     });
 
     // API Keys Management (Secure API access control)

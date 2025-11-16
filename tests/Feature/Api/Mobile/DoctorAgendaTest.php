@@ -29,7 +29,7 @@ class DoctorAgendaTest extends TestCase
             ['name' => 'doctor'],
             ['display_name' => 'Doctor', 'description' => 'Doctor role']
         );
-        $this->doctorUser->roles()->attach($doctorRole->id);
+        $this->doctorUser->roles()->syncWithoutDetaching([$doctorRole->id]);
         $this->doctor = Doctor::factory()->create(['user_id' => $this->doctorUser->id]);
     }
 
@@ -157,7 +157,7 @@ class DoctorAgendaTest extends TestCase
             ['name' => 'patient'],
             ['display_name' => 'Patient', 'description' => 'Patient role']
         );
-        $patientUser->roles()->attach($patientRole->id);
+        $patientUser->roles()->syncWithoutDetaching([$patientRole->id]);
         Patient::factory()->create(['user_id' => $patientUser->id]);
 
         $response = $this->actingAs($patientUser, 'sanctum')

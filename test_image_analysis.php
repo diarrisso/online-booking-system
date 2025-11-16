@@ -8,7 +8,6 @@
 
 require __DIR__.'/vendor/autoload.php';
 
-use Illuminate\Foundation\Application;
 use App\Services\AI\MedicalAIAgent;
 
 // Bootstrap Laravel
@@ -17,19 +16,19 @@ $kernel = $app->make(Illuminate\Contracts\Console\Kernel::class);
 $kernel->bootstrap();
 
 echo "🏥 Test d'analyse d'images médicales avec IA\n";
-echo str_repeat("=", 60) . "\n\n";
+echo str_repeat('=', 60)."\n\n";
 
 // Configuration
 echo "✓ Configuration:\n";
-echo "  Provider: " . config('ai.provider') . "\n";
-echo "  Model: " . config('ai.model') . "\n";
-echo "  Enabled: " . (config('ai.enabled') ? 'Oui' : 'Non') . "\n";
-echo "  Ollama URL: " . config('ai.ollama.url') . "\n\n";
+echo '  Provider: '.config('ai.provider')."\n";
+echo '  Model: '.config('ai.model')."\n";
+echo '  Enabled: '.(config('ai.enabled') ? 'Oui' : 'Non')."\n";
+echo '  Ollama URL: '.config('ai.ollama.url')."\n\n";
 
 // Vérifier la connexion à Ollama
 echo "🔍 Vérification de la connexion à Ollama...\n";
 try {
-    $ch = curl_init(config('ai.ollama.url') . '/api/tags');
+    $ch = curl_init(config('ai.ollama.url').'/api/tags');
     curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
     curl_setopt($ch, CURLOPT_TIMEOUT, 5);
     $response = curl_exec($ch);
@@ -43,18 +42,18 @@ try {
         exit(1);
     }
 } catch (Exception $e) {
-    echo "✗ Erreur de connexion: " . $e->getMessage() . "\n";
+    echo '✗ Erreur de connexion: '.$e->getMessage()."\n";
     exit(1);
 }
 
 // Test d'analyse de texte (diagnostic)
 echo "📋 Test 1: Analyse de diagnostic médical (texte)\n";
-echo str_repeat("-", 60) . "\n";
+echo str_repeat('-', 60)."\n";
 
 try {
     $agent = app(MedicalAIAgent::class);
 
-    $symptoms = "Douleur thoracique, essoufflement, fatigue";
+    $symptoms = 'Douleur thoracique, essoufflement, fatigue';
     $context = [
         'age' => 45,
         'gender' => 'male',
@@ -68,41 +67,55 @@ try {
 
     $result = $agent->suggestDiagnostic($symptoms, $context);
 
-    if ($result['success']) {
-        echo "✓ Analyse réussie!\n\n";
-        echo "Diagnostic suggéré:\n";
-        if (isset($result['diagnosis_suggestions']) && is_array($result['diagnosis_suggestions'])) {
-            foreach ($result['diagnosis_suggestions'] as $idx => $diag) {
-                echo "  " . ($idx + 1) . ". " . ($diag['diagnosis'] ?? $diag) . "\n";
-                if (isset($diag['probability'])) {
-                    echo "     Probabilité: " . $diag['probability'] . "\n";
-                }
-            }
-        } else {
-            echo wordwrap($result['diagnosis'] ?? $result['raw_response'] ?? 'Non disponible', 70) . "\n";
-        }
-        echo "\n";
-
-        if (isset($result['recommendations'])) {
-            echo "Recommandations:\n";
-            echo wordwrap($result['recommendations'], 70) . "\n\n";
-        }
-
-        if (isset($result['urgency'])) {
-            echo "Niveau d'urgence: " . strtoupper($result['urgency']) . "\n\n";
+    if (isset($result['error'])) {
+        echo "✗ Échec de l'analyse: ".$result['error']."\n";
+        if (isset($result['raw_response'])) {
+            echo "\nRéponse brute:\n".$result['raw_response']."\n";
         }
     } else {
-        echo "✗ Échec de l'analyse: " . ($result['error'] ?? 'Erreur inconnue') . "\n";
+        echo "✓ Analyse réussie!\n\n";
+
+        // Display diagnostic suggestions
+        if (isset($result['diagnostic_suggestions']) && is_array($result['diagnostic_suggestions'])) {
+            echo "Suggestions de diagnostic:\n";
+            foreach ($result['diagnostic_suggestions'] as $idx => $diag) {
+                if (is_array($diag)) {
+                    echo '  '.($idx + 1).'. '.($diag['symptom'] ?? 'Symptôme inconnu')."\n";
+                    if (isset($diag['causes'])) {
+                        echo '     Causes possibles: '.implode(', ', $diag['causes'])."\n";
+                    }
+                    if (isset($diag['recommandations']) && is_array($diag['recommandations'])) {
+                        echo '     Recommandations: '.implode(' ', $diag['recommandations'])."\n";
+                    }
+                } else {
+                    echo '  '.($idx + 1).'. '.$diag."\n";
+                }
+                echo "\n";
+            }
+        }
+
+        // Display general recommendations
+        if (isset($result['recommandations_generales']) && is_array($result['recommandations_generales'])) {
+            echo "Recommandations générales:\n";
+            foreach ($result['recommandations_generales'] as $idx => $rec) {
+                echo '  '.($idx + 1).'. '.$rec."\n";
+            }
+            echo "\n";
+        }
+
+        // Display full result for debugging
+        echo "Réponse complète (JSON):\n";
+        echo json_encode($result, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE)."\n\n";
     }
 
 } catch (Exception $e) {
-    echo "✗ Erreur: " . $e->getMessage() . "\n";
-    echo "\nTrace:\n" . $e->getTraceAsString() . "\n";
+    echo '✗ Erreur: '.$e->getMessage()."\n";
+    echo "\nTrace:\n".$e->getTraceAsString()."\n";
 }
 
-echo "\n" . str_repeat("=", 60) . "\n";
+echo "\n".str_repeat('=', 60)."\n";
 echo "📝 Note: L'analyse d'images réelles nécessite le modèle LLaVA.\n";
 echo "Pour tester avec des images:\n";
 echo "  ollama pull llava:7b\n";
 echo "  Puis modifier AI_MODEL=llava:7b dans .env\n";
-echo str_repeat("=", 60) . "\n";
+echo str_repeat('=', 60)."\n";

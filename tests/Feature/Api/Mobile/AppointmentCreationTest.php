@@ -39,7 +39,7 @@ class AppointmentCreationTest extends TestCase
             ['name' => 'patient'],
             ['display_name' => 'Patient', 'description' => 'Patient role']
         );
-        $this->patientUser->roles()->attach($patientRole->id);
+        $this->patientUser->roles()->syncWithoutDetaching([$patientRole->id]);
         $this->patient = Patient::factory()->create(['user_id' => $this->patientUser->id]);
 
         // Create doctor with role
@@ -48,7 +48,7 @@ class AppointmentCreationTest extends TestCase
             ['name' => 'doctor'],
             ['display_name' => 'Doctor', 'description' => 'Doctor role']
         );
-        $doctorUser->roles()->attach($doctorRole->id);
+        $doctorUser->roles()->syncWithoutDetaching([$doctorRole->id]);
         $this->doctor = Doctor::factory()->create(['user_id' => $doctorUser->id]);
     }
 

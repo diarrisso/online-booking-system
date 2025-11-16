@@ -13,6 +13,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class MedicalRecordController extends Controller
 {
@@ -25,34 +27,37 @@ class MedicalRecordController extends Controller
 
     public function index(Request $request)
     {
-        $query = MedicalRecord::with(['patient.user', 'doctor.user', 'appointment'])
-            ->latest();
-
-        // Filter by patient
-        if ($request->patient_id) {
-            $query->where('patient_id', $request->patient_id);
-        }
-
-        // Filter by doctor
-        if ($request->doctor_id) {
-            $query->where('doctor_id', $request->doctor_id);
-        }
-
-        // Search
-        if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->whereHas('patient.user', function ($subQ) use ($request) {
-                    $subQ->where('first_name', 'like', "%{$request->search}%")
-                        ->orWhere('last_name', 'like', "%{$request->search}%");
-                });
-            });
-        }
-
-        $medicalRecords = $query->paginate(15);
+        $medicalRecords = QueryBuilder::for(MedicalRecord::class)
+            ->allowedFilters([
+                AllowedFilter::scope('search'),
+                AllowedFilter::scope('patient_id', 'forPatient'),
+                AllowedFilter::scope('doctor_id', 'forDoctor'),
+                AllowedFilter::scope('consultation_type', 'byConsultationType'),
+                AllowedFilter::scope('from_date', 'createdBetween'),
+                AllowedFilter::scope('to_date', 'createdBetween'),
+                AllowedFilter::scope('today'),
+                AllowedFilter::scope('this_week', 'thisWeek'),
+                AllowedFilter::scope('this_month', 'thisMonth'),
+                AllowedFilter::scope('recent'),
+                AllowedFilter::scope('with_diagnosis', 'withDiagnosis'),
+                AllowedFilter::scope('with_vitals', 'withVitals'),
+                AllowedFilter::scope('requires_follow_up', 'requiresFollowUp'),
+                AllowedFilter::scope('icd_code', 'byIcdCode'),
+            ])
+            ->allowedSorts([
+                'created_at',
+                'diagnosis',
+                'consultation_type',
+                'next_appointment_date',
+            ])
+            ->defaultSort('-created_at')
+            ->with(['patient.user', 'doctor.user', 'appointment'])
+            ->paginate(15)
+            ->withQueryString();
 
         return Inertia::render('Admin/MedicalRecords/Index', [
             'medicalRecords' => $medicalRecords,
-            'filters' => $request->only(['patient_id', 'doctor_id', 'search']),
+            'filters' => $request->only(['search', 'patient_id', 'doctor_id', 'consultation_type', 'from_date', 'to_date']),
             'patients' => Patient::with('user')->get(),
             'doctors' => Doctor::with('user')->get(),
         ]);

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -179,5 +181,172 @@ class MedicalCertificate extends Model
     public function isExpired(): bool
     {
         return $this->valid_until && $this->valid_until < now();
+    }
+
+    // ============================================================================
+    // SCOPES - Spatie Query Builder Support
+    // ============================================================================
+
+    /**
+     * Filter certificates for a specific patient
+     */
+    #[Scope]
+    public function forPatient(Builder $query, int $patientId): Builder
+    {
+        return $query->where('patient_id', $patientId);
+    }
+
+    /**
+     * Filter certificates for a specific doctor
+     */
+    #[Scope]
+    public function forDoctor(Builder $query, int $doctorId): Builder
+    {
+        return $query->where('doctor_id', $doctorId);
+    }
+
+    /**
+     * Filter certificates by type
+     */
+    #[Scope]
+    public function byType(Builder $query, string $type): Builder
+    {
+        return $query->where('certificate_type', $type);
+    }
+
+    /**
+     * Filter certificates by status
+     */
+    #[Scope]
+    public function status(Builder $query, string $status): Builder
+    {
+        return $query->where('status', $status);
+    }
+
+    /**
+     * Filter active certificates
+     */
+    #[Scope]
+    public function active(Builder $query): Builder
+    {
+        return $query->where('status', 'active');
+    }
+
+    /**
+     * Filter expired certificates
+     */
+    #[Scope]
+    public function expired(Builder $query): Builder
+    {
+        return $query->where('status', 'expired')
+            ->orWhere(function ($q) {
+                $q->whereNotNull('valid_until')
+                    ->where('valid_until', '<', now());
+            });
+    }
+
+    /**
+     * Filter amended certificates
+     */
+    #[Scope]
+    public function amended(Builder $query): Builder
+    {
+        return $query->where('status', 'amended');
+    }
+
+    /**
+     * Filter cancelled certificates
+     */
+    #[Scope]
+    public function cancelled(Builder $query): Builder
+    {
+        return $query->where('status', 'cancelled');
+    }
+
+    /**
+     * Search certificates by certificate number or patient name
+     */
+    #[Scope]
+    public function search(Builder $query, string $search): Builder
+    {
+        return $query->where(function ($q) use ($search) {
+            $q->where('certificate_number', 'like', "%{$search}%")
+                ->orWhereHas('patient.user', function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%");
+                });
+        });
+    }
+
+    /**
+     * Filter certificates issued this month
+     */
+    #[Scope]
+    public function thisMonth(Builder $query): Builder
+    {
+        return $query->whereMonth('issue_date', now()->month)
+            ->whereYear('issue_date', now()->year);
+    }
+
+    /**
+     * Filter certificates issued between dates
+     */
+    #[Scope]
+    public function issuedBetween(Builder $query, string $startDate, string $endDate): Builder
+    {
+        return $query->whereBetween('issue_date', [$startDate, $endDate]);
+    }
+
+    /**
+     * Filter certificates sent to employer
+     */
+    #[Scope]
+    public function sentToEmployer(Builder $query): Builder
+    {
+        return $query->where('sent_to_employer', true);
+    }
+
+    /**
+     * Filter certificates sent to insurance
+     */
+    #[Scope]
+    public function sentToInsurance(Builder $query): Builder
+    {
+        return $query->where('sent_to_insurance', true);
+    }
+
+    /**
+     * Filter certificates requiring patient consent
+     */
+    #[Scope]
+    public function withConsent(Builder $query): Builder
+    {
+        return $query->where('patient_consent', true);
+    }
+
+    /**
+     * Filter confidential certificates
+     */
+    #[Scope]
+    public function confidential(Builder $query): Builder
+    {
+        return $query->where('is_confidential', true);
+    }
+
+    /**
+     * Filter sick leave certificates
+     */
+    #[Scope]
+    public function sickLeave(Builder $query): Builder
+    {
+        return $query->where('certificate_type', 'sick_leave');
+    }
+
+    /**
+     * Filter certificates with work accidents
+     */
+    #[Scope]
+    public function workAccident(Builder $query): Builder
+    {
+        return $query->where('work_accident', true);
     }
 }

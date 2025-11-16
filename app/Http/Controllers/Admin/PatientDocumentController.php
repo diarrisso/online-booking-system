@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\HasQueryFiltering;
 use App\Http\Controllers\Controller;
 use App\Mail\DocumentUploadedNotification;
 use App\Models\Patient;
@@ -16,9 +17,12 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
 
 class PatientDocumentController extends Controller
 {
+    use HasQueryFiltering;
+
     public function __construct(
         protected DocumentEncryptionService $encryptionService
     ) {}
@@ -28,33 +32,22 @@ class PatientDocumentController extends Controller
      */
     public function indexAll(Request $request): Response
     {
-        $query = PatientDocument::with(['patient.user', 'uploadedBy'])
-            ->orderBy('created_at', 'desc');
-
-        // Filter by patient
-        if ($request->patient_id) {
-            $query->where('patient_id', $request->patient_id);
-        }
-
-        // Filter by file type
-        if ($request->file_type) {
-            $query->where('file_type', $request->file_type);
-        }
-
-        // Search by title or description
-        if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->where('title', 'like', "%{$request->search}%")
-                    ->orWhere('description', 'like', "%{$request->search}%")
-                    ->orWhere('file_name', 'like', "%{$request->search}%");
-            });
-        }
-
-        $documents = $query->paginate(15);
+        $documents = $this->buildFilteredQuery(
+            modelClass: PatientDocument::class,
+            allowedFilters: [
+                AllowedFilter::scope('search'),
+                AllowedFilter::scope('patient_id', 'forPatient'),
+                AllowedFilter::exact('file_type'),
+                AllowedFilter::scope('shared_with_patient', 'sharedWithPatient'),
+                AllowedFilter::scope('this_month', 'thisMonth'),
+            ],
+            allowedSorts: ['title', 'document_date', 'created_at'],
+            with: ['patient.user', 'uploadedBy']
+        );
 
         return Inertia::render('Admin/Documents/Index', [
             'documents' => $documents,
-            'filters' => $request->only(['patient_id', 'file_type', 'search']),
+            'filters' => $request->only(['search', 'patient_id', 'file_type']),
             'patients' => Patient::with('user')->get(),
             'fileTypes' => PatientDocument::getFileTypes(),
         ]);

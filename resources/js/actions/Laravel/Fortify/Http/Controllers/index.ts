@@ -1,13 +1,13 @@
-import ConfirmablePasswordController from './ConfirmablePasswordController';
-import ConfirmedPasswordStatusController from './ConfirmedPasswordStatusController';
-import ConfirmedTwoFactorAuthenticationController from './ConfirmedTwoFactorAuthenticationController';
-import PasswordController from './PasswordController';
-import ProfileInformationController from './ProfileInformationController';
-import RecoveryCodeController from './RecoveryCodeController';
-import TwoFactorAuthenticatedSessionController from './TwoFactorAuthenticatedSessionController';
-import TwoFactorAuthenticationController from './TwoFactorAuthenticationController';
-import TwoFactorQrCodeController from './TwoFactorQrCodeController';
-import TwoFactorSecretKeyController from './TwoFactorSecretKeyController';
+import ProfileInformationController from './ProfileInformationController'
+import PasswordController from './PasswordController'
+import ConfirmablePasswordController from './ConfirmablePasswordController'
+import ConfirmedPasswordStatusController from './ConfirmedPasswordStatusController'
+import TwoFactorAuthenticatedSessionController from './TwoFactorAuthenticatedSessionController'
+import TwoFactorAuthenticationController from './TwoFactorAuthenticationController'
+import ConfirmedTwoFactorAuthenticationController from './ConfirmedTwoFactorAuthenticationController'
+import TwoFactorQrCodeController from './TwoFactorQrCodeController'
+import TwoFactorSecretKeyController from './TwoFactorSecretKeyController'
+import RecoveryCodeController from './RecoveryCodeController'
 
 const Controllers = {
     ProfileInformationController: Object.assign(ProfileInformationController, ProfileInformationController),
@@ -20,6 +20,6 @@ const Controllers = {
     TwoFactorQrCodeController: Object.assign(TwoFactorQrCodeController, TwoFactorQrCodeController),
     TwoFactorSecretKeyController: Object.assign(TwoFactorSecretKeyController, TwoFactorSecretKeyController),
     RecoveryCodeController: Object.assign(RecoveryCodeController, RecoveryCodeController),
-};
+}
 
-export default Controllers;
+export default Controllers

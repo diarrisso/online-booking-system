@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -208,5 +210,174 @@ class Invoice extends Model
         $this->save();
 
         return $payment;
+    }
+
+    // ============================================================================
+    // SCOPES - Spatie Query Builder Support
+    // ============================================================================
+
+    /**
+     * Filter invoices by payment status (paid, pending, partial, overdue)
+     */
+    #[Scope]
+    public function status(Builder $query, string $status): Builder
+    {
+        return $query->where('payment_status', $status);
+    }
+
+    /**
+     * Filter invoices that are fully paid
+     */
+    #[Scope]
+    public function paid(Builder $query): Builder
+    {
+        return $query->where('payment_status', 'paid');
+    }
+
+    /**
+     * Filter invoices that are pending payment
+     */
+    #[Scope]
+    public function pending(Builder $query): Builder
+    {
+        return $query->where('payment_status', 'pending');
+    }
+
+    /**
+     * Filter invoices that are overdue
+     */
+    #[Scope]
+    public function overdue(Builder $query): Builder
+    {
+        return $query->where('payment_status', 'overdue')
+            ->orWhere(function ($q) {
+                $q->whereNotIn('payment_status', ['paid'])
+                    ->where('due_date', '<', now());
+            });
+    }
+
+    /**
+     * Filter invoices with partial payment
+     */
+    #[Scope]
+    public function partial(Builder $query): Builder
+    {
+        return $query->where('payment_status', 'partial');
+    }
+
+    /**
+     * Filter invoices for a specific patient
+     */
+    #[Scope]
+    public function forPatient(Builder $query, int $patientId): Builder
+    {
+        return $query->where('patient_id', $patientId);
+    }
+
+    /**
+     * Filter invoices for a specific doctor
+     */
+    #[Scope]
+    public function forDoctor(Builder $query, int $doctorId): Builder
+    {
+        return $query->where('doctor_id', $doctorId);
+    }
+
+    /**
+     * Filter invoices issued this month
+     */
+    #[Scope]
+    public function thisMonth(Builder $query): Builder
+    {
+        return $query->whereMonth('issue_date', now()->month)
+            ->whereYear('issue_date', now()->year);
+    }
+
+    /**
+     * Filter invoices paid this month
+     */
+    #[Scope]
+    public function paidThisMonth(Builder $query): Builder
+    {
+        return $query->where('payment_status', 'paid')
+            ->whereMonth('paid_date', now()->month)
+            ->whereYear('paid_date', now()->year);
+    }
+
+    /**
+     * Filter invoices by date range
+     */
+    #[Scope]
+    public function issuedBetween(Builder $query, string $startDate, string $endDate): Builder
+    {
+        return $query->whereBetween('issue_date', [$startDate, $endDate]);
+    }
+
+    /**
+     * Filter invoices due between dates
+     */
+    #[Scope]
+    public function dueBetween(Builder $query, string $startDate, string $endDate): Builder
+    {
+        return $query->whereBetween('due_date', [$startDate, $endDate]);
+    }
+
+    /**
+     * Filter invoices with total amount between min and max
+     */
+    #[Scope]
+    public function amountBetween(Builder $query, float $min, float $max): Builder
+    {
+        return $query->whereBetween('total', [$min, $max]);
+    }
+
+    /**
+     * Search invoices by invoice number or patient name
+     */
+    #[Scope]
+    public function search(Builder $query, string $search): Builder
+    {
+        return $query->where(function ($q) use ($search) {
+            $q->where('invoice_number', 'like', "%{$search}%")
+                ->orWhereHas('patient.user', function ($q) use ($search) {
+                    $q->where('name', 'like', "%{$search}%");
+                });
+        });
+    }
+
+    /**
+     * Filter invoices sent to insurance
+     */
+    #[Scope]
+    public function sentToInsurance(Builder $query): Builder
+    {
+        return $query->where('sent_to_insurance', 1);
+    }
+
+    /**
+     * Filter invoices not yet sent to insurance
+     */
+    #[Scope]
+    public function notSentToInsurance(Builder $query): Builder
+    {
+        return $query->where('sent_to_insurance', 0);
+    }
+
+    /**
+     * Filter invoices with insurance coverage
+     */
+    #[Scope]
+    public function withInsurance(Builder $query): Builder
+    {
+        return $query->whereNotNull('insurance_id');
+    }
+
+    /**
+     * Filter invoices without insurance coverage
+     */
+    #[Scope]
+    public function withoutInsurance(Builder $query): Builder
+    {
+        return $query->whereNull('insurance_id');
     }
 }

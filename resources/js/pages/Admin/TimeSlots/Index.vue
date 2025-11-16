@@ -231,7 +231,7 @@ const resetBulkModal = () => {
                         <Download class="mr-2 h-5 w-5" />
                         Création en masse
                     </Button>
-                    <Button @click="showCreateModal = true" size="lg">
+                    <Button @click="router.visit(route('admin.time-slots.create'))" size="lg">
                         <Plus class="mr-2 h-5 w-5" />
                         Nouveau Créneau
                     </Button>
@@ -356,7 +356,7 @@ const resetBulkModal = () => {
                     <Clock class="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
                     <h3 class="mb-2 text-lg font-semibold">Aucun créneau trouvé</h3>
                     <p class="mb-4 text-muted-foreground">Commencez par créer des créneaux horaires pour vos médecins</p>
-                    <Button @click="showCreateModal = true">
+                    <Button @click="router.visit(route('admin.time-slots.create'))">
                         <Plus class="mr-2 h-4 w-4" />
                         Créer un Créneau
                     </Button>

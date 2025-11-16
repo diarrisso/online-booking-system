@@ -225,9 +225,6 @@ const formatTime = (date: Date | null) => {
 
 // Start auto-save on mount
 import { onMounted, onUnmounted } from 'vue';
-import { useI18n } from 'vue-i18n';
-
-const { t } = useI18n();
 
 onMounted(() => {
     startAutoSave();

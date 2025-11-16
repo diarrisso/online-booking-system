@@ -114,7 +114,7 @@ const openCreateDialog = () => {
 };
 
 const submit = () => {
-    form.post(route('admin.operating-rooms.store-schedule'), {
+    form.post(route('admin.operating-rooms.schedule.store'), {
         preserveScroll: true,
         onSuccess: () => {
             showCreateDialog.value = false;

@@ -1,12 +1,12 @@
-import Admin from './Admin';
-import Api from './Api';
-import Auth from './Auth';
-import ContactController from './ContactController';
-import Doctor from './Doctor';
-import External from './External';
-import IntakeFormController from './IntakeFormController';
-import Patient from './Patient';
-import Staff from './Staff';
+import Api from './Api'
+import Admin from './Admin'
+import ContactController from './ContactController'
+import IntakeFormController from './IntakeFormController'
+import Auth from './Auth'
+import Patient from './Patient'
+import Staff from './Staff'
+import Doctor from './Doctor'
+import External from './External'
 
 const Controllers = {
     Api: Object.assign(Api, Api),
@@ -18,6 +18,6 @@ const Controllers = {
     Staff: Object.assign(Staff, Staff),
     Doctor: Object.assign(Doctor, Doctor),
     External: Object.assign(External, External),
-};
+}
 
-export default Controllers;
+export default Controllers

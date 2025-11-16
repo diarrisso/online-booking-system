@@ -1,9 +1,9 @@
-import orders from './orders';
-import results from './results';
+import results from './results'
+import orders from './orders'
 
 const imaging = {
     results: Object.assign(results, results),
     orders: Object.assign(orders, orders),
-};
+}
 
-export default imaging;
+export default imaging

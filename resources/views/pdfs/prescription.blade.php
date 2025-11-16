@@ -192,7 +192,7 @@
     <div class="doctor-info">
         <h2 style="margin-top: 0; color: #2563eb;">{{ __('pdfs.prescription.prescriber_info') }}</h2>
         <div class="info-row">
-            <span class="info-label">Dr.</span> {{ $prescription->doctor->user->first_name }} {{ $prescription->doctor->user->last_name }}
+            <span class="info-label">Dr.</span> {{ $prescription->doctor->first_name }} {{ $prescription->doctor->last_name }}
         </div>
         <div class="info-row">
             <span class="info-label">{{ __('pdfs.certificate.doctor_specialty') }}:</span> {{ $prescription->doctor->specialization }}
@@ -205,7 +205,7 @@
     <div class="patient-info">
         <h2 style="margin-top: 0; color: #2563eb;">{{ __('pdfs.prescription.patient_info') }}</h2>
         <div class="info-row">
-            <span class="info-label">{{ __('pdfs.prescription.patient_name') }}:</span> {{ $prescription->patient->user->first_name }} {{ $prescription->patient->user->last_name }}
+            <span class="info-label">{{ __('pdfs.prescription.patient_name') }}:</span> {{ $prescription->patient->first_name }} {{ $prescription->patient->last_name }}
         </div>
         <div class="info-row">
             <span class="info-label">{{ __('pdfs.prescription.patient_dob') }}:</span> {{ \Carbon\Carbon::parse($prescription->patient->date_of_birth)->format('d/m/Y') }}

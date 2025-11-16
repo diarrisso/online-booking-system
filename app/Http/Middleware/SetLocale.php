@@ -39,8 +39,15 @@ class SetLocale
     protected function getPreferredLocale(Request $request): string
     {
         // 1. Check if user is authenticated and has a locale preference
-        if ($request->user() && $request->user()->locale) {
-            return $request->user()->locale;
+        if ($request->user()) {
+            try {
+                $userLocale = $request->user()->locale;
+                if ($userLocale) {
+                    return $userLocale;
+                }
+            } catch (\Illuminate\Database\Eloquent\MissingAttributeException $e) {
+                // Column doesn't exist in database, skip user locale check
+            }
         }
 
         // 2. Check session for locale

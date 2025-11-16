@@ -22,14 +22,14 @@ beforeEach(function () {
         'email' => 'patient@test.com',
     ]);
 
-    $this->user->roles()->attach(
+    $this->user->roles()->syncWithoutDetaching([
         \App\Models\Role::firstOrCreate([
             'name' => 'patient',
         ], [
             'display_name' => 'Patient',
             'description' => 'Patient role',
-        ])
-    );
+        ])->id,
+    ]);
 
     $this->patient = Patient::factory()->create([
         'user_id' => $this->user->id,
@@ -45,7 +45,7 @@ describe('Patient Dashboard', function () {
         $response = actingAs($this->user)->get(route('patient.profile'));
 
         $response->assertSuccessful();
-        $response->assertInertia(fn ($page) => $page->component('patient/Profile'));
+        $response->assertInertia(fn ($page) => $page->component('Patient/Profile'));
     });
 
     it('redirects unauthenticated users to login', function () {

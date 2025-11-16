@@ -15,6 +15,9 @@ import {
     BarChart3,
     Bed,
     Brain,
+    CalendarClock,
+    CalendarDays,
+    ClipboardCheck,
     ClipboardList,
     Clock,
     Database,
@@ -30,6 +33,7 @@ import {
     Pill,
     QrCode,
     Receipt,
+    ScanLine,
     Settings,
     Shield,
     Stethoscope,
@@ -57,6 +61,9 @@ import { show as patientRegistrationQR } from '@/actions/App/Http/Controllers/Ad
 import { index as prescriptionsIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionController';
 import { index as prescriptionTemplatesIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionTemplateController';
 import { index as staffIndex } from '@/actions/App/Http/Controllers/Admin/StaffController';
+import { index as staffLeavesIndex } from '@/actions/App/Http/Controllers/Admin/StaffLeaveController';
+import { index as staffAttendanceIndex } from '@/actions/App/Http/Controllers/Admin/StaffAttendanceController';
+import { index as staffSchedulesIndex } from '@/actions/App/Http/Controllers/Admin/StaffScheduleController';
 import { index as timeSlotsIndex } from '@/actions/App/Http/Controllers/Admin/TimeSlotController';
 import { index as waitingRoomIndex } from '@/actions/App/Http/Controllers/Admin/WaitingRoomController';
 
@@ -108,12 +115,27 @@ const mainNavItems = computed<NavItem[]>(() => {
             });
         }
 
-        // Personnel
+        // Personnel (RH Section)
         if (isAdmin.value) {
             adminItems.push({
                 title: 'Personnel',
                 href: staffIndex.url(), // ✨ Wayfinder
                 icon: UserCheck,
+            });
+            adminItems.push({
+                title: 'Congés',
+                href: staffLeavesIndex.url(), // ✨ Wayfinder
+                icon: CalendarClock,
+            });
+            adminItems.push({
+                title: 'Présences',
+                href: staffAttendanceIndex.url(), // ✨ Wayfinder
+                icon: ClipboardCheck,
+            });
+            adminItems.push({
+                title: 'Plannings',
+                href: staffSchedulesIndex.url(), // ✨ Wayfinder
+                icon: CalendarDays,
             });
         }
 
@@ -409,6 +431,16 @@ const mainNavItems = computed<NavItem[]>(() => {
                 title: 'Assistant Médical IA',
                 href: route('admin.medical-ai.index'),
                 icon: Brain,
+            });
+            aiItems.push({
+                title: 'Analyse Images Médicales',
+                href: route('admin.medical-ai.image-analysis'),
+                icon: ScanLine,
+            });
+            aiItems.push({
+                title: 'Historique Analyses',
+                href: route('admin.medical-ai.analyses.list'),
+                icon: History,
             });
         }
 

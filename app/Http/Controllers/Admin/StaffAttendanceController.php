@@ -8,6 +8,8 @@ use App\Models\StaffAttendance;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class StaffAttendanceController extends Controller
 {
@@ -16,25 +18,41 @@ class StaffAttendanceController extends Controller
      */
     public function index(Request $request): Response
     {
-        $startDate = $request->start_date ?? now()->startOfMonth()->toDateString();
-        $endDate = $request->end_date ?? now()->endOfMonth()->toDateString();
+        $startDate = $request->input('filter.start_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->input('filter.end_date', now()->endOfMonth()->toDateString());
 
-        $query = StaffAttendance::with('staff')
+        $attendance = QueryBuilder::for(StaffAttendance::class)
+            ->allowedFilters([
+                AllowedFilter::scope('status'),
+                AllowedFilter::scope('staff_id', 'forStaff'),
+                AllowedFilter::scope('start_date', 'dateBetween'),
+                AllowedFilter::scope('present'),
+                AllowedFilter::scope('late'),
+                AllowedFilter::scope('absent'),
+                AllowedFilter::scope('today'),
+                AllowedFilter::scope('this_week', 'thisWeek'),
+                AllowedFilter::scope('this_month', 'thisMonth'),
+            ])
+            ->allowedSorts([
+                'date',
+                'clock_in',
+                'clock_out',
+                'total_minutes',
+                'status',
+                'created_at',
+            ])
+            ->defaultSort('-date')
+            ->with('staff')
             ->whereBetween('date', [$startDate, $endDate])
-            ->when($request->staff_id, fn ($q) => $q->where('staff_id', $request->staff_id))
-            ->when($request->status, fn ($q) => $q->where('status', $request->status));
+            ->paginate($request->input('per_page', 30))
+            ->withQueryString();
 
-        $attendance = $query->latest('date')->paginate(30);
-
-        $staff = Staff::where('status', 'active')->get();
+        $staff = Staff::query()->active()->get();
 
         $stats = [
-            'present' => StaffAttendance::whereBetween('date', [$startDate, $endDate])
-                ->where('status', 'present')->count(),
-            'late' => StaffAttendance::whereBetween('date', [$startDate, $endDate])
-                ->where('status', 'late')->count(),
-            'absent' => StaffAttendance::whereBetween('date', [$startDate, $endDate])
-                ->where('status', 'absent')->count(),
+            'present' => StaffAttendance::query()->dateBetween($startDate, $endDate)->present()->count(),
+            'late' => StaffAttendance::query()->dateBetween($startDate, $endDate)->late()->count(),
+            'absent' => StaffAttendance::query()->dateBetween($startDate, $endDate)->absent()->count(),
         ];
 
         return Inertia::render('Admin/Staff/Attendance', [
@@ -44,8 +62,7 @@ class StaffAttendanceController extends Controller
             'filters' => [
                 'start_date' => $startDate,
                 'end_date' => $endDate,
-                'staff_id' => $request->staff_id,
-                'status' => $request->status,
+                ...$request->only(['filter', 'sort']),
             ],
         ]);
     }

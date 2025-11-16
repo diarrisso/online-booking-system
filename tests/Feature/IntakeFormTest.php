@@ -4,7 +4,6 @@ use App\Models\MedicalIntakeForm;
 use App\Models\Patient;
 use App\Models\Role;
 use App\Models\User;
-use Inertia\Testing\AssertableInertia as Assert;
 
 test('can create intake form with valid token', function () {
     $form = MedicalIntakeForm::create([
@@ -83,7 +82,7 @@ test('cannot submit intake form without gdpr consent', function () {
 test('admin can approve form and create patient', function () {
     $admin = User::factory()->create();
     $adminRole = Role::where('name', 'admin')->first();
-    $admin->roles()->attach($adminRole->id);
+    $admin->roles()->syncWithoutDetaching([$adminRole->id]);
 
     $form = MedicalIntakeForm::create([
         'first_name' => 'Jean',
@@ -105,7 +104,7 @@ test('admin can approve form and create patient', function () {
 test('admin can reject form', function () {
     $admin = User::factory()->create();
     $adminRole = Role::where('name', 'admin')->first();
-    $admin->roles()->attach($adminRole->id);
+    $admin->roles()->syncWithoutDetaching([$adminRole->id]);
 
     $form = MedicalIntakeForm::create([
         'first_name' => 'Test',

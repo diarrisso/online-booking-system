@@ -7,20 +7,20 @@
 **Temps estimé:** 6 jours (47 heures)
 **Documentation:** Voir `REFACTORING_PLAN_PRODUCTION.md`
 
-#### Phase 1: Controllers Critiques (3h)
-- [x] PatientController - Terminé ✅
-- [x] AppointmentController - Terminé ✅
-- [ ] InvoiceController (1h)
-- [ ] MedicalRecordController (1h)
-- [ ] PrescriptionController (1h)
+#### Phase 1: Controllers Critiques (3h) ✅ TERMINÉE
+- [x] PatientController - Terminé ✅ (8 scopes)
+- [x] AppointmentController - Terminé ✅ (12 scopes)
+- [x] InvoiceController - Terminé ✅ (17 scopes)
+- [x] MedicalRecordController - Terminé ✅ (14 scopes)
+- [x] PrescriptionController - Terminé ✅ (17 scopes)
 
-#### Phase 2: Controllers Médicaux (4h)
-- [ ] MedicalCertificateController (45min)
-- [ ] PatientDocumentController (45min)
-- [ ] DoctorController (1h)
-- [ ] IntakeFormManagementController (30min)
-- [ ] TimeSlotController (30min)
-- [ ] WaitingRoomController (30min)
+#### Phase 2: Controllers Médicaux (4h) ✅ TERMINÉE
+- [x] MedicalCertificateController - Terminé ✅ (15 scopes)
+- [x] PatientDocumentController - Terminé ✅ (6 scopes)
+- [x] DoctorController - Terminé ✅ (10 scopes)
+- [x] IntakeFormManagementController - Terminé ✅ (17 scopes)
+- [x] TimeSlotController - Terminé ✅ (13 scopes)
+- [x] WaitingRoomController - Terminé ✅ (17 scopes)
 
 #### Phase 3: Controllers RH (3h)
 - [ ] StaffController (1h)
@@ -57,8 +57,9 @@
 - [ ] Documentation développeur
 - [ ] Vidéos tutoriels (optionnel)
 
-**Progression:** 2/40 controllers (5%) ✅
-**Scopes créés:** 20/100+ (Patient: 8, Appointment: 12)
+**Progression:** 11/40 controllers (27.5%) ✅
+**Phase 1 + Phase 2:** 100% TERMINÉES ✅
+**Scopes créés:** 161/200+ (Patient: 8, Appointment: 12, Invoice: 17, MedicalRecord: 14, Prescription: 17, MedicalCertificate: 15, PatientDocument: 6, Doctor: 10, MedicalIntakeForm: 17, TimeSlot: 13, WaitingRoom: 17)
 
 ---
 

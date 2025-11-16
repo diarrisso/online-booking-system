@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Enums\IntakeFormStatus;
+use App\Http\Controllers\Concerns\HasQueryFiltering;
 use App\Http\Controllers\Controller;
 use App\Models\MedicalIntakeForm;
 use Illuminate\Http\RedirectResponse;
@@ -10,6 +11,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
 
 /**
  * Contrôleur pour la gestion des formulaires d'admission par la secrétaire/admin
@@ -17,40 +19,43 @@ use Inertia\Response;
  */
 class IntakeFormManagementController extends Controller
 {
+    use HasQueryFiltering;
+
     /**
      * Liste de tous les formulaires reçus
      */
     public function index(Request $request): Response
     {
-        $query = MedicalIntakeForm::query()
-            ->with(['patient', 'reviewer'])
-            ->latest('created_at');
-
-        // Filtres
-        if ($request->filled('status')) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->filled('is_completed')) {
-            $query->where('is_completed', $request->boolean('is_completed'));
-        }
-
-        // Formulaires en attente de révision par défaut
-        if (! $request->filled('status') && ! $request->filled('show_all')) {
-            $query->awaitingReview();
-        }
-
-        $forms = $query->paginate(20)->withQueryString();
+        $forms = $this->buildFilteredQuery(
+            modelClass: MedicalIntakeForm::class,
+            allowedFilters: [
+                AllowedFilter::scope('search'),
+                AllowedFilter::scope('status', 'byStatus'),
+                AllowedFilter::exact('is_completed'),
+                AllowedFilter::scope('awaiting_review', 'awaitingReview'),
+                AllowedFilter::scope('pending'),
+                AllowedFilter::scope('approved'),
+                AllowedFilter::scope('rejected'),
+                AllowedFilter::scope('reviewed'),
+                AllowedFilter::scope('completed'),
+                AllowedFilter::scope('today'),
+                AllowedFilter::scope('this_week', 'thisWeek'),
+                AllowedFilter::scope('this_month', 'thisMonth'),
+                AllowedFilter::scope('linked_to_patient', 'linkedToPatient'),
+            ],
+            allowedSorts: ['first_name', 'last_name', 'created_at', 'reviewed_at'],
+            with: ['patient', 'reviewer'],
+            defaultSort: '-created_at',
+            perPage: 20
+        );
 
         return Inertia::render('Admin/IntakeForms/Index', [
             'forms' => $forms,
-            'filters' => $request->only(['status', 'is_completed', 'show_all']),
+            'filters' => $request->only(['search', 'status', 'is_completed', 'awaiting_review', 'show_all']),
             'stats' => [
-                'pending' => MedicalIntakeForm::awaitingReview()->count(),
-                'total_today' => MedicalIntakeForm::whereDate('created_at', today())->count(),
-                'approved_this_week' => MedicalIntakeForm::where('status', IntakeFormStatus::Approved)
-                    ->whereBetween('reviewed_at', [now()->startOfWeek(), now()->endOfWeek()])
-                    ->count(),
+                'pending' => MedicalIntakeForm::query()->awaitingReview()->count(),
+                'total_today' => MedicalIntakeForm::query()->today()->count(),
+                'approved_this_week' => MedicalIntakeForm::query()->approvedThisWeek()->count(),
             ],
         ]);
     }

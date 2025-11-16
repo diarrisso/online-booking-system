@@ -2,55 +2,76 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\HasQueryFiltering;
 use App\Http\Controllers\Controller;
 use App\Models\Doctor;
 use App\Models\TimeSlot;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
 
 class TimeSlotController extends Controller
 {
+    use HasQueryFiltering;
+
     /**
      * Display a listing of time slots
      */
     public function index(Request $request): Response
     {
-        $query = TimeSlot::with('doctor');
-
-        // Filtres
-        if ($request->has('doctor_id') && $request->doctor_id) {
-            $query->where('doctor_id', $request->doctor_id);
-        }
-
-        if ($request->has('date') && $request->date) {
-            $query->whereDate('date', $request->date);
-        }
-
-        if ($request->has('is_available')) {
-            $query->where('is_available', $request->is_available);
-        }
-
-        $timeSlots = $query->orderBy('date', 'desc')
-            ->orderBy('start_time', 'asc')
-            ->paginate(20);
+        $timeSlots = $this->buildFilteredQuery(
+            modelClass: TimeSlot::class,
+            allowedFilters: [
+                AllowedFilter::scope('doctor_id', 'forDoctor'),
+                AllowedFilter::scope('date', 'onDate'),
+                AllowedFilter::exact('is_available'),
+                AllowedFilter::scope('available'),
+                AllowedFilter::scope('unavailable'),
+                AllowedFilter::scope('today'),
+                AllowedFilter::scope('upcoming'),
+                AllowedFilter::scope('past'),
+                AllowedFilter::scope('this_week', 'thisWeek'),
+                AllowedFilter::scope('this_month', 'thisMonth'),
+                AllowedFilter::scope('day_of_week', 'byDayOfWeek'),
+                AllowedFilter::scope('with_appointment', 'withAppointment'),
+                AllowedFilter::scope('without_appointment', 'withoutAppointment'),
+            ],
+            allowedSorts: ['date', 'start_time', 'end_time', 'created_at'],
+            with: ['doctor'],
+            defaultSort: '-date',
+            perPage: 20
+        );
 
         $doctors = Doctor::with('user')->get();
 
         return Inertia::render('Admin/TimeSlots/Index', [
             'timeSlots' => $timeSlots,
             'doctors' => $doctors,
-            'filters' => $request->only(['doctor_id', 'date', 'is_available'])
+            'filters' => $request->only(['doctor_id', 'date', 'is_available']),
+        ]);
+    }
+
+    /**
+     * Show the form for creating a new time slot
+     */
+    public function create(): Response
+    {
+        $doctors = Doctor::with('user')->get();
+
+        return Inertia::render('Admin/TimeSlots/Create', [
+            'doctors' => $doctors,
         ]);
     }
 
     /**
      * Store a newly created time slot
      */
-    public function store(Request $request): JsonResponse
+    public function store(Request $request): RedirectResponse
     {
         $validated = $request->validate([
             'doctor_id' => 'required|exists:doctors,id',
@@ -74,10 +95,9 @@ class TimeSlotController extends Controller
                 ->exists();
 
             if ($exists) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Ce créneau horaire existe déjà pour ce médecin.'
-                ], 422);
+                return back()->withErrors([
+                    'error' => 'Ce créneau horaire existe déjà pour ce médecin.',
+                ]);
             }
 
             $timeSlot = TimeSlot::create($validated);
@@ -87,27 +107,24 @@ class TimeSlotController extends Controller
             Log::info('Time slot created', [
                 'time_slot_id' => $timeSlot->id,
                 'doctor_id' => $timeSlot->doctor_id,
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Créneau horaire créé avec succès',
-                'timeSlot' => $timeSlot->load('doctor')
-            ], 201);
+            return redirect()
+                ->route('admin.time-slots.index')
+                ->with('success', 'Créneau horaire créé avec succès');
 
         } catch (\Exception $e) {
             DB::rollBack();
 
             Log::error('Failed to create time slot', [
                 'error' => $e->getMessage(),
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
-            return response()->json([
-                'success' => false,
-                'message' => 'Erreur lors de la création du créneau : ' . $e->getMessage()
-            ], 500);
+            return back()->withErrors([
+                'error' => 'Erreur lors de la création du créneau : '.$e->getMessage(),
+            ]);
         }
     }
 
@@ -141,13 +158,13 @@ class TimeSlotController extends Controller
 
             Log::info('Time slot updated', [
                 'time_slot_id' => $timeSlot->id,
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Créneau horaire modifié avec succès',
-                'timeSlot' => $timeSlot->load('doctor')
+                'timeSlot' => $timeSlot->load('doctor'),
             ]);
 
         } catch (\Exception $e) {
@@ -155,12 +172,12 @@ class TimeSlotController extends Controller
 
             Log::error('Failed to update time slot', [
                 'time_slot_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Erreur lors de la modification'
+                'message' => 'Erreur lors de la modification',
             ], 500);
         }
     }
@@ -177,7 +194,7 @@ class TimeSlotController extends Controller
             if ($timeSlot->appointments()->exists()) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Impossible de supprimer ce créneau car il a des rendez-vous associés.'
+                    'message' => 'Impossible de supprimer ce créneau car il a des rendez-vous associés.',
                 ], 422);
             }
 
@@ -185,23 +202,23 @@ class TimeSlotController extends Controller
 
             Log::info('Time slot deleted', [
                 'time_slot_id' => $id,
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Créneau horaire supprimé avec succès'
+                'message' => 'Créneau horaire supprimé avec succès',
             ]);
 
         } catch (\Exception $e) {
             Log::error('Failed to delete time slot', [
                 'time_slot_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Erreur lors de la suppression'
+                'message' => 'Erreur lors de la suppression',
             ], 500);
         }
     }
@@ -231,7 +248,7 @@ class TimeSlotController extends Controller
 
             for ($date = $startDate->copy(); $date->lte($endDate); $date->addDay()) {
                 // Vérifier si c'est un jour de travail
-                if (!in_array($date->dayOfWeek, $validated['working_days'])) {
+                if (! in_array($date->dayOfWeek, $validated['working_days'])) {
                     continue;
                 }
 
@@ -254,25 +271,25 @@ class TimeSlotController extends Controller
             Log::info('Bulk time slots created', [
                 'count' => $created,
                 'doctor_id' => $validated['doctor_id'],
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => "{$created} créneaux horaires créés avec succès",
-                'count' => $created
+                'count' => $created,
             ]);
 
         } catch (\Exception $e) {
             DB::rollBack();
 
             Log::error('Failed to bulk create time slots', [
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Erreur lors de la création en masse'
+                'message' => 'Erreur lors de la création en masse',
             ], 500);
         }
     }

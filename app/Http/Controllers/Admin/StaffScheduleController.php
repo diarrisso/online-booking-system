@@ -8,6 +8,8 @@ use App\Models\StaffSchedule;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class StaffScheduleController extends Controller
 {
@@ -16,15 +18,30 @@ class StaffScheduleController extends Controller
      */
     public function index(Request $request): Response
     {
-        $startDate = $request->start_date ?? now()->startOfWeek()->toDateString();
-        $endDate = $request->end_date ?? now()->endOfWeek()->toDateString();
+        $startDate = $request->input('filter.start_date', now()->startOfWeek()->toDateString());
+        $endDate = $request->input('filter.end_date', now()->endOfWeek()->toDateString());
 
-        $schedules = StaffSchedule::with('staff')
+        $schedules = QueryBuilder::for(StaffSchedule::class)
+            ->allowedFilters([
+                AllowedFilter::scope('staff_id', 'forStaff'),
+                AllowedFilter::scope('shift_type', 'shiftType'),
+                AllowedFilter::scope('status'),
+                AllowedFilter::scope('today'),
+                AllowedFilter::scope('this_week', 'thisWeek'),
+            ])
+            ->allowedSorts([
+                'date',
+                'start_time',
+                'end_time',
+                'shift_type',
+                'status',
+            ])
+            ->defaultSort('date')
+            ->with('staff')
             ->whereBetween('date', [$startDate, $endDate])
-            ->when($request->staff_id, fn ($q) => $q->where('staff_id', $request->staff_id))
             ->get();
 
-        $staff = Staff::where('status', 'active')->get();
+        $staff = Staff::query()->active()->get();
 
         return Inertia::render('Admin/Staff/Schedule', [
             'schedules' => $schedules,
@@ -32,7 +49,7 @@ class StaffScheduleController extends Controller
             'filters' => [
                 'start_date' => $startDate,
                 'end_date' => $endDate,
-                'staff_id' => $request->staff_id,
+                ...$request->only(['filter', 'sort']),
             ],
         ]);
     }

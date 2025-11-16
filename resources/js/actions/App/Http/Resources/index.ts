@@ -1,7 +1,7 @@
-import PasswordResetLinkController from './PasswordResetLinkController';
+import PasswordResetLinkController from './PasswordResetLinkController'
 
 const Resources = {
     PasswordResetLinkController: Object.assign(PasswordResetLinkController, PasswordResetLinkController),
-};
+}
 
-export default Resources;
+export default Resources

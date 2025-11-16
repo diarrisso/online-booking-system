@@ -4,11 +4,15 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | AI Provider
+    | AI Provider (Local Only - GDPR Compliant)
     |--------------------------------------------------------------------------
     |
     | The AI provider to use for medical analysis.
-    | Supported: "openai", "anthropic", "ollama"
+    | Only local providers are supported for data confidentiality.
+    | Supported: "ollama" (recommended), "python" (custom ML models)
+    |
+    | ⚠️  Cloud providers (OpenAI, Anthropic) are NOT supported
+    |     to ensure patient data never leaves your infrastructure.
     |
     */
 
@@ -16,26 +20,12 @@ return [
 
     /*
     |--------------------------------------------------------------------------
-    | API Key
-    |--------------------------------------------------------------------------
-    |
-    | Your API key for the selected provider.
-    | OpenAI: Get from https://platform.openai.com/api-keys
-    | Anthropic: Get from https://console.anthropic.com/
-    |
-    */
-
-    'api_key' => env('AI_API_KEY'),
-
-    /*
-    |--------------------------------------------------------------------------
     | Model
     |--------------------------------------------------------------------------
     |
-    | The AI model to use.
-    | OpenAI: gpt-4-turbo-preview, gpt-4, gpt-3.5-turbo
-    | Anthropic: claude-3-opus-20240229, claude-3-sonnet-20240229, claude-3-haiku-20240307
-    | Ollama: llama3:70b, mistral:latest, mixtral:8x7b, gemma:7b, medllama2:latest
+    | The AI model to use with Ollama.
+    | Text: llama3:70b, mistral:latest, mixtral:8x7b, gemma:7b, medllama2:latest
+    | Vision: llava:13b, llama3.2-vision:11b
     |
     */
 
@@ -53,8 +43,41 @@ return [
     */
 
     'ollama' => [
-        'url' => env('OLLAMA_URL', 'http://localhost:11434'),
-        'timeout' => env('OLLAMA_TIMEOUT', 120), // Ollama peut être plus lent
+        'base_url' => env('OLLAMA_URL', 'http://localhost:11434'),
+        'url' => env('OLLAMA_URL', 'http://localhost:11434'), // Legacy support
+        'timeout' => env('OLLAMA_TIMEOUT', 120),
+        'text_model' => env('OLLAMA_TEXT_MODEL', 'llama3:70b'),
+        'vision_model' => env('OLLAMA_VISION_MODEL', 'llava:13b'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Image Analyzer Configuration
+    |--------------------------------------------------------------------------
+    |
+    | Settings for medical image analysis (X-ray, CT, MRI, etc.)
+    |
+    */
+
+    'image_analyzer' => [
+        'provider' => env('AI_IMAGE_PROVIDER', 'ollama'),
+        'fallback_order' => ['ollama', 'python'],
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Python Script Provider
+    |--------------------------------------------------------------------------
+    |
+    | Use custom Python scripts for AI analysis.
+    | Useful for custom ML models (TensorFlow, PyTorch, etc.)
+    |
+    */
+
+    'python' => [
+        'binary' => env('PYTHON_BINARY', 'python3'),
+        'script_path' => env('AI_PYTHON_SCRIPT', base_path('scripts/ai/analyze_image.py')),
+        'timeout' => env('AI_PYTHON_TIMEOUT', 300),
     ],
 
     /*

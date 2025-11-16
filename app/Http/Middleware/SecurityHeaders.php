@@ -77,13 +77,17 @@ class SecurityHeaders
         $isLocal = env('APP_ENV') === 'local';
 
         // Get Vite dev server port from environment (default: 5173)
-        $vitePort = env('VITE_PORT', 5173);
+        // Support multiple ports (comma-separated) for cases where Vite uses alternate port
+        $vitePorts = env('VITE_PORT', '5173,5174');
+        $vitePortsArray = array_map('trim', explode(',', $vitePorts));
 
         // Build script-src directive
         $scriptSrc = "'self' 'unsafe-inline' 'unsafe-eval'";
         if ($isLocal) {
-            // Allow Vite dev server in development
-            $scriptSrc .= " http://127.0.0.1:{$vitePort} http://localhost:{$vitePort}";
+            // Allow Vite dev server in development (supports multiple ports)
+            foreach ($vitePortsArray as $port) {
+                $scriptSrc .= " http://127.0.0.1:{$port} http://localhost:{$port}";
+            }
         }
 
         // Build style-src directive
@@ -95,12 +99,20 @@ class SecurityHeaders
         $fontSrc = "'self' data:";
         // Always allow Bunny Fonts for typography
         $fontSrc .= ' https://fonts.bunny.net';
+        if ($isLocal) {
+            // Allow Vite dev server fonts in development (for PrimeIcons, etc.)
+            foreach ($vitePortsArray as $port) {
+                $fontSrc .= " http://127.0.0.1:{$port} http://localhost:{$port}";
+            }
+        }
 
         // Build connect-src directive
         $connectSrc = "'self' ws: wss:";
         if ($isLocal) {
-            // Allow Vite HMR and dev server connections
-            $connectSrc .= " http://127.0.0.1:{$vitePort} http://localhost:{$vitePort} ws://127.0.0.1:{$vitePort} ws://localhost:{$vitePort}";
+            // Allow Vite HMR and dev server connections (supports multiple ports)
+            foreach ($vitePortsArray as $port) {
+                $connectSrc .= " http://127.0.0.1:{$port} http://localhost:{$port} ws://127.0.0.1:{$port} ws://localhost:{$port}";
+            }
         }
 
         $directives = [

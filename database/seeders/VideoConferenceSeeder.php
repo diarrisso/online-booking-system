@@ -108,7 +108,7 @@ class VideoConferenceSeeder extends Seeder
                     'appointment_id' => $appointment->id,
                     'host_id' => $doctor->id,
                     'patient_id' => $patient->id,
-                    'scheduled_at' => $appointment->start_time,
+                    'scheduled_at' => $appointment->appointment_time,
                     'notes' => 'Conférence liée au rendez-vous #'.$appointment->id,
                 ]);
             }

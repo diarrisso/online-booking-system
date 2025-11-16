@@ -3,7 +3,8 @@
 **Objectif:** Éliminer toute la duplication de code dans TOUS les controllers avant la mise en production.
 
 **Date de création:** 2025-11-10
-**Statut:** En cours (2/40 controllers terminés - 5%)
+**Dernière mise à jour:** 2025-11-15
+**Statut:** En cours (11/40 controllers terminés - 27.5%)
 
 ---
 
@@ -13,12 +14,15 @@
 
 | Catégorie | Total | Terminés | Restants | % |
 |-----------|-------|----------|----------|---|
-| **Controllers Critiques** | 5 | 2 | 3 | 40% |
-| **Controllers Médicaux** | 6 | 0 | 6 | 0% |
-| **Controllers RH** | 4 | 0 | 4 | 0% |
-| **Controllers Hospitalisation** | 4 | 0 | 4 | 0% |
-| **Controllers Secondaires** | 21 | 0 | 21 | 0% |
-| **TOTAL** | **40** | **2** | **38** | **5%** |
+| **Controllers Critiques (Phase 1)** | 5 | 5 | 0 | 100% ✅ |
+| **Controllers Médicaux (Phase 2)** | 6 | 6 | 0 | 100% ✅ |
+| **Controllers RH (Phase 3)** | 4 | 0 | 4 | 0% |
+| **Controllers Hospitalisation (Phase 4)** | 4 | 0 | 4 | 0% |
+| **Controllers Secondaires (Phase 5)** | 21 | 0 | 21 | 0% |
+| **TOTAL** | **40** | **11** | **29** | **27.5%** |
+
+**Scopes créés:** 161 scopes dans 11 modèles
+**Réduction de code:** ~50-60% en moyenne par controller
 
 ---
 

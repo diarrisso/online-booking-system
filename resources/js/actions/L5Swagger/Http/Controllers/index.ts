@@ -1,9 +1,9 @@
-import SwaggerAssetController from './SwaggerAssetController';
-import SwaggerController from './SwaggerController';
+import SwaggerController from './SwaggerController'
+import SwaggerAssetController from './SwaggerAssetController'
 
 const Controllers = {
     SwaggerController: Object.assign(SwaggerController, SwaggerController),
     SwaggerAssetController: Object.assign(SwaggerAssetController, SwaggerAssetController),
-};
+}
 
-export default Controllers;
+export default Controllers

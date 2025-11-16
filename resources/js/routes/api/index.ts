@@ -1,9 +1,9 @@
-import doctor from './doctor';
-import documents from './documents';
-import language from './language';
-import myAppointments from './my-appointments';
-import patients from './patients';
-import profile from './profile';
+import language from './language'
+import documents from './documents'
+import myAppointments from './my-appointments'
+import profile from './profile'
+import patients from './patients'
+import doctor from './doctor'
 
 const api = {
     language: Object.assign(language, language),
@@ -12,6 +12,6 @@ const api = {
     profile: Object.assign(profile, profile),
     patients: Object.assign(patients, patients),
     doctor: Object.assign(doctor, doctor),
-};
+}
 
-export default api;
+export default api

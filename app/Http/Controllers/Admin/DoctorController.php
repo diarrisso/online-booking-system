@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\HasQueryFiltering;
 use App\Http\Controllers\Controller;
 use App\Models\Doctor;
 use App\Models\Role;
@@ -14,49 +15,38 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
 
 class DoctorController extends Controller
 {
+    use HasQueryFiltering;
+
     /**
      * Display a listing of doctors
      */
     public function index(Request $request): Response
     {
-        $query = Doctor::with(['user', 'specialization']);
-
-        // Search
-        if ($request->has('search') && $request->search) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('first_name', 'like', "%{$search}%")
-                    ->orWhere('last_name', 'like', "%{$search}%")
-                    ->orWhere('phone', 'like', "%{$search}%")
-                    ->orWhereHas('user', function ($q) use ($search) {
-                        $q->where('email', 'like', "%{$search}%");
-                    });
-            });
-        }
-
-        // Filter by specialization
-        if ($request->has('specialization_id') && $request->specialization_id) {
-            $query->where('specialization_id', $request->specialization_id);
-        }
-
-        // Filter by status
-        if ($request->has('is_active')) {
-            $query->whereHas('user', function ($q) use ($request) {
-                $q->where('is_active', $request->is_active);
-            });
-        }
-
-        $doctors = $query->orderBy('created_at', 'desc')->paginate(15);
+        $doctors = $this->buildFilteredQuery(
+            modelClass: Doctor::class,
+            allowedFilters: [
+                AllowedFilter::scope('search'),
+                AllowedFilter::scope('specialization_id', 'bySpecialization'),
+                AllowedFilter::scope('is_active', 'active'),
+                AllowedFilter::scope('with_upcoming_appointments', 'withUpcomingAppointments'),
+                AllowedFilter::scope('with_available_slots', 'withAvailableSlots'),
+                AllowedFilter::scope('licensed'),
+                AllowedFilter::scope('this_month', 'thisMonth'),
+            ],
+            allowedSorts: ['first_name', 'last_name', 'created_at', 'consultation_fee'],
+            with: ['user', 'specialization']
+        );
 
         $specializations = \App\Models\Specialization::all();
 
         return Inertia::render('Admin/Doctors/Index', [
             'doctors' => $doctors,
             'specializations' => $specializations,
-            'filters' => $request->only(['search', 'specialization_id', 'is_active'])
+            'filters' => $request->only(['search', 'specialization_id', 'is_active']),
         ]);
     }
 
@@ -83,7 +73,7 @@ class DoctorController extends Controller
         try {
             // Create user
             $user = User::create([
-                'name' => $validated['first_name'] . ' ' . $validated['last_name'],
+                'name' => $validated['first_name'].' '.$validated['last_name'],
                 'email' => $validated['email'],
                 'password' => Hash::make($validated['password']),
                 'email_verified_at' => now(),
@@ -119,13 +109,13 @@ class DoctorController extends Controller
             Log::info('Doctor created', [
                 'doctor_id' => $doctor->id,
                 'user_id' => $user->id,
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Médecin créé avec succès',
-                'doctor' => $doctor->load(['user', 'specialization'])
+                'doctor' => $doctor->load(['user', 'specialization']),
             ], 201);
 
         } catch (\Exception $e) {
@@ -133,12 +123,12 @@ class DoctorController extends Controller
 
             Log::error('Failed to create doctor', [
                 'error' => $e->getMessage(),
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Erreur lors de la création du médecin: ' . $e->getMessage()
+                'message' => 'Erreur lors de la création du médecin: '.$e->getMessage(),
             ], 500);
         }
     }
@@ -152,7 +142,7 @@ class DoctorController extends Controller
             ->findOrFail($id);
 
         return Inertia::render('Admin/Doctors/Show', [
-            'doctor' => $doctor
+            'doctor' => $doctor,
         ]);
     }
 
@@ -164,7 +154,7 @@ class DoctorController extends Controller
         $doctor = Doctor::with('user')->findOrFail($id);
 
         $validated = $request->validate([
-            'email' => 'sometimes|email|unique:users,email,' . $doctor->user_id,
+            'email' => 'sometimes|email|unique:users,email,'.$doctor->user_id,
             'password' => 'nullable|min:8',
             'first_name' => 'sometimes|string|max:255',
             'last_name' => 'sometimes|string|max:255',
@@ -197,7 +187,7 @@ class DoctorController extends Controller
                 }
 
                 if (isset($validated['first_name']) || isset($validated['last_name'])) {
-                    $userData['name'] = ($validated['first_name'] ?? $doctor->first_name) . ' ' .
+                    $userData['name'] = ($validated['first_name'] ?? $doctor->first_name).' '.
                                        ($validated['last_name'] ?? $doctor->last_name);
                 }
 
@@ -216,20 +206,20 @@ class DoctorController extends Controller
 
             // Update doctor
             $doctor->update(array_filter($validated, function ($key) {
-                return !in_array($key, ['email', 'password', 'is_active', 'profile_photo']);
+                return ! in_array($key, ['email', 'password', 'is_active', 'profile_photo']);
             }, ARRAY_FILTER_USE_KEY));
 
             DB::commit();
 
             Log::info('Doctor updated', [
                 'doctor_id' => $doctor->id,
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
                 'message' => 'Médecin modifié avec succès',
-                'doctor' => $doctor->fresh(['user', 'specialization'])
+                'doctor' => $doctor->fresh(['user', 'specialization']),
             ]);
 
         } catch (\Exception $e) {
@@ -237,12 +227,12 @@ class DoctorController extends Controller
 
             Log::error('Failed to update doctor', [
                 'doctor_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Erreur lors de la modification'
+                'message' => 'Erreur lors de la modification',
             ], 500);
         }
     }
@@ -263,7 +253,7 @@ class DoctorController extends Controller
             if ($hasUpcomingAppointments) {
                 return response()->json([
                     'success' => false,
-                    'message' => 'Impossible de supprimer ce médecin car il a des rendez-vous à venir.'
+                    'message' => 'Impossible de supprimer ce médecin car il a des rendez-vous à venir.',
                 ], 422);
             }
 
@@ -284,12 +274,12 @@ class DoctorController extends Controller
 
             Log::info('Doctor deleted', [
                 'doctor_id' => $id,
-                'admin_id' => auth()->id()
+                'admin_id' => auth()->id(),
             ]);
 
             return response()->json([
                 'success' => true,
-                'message' => 'Médecin supprimé avec succès'
+                'message' => 'Médecin supprimé avec succès',
             ]);
 
         } catch (\Exception $e) {
@@ -297,12 +287,12 @@ class DoctorController extends Controller
 
             Log::error('Failed to delete doctor', [
                 'doctor_id' => $id,
-                'error' => $e->getMessage()
+                'error' => $e->getMessage(),
             ]);
 
             return response()->json([
                 'success' => false,
-                'message' => 'Erreur lors de la suppression'
+                'message' => 'Erreur lors de la suppression',
             ], 500);
         }
     }

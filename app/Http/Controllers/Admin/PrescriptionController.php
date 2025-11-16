@@ -15,6 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class PrescriptionController extends Controller
 {
@@ -30,34 +32,41 @@ class PrescriptionController extends Controller
 
     public function index(Request $request)
     {
-        $query = Prescription::with(['patient.user', 'doctor.user', 'medicalRecord'])
-            ->latest();
-
-        // Filter by status
-        if ($request->status) {
-            $query->where('status', $request->status);
-        }
-
-        // Filter by patient
-        if ($request->patient_id) {
-            $query->where('patient_id', $request->patient_id);
-        }
-
-        // Filter by doctor
-        if ($request->doctor_id) {
-            $query->where('doctor_id', $request->doctor_id);
-        }
-
-        // Search by prescription number
-        if ($request->search) {
-            $query->where('prescription_number', 'like', "%{$request->search}%");
-        }
-
-        $prescriptions = $query->paginate(15);
+        $prescriptions = QueryBuilder::for(Prescription::class)
+            ->allowedFilters([
+                AllowedFilter::scope('search'),
+                AllowedFilter::exact('status'),
+                AllowedFilter::scope('patient_id', 'forPatient'),
+                AllowedFilter::scope('doctor_id', 'forDoctor'),
+                AllowedFilter::scope('prescription_type', 'byType'),
+                AllowedFilter::scope('from_date', 'createdBetween'),
+                AllowedFilter::scope('to_date', 'createdBetween'),
+                AllowedFilter::scope('active'),
+                AllowedFilter::scope('expired'),
+                AllowedFilter::scope('dispensed'),
+                AllowedFilter::scope('cancelled'),
+                AllowedFilter::scope('renewable'),
+                AllowedFilter::scope('narcotic'),
+                AllowedFilter::scope('expiring_soon', 'expiringSoon'),
+                AllowedFilter::scope('this_month', 'thisMonth'),
+                AllowedFilter::scope('recent'),
+                AllowedFilter::scope('has_renewals', 'hasRenewals'),
+            ])
+            ->allowedSorts([
+                'prescription_number',
+                'prescription_date',
+                'valid_until',
+                'status',
+                'created_at',
+            ])
+            ->defaultSort('-created_at')
+            ->with(['patient.user', 'doctor.user', 'medicalRecord'])
+            ->paginate(15)
+            ->withQueryString();
 
         return Inertia::render('Admin/Prescriptions/Index', [
             'prescriptions' => $prescriptions,
-            'filters' => $request->only(['status', 'patient_id', 'doctor_id', 'search']),
+            'filters' => $request->only(['search', 'status', 'patient_id', 'doctor_id', 'prescription_type', 'from_date', 'to_date']),
             'patients' => Patient::with('user')->get(),
             'doctors' => Doctor::with('user')->get(),
         ]);

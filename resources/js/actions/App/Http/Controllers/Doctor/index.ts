@@ -1,9 +1,9 @@
-import AppointmentController from './AppointmentController';
-import ConsultationController from './ConsultationController';
-import DashboardController from './DashboardController';
-import PatientController from './PatientController';
-import PatientSearchController from './PatientSearchController';
-import ProfileController from './ProfileController';
+import PatientSearchController from './PatientSearchController'
+import DashboardController from './DashboardController'
+import PatientController from './PatientController'
+import AppointmentController from './AppointmentController'
+import ConsultationController from './ConsultationController'
+import ProfileController from './ProfileController'
 
 const Doctor = {
     PatientSearchController: Object.assign(PatientSearchController, PatientSearchController),
@@ -12,6 +12,6 @@ const Doctor = {
     AppointmentController: Object.assign(AppointmentController, AppointmentController),
     ConsultationController: Object.assign(ConsultationController, ConsultationController),
     ProfileController: Object.assign(ProfileController, ProfileController),
-};
+}
 
-export default Doctor;
+export default Doctor

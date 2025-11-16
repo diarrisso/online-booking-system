@@ -32,13 +32,13 @@ beforeEach(function () {
 
     // Create a doctor user
     $this->doctor = User::factory()->create();
-    $this->doctor->roles()->attach(\App\Models\Role::where('name', 'doctor')->first());
+    $this->doctor->roles()->syncWithoutDetaching([\App\Models\Role::where('name', 'doctor')->first()->id]);
     $this->doctorProfile = Doctor::factory()->create(['user_id' => $this->doctor->id]);
 
     // Create a patient
     $this->patient = Patient::factory()->create();
     $this->patientUser = $this->patient->user;
-    $this->patientUser->roles()->attach(\App\Models\Role::where('name', 'patient')->first());
+    $this->patientUser->roles()->syncWithoutDetaching([\App\Models\Role::where('name', 'patient')->first()->id]);
 });
 
 describe('VideoConference Creation', function () {
@@ -285,7 +285,7 @@ describe('VideoConference Controller Access', function () {
 
     it('doctor cannot start another doctors video conference', function () {
         $otherDoctor = User::factory()->create();
-        $otherDoctor->roles()->attach(\App\Models\Role::where('name', 'doctor')->first());
+        $otherDoctor->roles()->syncWithoutDetaching([\App\Models\Role::where('name', 'doctor')->first()->id]);
 
         $videoConference = VideoConference::factory()->scheduled()->create([
             'host_id' => $otherDoctor->id,

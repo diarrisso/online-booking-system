@@ -9,8 +9,11 @@ use App\Models\HospitalRoom;
 use App\Models\Patient;
 use App\Services\AutoInvoiceService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class HospitalizationController extends Controller
 {
@@ -23,46 +26,53 @@ class HospitalizationController extends Controller
      */
     public function index(Request $request): Response
     {
-        $query = Hospitalization::with([
-            'patient.user',
-            'room.department',
-            'admittingDoctor.user',
-            'attendingDoctor.user',
-        ]);
-
-        // Filter by status
-        if ($request->status) {
-            $query->where('status', $request->status);
-        }
-
-        // Filter by room
-        if ($request->room_id) {
-            $query->where('room_id', $request->room_id);
-        }
-
-        // Search by patient name
-        if ($request->search) {
-            $query->whereHas('patient.user', function ($q) use ($request) {
-                $q->where('name', 'LIKE', '%'.$request->search.'%');
-            });
-        }
-
-        $hospitalizations = $query->latest('admission_datetime')->paginate(20);
+        $hospitalizations = QueryBuilder::for(Hospitalization::class)
+            ->allowedFilters([
+                AllowedFilter::scope('search'),
+                AllowedFilter::scope('status'),
+                AllowedFilter::scope('room_id', 'forRoom'),
+                AllowedFilter::scope('patient_id', 'forPatient'),
+                AllowedFilter::scope('admission_type', 'admissionType'),
+                AllowedFilter::scope('active'),
+                AllowedFilter::scope('admitted_today', 'admittedToday'),
+                AllowedFilter::scope('discharged_today', 'dischargedToday'),
+                AllowedFilter::scope('pending_discharge', 'pendingDischarge'),
+                AllowedFilter::scope('completed'),
+                AllowedFilter::scope('emergency'),
+                AllowedFilter::scope('scheduled'),
+            ])
+            ->allowedSorts([
+                'admission_datetime',
+                'discharge_datetime',
+                'expected_discharge_date',
+                'status',
+                'total_days',
+                'created_at',
+            ])
+            ->defaultSort('-admission_datetime')
+            ->with([
+                'patient.user',
+                'room.department',
+                'admittingDoctor.user',
+            ])
+            ->paginate($request->input('per_page', 20))
+            ->withQueryString();
 
         $stats = [
-            'total_active' => Hospitalization::active()->count(),
-            'admissions_today' => Hospitalization::whereDate('admission_datetime', today())->count(),
-            'discharges_today' => Hospitalization::whereDate('discharge_datetime', today())->count(),
-            'average_stay_days' => Hospitalization::completed()
-                ->avg(\DB::raw('DATEDIFF(discharge_datetime, admission_datetime)')),
+            'total_active' => Hospitalization::query()->active()->count(),
+            'admissions_today' => Hospitalization::query()->admittedToday()->count(),
+            'discharges_today' => Hospitalization::query()->dischargedToday()->count(),
+            'average_stay_days' => Hospitalization::query()->completed()
+                ->avg(DB::raw('CAST(julianday(discharge_datetime) - julianday(admission_datetime) AS INTEGER)')),
         ];
 
-        $availableRooms = HospitalRoom::available()->get();
+        $availableRooms = HospitalRoom::query()->available()->get();
 
         return Inertia::render('Admin/Hospitalizations/Index', [
             'hospitalizations' => $hospitalizations,
             'stats' => $stats,
             'availableRooms' => $availableRooms,
+            'filters' => $request->only(['filter', 'sort']),
         ]);
     }
 
@@ -90,20 +100,17 @@ class HospitalizationController extends Controller
         $validated = $request->validate([
             'patient_id' => 'required|exists:patients,id',
             'room_id' => 'required|exists:hospital_rooms,id',
+            'department_id' => 'required|exists:hospital_departments,id',
             'admitting_doctor_id' => 'required|exists:doctors,id',
-            'attending_doctor_id' => 'nullable|exists:doctors,id',
             'admission_datetime' => 'required|date',
             'expected_discharge_date' => 'nullable|date|after:admission_datetime',
-            'admission_reason' => 'required|string',
-            'diagnosis' => 'nullable|string',
-            'treatment_plan' => 'nullable|string',
+            'admission_reason' => 'required|in:medical,surgical,diagnostic,rehabilitation,maternity,psychiatric,other',
+            'admission_diagnosis' => 'required|string',
             'admission_type' => 'required|in:emergency,scheduled,transfer,observation',
-            'isolation_required' => 'boolean',
-            'special_requirements' => 'nullable|string',
         ]);
 
         $validated['status'] = 'admitted';
-        $validated['attending_doctor_id'] = $validated['attending_doctor_id'] ?? $validated['admitting_doctor_id'];
+        $validated['admission_number'] = 'HOS-'.str_pad(Hospitalization::count() + 1, 6, '0', STR_PAD_LEFT);
 
         $hospitalization = Hospitalization::create($validated);
 
@@ -125,7 +132,6 @@ class HospitalizationController extends Controller
             'patient.medicalRecords',
             'room.department',
             'admittingDoctor.user',
-            'attendingDoctor.user',
             'invoice',
         ]);
 
@@ -143,7 +149,6 @@ class HospitalizationController extends Controller
             'patient.user',
             'room.department',
             'admittingDoctor.user',
-            'attendingDoctor.user',
         ]);
 
         $doctors = Doctor::with('user')->active()->get();
@@ -165,12 +170,10 @@ class HospitalizationController extends Controller
     {
         $validated = $request->validate([
             'room_id' => 'required|exists:hospital_rooms,id',
-            'attending_doctor_id' => 'required|exists:doctors,id',
+            'department_id' => 'required|exists:hospital_departments,id',
             'expected_discharge_date' => 'nullable|date',
-            'diagnosis' => 'nullable|string',
-            'treatment_plan' => 'nullable|string',
-            'isolation_required' => 'boolean',
-            'special_requirements' => 'nullable|string',
+            'discharge_diagnosis' => 'nullable|string',
+            'discharge_instructions' => 'nullable|string',
             'notes' => 'nullable|string',
         ]);
 

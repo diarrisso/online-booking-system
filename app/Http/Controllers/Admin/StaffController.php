@@ -9,6 +9,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class StaffController extends Controller
 {
@@ -17,38 +19,42 @@ class StaffController extends Controller
      */
     public function index(Request $request): Response
     {
-        $query = Staff::with('user')
-            ->when($request->search, function ($q) use ($request) {
-                $q->where(function ($query) use ($request) {
-                    $query->where('first_name', 'LIKE', '%'.$request->search.'%')
-                        ->orWhere('last_name', 'LIKE', '%'.$request->search.'%')
-                        ->orWhere('email', 'LIKE', '%'.$request->search.'%')
-                        ->orWhere('employee_number', 'LIKE', '%'.$request->search.'%');
-                });
-            })
-            ->when($request->position, function ($q) use ($request) {
-                $q->where('position', $request->position);
-            })
-            ->when($request->status, function ($q) use ($request) {
-                $q->where('status', $request->status);
-            })
-            ->when($request->employment_type, function ($q) use ($request) {
-                $q->where('employment_type', $request->employment_type);
-            });
-
-        $staff = $query->latest()->paginate(20);
+        $staff = QueryBuilder::for(Staff::class)
+            ->allowedFilters([
+                AllowedFilter::scope('search'),
+                AllowedFilter::scope('position'),
+                AllowedFilter::scope('status'),
+                AllowedFilter::scope('employment_type', 'employmentType'),
+                AllowedFilter::scope('active'),
+                AllowedFilter::scope('on_leave', 'onLeave'),
+                AllowedFilter::scope('full_time', 'fullTime'),
+            ])
+            ->allowedSorts([
+                'first_name',
+                'last_name',
+                'email',
+                'employee_number',
+                'position',
+                'status',
+                'hire_date',
+                'created_at',
+            ])
+            ->defaultSort('-created_at')
+            ->with('user')
+            ->paginate($request->input('per_page', 20))
+            ->withQueryString();
 
         $stats = [
             'total' => Staff::count(),
-            'active' => Staff::where('status', 'active')->count(),
-            'on_leave' => Staff::where('status', 'on_leave')->count(),
-            'full_time' => Staff::where('employment_type', 'full_time')->count(),
+            'active' => Staff::query()->active()->count(),
+            'on_leave' => Staff::query()->onLeave()->count(),
+            'full_time' => Staff::query()->fullTime()->count(),
         ];
 
         return Inertia::render('Admin/Staff/Index', [
             'staff' => $staff,
             'stats' => $stats,
-            'filters' => $request->only(['search', 'position', 'status', 'employment_type']),
+            'filters' => $request->only(['filter', 'sort']),
         ]);
     }
 

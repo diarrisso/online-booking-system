@@ -4,7 +4,7 @@ namespace App\Services\AI;
 
 use App\Models\Consultation;
 use App\Models\Patient;
-use App\Models\Setting;
+use App\Services\AI\Contracts\ImageAnalyzerContract;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
 
@@ -12,28 +12,49 @@ use Illuminate\Support\Facades\Log;
  * Medical AI Agent
  * Analyzes patient records and generates medical reports using AI
  *
- * Supports: OpenAI GPT-4, Anthropic Claude, Ollama (Local)
+ * Supports: Ollama (Local LLM), Python Scripts (Custom ML Models)
  * Security: Protected against prompt injection attacks
+ * Privacy: 100% GDPR compliant - data never leaves your infrastructure
  */
 class MedicalAIAgent
 {
-    private string $provider;
-
-    private ?string $apiKey;
-
     private string $model;
 
     private PromptSecurityGuard $security;
 
+    private ?ImageAnalyzerContract $imageAnalyzer = null;
+
     public function __construct()
     {
-        // Check database settings first, fallback to config
-        $this->provider = Setting::get('ai_provider', config('ai.provider', 'ollama'));
-        $this->apiKey = Setting::get('ai_api_key', config('ai.api_key'));
-        $this->model = Setting::get('ai_model', config('ai.model', 'llama3:70b'));
+        // Use config() directly to avoid facade issues during bootstrap
+        // Only local providers (Ollama, Python) are supported for GDPR compliance
+        $this->model = config('ai.model', 'llama3:70b');
 
         // Initialiser le garde de sécurité
         $this->security = new PromptSecurityGuard;
+    }
+
+    /**
+     * Get or create the image analyzer instance
+     */
+    private function getImageAnalyzer(): ImageAnalyzerContract
+    {
+        if ($this->imageAnalyzer === null) {
+            $this->imageAnalyzer = AIProviderFactory::getBestAvailableImageAnalyzer()
+                ?? AIProviderFactory::createImageAnalyzer();
+        }
+
+        return $this->imageAnalyzer;
+    }
+
+    /**
+     * Set a custom image analyzer (useful for testing or specific use cases)
+     */
+    public function setImageAnalyzer(ImageAnalyzerContract $analyzer): self
+    {
+        $this->imageAnalyzer = $analyzer;
+
+        return $this;
     }
 
     /**
@@ -96,7 +117,13 @@ class MedicalAIAgent
 
         $response = $this->callAI($prompt, temperature: 0.3);
 
-        return json_decode($response['content'] ?? '{}', true);
+        // Extract JSON from markdown code blocks if present
+        $content = $response['content'] ?? '{}';
+        $jsonContent = $this->extractJsonFromMarkdown($content);
+
+        $result = json_decode($jsonContent, true);
+
+        return $result ?? ['error' => 'Invalid JSON response', 'raw_response' => $content];
     }
 
     /**
@@ -124,7 +151,26 @@ class MedicalAIAgent
 
         $response = $this->callAI($prompt, temperature: 0.4);
 
-        return json_decode($response['content'] ?? '{}', true);
+        // Extract JSON from markdown code blocks if present
+        $content = $response['content'] ?? '{}';
+        $jsonContent = $this->extractJsonFromMarkdown($content);
+
+        $result = json_decode($jsonContent, true);
+
+        return $result ?? ['error' => 'Invalid JSON response', 'raw_response' => $content];
+    }
+
+    /**
+     * Extract JSON from markdown code blocks
+     */
+    private function extractJsonFromMarkdown(string $content): string
+    {
+        // Remove ```json and ``` markers
+        if (preg_match('/```(?:json)?\s*\n(.*?)\n```/s', $content, $matches)) {
+            return trim($matches[1]);
+        }
+
+        return $content;
     }
 
     /**
@@ -184,25 +230,27 @@ class MedicalAIAgent
     {
         // Validate image exists
         if (! file_exists($imagePath)) {
-            throw new \Exception("Image file not found: {$imagePath}");
+            return [
+                'success' => false,
+                'error' => "Image file not found: {$imagePath}",
+                'findings' => [],
+                'diagnosis_suggestions' => [],
+                'treatment_recommendations' => [],
+            ];
         }
 
-        // Build context prompt
-        $contextPrompt = $this->buildImageAnalysisContext($imageType, $context);
-
-        // Call appropriate vision API
         try {
-            if ($this->provider === 'anthropic') {
-                return $this->analyzeImageWithAnthropic($imagePath, $contextPrompt);
-            } elseif ($this->provider === 'ollama') {
-                return $this->analyzeImageWithOllama($imagePath, $contextPrompt);
-            } else {
-                // OpenAI GPT-4 Vision
-                return $this->analyzeImageWithOpenAI($imagePath, $contextPrompt);
-            }
+            // Use the provider factory for maintainable architecture
+            $analyzer = $this->getImageAnalyzer();
+
+            Log::info('Starting medical image analysis', [
+                'provider' => $analyzer->getName(),
+                'image_type' => $imageType,
+            ]);
+
+            return $analyzer->analyze($imagePath, $imageType, $context);
         } catch (\Exception $e) {
             Log::error('Medical image analysis failed', [
-                'provider' => $this->provider,
                 'image_type' => $imageType,
                 'error' => $e->getMessage(),
             ]);
@@ -218,257 +266,16 @@ class MedicalAIAgent
     }
 
     /**
-     * Build context prompt for image analysis
-     */
-    private function buildImageAnalysisContext(string $imageType, array $context): string
-    {
-        $typeDescriptions = [
-            'xray' => 'radiographie',
-            'ultrasound' => 'échographie',
-            'ct' => 'scanner (tomodensitométrie)',
-            'mri' => 'IRM (imagerie par résonance magnétique)',
-            'ecg' => 'électrocardiogramme',
-            'other' => 'image médicale',
-        ];
-
-        $imageDesc = $typeDescriptions[$imageType] ?? 'image médicale';
-
-        $prompt = "Tu es un médecin radiologue expert. Analyse cette {$imageDesc} médicale.\n\n";
-
-        // Add patient context if provided
-        if (! empty($context['symptoms'])) {
-            $prompt .= "Symptômes du patient: {$context['symptoms']}\n";
-        }
-
-        if (! empty($context['clinical_question'])) {
-            $prompt .= "Question clinique: {$context['clinical_question']}\n";
-        }
-
-        if (! empty($context['patient_age'])) {
-            $prompt .= "Âge du patient: {$context['patient_age']} ans\n";
-        }
-
-        if (! empty($context['patient_history'])) {
-            $prompt .= "Antécédents médicaux: {$context['patient_history']}\n";
-        }
-
-        $prompt .= "\nFournis une analyse structurée en JSON avec les clés suivantes:\n";
-        $prompt .= "- image_quality: Qualité de l'image (excellent, good, poor)\n";
-        $prompt .= "- technique_adequacy: Technique d'acquisition adéquate (true/false)\n";
-        $prompt .= "- anatomical_region: Région anatomique visualisée\n";
-        $prompt .= "- findings: Liste détaillée des observations (array d'objets avec: description, location, severity, clinical_significance)\n";
-        $prompt .= "- normal_findings: Structures normalement visualisées (array)\n";
-        $prompt .= "- abnormal_findings: Anomalies détectées (array)\n";
-        $prompt .= "- diagnosis_suggestions: Diagnostics différentiels possibles (array avec: diagnosis, probability, reasoning)\n";
-        $prompt .= "- treatment_recommendations: Suggestions de traitement (array avec: recommendation, priority, rationale)\n";
-        $prompt .= "- follow_up_needed: Suivi nécessaire (true/false)\n";
-        $prompt .= "- follow_up_recommendations: Recommandations de suivi si nécessaire\n";
-        $prompt .= "- urgency_level: Niveau d'urgence (routine, urgent, emergent)\n";
-        $prompt .= "- additional_exams: Examens complémentaires recommandés (array)\n";
-        $prompt .= "- limitations: Limitations de cette analyse\n";
-        $prompt .= "- confidence_score: Score de confiance de l'analyse (0-100)\n\n";
-        $prompt .= 'IMPORTANT: Ceci est une aide à la décision médicale. Le diagnostic définitif doit être confirmé par un médecin qualifié.';
-
-        return $prompt;
-    }
-
-    /**
-     * Analyze image with OpenAI GPT-4 Vision
-     */
-    private function analyzeImageWithOpenAI(string $imagePath, string $prompt): array
-    {
-        // Encode image to base64
-        $imageData = base64_encode(file_get_contents($imagePath));
-        $mimeType = mime_content_type($imagePath);
-
-        $systemPrompt = $this->security->secureSystemPrompt(
-            'Tu es un médecin radiologue expert. Tu analyses des images médicales et fournis des observations cliniques détaillées. IMPORTANT: Tes analyses sont des aides à la décision, pas des diagnostics médicaux définitifs.'
-        );
-
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer '.$this->apiKey,
-            'Content-Type' => 'application/json',
-        ])->timeout(120)->post('https://api.openai.com/v1/chat/completions', [
-            'model' => 'gpt-4o', // GPT-4 with vision
-            'messages' => [
-                [
-                    'role' => 'system',
-                    'content' => $systemPrompt,
-                ],
-                [
-                    'role' => 'user',
-                    'content' => [
-                        [
-                            'type' => 'text',
-                            'text' => $prompt,
-                        ],
-                        [
-                            'type' => 'image_url',
-                            'image_url' => [
-                                'url' => "data:{$mimeType};base64,{$imageData}",
-                                'detail' => 'high', // High detail for medical images
-                            ],
-                        ],
-                    ],
-                ],
-            ],
-            'max_tokens' => 2000,
-            'temperature' => 0.3, // Lower temperature for medical analysis
-        ]);
-
-        if (! $response->successful()) {
-            throw new \Exception('OpenAI Vision API error: '.$response->body());
-        }
-
-        $data = $response->json();
-        $content = $data['choices'][0]['message']['content'] ?? '';
-
-        // Try to parse JSON response
-        $analysis = json_decode($content, true);
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            // If not valid JSON, return raw content
-            return [
-                'success' => true,
-                'raw_analysis' => $content,
-                'findings' => [],
-                'diagnosis_suggestions' => [],
-                'treatment_recommendations' => [],
-            ];
-        }
-
-        return array_merge(['success' => true], $analysis);
-    }
-
-    /**
-     * Analyze image with Anthropic Claude Vision
-     */
-    private function analyzeImageWithAnthropic(string $imagePath, string $prompt): array
-    {
-        // Encode image to base64
-        $imageData = base64_encode(file_get_contents($imagePath));
-        $mimeType = mime_content_type($imagePath);
-
-        $systemPrompt = $this->security->secureSystemPrompt(
-            'Tu es un médecin radiologue expert. Tu analyses des images médicales et fournis des observations cliniques détaillées.'
-        );
-
-        $response = Http::withHeaders([
-            'x-api-key' => $this->apiKey,
-            'anthropic-version' => '2023-06-01',
-            'Content-Type' => 'application/json',
-        ])->timeout(120)->post('https://api.anthropic.com/v1/messages', [
-            'model' => 'claude-3-5-sonnet-20241022', // Claude 3.5 Sonnet with vision
-            'max_tokens' => 2000,
-            'temperature' => 0.3,
-            'system' => $systemPrompt,
-            'messages' => [
-                [
-                    'role' => 'user',
-                    'content' => [
-                        [
-                            'type' => 'image',
-                            'source' => [
-                                'type' => 'base64',
-                                'media_type' => $mimeType,
-                                'data' => $imageData,
-                            ],
-                        ],
-                        [
-                            'type' => 'text',
-                            'text' => $prompt,
-                        ],
-                    ],
-                ],
-            ],
-        ]);
-
-        if (! $response->successful()) {
-            throw new \Exception('Anthropic Vision API error: '.$response->body());
-        }
-
-        $data = $response->json();
-        $content = $data['content'][0]['text'] ?? '';
-
-        // Try to parse JSON response
-        $analysis = json_decode($content, true);
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            return [
-                'success' => true,
-                'raw_analysis' => $content,
-                'findings' => [],
-                'diagnosis_suggestions' => [],
-                'treatment_recommendations' => [],
-            ];
-        }
-
-        return array_merge(['success' => true], $analysis);
-    }
-
-    /**
-     * Analyze image with Ollama LLaVA (Local vision model)
-     */
-    private function analyzeImageWithOllama(string $imagePath, string $prompt): array
-    {
-        $ollamaUrl = Setting::get('ollama_url', config('ai.ollama.url', 'http://localhost:11434'));
-
-        // Encode image to base64
-        $imageData = base64_encode(file_get_contents($imagePath));
-
-        // Use LLaVA model for vision (or llama3.2-vision)
-        $visionModel = Setting::get('ollama_vision_model', 'llava:13b');
-
-        $response = Http::timeout(180)->post("{$ollamaUrl}/api/generate", [
-            'model' => $visionModel,
-            'prompt' => $prompt,
-            'images' => [$imageData],
-            'stream' => false,
-            'options' => [
-                'temperature' => 0.3,
-                'num_predict' => 2000,
-            ],
-        ]);
-
-        if (! $response->successful()) {
-            throw new \Exception('Ollama Vision API error: '.$response->body());
-        }
-
-        $data = $response->json();
-        $content = $data['response'] ?? '';
-
-        // Try to parse JSON response
-        $analysis = json_decode($content, true);
-
-        if (json_last_error() !== JSON_ERROR_NONE) {
-            return [
-                'success' => true,
-                'raw_analysis' => $content,
-                'findings' => [],
-                'diagnosis_suggestions' => [],
-                'treatment_recommendations' => [],
-            ];
-        }
-
-        return array_merge(['success' => true], $analysis);
-    }
-
-    /**
-     * Call AI API (OpenAI, Anthropic, or Ollama)
+     * Call AI API (Ollama only - 100% Local & GDPR Compliant)
      */
     private function callAI(string $prompt, int $maxTokens = 1500, float $temperature = 0.7): array
     {
         try {
-            if ($this->provider === 'anthropic') {
-                return $this->callAnthropic($prompt, $maxTokens, $temperature);
-            } elseif ($this->provider === 'ollama') {
-                return $this->callOllama($prompt, $maxTokens, $temperature);
-            } else {
-                return $this->callOpenAI($prompt, $maxTokens, $temperature);
-            }
+            // Only use local Ollama for GDPR compliance
+            return $this->callOllama($prompt, $maxTokens, $temperature);
         } catch (\Exception $e) {
             Log::error('AI API call failed', [
-                'provider' => $this->provider,
+                'provider' => 'ollama',
                 'error' => $e->getMessage(),
             ]);
 
@@ -480,91 +287,12 @@ class MedicalAIAgent
     }
 
     /**
-     * Call OpenAI API
-     */
-    private function callOpenAI(string $prompt, int $maxTokens, float $temperature): array
-    {
-        // 🛡️ Sécuriser le prompt système
-        $systemPrompt = $this->security->secureSystemPrompt(
-            'Tu es un assistant médical expert. Tu analyses des dossiers médicaux et fournis des insights cliniques. Réponds toujours en français, de manière structurée et professionnelle. IMPORTANT: Tes analyses sont des aides à la décision, pas des diagnostics médicaux.'
-        );
-
-        $response = Http::withHeaders([
-            'Authorization' => 'Bearer '.$this->apiKey,
-            'Content-Type' => 'application/json',
-        ])->timeout(60)->post('https://api.openai.com/v1/chat/completions', [
-            'model' => $this->model,
-            'messages' => [
-                [
-                    'role' => 'system',
-                    'content' => $systemPrompt,
-                ],
-                [
-                    'role' => 'user',
-                    'content' => $prompt,
-                ],
-            ],
-            'max_tokens' => $maxTokens,
-            'temperature' => $temperature,
-        ]);
-
-        if (! $response->successful()) {
-            throw new \Exception('OpenAI API error: '.$response->body());
-        }
-
-        $data = $response->json();
-
-        return [
-            'content' => $data['choices'][0]['message']['content'] ?? '',
-            'usage' => $data['usage'] ?? [],
-        ];
-    }
-
-    /**
-     * Call Anthropic Claude API
-     */
-    private function callAnthropic(string $prompt, int $maxTokens, float $temperature): array
-    {
-        // 🛡️ Sécuriser le prompt système
-        $systemPrompt = $this->security->secureSystemPrompt(
-            'Tu es un assistant médical expert. Tu analyses des dossiers médicaux et fournis des insights cliniques. Réponds toujours en français, de manière structurée et professionnelle.'
-        );
-
-        $response = Http::withHeaders([
-            'x-api-key' => $this->apiKey,
-            'anthropic-version' => '2023-06-01',
-            'Content-Type' => 'application/json',
-        ])->timeout(60)->post('https://api.anthropic.com/v1/messages', [
-            'model' => $this->model,
-            'max_tokens' => $maxTokens,
-            'temperature' => $temperature,
-            'system' => $systemPrompt,
-            'messages' => [
-                [
-                    'role' => 'user',
-                    'content' => $prompt,
-                ],
-            ],
-        ]);
-
-        if (! $response->successful()) {
-            throw new \Exception('Anthropic API error: '.$response->body());
-        }
-
-        $data = $response->json();
-
-        return [
-            'content' => $data['content'][0]['text'] ?? '',
-            'usage' => $data['usage'] ?? [],
-        ];
-    }
-
-    /**
      * Call Ollama API (Local AI - 100% GDPR compliant)
+     * This is the ONLY provider for confidentiality reasons
      */
     private function callOllama(string $prompt, int $maxTokens, float $temperature): array
     {
-        $ollamaUrl = Setting::get('ollama_url', config('ai.ollama.url', 'http://localhost:11434'));
+        $ollamaUrl = config('ai.ollama.url', 'http://localhost:11434');
         $timeout = config('ai.ollama.timeout', 120);
 
         $systemPrompt = 'Tu es un assistant médical expert. Tu analyses des dossiers médicaux et fournis des insights cliniques. Réponds toujours en français, de manière structurée et professionnelle. IMPORTANT: Tes analyses sont des aides à la décision, pas des diagnostics médicaux.';

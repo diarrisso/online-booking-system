@@ -15,6 +15,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class InvoiceController extends Controller
 {
@@ -27,46 +29,46 @@ class InvoiceController extends Controller
 
     public function index(Request $request)
     {
-        $query = Invoice::with(['patient.user', 'doctor.user', 'appointment', 'insurance', 'payments'])
-            ->latest();
-
-        // Filter by payment status
-        if ($request->status) {
-            $query->where('payment_status', $request->status);
-        }
-
-        // Filter by patient
-        if ($request->patient_id) {
-            $query->where('patient_id', $request->patient_id);
-        }
-
-        // Filter by doctor
-        if ($request->doctor_id) {
-            $query->where('doctor_id', $request->doctor_id);
-        }
-
-        // Search by invoice number
-        if ($request->search) {
-            $query->where('invoice_number', 'like', "%{$request->search}%");
-        }
-
-        $invoices = $query->paginate(15);
+        $invoices = QueryBuilder::for(Invoice::class)
+            ->allowedFilters([
+                AllowedFilter::scope('search'),
+                AllowedFilter::exact('status', 'payment_status'),
+                AllowedFilter::scope('patient_id', 'forPatient'),
+                AllowedFilter::scope('doctor_id', 'forDoctor'),
+                AllowedFilter::scope('from_date', 'issuedBetween'),
+                AllowedFilter::scope('to_date', 'issuedBetween'),
+                AllowedFilter::scope('paid'),
+                AllowedFilter::scope('pending'),
+                AllowedFilter::scope('overdue'),
+                AllowedFilter::scope('partial'),
+                AllowedFilter::scope('with_insurance', 'withInsurance'),
+                AllowedFilter::scope('without_insurance', 'withoutInsurance'),
+            ])
+            ->allowedSorts([
+                'invoice_number',
+                'issue_date',
+                'due_date',
+                'total',
+                'payment_status',
+                'created_at',
+            ])
+            ->defaultSort('-created_at')
+            ->with(['patient.user', 'doctor.user', 'appointment', 'insurance', 'payments'])
+            ->paginate(15)
+            ->withQueryString();
 
         // Calculate statistics
         $stats = [
             'total_revenue' => Invoice::sum('total') ?? 0,
             'pending_amount' => Invoice::whereIn('payment_status', ['pending', 'partial'])->sum('balance') ?? 0,
-            'overdue_amount' => Invoice::where('payment_status', 'overdue')->sum('balance') ?? 0,
-            'paid_this_month' => Invoice::where('payment_status', 'paid')
-                ->whereMonth('paid_date', now()->month)
-                ->whereYear('paid_date', now()->year)
-                ->sum('paid_amount') ?? 0,
+            'overdue_amount' => Invoice::query()->overdue()->sum('balance') ?? 0,
+            'paid_this_month' => Invoice::query()->paidThisMonth()->sum('paid_amount') ?? 0,
         ];
 
         return Inertia::render('Admin/Invoices/Index', [
             'invoices' => $invoices,
             'stats' => $stats,
-            'filters' => $request->only(['status', 'patient_id', 'doctor_id', 'search']),
+            'filters' => $request->only(['search', 'status', 'patient_id', 'doctor_id', 'from_date', 'to_date']),
             'patients' => Patient::with('user')->get(),
             'doctors' => Doctor::with('user')->get(),
         ]);

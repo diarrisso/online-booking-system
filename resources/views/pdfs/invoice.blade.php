@@ -280,7 +280,7 @@
         <div class="info-box">
             <h3>{{ __('pdfs.invoice.bill_to') }}</h3>
             <div style="font-size: 12pt; font-weight: bold; margin-bottom: 10px;">
-                {{ $invoice->patient->user->first_name }} {{ $invoice->patient->user->last_name }}
+                {{ $invoice->patient->first_name }} {{ $invoice->patient->last_name }}
             </div>
             <div class="info-row">
                 {{ $invoice->patient->address ?? __('pdfs.invoice.patient_address') }}
@@ -306,7 +306,7 @@
         <div class="info-box">
             <h3>{{ __('pdfs.invoice.provider_info') }}</h3>
             <div style="font-size: 12pt; font-weight: bold; margin-bottom: 10px;">
-                Dr. {{ $invoice->doctor->user->first_name }} {{ $invoice->doctor->user->last_name }}
+                Dr. {{ $invoice->doctor->first_name }} {{ $invoice->doctor->last_name }}
             </div>
             <div class="info-row">
                 {{ $invoice->doctor->specialization }}

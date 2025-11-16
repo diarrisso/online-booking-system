@@ -58,13 +58,13 @@ class AggregateStatsCacheService
                 ->join('appointments', 'waiting_rooms.appointment_id', '=', 'appointments.id')
                 ->whereDate('appointments.appointment_date', $date)
                 ->selectRaw("
-                    COUNT(CASE WHEN status IN ('checked_in', 'waiting') THEN 1 END) as waiting,
-                    COUNT(CASE WHEN status = 'in_consultation' THEN 1 END) as in_consultation,
-                    COUNT(CASE WHEN status = 'completed' THEN 1 END) as completed,
+                    COUNT(CASE WHEN waiting_rooms.status IN ('checked_in', 'waiting') THEN 1 END) as waiting,
+                    COUNT(CASE WHEN waiting_rooms.status = 'in_consultation' THEN 1 END) as in_consultation,
+                    COUNT(CASE WHEN waiting_rooms.status = 'completed' THEN 1 END) as completed,
                     COUNT(*) as total,
-                    COUNT(CASE WHEN priority = 'urgent' AND status IN ('checked_in', 'waiting') THEN 1 END) as urgent,
-                    COUNT(CASE WHEN priority = 'high' AND status IN ('checked_in', 'waiting') THEN 1 END) as high,
-                    AVG(CASE WHEN status = 'completed' AND wait_time_minutes IS NOT NULL THEN wait_time_minutes END) as avg_wait_time
+                    COUNT(CASE WHEN waiting_rooms.priority = 'urgent' AND waiting_rooms.status IN ('checked_in', 'waiting') THEN 1 END) as urgent,
+                    COUNT(CASE WHEN waiting_rooms.priority = 'high' AND waiting_rooms.status IN ('checked_in', 'waiting') THEN 1 END) as high,
+                    AVG(CASE WHEN waiting_rooms.status = 'completed' AND waiting_rooms.wait_time_minutes IS NOT NULL THEN waiting_rooms.wait_time_minutes END) as avg_wait_time
                 ")
                 ->first();
         });

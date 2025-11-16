@@ -165,7 +165,7 @@ class PatientDocumentController extends Controller
             ->findOrFail($id);
 
         // Check if user owns this document
-        if ($document->patient->user_id !== $user->id && ! $user->is_admin) {
+        if ($document->patient->user_id !== $user->id && ! $user->hasRole('admin')) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized access to this document',
@@ -188,7 +188,7 @@ class PatientDocumentController extends Controller
         $document = PatientDocument::with('patient')->findOrFail($id);
 
         // Check if user owns this document or if it's shared
-        if ($document->patient->user_id !== $user->id && ! $user->is_admin) {
+        if ($document->patient->user_id !== $user->id && ! $user->hasRole('admin')) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized access to this document',
@@ -225,7 +225,7 @@ class PatientDocumentController extends Controller
         $document = PatientDocument::with('patient')->findOrFail($id);
 
         // Check if user owns this document
-        if ($document->patient->user_id !== $user->id && ! $user->is_admin) {
+        if ($document->patient->user_id !== $user->id && ! $user->hasRole('admin')) {
             return response()->json([
                 'success' => false,
                 'message' => 'Unauthorized to delete this document',

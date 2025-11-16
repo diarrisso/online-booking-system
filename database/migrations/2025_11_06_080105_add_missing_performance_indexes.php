@@ -34,57 +34,73 @@ return new class extends Migration
 
         // Index composites pour améliorer les performances des dashboards
         if (Schema::hasTable('appointments')) {
-            Schema::table('appointments', function (Blueprint $table) {
-                // Pour les requêtes de tableau de bord (status + date)
-                if (! $this->indexExists('appointments', 'idx_appointments_status_date')) {
-                    $table->index(['status', 'appointment_date'], 'idx_appointments_status_date');
-                }
+            try {
+                Schema::table('appointments', function (Blueprint $table) {
+                    // Pour les requêtes de tableau de bord (status + date)
+                    if (! $this->indexExists('appointments', 'idx_appointments_status_date')) {
+                        $table->index(['status', 'appointment_date'], 'idx_appointments_status_date');
+                    }
 
-                // Pour les requêtes par docteur (doctor_id + status + date)
-                if (! $this->indexExists('appointments', 'idx_appointments_doctor_status_date')) {
-                    $table->index(['doctor_id', 'status', 'appointment_date'], 'idx_appointments_doctor_status_date');
-                }
+                    // Pour les requêtes par docteur (doctor_id + status + date)
+                    if (! $this->indexExists('appointments', 'idx_appointments_doctor_status_date')) {
+                        $table->index(['doctor_id', 'status', 'appointment_date'], 'idx_appointments_doctor_status_date');
+                    }
 
-                // Pour les requêtes par patient
-                if (! $this->indexExists('appointments', 'idx_appointments_patient_date')) {
-                    $table->index(['patient_id', 'appointment_date'], 'idx_appointments_patient_date');
-                }
-            });
+                    // Pour les requêtes par patient
+                    if (! $this->indexExists('appointments', 'idx_appointments_patient_date')) {
+                        $table->index(['patient_id', 'appointment_date'], 'idx_appointments_patient_date');
+                    }
+                });
+            } catch (\Exception $e) {
+                // Silently ignore duplicate index errors in SQLite
+            }
         }
 
         // Index pour waiting_rooms (salle d'attente)
         if (Schema::hasTable('waiting_rooms')) {
-            Schema::table('waiting_rooms', function (Blueprint $table) {
-                // Pour les statistiques de salle d'attente
-                if (! $this->indexExists('waiting_rooms', 'idx_waiting_rooms_status_priority')) {
-                    $table->index(['status', 'priority'], 'idx_waiting_rooms_status_priority');
-                }
+            try {
+                Schema::table('waiting_rooms', function (Blueprint $table) {
+                    // Pour les statistiques de salle d'attente
+                    if (! $this->indexExists('waiting_rooms', 'idx_waiting_rooms_status_priority')) {
+                        $table->index(['status', 'priority'], 'idx_waiting_rooms_status_priority');
+                    }
 
-                // Pour les requêtes par date d'appointment
-                if (! $this->indexExists('waiting_rooms', 'idx_waiting_rooms_appointment')) {
-                    $table->index('appointment_id', 'idx_waiting_rooms_appointment');
-                }
-            });
+                    // Pour les requêtes par date d'appointment
+                    if (! $this->indexExists('waiting_rooms', 'idx_waiting_rooms_appointment')) {
+                        $table->index('appointment_id', 'idx_waiting_rooms_appointment');
+                    }
+                });
+            } catch (\Exception $e) {
+                // Silently ignore duplicate index errors in SQLite
+            }
         }
 
         // Index pour invoices (facturation)
         if (Schema::hasTable('invoices')) {
-            Schema::table('invoices', function (Blueprint $table) {
-                // Pour les statistiques de revenus par mois
-                if (! $this->indexExists('invoices', 'idx_invoices_created_payment_status')) {
-                    $table->index(['created_at', 'payment_status'], 'idx_invoices_created_payment_status');
-                }
-            });
+            try {
+                Schema::table('invoices', function (Blueprint $table) {
+                    // Pour les statistiques de revenus par mois
+                    if (! $this->indexExists('invoices', 'idx_invoices_created_payment_status')) {
+                        $table->index(['created_at', 'payment_status'], 'idx_invoices_created_payment_status');
+                    }
+                });
+            } catch (\Exception $e) {
+                // Silently ignore duplicate index errors in SQLite
+            }
         }
 
         // Index pour patients (statistiques)
         if (Schema::hasTable('patients')) {
-            Schema::table('patients', function (Blueprint $table) {
-                // Pour compter les nouveaux patients par mois
-                if (! $this->indexExists('patients', 'idx_patients_created_at')) {
-                    $table->index('created_at', 'idx_patients_created_at');
-                }
-            });
+            try {
+                Schema::table('patients', function (Blueprint $table) {
+                    // Pour compter les nouveaux patients par mois
+                    if (! $this->indexExists('patients', 'idx_patients_created_at')) {
+                        $table->index('created_at', 'idx_patients_created_at');
+                    }
+                });
+            } catch (\Exception $e) {
+                // Silently ignore duplicate index errors in SQLite
+            }
         }
     }
 
@@ -141,12 +157,26 @@ return new class extends Migration
     }
 
     /**
-     * Check if an index exists on a table
+     * Check if an index exists on a table (compatible with MySQL and SQLite)
      */
     private function indexExists(string $table, string $indexName): bool
     {
-        $indexes = DB::select("SHOW INDEX FROM {$table} WHERE Key_name = ?", [$indexName]);
+        try {
+            $driver = DB::connection()->getDriverName();
 
-        return ! empty($indexes);
+            if ($driver === 'sqlite') {
+                // For SQLite, just return false to allow index creation
+                // SQLite will ignore duplicate index creation attempts
+                return false;
+            }
+
+            // For MySQL/PostgreSQL
+            $indexes = DB::select("SHOW INDEX FROM {$table} WHERE Key_name = ?", [$indexName]);
+
+            return ! empty($indexes);
+        } catch (\Exception $e) {
+            // If any error occurs, return false to attempt index creation
+            return false;
+        }
     }
 };

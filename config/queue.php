@@ -43,6 +43,27 @@ return [
             'after_commit' => false,
         ],
 
+        /**
+         * Deferred Failover Queue
+         *
+         * Exécute les jobs immédiatement (sync) mais si échec,
+         * les enregistre en base de données pour retry ultérieur.
+         *
+         * Avantages :
+         * - Pas besoin de queue:work pour les jobs qui réussissent
+         * - Jobs échoués sauvegardés pour retry automatique
+         * - Performance optimale (pas de latence)
+         */
+        'deferred_failover' => [
+            'driver' => 'database',
+            'connection' => env('DB_QUEUE_CONNECTION'),
+            'table' => env('DB_QUEUE_TABLE', 'jobs'),
+            'queue' => env('DB_QUEUE', 'default'),
+            'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 90),
+            // after_commit = false : essaie d'exécuter immédiatement
+            'after_commit' => false,
+        ],
+
         'beanstalkd' => [
             'driver' => 'beanstalkd',
             'host' => env('BEANSTALKD_QUEUE_HOST', 'localhost'),

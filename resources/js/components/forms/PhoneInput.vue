@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useTranslation } from '@/composables/features/useI18n';
 import { computed, ref, watch } from 'vue';
 
@@ -136,15 +136,13 @@ watch(
                     </SelectValue>
                 </SelectTrigger>
                 <SelectContent>
-                    <SelectGroup>
-                        <SelectItem v-for="country in countries" :key="country.code" :value="country.dial_code">
-                            <div class="flex items-center gap-2">
-                                <span class="text-lg">{{ country.flag }}</span>
-                                <span class="text-sm">{{ country.name }}</span>
-                                <span class="text-xs text-muted-foreground">{{ country.dial_code }}</span>
-                            </div>
-                        </SelectItem>
-                    </SelectGroup>
+                    <SelectItem v-for="country in countries" :key="country.code" :value="country.dial_code">
+                        <div class="flex items-center gap-2">
+                            <span class="text-lg">{{ country.flag }}</span>
+                            <span class="text-sm">{{ country.name }}</span>
+                            <span class="text-xs text-muted-foreground">{{ country.dial_code }}</span>
+                        </div>
+                    </SelectItem>
                 </SelectContent>
             </Select>
 

@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -42,7 +44,8 @@ class StaffSchedule extends Model
     /**
      * Scope: Today's schedules
      */
-    public function scopeToday($query)
+    #[Scope]
+    public function today(Builder $query): Builder
     {
         return $query->whereDate('date', now());
     }
@@ -50,7 +53,8 @@ class StaffSchedule extends Model
     /**
      * Scope: This week's schedules
      */
-    public function scopeThisWeek($query)
+    #[Scope]
+    public function thisWeek(Builder $query): Builder
     {
         return $query->whereBetween('date', [
             now()->startOfWeek(),
@@ -61,7 +65,8 @@ class StaffSchedule extends Model
     /**
      * Scope: Filter by status
      */
-    public function scopeStatus($query, string $status)
+    #[Scope]
+    public function status(Builder $query, string $status): Builder
     {
         return $query->where('status', $status);
     }
@@ -69,9 +74,28 @@ class StaffSchedule extends Model
     /**
      * Scope: Filter by shift type
      */
-    public function scopeShiftType($query, string $shiftType)
+    #[Scope]
+    public function shiftType(Builder $query, string $shiftType): Builder
     {
         return $query->where('shift_type', $shiftType);
+    }
+
+    /**
+     * Scope: Filter by staff
+     */
+    #[Scope]
+    public function forStaff(Builder $query, int $staffId): Builder
+    {
+        return $query->where('staff_id', $staffId);
+    }
+
+    /**
+     * Scope: Filter by date range
+     */
+    #[Scope]
+    public function dateBetween(Builder $query, string $startDate, string $endDate): Builder
+    {
+        return $query->whereBetween('date', [$startDate, $endDate]);
     }
 
     /**

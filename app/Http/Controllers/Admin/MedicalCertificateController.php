@@ -2,19 +2,23 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Http\Controllers\Concerns\HasQueryFiltering;
 use App\Http\Controllers\Controller;
-use App\Models\MedicalCertificate;
-use App\Models\Patient;
 use App\Models\Doctor;
+use App\Models\MedicalCertificate;
 use App\Models\MedicalRecord;
+use App\Models\Patient;
 use App\Services\PdfGeneratorService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
 
 class MedicalCertificateController extends Controller
 {
+    use HasQueryFiltering;
+
     protected $pdfService;
 
     public function __construct(PdfGeneratorService $pdfService)
@@ -24,39 +28,29 @@ class MedicalCertificateController extends Controller
 
     public function index(Request $request)
     {
-        $query = MedicalCertificate::with(['patient.user', 'doctor.user', 'medicalRecord'])
-            ->latest();
-
-        // Filter by type
-        if ($request->type) {
-            $query->where('certificate_type', $request->type);
-        }
-
-        // Filter by status
-        if ($request->status) {
-            $query->where('status', $request->status);
-        }
-
-        // Filter by patient
-        if ($request->patient_id) {
-            $query->where('patient_id', $request->patient_id);
-        }
-
-        // Filter by doctor
-        if ($request->doctor_id) {
-            $query->where('doctor_id', $request->doctor_id);
-        }
-
-        // Search by certificate number
-        if ($request->search) {
-            $query->where('certificate_number', 'like', "%{$request->search}%");
-        }
-
-        $certificates = $query->paginate(15);
+        $certificates = $this->buildFilteredQuery(
+            modelClass: MedicalCertificate::class,
+            allowedFilters: [
+                AllowedFilter::scope('search'),
+                AllowedFilter::exact('type', 'certificate_type'),
+                AllowedFilter::scope('certificate_type', 'byType'),
+                AllowedFilter::exact('status'),
+                AllowedFilter::scope('patient_id', 'forPatient'),
+                AllowedFilter::scope('doctor_id', 'forDoctor'),
+                AllowedFilter::scope('active'),
+                AllowedFilter::scope('expired'),
+                AllowedFilter::scope('sick_leave', 'sickLeave'),
+                AllowedFilter::scope('work_accident', 'workAccident'),
+                AllowedFilter::scope('sent_to_employer', 'sentToEmployer'),
+                AllowedFilter::scope('this_month', 'thisMonth'),
+            ],
+            allowedSorts: ['certificate_number', 'issue_date', 'valid_until', 'created_at'],
+            with: ['patient.user', 'doctor.user', 'medicalRecord']
+        );
 
         return Inertia::render('Admin/MedicalCertificates/Index', [
             'certificates' => $certificates,
-            'filters' => $request->only(['type', 'status', 'patient_id', 'doctor_id', 'search']),
+            'filters' => $request->only(['search', 'type', 'status', 'patient_id', 'doctor_id']),
             'patients' => Patient::with('user')->get(),
             'doctors' => Doctor::with('user')->get(),
         ]);
@@ -120,7 +114,8 @@ class MedicalCertificateController extends Controller
                 ->with('success', 'Certificat médical créé avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de la création: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de la création: '.$e->getMessage()]);
         }
     }
 
@@ -132,7 +127,7 @@ class MedicalCertificateController extends Controller
             'medicalRecord',
             'appointment',
             'createdBy',
-            'amendedBy'
+            'amendedBy',
         ]);
 
         return Inertia::render('Admin/MedicalCertificates/Show', [
@@ -192,7 +187,8 @@ class MedicalCertificateController extends Controller
                 ->with('success', 'Certificat médical mis à jour avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de la mise à jour: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de la mise à jour: '.$e->getMessage()]);
         }
     }
 
@@ -200,20 +196,21 @@ class MedicalCertificateController extends Controller
     {
         try {
             $medicalCertificate->delete();
+
             return redirect()->route('admin.medical-certificates.index')
                 ->with('success', 'Certificat médical supprimé avec succès');
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Erreur lors de la suppression: ' . $e->getMessage()]);
+            return back()->withErrors(['error' => 'Erreur lors de la suppression: '.$e->getMessage()]);
         }
     }
 
     public function downloadPdf(MedicalCertificate $medicalCertificate)
     {
-        if (!$medicalCertificate->pdf_path || !Storage::disk('public')->exists($medicalCertificate->pdf_path)) {
+        if (! $medicalCertificate->pdf_path || ! Storage::disk('public')->exists($medicalCertificate->pdf_path)) {
             $this->pdfService->generateCertificatePdf($medicalCertificate);
         }
 
-        return Storage::disk('public')->download($medicalCertificate->pdf_path, $medicalCertificate->certificate_number . '.pdf');
+        return Storage::disk('public')->download($medicalCertificate->pdf_path, $medicalCertificate->certificate_number.'.pdf');
     }
 
     public function sendToEmployer(MedicalCertificate $medicalCertificate)
@@ -231,7 +228,8 @@ class MedicalCertificateController extends Controller
             return back()->with('success', 'Certificat envoyé à l\'employeur');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de l\'envoi: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de l\'envoi: '.$e->getMessage()]);
         }
     }
 
@@ -250,7 +248,8 @@ class MedicalCertificateController extends Controller
             return back()->with('success', 'Certificat envoyé à l\'assurance');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de l\'envoi: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de l\'envoi: '.$e->getMessage()]);
         }
     }
 
@@ -271,17 +270,17 @@ class MedicalCertificateController extends Controller
         } else {
             // Standard mode: require both certificate_number and verification_code
             $query->where('certificate_number', $validated['certificate_number'])
-                  ->where('verification_code', $validated['verification_code']);
+                ->where('verification_code', $validated['verification_code']);
         }
 
         $certificate = $query->with(['doctor.user'])->first();
 
-        if (!$certificate) {
+        if (! $certificate) {
             return response()->json([
                 'success' => true,
                 'status' => 'invalid',
                 'reason' => 'not_found',
-                'message' => 'Certificat non trouvé ou code de vérification invalide'
+                'message' => 'Certificat non trouvé ou code de vérification invalide',
             ], 200);
         }
 
@@ -295,7 +294,7 @@ class MedicalCertificateController extends Controller
                 'data' => [
                     'certificate_number' => $certificate->certificate_number,
                     'issue_date' => $certificate->issue_date->format('Y-m-d'),
-                ]
+                ],
             ], 200);
         }
 
@@ -310,7 +309,7 @@ class MedicalCertificateController extends Controller
                     'certificate_number' => $certificate->certificate_number,
                     'issue_date' => $certificate->issue_date->format('Y-m-d'),
                     'valid_until' => $certificate->valid_until?->format('Y-m-d'),
-                ]
+                ],
             ], 200);
         }
 
@@ -324,9 +323,9 @@ class MedicalCertificateController extends Controller
                 'issue_date' => $certificate->issue_date->format('Y-m-d'),
                 'valid_until' => $certificate->valid_until?->format('Y-m-d'),
                 'type' => $certificate->certificate_type,
-                'doctor_name' => $certificate->doctor->user->first_name . ' ' . $certificate->doctor->user->last_name,
+                'doctor_name' => $certificate->doctor->user->first_name.' '.$certificate->doctor->user->last_name,
                 'status' => $certificate->status,
-            ]
+            ],
         ], 200);
     }
 }

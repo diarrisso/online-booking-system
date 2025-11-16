@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -60,18 +62,23 @@ class PatientDocument extends Model
      * File type constants
      */
     const TYPE_PRESCRIPTION = 'prescription';
+
     const TYPE_LAB_RESULT = 'lab_result';
+
     const TYPE_SCAN = 'scan';
+
     const TYPE_INVOICE = 'invoice';
+
     const TYPE_INSURANCE = 'insurance';
+
     const TYPE_CONSENT_FORM = 'consent_form';
+
     const TYPE_MEDICAL_HISTORY = 'medical_history';
+
     const TYPE_OTHER = 'other';
 
     /**
      * Get all available file types
-     *
-     * @return array
      */
     public static function getFileTypes(): array
     {
@@ -89,8 +96,6 @@ class PatientDocument extends Model
 
     /**
      * Get the patient that owns the document
-     *
-     * @return BelongsTo
      */
     public function patient(): BelongsTo
     {
@@ -99,8 +104,6 @@ class PatientDocument extends Model
 
     /**
      * Get the user who uploaded the document
-     *
-     * @return BelongsTo
      */
     public function uploadedBy(): BelongsTo
     {
@@ -109,28 +112,24 @@ class PatientDocument extends Model
 
     /**
      * Get the file size in human-readable format
-     *
-     * @return string
      */
     public function getFileSizeHumanAttribute(): string
     {
         $bytes = $this->file_size;
 
         if ($bytes >= 1073741824) {
-            return number_format($bytes / 1073741824, 2) . ' GB';
+            return number_format($bytes / 1073741824, 2).' GB';
         } elseif ($bytes >= 1048576) {
-            return number_format($bytes / 1048576, 2) . ' MB';
+            return number_format($bytes / 1048576, 2).' MB';
         } elseif ($bytes >= 1024) {
-            return number_format($bytes / 1024, 2) . ' KB';
+            return number_format($bytes / 1024, 2).' KB';
         } else {
-            return $bytes . ' bytes';
+            return $bytes.' bytes';
         }
     }
 
     /**
      * Get the document type label
-     *
-     * @return string
      */
     public function getFileTypeLabelAttribute(): string
     {
@@ -139,8 +138,6 @@ class PatientDocument extends Model
 
     /**
      * Get the full URL to download the document
-     *
-     * @return string
      */
     public function getDownloadUrlAttribute(): string
     {
@@ -149,8 +146,6 @@ class PatientDocument extends Model
 
     /**
      * Check if the document is an image
-     *
-     * @return bool
      */
     public function isImage(): bool
     {
@@ -159,8 +154,6 @@ class PatientDocument extends Model
 
     /**
      * Check if the document is a PDF
-     *
-     * @return bool
      */
     public function isPdf(): bool
     {
@@ -169,8 +162,6 @@ class PatientDocument extends Model
 
     /**
      * Get the file icon based on mime type
-     *
-     * @return string
      */
     public function getFileIconAttribute(): string
     {
@@ -200,5 +191,68 @@ class PatientDocument extends Model
                 Storage::delete($document->file_path);
             }
         });
+    }
+
+    // ============================================================================
+    // SCOPES - Spatie Query Builder Support
+    // ============================================================================
+
+    /**
+     * Filter documents for a specific patient
+     */
+    #[Scope]
+    public function forPatient(Builder $query, int $patientId): Builder
+    {
+        return $query->where('patient_id', $patientId);
+    }
+
+    /**
+     * Filter documents by file type
+     */
+    #[Scope]
+    public function byFileType(Builder $query, string $fileType): Builder
+    {
+        return $query->where('file_type', $fileType);
+    }
+
+    /**
+     * Search documents by title, description, or filename
+     */
+    #[Scope]
+    public function search(Builder $query, string $search): Builder
+    {
+        return $query->where(function ($q) use ($search) {
+            $q->where('title', 'like', "%{$search}%")
+                ->orWhere('description', 'like', "%{$search}%")
+                ->orWhere('file_name', 'like', "%{$search}%");
+        });
+    }
+
+    /**
+     * Filter documents shared with patient
+     */
+    #[Scope]
+    public function sharedWithPatient(Builder $query): Builder
+    {
+        return $query->where('is_shared_with_patient', true);
+    }
+
+    /**
+     * Filter encrypted documents
+     */
+    #[Scope]
+    public function encrypted(Builder $query): Builder
+    {
+        return $query->where('is_encrypted', true);
+    }
+
+    /**
+     * Filter documents uploaded this month
+     */
+    #[Scope]
+    public function thisMonth(Builder $query): Builder
+    {
+        return $query->whereMonth('created_at', now()->month)
+            ->whereYear('created_at', now()->year);
     }
 }

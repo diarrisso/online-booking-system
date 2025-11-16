@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -110,7 +112,8 @@ class Staff extends Model
     /**
      * Scope: Active staff only
      */
-    public function scopeActive($query)
+    #[Scope]
+    public function active(Builder $query): Builder
     {
         return $query->where('status', 'active');
     }
@@ -118,7 +121,8 @@ class Staff extends Model
     /**
      * Scope: Filter by position
      */
-    public function scopePosition($query, string $position)
+    #[Scope]
+    public function position(Builder $query, string $position): Builder
     {
         return $query->where('position', $position);
     }
@@ -126,9 +130,51 @@ class Staff extends Model
     /**
      * Scope: Full-time employees
      */
-    public function scopeFullTime($query)
+    #[Scope]
+    public function fullTime(Builder $query): Builder
     {
         return $query->where('employment_type', 'full_time');
+    }
+
+    /**
+     * Scope: Filter by status
+     */
+    #[Scope]
+    public function status(Builder $query, string $status): Builder
+    {
+        return $query->where('status', $status);
+    }
+
+    /**
+     * Scope: Filter by employment type
+     */
+    #[Scope]
+    public function employmentType(Builder $query, string $type): Builder
+    {
+        return $query->where('employment_type', $type);
+    }
+
+    /**
+     * Scope: Search by name, email, or employee number
+     */
+    #[Scope]
+    public function search(Builder $query, string $search): Builder
+    {
+        return $query->where(function ($q) use ($search) {
+            $q->where('first_name', 'LIKE', '%'.$search.'%')
+                ->orWhere('last_name', 'LIKE', '%'.$search.'%')
+                ->orWhere('email', 'LIKE', '%'.$search.'%')
+                ->orWhere('employee_number', 'LIKE', '%'.$search.'%');
+        });
+    }
+
+    /**
+     * Scope: Filter by on leave status
+     */
+    #[Scope]
+    public function onLeave(Builder $query): Builder
+    {
+        return $query->where('status', 'on_leave');
     }
 
     /**

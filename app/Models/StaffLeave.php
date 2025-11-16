@@ -2,6 +2,8 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Attributes\Scope;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -51,7 +53,8 @@ class StaffLeave extends Model
     /**
      * Scope: Pending leaves
      */
-    public function scopePending($query)
+    #[Scope]
+    public function pending(Builder $query): Builder
     {
         return $query->where('status', 'pending');
     }
@@ -59,15 +62,26 @@ class StaffLeave extends Model
     /**
      * Scope: Approved leaves
      */
-    public function scopeApproved($query)
+    #[Scope]
+    public function approved(Builder $query): Builder
     {
         return $query->where('status', 'approved');
     }
 
     /**
+     * Scope: Rejected leaves
+     */
+    #[Scope]
+    public function rejected(Builder $query): Builder
+    {
+        return $query->where('status', 'rejected');
+    }
+
+    /**
      * Scope: Current leaves (ongoing)
      */
-    public function scopeCurrent($query)
+    #[Scope]
+    public function current(Builder $query): Builder
     {
         return $query->where('status', 'approved')
             ->where('start_date', '<=', now())
@@ -77,7 +91,8 @@ class StaffLeave extends Model
     /**
      * Scope: Upcoming leaves
      */
-    public function scopeUpcoming($query)
+    #[Scope]
+    public function upcoming(Builder $query): Builder
     {
         return $query->where('status', 'approved')
             ->where('start_date', '>', now());
@@ -86,15 +101,35 @@ class StaffLeave extends Model
     /**
      * Scope: Filter by leave type
      */
-    public function scopeType($query, string $type)
+    #[Scope]
+    public function leaveType(Builder $query, string $type): Builder
     {
         return $query->where('leave_type', $type);
     }
 
     /**
+     * Scope: Filter by status
+     */
+    #[Scope]
+    public function status(Builder $query, string $status): Builder
+    {
+        return $query->where('status', $status);
+    }
+
+    /**
+     * Scope: Filter by staff
+     */
+    #[Scope]
+    public function forStaff(Builder $query, int $staffId): Builder
+    {
+        return $query->where('staff_id', $staffId);
+    }
+
+    /**
      * Scope: Filter by year
      */
-    public function scopeYear($query, int $year)
+    #[Scope]
+    public function year(Builder $query, int $year): Builder
     {
         return $query->whereYear('start_date', $year);
     }
