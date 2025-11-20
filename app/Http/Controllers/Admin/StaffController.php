@@ -3,10 +3,15 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\Role;
 use App\Models\Staff;
 use App\Models\User;
+use App\QueryFilters\SearchFilter;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -15,17 +20,30 @@ use Spatie\QueryBuilder\QueryBuilder;
 class StaffController extends Controller
 {
     /**
-     * Display staff list
+     * Display staff list with advanced filtering
      */
     public function index(Request $request): Response
     {
         $staff = QueryBuilder::for(Staff::class)
+            ->with(['user'])
             ->allowedFilters([
-                AllowedFilter::scope('search'),
-                AllowedFilter::scope('position'),
+                // Multi-column search using custom filter
+                AllowedFilter::custom('search', new SearchFilter([
+                    'first_name',
+                    'last_name',
+                    'email',
+                    'employee_number',
+                    'phone',
+                ])),
+
+                // Exact filters
+                AllowedFilter::exact('position'),
+                AllowedFilter::exact('employment_type'),
+
+                // Model scopes
+                AllowedFilter::scope('active'),
                 AllowedFilter::scope('status'),
                 AllowedFilter::scope('employment_type', 'employmentType'),
-                AllowedFilter::scope('active'),
                 AllowedFilter::scope('on_leave', 'onLeave'),
                 AllowedFilter::scope('full_time', 'fullTime'),
             ])
@@ -40,8 +58,7 @@ class StaffController extends Controller
                 'created_at',
             ])
             ->defaultSort('-created_at')
-            ->with('user')
-            ->paginate($request->input('per_page', 20))
+            ->paginate($request->get('per_page', 20))
             ->withQueryString();
 
         $stats = [
@@ -54,7 +71,13 @@ class StaffController extends Controller
         return Inertia::render('Admin/Staff/Index', [
             'staff' => $staff,
             'stats' => $stats,
-            'filters' => $request->only(['filter', 'sort']),
+            'filters' => $request->only([
+                'search',
+                'position',
+                'employment_type',
+                'sort',
+                'per_page',
+            ]),
         ]);
     }
 
@@ -69,12 +92,12 @@ class StaffController extends Controller
     /**
      * Store new staff member
      */
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:staff,email',
+            'email' => 'required|email|unique:staff,email|unique:users,email',
             'phone' => 'required|string',
             'employee_number' => 'required|string|unique:staff,employee_number',
             'position' => 'required|in:nurse,receptionist,technician,administrator,cleaner,security,other',
@@ -93,25 +116,57 @@ class StaffController extends Controller
             'password' => 'required|string|min:8',
         ]);
 
-        // Create user account
-        $user = User::create([
-            'name' => $validated['first_name'].' '.$validated['last_name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($validated['password']),
-        ]);
+        DB::beginTransaction();
 
-        // Assign staff role
-        $user->roles()->attach(\App\Models\Role::where('name', 'staff')->first());
+        try {
+            // Create user account
+            $user = User::create([
+                'name' => $validated['first_name'].' '.$validated['last_name'],
+                'email' => $validated['email'],
+                'password' => Hash::make($validated['password']),
+                'email_verified_at' => now(),
+            ]);
 
-        // Create staff record
-        $validated['user_id'] = $user->id;
-        $validated['status'] = 'active';
-        unset($validated['password']);
+            // Assign staff role
+            $staffRole = Role::where('name', 'staff')->first();
+            if ($staffRole) {
+                $user->assignRole($staffRole);
+            }
 
-        Staff::create($validated);
+            // Create staff record
+            $validated['user_id'] = $user->id;
+            $validated['status'] = 'active';
+            unset($validated['password']);
 
-        return redirect()->route('admin.staff.index')
-            ->with('success', 'Membre du personnel créé avec succès');
+            $staff = Staff::create($validated);
+
+            DB::commit();
+
+            Log::info('Staff member created', [
+                'staff_id' => $staff->id,
+                'user_id' => $user->id,
+                'admin_id' => auth()->id(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Membre du personnel créé avec succès',
+                'staff' => $staff->load('user'),
+            ], 201);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to create staff member', [
+                'error' => $e->getMessage(),
+                'admin_id' => auth()->id(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de la création: '.$e->getMessage(),
+            ], 500);
+        }
     }
 
     /**
@@ -147,12 +202,12 @@ class StaffController extends Controller
     /**
      * Update staff member
      */
-    public function update(Request $request, Staff $staff)
+    public function update(Request $request, Staff $staff): JsonResponse
     {
         $validated = $request->validate([
             'first_name' => 'required|string|max:255',
             'last_name' => 'required|string|max:255',
-            'email' => 'required|email|unique:staff,email,'.$staff->id,
+            'email' => 'required|email|unique:staff,email,'.$staff->id.'|unique:users,email,'.$staff->user_id,
             'phone' => 'required|string',
             'position' => 'required|in:nurse,receptionist,technician,administrator,cleaner,security,other',
             'employment_type' => 'required|in:full_time,part_time,contract,intern',
@@ -166,28 +221,95 @@ class StaffController extends Controller
             'status' => 'required|in:active,on_leave,suspended,terminated',
         ]);
 
-        $staff->update($validated);
+        DB::beginTransaction();
 
-        // Update user email if changed
-        if ($staff->user && $staff->user->email !== $validated['email']) {
-            $staff->user->update([
-                'email' => $validated['email'],
-                'name' => $validated['first_name'].' '.$validated['last_name'],
+        try {
+            $staff->update($validated);
+
+            // Update user email and name if changed
+            if ($staff->user) {
+                $userUpdate = [];
+
+                if ($staff->user->email !== $validated['email']) {
+                    $userUpdate['email'] = $validated['email'];
+                }
+
+                $fullName = $validated['first_name'].' '.$validated['last_name'];
+                if ($staff->user->name !== $fullName) {
+                    $userUpdate['name'] = $fullName;
+                }
+
+                if (!empty($userUpdate)) {
+                    $staff->user->update($userUpdate);
+                }
+            }
+
+            DB::commit();
+
+            Log::info('Staff member updated', [
+                'staff_id' => $staff->id,
+                'admin_id' => auth()->id(),
             ]);
-        }
 
-        return redirect()->route('admin.staff.index')
-            ->with('success', 'Membre du personnel mis à jour avec succès');
+            return response()->json([
+                'success' => true,
+                'message' => 'Membre du personnel mis à jour avec succès',
+                'staff' => $staff->fresh('user'),
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to update staff member', [
+                'staff_id' => $staff->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de la modification',
+            ], 500);
+        }
     }
 
     /**
      * Delete staff member
      */
-    public function destroy(Staff $staff)
+    public function destroy(Staff $staff): JsonResponse
     {
-        $staff->delete();
+        DB::beginTransaction();
 
-        return redirect()->route('admin.staff.index')
-            ->with('success', 'Membre du personnel supprimé avec succès');
+        try {
+            $userId = $staff->user_id;
+            $staff->delete();
+
+            // Delete associated user
+            User::find($userId)?->delete();
+
+            DB::commit();
+
+            Log::info('Staff member deleted', [
+                'staff_id' => $staff->id,
+                'admin_id' => auth()->id(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Membre du personnel supprimé avec succès',
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to delete staff member', [
+                'staff_id' => $staff->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de la suppression',
+            ], 500);
+        }
     }
 }

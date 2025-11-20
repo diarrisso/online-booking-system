@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Staff;
 use App\Models\StaffSchedule;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -14,15 +17,30 @@ use Spatie\QueryBuilder\QueryBuilder;
 class StaffScheduleController extends Controller
 {
     /**
-     * Display staff schedules (calendar view)
+     * Display staff schedules with advanced filtering
      */
     public function index(Request $request): Response
     {
-        $startDate = $request->input('filter.start_date', now()->startOfWeek()->toDateString());
-        $endDate = $request->input('filter.end_date', now()->endOfWeek()->toDateString());
+        $startDate = $request->input('from_date', now()->startOfWeek()->toDateString());
+        $endDate = $request->input('to_date', now()->endOfWeek()->toDateString());
 
         $schedules = QueryBuilder::for(StaffSchedule::class)
+            ->with(['staff'])
             ->allowedFilters([
+                // Exact filters
+                AllowedFilter::exact('status'),
+                AllowedFilter::exact('staff_id'),
+                AllowedFilter::exact('shift_type'),
+
+                // Date range filters
+                AllowedFilter::callback('from_date', function ($query, $value) {
+                    $query->whereDate('date', '>=', $value);
+                }),
+                AllowedFilter::callback('to_date', function ($query, $value) {
+                    $query->whereDate('date', '<=', $value);
+                }),
+
+                // Model scopes
                 AllowedFilter::scope('staff_id', 'forStaff'),
                 AllowedFilter::scope('shift_type', 'shiftType'),
                 AllowedFilter::scope('status'),
@@ -37,9 +55,9 @@ class StaffScheduleController extends Controller
                 'status',
             ])
             ->defaultSort('date')
-            ->with('staff')
             ->whereBetween('date', [$startDate, $endDate])
-            ->get();
+            ->paginate($request->get('per_page', 50))
+            ->withQueryString();
 
         $staff = Staff::query()->active()->get();
 
@@ -47,9 +65,15 @@ class StaffScheduleController extends Controller
             'schedules' => $schedules,
             'staff' => $staff,
             'filters' => [
-                'start_date' => $startDate,
-                'end_date' => $endDate,
-                ...$request->only(['filter', 'sort']),
+                'from_date' => $startDate,
+                'to_date' => $endDate,
+                ...$request->only([
+                    'status',
+                    'staff_id',
+                    'shift_type',
+                    'sort',
+                    'per_page',
+                ]),
             ],
         ]);
     }
@@ -57,7 +81,7 @@ class StaffScheduleController extends Controller
     /**
      * Store new schedule
      */
-    public function store(Request $request)
+    public function store(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'staff_id' => 'required|exists:staff,id',
@@ -71,17 +95,46 @@ class StaffScheduleController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        $validated['status'] = 'scheduled';
+        DB::beginTransaction();
 
-        StaffSchedule::create($validated);
+        try {
+            $validated['status'] = 'scheduled';
 
-        return back()->with('success', 'Planning créé avec succès');
+            $schedule = StaffSchedule::create($validated);
+
+            DB::commit();
+
+            Log::info('Schedule created', [
+                'schedule_id' => $schedule->id,
+                'staff_id' => $validated['staff_id'],
+                'admin_id' => auth()->id(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Planning créé avec succès',
+                'schedule' => $schedule->load('staff'),
+            ], 201);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to create schedule', [
+                'error' => $e->getMessage(),
+                'admin_id' => auth()->id(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de la création: '.$e->getMessage(),
+            ], 500);
+        }
     }
 
     /**
      * Update schedule
      */
-    public function update(Request $request, StaffSchedule $schedule)
+    public function update(Request $request, StaffSchedule $schedule): JsonResponse
     {
         $validated = $request->validate([
             'date' => 'required|date',
@@ -95,18 +148,75 @@ class StaffScheduleController extends Controller
             'status' => 'nullable|in:scheduled,completed,cancelled,no_show',
         ]);
 
-        $schedule->update($validated);
+        DB::beginTransaction();
 
-        return back()->with('success', 'Planning mis à jour avec succès');
+        try {
+            $schedule->update($validated);
+
+            DB::commit();
+
+            Log::info('Schedule updated', [
+                'schedule_id' => $schedule->id,
+                'staff_id' => $schedule->staff_id,
+                'admin_id' => auth()->id(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Planning mis à jour avec succès',
+                'schedule' => $schedule->fresh('staff'),
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to update schedule', [
+                'schedule_id' => $schedule->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de la modification',
+            ], 500);
+        }
     }
 
     /**
      * Delete schedule
      */
-    public function destroy(StaffSchedule $schedule)
+    public function destroy(StaffSchedule $schedule): JsonResponse
     {
-        $schedule->delete();
+        DB::beginTransaction();
 
-        return back()->with('success', 'Planning supprimé avec succès');
+        try {
+            $schedule->delete();
+
+            DB::commit();
+
+            Log::info('Schedule deleted', [
+                'schedule_id' => $schedule->id,
+                'staff_id' => $schedule->staff_id,
+                'admin_id' => auth()->id(),
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Planning supprimé avec succès',
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to delete schedule', [
+                'schedule_id' => $schedule->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de la suppression',
+            ], 500);
+        }
     }
 }

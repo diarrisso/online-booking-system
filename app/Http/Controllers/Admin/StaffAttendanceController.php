@@ -5,7 +5,10 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Staff;
 use App\Models\StaffAttendance;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Inertia\Inertia;
 use Inertia\Response;
 use Spatie\QueryBuilder\AllowedFilter;
@@ -14,18 +17,31 @@ use Spatie\QueryBuilder\QueryBuilder;
 class StaffAttendanceController extends Controller
 {
     /**
-     * Display attendance records
+     * Display attendance records with advanced filtering
      */
     public function index(Request $request): Response
     {
-        $startDate = $request->input('filter.start_date', now()->startOfMonth()->toDateString());
-        $endDate = $request->input('filter.end_date', now()->endOfMonth()->toDateString());
+        $startDate = $request->input('from_date', now()->startOfMonth()->toDateString());
+        $endDate = $request->input('to_date', now()->endOfMonth()->toDateString());
 
         $attendance = QueryBuilder::for(StaffAttendance::class)
+            ->with(['staff'])
             ->allowedFilters([
+                // Exact filters
+                AllowedFilter::exact('status'),
+                AllowedFilter::exact('staff_id'),
+
+                // Date range filters
+                AllowedFilter::callback('from_date', function ($query, $value) {
+                    $query->whereDate('date', '>=', $value);
+                }),
+                AllowedFilter::callback('to_date', function ($query, $value) {
+                    $query->whereDate('date', '<=', $value);
+                }),
+
+                // Model scopes
                 AllowedFilter::scope('status'),
                 AllowedFilter::scope('staff_id', 'forStaff'),
-                AllowedFilter::scope('start_date', 'dateBetween'),
                 AllowedFilter::scope('present'),
                 AllowedFilter::scope('late'),
                 AllowedFilter::scope('absent'),
@@ -42,17 +58,16 @@ class StaffAttendanceController extends Controller
                 'created_at',
             ])
             ->defaultSort('-date')
-            ->with('staff')
             ->whereBetween('date', [$startDate, $endDate])
-            ->paginate($request->input('per_page', 30))
+            ->paginate($request->get('per_page', 30))
             ->withQueryString();
 
         $staff = Staff::query()->active()->get();
 
         $stats = [
-            'present' => StaffAttendance::query()->dateBetween($startDate, $endDate)->present()->count(),
-            'late' => StaffAttendance::query()->dateBetween($startDate, $endDate)->late()->count(),
-            'absent' => StaffAttendance::query()->dateBetween($startDate, $endDate)->absent()->count(),
+            'present' => StaffAttendance::query()->whereBetween('date', [$startDate, $endDate])->present()->count(),
+            'late' => StaffAttendance::query()->whereBetween('date', [$startDate, $endDate])->late()->count(),
+            'absent' => StaffAttendance::query()->whereBetween('date', [$startDate, $endDate])->absent()->count(),
         ];
 
         return Inertia::render('Admin/Staff/Attendance', [
@@ -60,9 +75,14 @@ class StaffAttendanceController extends Controller
             'staff' => $staff,
             'stats' => $stats,
             'filters' => [
-                'start_date' => $startDate,
-                'end_date' => $endDate,
-                ...$request->only(['filter', 'sort']),
+                'from_date' => $startDate,
+                'to_date' => $endDate,
+                ...$request->only([
+                    'status',
+                    'staff_id',
+                    'sort',
+                    'per_page',
+                ]),
             ],
         ]);
     }
@@ -70,89 +90,152 @@ class StaffAttendanceController extends Controller
     /**
      * Clock in
      */
-    public function clockIn(Request $request)
+    public function clockIn(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'staff_id' => 'required|exists:staff,id',
             'date' => 'nullable|date',
         ]);
 
-        $date = $validated['date'] ?? now()->toDateString();
+        DB::beginTransaction();
 
-        // Check if already clocked in today
-        $existing = StaffAttendance::where('staff_id', $validated['staff_id'])
-            ->where('date', $date)
-            ->first();
+        try {
+            $date = $validated['date'] ?? now()->toDateString();
 
-        if ($existing && $existing->clock_in) {
-            return back()->with('error', 'Déjà pointé aujourd\'hui');
-        }
+            // Check if already clocked in today
+            $existing = StaffAttendance::where('staff_id', $validated['staff_id'])
+                ->where('date', $date)
+                ->first();
 
-        StaffAttendance::updateOrCreate(
-            [
+            if ($existing && $existing->clock_in) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Déjà pointé aujourd\'hui',
+                ], 422);
+            }
+
+            $attendance = StaffAttendance::updateOrCreate(
+                [
+                    'staff_id' => $validated['staff_id'],
+                    'date' => $date,
+                ],
+                [
+                    'clock_in' => now()->format('H:i:s'),
+                    'clock_in_ip' => $request->ip(),
+                    'status' => 'present',
+                ]
+            );
+
+            DB::commit();
+
+            Log::info('Staff clocked in', [
+                'attendance_id' => $attendance->id,
                 'staff_id' => $validated['staff_id'],
-                'date' => $date,
-            ],
-            [
-                'clock_in' => now()->format('H:i:s'),
-                'clock_in_ip' => $request->ip(),
-                'status' => 'present',
-            ]
-        );
+            ]);
 
-        return back()->with('success', 'Pointage d\'entrée enregistré');
+            return response()->json([
+                'success' => true,
+                'message' => 'Pointage d\'entrée enregistré',
+                'attendance' => $attendance->load('staff'),
+            ], 201);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to clock in', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors du pointage',
+            ], 500);
+        }
     }
 
     /**
      * Clock out
      */
-    public function clockOut(Request $request)
+    public function clockOut(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'staff_id' => 'required|exists:staff,id',
             'date' => 'nullable|date',
         ]);
 
-        $date = $validated['date'] ?? now()->toDateString();
+        DB::beginTransaction();
 
-        $attendance = StaffAttendance::where('staff_id', $validated['staff_id'])
-            ->where('date', $date)
-            ->first();
+        try {
+            $date = $validated['date'] ?? now()->toDateString();
 
-        if (! $attendance || ! $attendance->clock_in) {
-            return back()->with('error', 'Aucun pointage d\'entrée trouvé');
+            $attendance = StaffAttendance::where('staff_id', $validated['staff_id'])
+                ->where('date', $date)
+                ->first();
+
+            if (!$attendance || !$attendance->clock_in) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Aucun pointage d\'entrée trouvé',
+                ], 422);
+            }
+
+            if ($attendance->clock_out) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Déjà pointé en sortie',
+                ], 422);
+            }
+
+            // Calculate total minutes
+            $clockIn = new \DateTime($date.' '.$attendance->clock_in);
+            $clockOut = new \DateTime($date.' '.now()->format('H:i:s'));
+            $totalMinutes = ($clockOut->getTimestamp() - $clockIn->getTimestamp()) / 60;
+
+            // Subtract break time if exists
+            if ($attendance->break_start && $attendance->break_end) {
+                $breakStart = new \DateTime($date.' '.$attendance->break_start);
+                $breakEnd = new \DateTime($date.' '.$attendance->break_end);
+                $breakMinutes = ($breakEnd->getTimestamp() - $breakStart->getTimestamp()) / 60;
+                $totalMinutes -= $breakMinutes;
+            }
+
+            $attendance->update([
+                'clock_out' => now()->format('H:i:s'),
+                'clock_out_ip' => $request->ip(),
+                'total_minutes' => (int) $totalMinutes,
+            ]);
+
+            DB::commit();
+
+            Log::info('Staff clocked out', [
+                'attendance_id' => $attendance->id,
+                'staff_id' => $validated['staff_id'],
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Pointage de sortie enregistré',
+                'attendance' => $attendance->load('staff'),
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to clock out', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors du pointage',
+            ], 500);
         }
-
-        if ($attendance->clock_out) {
-            return back()->with('error', 'Déjà pointé en sortie');
-        }
-
-        // Calculate total minutes
-        $clockIn = new \DateTime($date.' '.$attendance->clock_in);
-        $clockOut = new \DateTime($date.' '.now()->format('H:i:s'));
-        $totalMinutes = ($clockOut->getTimestamp() - $clockIn->getTimestamp()) / 60;
-
-        // Subtract break time if exists
-        if ($attendance->break_start && $attendance->break_end) {
-            $breakStart = new \DateTime($date.' '.$attendance->break_start);
-            $breakEnd = new \DateTime($date.' '.$attendance->break_end);
-            $breakMinutes = ($breakEnd->getTimestamp() - $breakStart->getTimestamp()) / 60;
-            $totalMinutes -= $breakMinutes;
-        }
-
-        $attendance->update([
-            'clock_out' => now()->format('H:i:s'),
-            'clock_out_ip' => $request->ip(),
-            'total_minutes' => (int) $totalMinutes,
-        ]);
-
-        return back()->with('success', 'Pointage de sortie enregistré');
     }
 
     /**
      * Mark absence
      */
-    public function markAbsence(Request $request)
+    public function markAbsence(Request $request): JsonResponse
     {
         $validated = $request->validate([
             'staff_id' => 'required|exists:staff,id',
@@ -160,20 +243,47 @@ class StaffAttendanceController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        StaffAttendance::create([
-            'staff_id' => $validated['staff_id'],
-            'date' => $validated['date'],
-            'status' => 'absent',
-            'notes' => $validated['notes'] ?? null,
-        ]);
+        DB::beginTransaction();
 
-        return back()->with('success', 'Absence enregistrée');
+        try {
+            $attendance = StaffAttendance::create([
+                'staff_id' => $validated['staff_id'],
+                'date' => $validated['date'],
+                'status' => 'absent',
+                'notes' => $validated['notes'] ?? null,
+            ]);
+
+            DB::commit();
+
+            Log::info('Absence recorded', [
+                'attendance_id' => $attendance->id,
+                'staff_id' => $validated['staff_id'],
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Absence enregistrée',
+                'attendance' => $attendance->load('staff'),
+            ], 201);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to record absence', [
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de l\'enregistrement',
+            ], 500);
+        }
     }
 
     /**
      * Update attendance record
      */
-    public function update(Request $request, StaffAttendance $attendance)
+    public function update(Request $request, StaffAttendance $attendance): JsonResponse
     {
         $validated = $request->validate([
             'clock_in' => 'nullable|date_format:H:i',
@@ -184,18 +294,73 @@ class StaffAttendanceController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        $attendance->update($validated);
+        DB::beginTransaction();
 
-        return back()->with('success', 'Présence mise à jour');
+        try {
+            $attendance->update($validated);
+
+            DB::commit();
+
+            Log::info('Attendance record updated', [
+                'attendance_id' => $attendance->id,
+                'staff_id' => $attendance->staff_id,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Présence mise à jour',
+                'attendance' => $attendance->fresh('staff'),
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to update attendance', [
+                'attendance_id' => $attendance->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de la modification',
+            ], 500);
+        }
     }
 
     /**
      * Delete attendance record
      */
-    public function destroy(StaffAttendance $attendance)
+    public function destroy(StaffAttendance $attendance): JsonResponse
     {
-        $attendance->delete();
+        DB::beginTransaction();
 
-        return back()->with('success', 'Enregistrement supprimé');
+        try {
+            $attendance->delete();
+
+            DB::commit();
+
+            Log::info('Attendance record deleted', [
+                'attendance_id' => $attendance->id,
+                'staff_id' => $attendance->staff_id,
+            ]);
+
+            return response()->json([
+                'success' => true,
+                'message' => 'Enregistrement supprimé',
+            ]);
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to delete attendance record', [
+                'attendance_id' => $attendance->id,
+                'error' => $e->getMessage(),
+            ]);
+
+            return response()->json([
+                'success' => false,
+                'message' => 'Erreur lors de la suppression',
+            ], 500);
+        }
     }
 }
