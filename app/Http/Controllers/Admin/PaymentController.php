@@ -3,48 +3,34 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Payment;
 use App\Models\Invoice;
+use App\Models\Payment;
+use App\QueryFilters\SearchFilter;
 use Illuminate\Http\Request;
-use Inertia\Inertia;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
+use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class PaymentController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Payment::with(['invoice.patient.user', 'processedBy']);
+        $payments = QueryBuilder::for(Payment::class)
+            ->with(['invoice.patient.user', 'processedBy'])
+            ->allowedFilters([
+                AllowedFilter::custom('search', new SearchFilter(['payment_reference', 'transaction_id'])),
+                AllowedFilter::exact('payment_method'),
+                AllowedFilter::exact('status'),
+                AllowedFilter::callback('start_date', fn ($query, $value) => $query->whereDate('payment_date', '>=', $value)),
+                AllowedFilter::callback('end_date', fn ($query, $value) => $query->whereDate('payment_date', '<=', $value)),
+            ])
+            ->allowedSorts(['payment_date', 'amount', 'status', 'payment_method'])
+            ->defaultSort('-payment_date')
+            ->paginate($request->get('per_page', 20))
+            ->withQueryString();
 
-        // Search
-        if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->where('payment_reference', 'like', "%{$request->search}%")
-                    ->orWhere('transaction_id', 'like', "%{$request->search}%")
-                    ->orWhereHas('invoice.patient.user', function ($q) use ($request) {
-                        $q->where('name', 'like', "%{$request->search}%");
-                    });
-            });
-        }
-
-        // Filter by method
-        if ($request->payment_method) {
-            $query->where('payment_method', $request->payment_method);
-        }
-
-        // Filter by status
-        if ($request->status) {
-            $query->where('status', $request->status);
-        }
-
-        // Filter by date range
-        if ($request->start_date && $request->end_date) {
-            $query->whereBetween('payment_date', [$request->start_date, $request->end_date]);
-        }
-
-        $payments = $query->latest('payment_date')->paginate(20)->withQueryString();
-
-        // Stats
         $stats = [
             'total_payments' => Payment::where('status', 'completed')->sum('amount'),
             'pending_payments' => Payment::where('status', 'pending')->sum('amount'),
@@ -57,7 +43,7 @@ class PaymentController extends Controller
         return Inertia::render('Admin/Payments/Index', [
             'payments' => $payments,
             'stats' => $stats,
-            'filters' => $request->only(['search', 'payment_method', 'status', 'start_date', 'end_date']),
+            'filters' => $request->only(['filter', 'sort', 'per_page']),
         ]);
     }
 
@@ -108,7 +94,7 @@ class PaymentController extends Controller
             // Create payment
             $payment = Payment::create([
                 'invoice_id' => $validated['invoice_id'],
-                'payment_reference' => 'PAY-' . strtoupper(Str::random(10)),
+                'payment_reference' => 'PAY-'.strtoupper(Str::random(10)),
                 'amount' => $validated['amount'],
                 'payment_method' => $validated['payment_method'],
                 'status' => 'completed',
@@ -138,7 +124,8 @@ class PaymentController extends Controller
                 ->with('success', 'Paiement enregistré avec succès.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de l\'enregistrement du paiement: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de l\'enregistrement du paiement: '.$e->getMessage()]);
         }
     }
 
@@ -182,7 +169,8 @@ class PaymentController extends Controller
                 ->with('success', 'Paiement supprimé avec succès.');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de la suppression: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de la suppression: '.$e->getMessage()]);
         }
     }
 
@@ -219,7 +207,7 @@ class PaymentController extends Controller
             // For now, create a pending payment
             $payment = Payment::create([
                 'invoice_id' => $validated['invoice_id'],
-                'payment_reference' => 'PAY-' . strtoupper(Str::random(10)),
+                'payment_reference' => 'PAY-'.strtoupper(Str::random(10)),
                 'amount' => $validated['amount'],
                 'payment_method' => $validated['payment_method'],
                 'status' => 'pending', // Will be updated by webhook
@@ -237,9 +225,10 @@ class PaymentController extends Controller
             ]);
         } catch (\Exception $e) {
             DB::rollBack();
+
             return response()->json([
                 'success' => false,
-                'message' => 'Erreur lors du paiement: ' . $e->getMessage(),
+                'message' => 'Erreur lors du paiement: '.$e->getMessage(),
             ], 500);
         }
     }

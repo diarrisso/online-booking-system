@@ -342,7 +342,7 @@ const cancel = () => {
                                     <SelectValue placeholder="Sélectionner un témoin" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="">Aucun témoin</SelectItem>
+                                    <SelectItem value="none">Aucun témoin</SelectItem>
                                     <SelectItem v-for="user in users" :key="user.id" :value="user.id.toString()">
                                         {{ user.name }}
                                     </SelectItem>

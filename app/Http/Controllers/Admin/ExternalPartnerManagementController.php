@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\ExternalPartner;
+use App\QueryFilters\SearchFilter;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -11,6 +12,8 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class ExternalPartnerManagementController extends Controller
 {
@@ -19,32 +22,20 @@ class ExternalPartnerManagementController extends Controller
      */
     public function index(Request $request): Response
     {
-        $query = ExternalPartner::query();
-
-        // Filtres
-        if ($request->type) {
-            $query->where('type', $request->type);
-        }
-
-        if ($request->status) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', '%'.$request->search.'%')
-                    ->orWhere('company_name', 'like', '%'.$request->search.'%')
-                    ->orWhere('email', 'like', '%'.$request->search.'%');
-            });
-        }
-
-        $partners = $query->orderBy('created_at', 'desc')
-            ->paginate(20)
+        $partners = QueryBuilder::for(ExternalPartner::class)
+            ->allowedFilters([
+                AllowedFilter::custom('search', new SearchFilter(['name', 'company_name', 'email'])),
+                AllowedFilter::exact('type'),
+                AllowedFilter::exact('status'),
+            ])
+            ->allowedSorts(['name', 'company_name', 'type', 'status', 'created_at'])
+            ->defaultSort('-created_at')
+            ->paginate($request->get('per_page', 20))
             ->withQueryString();
 
         return Inertia::render('Admin/Partners/Index', [
             'partners' => $partners,
-            'filters' => $request->only(['type', 'status', 'search']),
+            'filters' => $request->only(['filter', 'sort', 'per_page']),
         ]);
     }
 

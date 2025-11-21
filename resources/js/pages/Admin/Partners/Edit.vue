@@ -7,6 +7,9 @@ import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Building2, Mail, MapPin, Phone, Save, User } from 'lucide-vue-next';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const props = defineProps<{
     partner: {
@@ -61,7 +64,7 @@ const goBack = () => {
 </script>
 
 <template>
-    <AppLayout :title="`Modifier ${partner.name}`">
+    <AppLayout :title="t('ui.partners.edit_title', { name: partner.name })">
         <div class="space-y-6">
             <!-- Header -->
             <div class="flex items-center gap-4">
@@ -69,7 +72,7 @@ const goBack = () => {
                     <ArrowLeft class="h-5 w-5" />
                 </Button>
                 <div>
-                    <h2 class="text-3xl font-bold tracking-tight">Modifier le Partenaire</h2>
+                    <h2 class="text-3xl font-bold tracking-tight">{{ t('ui.partners.edit_partner') }}</h2>
                     <p class="text-muted-foreground">{{ partner.name }} - {{ partner.company_name }}</p>
                 </div>
             </div>
@@ -83,13 +86,13 @@ const goBack = () => {
                             <CardHeader>
                                 <div class="flex items-center gap-2">
                                     <Building2 class="h-5 w-5 text-primary" />
-                                    <CardTitle>Type & Identité</CardTitle>
+                                    <CardTitle>{{ t('ui.partners.type_identity') }}</CardTitle>
                                 </div>
-                                <CardDescription>Informations principales du partenaire</CardDescription>
+                                <CardDescription>{{ t('ui.partners.type_identity_desc') }}</CardDescription>
                             </CardHeader>
                             <CardContent class="space-y-4">
                                 <div>
-                                    <Label for="type" class="required">Type de Partenaire</Label>
+                                    <Label for="type" class="required">{{ t('ui.partners.partner_type') }}</Label>
                                     <select
                                         id="type"
                                         v-model="form.type"
@@ -97,24 +100,24 @@ const goBack = () => {
                                         class="mt-1.5 w-full rounded-md border px-3 py-2 focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                                         :class="{ 'border-destructive': form.errors.type }"
                                     >
-                                        <option value="">Sélectionner un type</option>
-                                        <option value="laboratory">Laboratoire d'Analyses</option>
-                                        <option value="imaging_center">Centre d'Imagerie Médicale</option>
-                                        <option value="pharmacy">Pharmacie</option>
-                                        <option value="supplier">Fournisseur</option>
-                                        <option value="other">Autre</option>
+                                        <option value="">{{ t('ui.partners.select_type') }}</option>
+                                        <option value="laboratory">{{ t('ui.partners.types.laboratory') }}</option>
+                                        <option value="imaging_center">{{ t('ui.partners.types.imaging_center') }}</option>
+                                        <option value="pharmacy">{{ t('ui.partners.types.pharmacy') }}</option>
+                                        <option value="supplier">{{ t('ui.partners.types.supplier') }}</option>
+                                        <option value="other">{{ t('ui.partners.types.other') }}</option>
                                     </select>
                                     <p v-if="form.errors.type" class="mt-1 text-sm text-destructive">{{ form.errors.type }}</p>
                                 </div>
 
                                 <div class="grid gap-4 md:grid-cols-2">
                                     <div>
-                                        <Label for="name" class="required">Nom du Partenaire</Label>
+                                        <Label for="name" class="required">{{ t('ui.partners.partner_name') }}</Label>
                                         <Input
                                             id="name"
                                             v-model="form.name"
                                             required
-                                            placeholder="ex: Laboratoire Biotest"
+                                            :placeholder="t('ui.partners.partner_name_placeholder')"
                                             class="mt-1.5"
                                             :class="{ 'border-destructive': form.errors.name }"
                                         />
@@ -122,12 +125,12 @@ const goBack = () => {
                                     </div>
 
                                     <div>
-                                        <Label for="company_name" class="required">Raison Sociale</Label>
+                                        <Label for="company_name" class="required">{{ t('ui.partners.company_name') }}</Label>
                                         <Input
                                             id="company_name"
                                             v-model="form.company_name"
                                             required
-                                            placeholder="ex: Biotest SAS"
+                                            :placeholder="t('ui.partners.company_name_placeholder')"
                                             class="mt-1.5"
                                             :class="{ 'border-destructive': form.errors.company_name }"
                                         />
@@ -136,12 +139,12 @@ const goBack = () => {
                                 </div>
 
                                 <div>
-                                    <Label for="siret" class="required">Numéro SIRET</Label>
+                                    <Label for="siret" class="required">{{ t('ui.partners.siret') }}</Label>
                                     <Input
                                         id="siret"
                                         v-model="form.siret"
                                         required
-                                        placeholder="14 chiffres"
+                                        :placeholder="t('ui.partners.siret_placeholder')"
                                         maxlength="14"
                                         class="mt-1.5"
                                         :class="{ 'border-destructive': form.errors.siret }"
@@ -156,20 +159,20 @@ const goBack = () => {
                             <CardHeader>
                                 <div class="flex items-center gap-2">
                                     <User class="h-5 w-5 text-primary" />
-                                    <CardTitle>Personne de Contact</CardTitle>
+                                    <CardTitle>{{ t('ui.partners.contact_person') }}</CardTitle>
                                 </div>
-                                <CardDescription>Responsable de la relation avec le cabinet</CardDescription>
+                                <CardDescription>{{ t('ui.partners.contact_person_desc') }}</CardDescription>
                             </CardHeader>
                             <CardContent class="space-y-4">
                                 <div>
-                                    <Label for="contact_name" class="required">Nom Complet</Label>
+                                    <Label for="contact_name" class="required">{{ t('ui.partners.contact_full_name') }}</Label>
                                     <div class="relative mt-1.5">
                                         <User class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                         <Input
                                             id="contact_name"
                                             v-model="form.contact_name"
                                             required
-                                            placeholder="ex: Marie Dupont"
+                                            :placeholder="t('ui.partners.contact_name_placeholder')"
                                             class="pl-10"
                                             :class="{ 'border-destructive': form.errors.contact_name }"
                                         />
@@ -179,7 +182,7 @@ const goBack = () => {
 
                                 <div class="grid gap-4 md:grid-cols-2">
                                     <div>
-                                        <Label for="contact_email" class="required">Email de Contact</Label>
+                                        <Label for="contact_email" class="required">{{ t('ui.partners.contact_email') }}</Label>
                                         <div class="relative mt-1.5">
                                             <Mail class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                             <Input
@@ -187,7 +190,7 @@ const goBack = () => {
                                                 v-model="form.contact_email"
                                                 type="email"
                                                 required
-                                                placeholder="contact@laboratoire.fr"
+                                                :placeholder="t('ui.partners.contact_email_placeholder')"
                                                 class="pl-10"
                                                 :class="{ 'border-destructive': form.errors.contact_email }"
                                             />
@@ -196,7 +199,7 @@ const goBack = () => {
                                     </div>
 
                                     <div>
-                                        <Label for="contact_phone" class="required">Téléphone</Label>
+                                        <Label for="contact_phone" class="required">{{ t('ui.common.phone') }}</Label>
                                         <div class="relative mt-1.5">
                                             <Phone class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                             <Input
@@ -220,17 +223,17 @@ const goBack = () => {
                             <CardHeader>
                                 <div class="flex items-center gap-2">
                                     <MapPin class="h-5 w-5 text-primary" />
-                                    <CardTitle>Adresse du Siège</CardTitle>
+                                    <CardTitle>{{ t('ui.partners.headquarters_address') }}</CardTitle>
                                 </div>
-                                <CardDescription>Localisation physique du partenaire</CardDescription>
+                                <CardDescription>{{ t('ui.partners.headquarters_address_desc') }}</CardDescription>
                             </CardHeader>
                             <CardContent class="space-y-4">
                                 <div>
-                                    <Label for="address">Adresse</Label>
+                                    <Label for="address">{{ t('ui.common.address') }}</Label>
                                     <Textarea
                                         id="address"
                                         v-model="form.address"
-                                        placeholder="ex: 12 rue des Laboratoires"
+                                        :placeholder="t('ui.partners.address_placeholder')"
                                         rows="2"
                                         class="mt-1.5"
                                         :class="{ 'border-destructive': form.errors.address }"
@@ -240,7 +243,7 @@ const goBack = () => {
 
                                 <div class="grid gap-4 md:grid-cols-3">
                                     <div>
-                                        <Label for="postal_code">Code Postal</Label>
+                                        <Label for="postal_code">{{ t('ui.common.postal_code') }}</Label>
                                         <Input
                                             id="postal_code"
                                             v-model="form.postal_code"
@@ -253,7 +256,7 @@ const goBack = () => {
                                     </div>
 
                                     <div>
-                                        <Label for="city">Ville</Label>
+                                        <Label for="city">{{ t('ui.common.city') }}</Label>
                                         <Input
                                             id="city"
                                             v-model="form.city"
@@ -265,7 +268,7 @@ const goBack = () => {
                                     </div>
 
                                     <div>
-                                        <Label for="country">Pays</Label>
+                                        <Label for="country">{{ t('ui.common.country') }}</Label>
                                         <Input
                                             id="country"
                                             v-model="form.country"
@@ -278,7 +281,7 @@ const goBack = () => {
                                 </div>
 
                                 <div>
-                                    <Label for="website">Site Web</Label>
+                                    <Label for="website">{{ t('ui.partners.website') }}</Label>
                                     <Input
                                         id="website"
                                         v-model="form.website"
@@ -298,24 +301,24 @@ const goBack = () => {
                         <!-- Login Credentials Card -->
                         <Card>
                             <CardHeader>
-                                <CardTitle>Email de Connexion</CardTitle>
-                                <CardDescription>Identifiant pour le portail partenaire</CardDescription>
+                                <CardTitle>{{ t('ui.partners.login_email') }}</CardTitle>
+                                <CardDescription>{{ t('ui.partners.login_email_desc') }}</CardDescription>
                             </CardHeader>
                             <CardContent class="space-y-4">
                                 <div>
-                                    <Label for="email" class="required">Email de Connexion</Label>
+                                    <Label for="email" class="required">{{ t('ui.partners.login_email') }}</Label>
                                     <Input
                                         id="email"
                                         v-model="form.email"
                                         type="email"
                                         required
-                                        placeholder="login@laboratoire.fr"
+                                        :placeholder="t('ui.partners.login_email_placeholder')"
                                         class="mt-1.5"
                                         :class="{ 'border-destructive': form.errors.email }"
                                     />
                                     <p v-if="form.errors.email" class="mt-1 text-sm text-destructive">{{ form.errors.email }}</p>
                                     <p class="mt-1 text-xs text-muted-foreground">
-                                        Pour changer le mot de passe, utilisez le bouton "Réinitialiser le mot de passe".
+                                        {{ t('ui.partners.password_reset_hint') }}
                                     </p>
                                 </div>
                             </CardContent>
@@ -324,14 +327,14 @@ const goBack = () => {
                         <!-- Notes Card -->
                         <Card>
                             <CardHeader>
-                                <CardTitle>Notes Internes</CardTitle>
-                                <CardDescription>Informations supplémentaires (optionnel)</CardDescription>
+                                <CardTitle>{{ t('ui.partners.internal_notes') }}</CardTitle>
+                                <CardDescription>{{ t('ui.partners.internal_notes_desc') }}</CardDescription>
                             </CardHeader>
                             <CardContent>
                                 <Textarea
                                     id="notes"
                                     v-model="form.notes"
-                                    placeholder="Ajoutez des notes internes..."
+                                    :placeholder="t('ui.partners.notes_placeholder')"
                                     rows="4"
                                     :class="{ 'border-destructive': form.errors.notes }"
                                 />
@@ -344,10 +347,12 @@ const goBack = () => {
                             <CardContent class="space-y-3 pt-6">
                                 <Button type="submit" class="w-full" size="lg" :disabled="form.processing">
                                     <Save class="mr-2 h-4 w-4" />
-                                    {{ form.processing ? 'Enregistrement...' : 'Enregistrer les Modifications' }}
+                                    {{ form.processing ? t('ui.partners.saving') : t('ui.partners.save_changes') }}
                                 </Button>
 
-                                <Button type="button" variant="outline" class="w-full" @click="goBack" :disabled="form.processing"> Annuler </Button>
+                                <Button type="button" variant="outline" class="w-full" @click="goBack" :disabled="form.processing">{{
+                                    t('ui.actions.cancel')
+                                }}</Button>
                             </CardContent>
                         </Card>
                     </div>

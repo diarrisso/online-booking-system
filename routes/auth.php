@@ -99,9 +99,14 @@ Route::middleware('auth')->group(function () {
         ->name('logout');
 
     Route::controller(AppointmentController::class)->middleware('verified')->group(function () {
-        Route::get('/appointments/booking', 'index')->name('appointments.index');
-        Route::get('/appointments', 'create')->name('appointments.create');
-        Route::post('/appointments/appointment', 'store')->name('appointments.store');
+        // Routes requiring consent check before booking
+        Route::middleware('consent.check')->group(function () {
+            Route::get('/appointments/booking', 'index')->name('appointments.index');
+            Route::get('/appointments', 'create')->name('appointments.create');
+            Route::post('/appointments/appointment', 'store')->name('appointments.store');
+        });
+
+        // Routes that don't require consent check
         Route::post('/appointments/{reference}/resend-confirmation', 'resendConfirmation')->name('appointment.resend-confirmation');
         Route::get('/appointments/confirm/{token}', 'confirmAppointment')->name('appointments.confirm');
         Route::get('/appointments/cancel/{appointment}', 'appointmentCancel')->name('appointment-cancel');

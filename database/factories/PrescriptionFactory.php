@@ -39,7 +39,7 @@ class PrescriptionFactory extends Factory
             'valid_until' => fake()->dateTimeBetween('now', '+3 months'),
             'is_renewable' => fake()->boolean(30),
             'renewal_count' => 0,
-            'prescription_type' => fake()->randomElement(['standard', 'controlled', 'chronic']),
+            'prescription_type' => fake()->randomElement(['standard', 'chronic', 'secure', 'hospital']),
             'medications' => $medications,
             'general_instructions' => fake()->optional()->sentence(),
             'warnings' => fake()->optional()->sentence(),

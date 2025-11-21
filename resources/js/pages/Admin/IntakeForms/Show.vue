@@ -11,6 +11,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Briefcase, CheckCircle, FileText, Heart, Phone, Shield, User, XCircle } from 'lucide-vue-next';
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 interface Props {
     form: any;
@@ -87,18 +90,10 @@ const formatDate = (dateString: string) => {
 
                 <div class="flex items-center gap-2">
                     <Badge :variant="getStatusColor(form.status) as any" class="px-3 py-1 text-sm">
-                        {{
-                            form.status === 'pending'
-                                ? 'En attente'
-                                : form.status === 'approved'
-                                  ? 'Approuvé'
-                                  : form.status === 'rejected'
-                                    ? 'Rejeté'
-                                    : 'Révisé'
-                        }}
+                        {{ t(`ui.intake_forms.status.${form.status}`) }}
                     </Badge>
                     <Badge :variant="form.is_completed ? 'success' : 'secondary'" class="px-3 py-1 text-sm">
-                        {{ form.is_completed ? 'Complété' : 'Non complété' }}
+                        {{ form.is_completed ? t('ui.intake_forms.show.completed') : t('ui.intake_forms.show.not_completed') }}
                     </Badge>
                 </div>
             </div>
@@ -109,19 +104,19 @@ const formatDate = (dateString: string) => {
                 class="border-orange-200 bg-orange-50 dark:border-orange-800 dark:bg-orange-950"
             >
                 <CardHeader>
-                    <CardTitle class="text-orange-900 dark:text-orange-100"> Action Requise </CardTitle>
+                    <CardTitle class="text-orange-900 dark:text-orange-100">{{ t('ui.intake_forms.show.action_required') }}</CardTitle>
                     <CardDescription class="text-orange-800 dark:text-orange-200">
-                        Ce formulaire attend votre révision. Veuillez l'approuver ou le rejeter.
+                        {{ t('ui.intake_forms.show.action_description') }}
                     </CardDescription>
                 </CardHeader>
                 <CardContent class="flex gap-3">
                     <Button @click="showApproveDialog = true" class="flex-1">
                         <CheckCircle class="mr-2 h-4 w-4" />
-                        Approuver et Créer le Patient
+                        {{ t('ui.intake_forms.show.approve_create') }}
                     </Button>
                     <Button variant="destructive" @click="showRejectDialog = true" class="flex-1">
                         <XCircle class="mr-2 h-4 w-4" />
-                        Rejeter le Formulaire
+                        {{ t('ui.intake_forms.show.reject_form') }}
                     </Button>
                 </CardContent>
             </Card>
@@ -133,38 +128,38 @@ const formatDate = (dateString: string) => {
                     <CardHeader>
                         <CardTitle class="flex items-center gap-2">
                             <User class="h-5 w-5" />
-                            Informations Personnelles
+                            {{ t('ui.intake_forms.personal_info.title') }}
                         </CardTitle>
                     </CardHeader>
                     <CardContent class="space-y-3">
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <Label class="text-muted-foreground">Prénom</Label>
+                                <Label class="text-muted-foreground">{{ t('ui.intake_forms.personal_info.first_name') }}</Label>
                                 <p class="font-medium">{{ form.first_name }}</p>
                             </div>
                             <div>
-                                <Label class="text-muted-foreground">Nom</Label>
+                                <Label class="text-muted-foreground">{{ t('ui.intake_forms.personal_info.last_name') }}</Label>
                                 <p class="font-medium">{{ form.last_name }}</p>
                             </div>
                             <div>
-                                <Label class="text-muted-foreground">Date de naissance</Label>
+                                <Label class="text-muted-foreground">{{ t('ui.intake_forms.personal_info.date_of_birth') }}</Label>
                                 <p class="font-medium">{{ formatDate(form.date_of_birth) }}</p>
                             </div>
                             <div>
-                                <Label class="text-muted-foreground">Genre</Label>
-                                <p class="font-medium">{{ form.gender || 'Non spécifié' }}</p>
+                                <Label class="text-muted-foreground">{{ t('ui.intake_forms.personal_info.gender') }}</Label>
+                                <p class="font-medium">{{ form.gender || t('ui.intake_forms.not_specified') }}</p>
                             </div>
                             <div>
-                                <Label class="text-muted-foreground">Email</Label>
-                                <p class="font-medium">{{ form.email || 'Non fourni' }}</p>
+                                <Label class="text-muted-foreground">{{ t('ui.intake_forms.personal_info.email') }}</Label>
+                                <p class="font-medium">{{ form.email || t('ui.intake_forms.not_provided') }}</p>
                             </div>
                             <div>
-                                <Label class="text-muted-foreground">Téléphone</Label>
+                                <Label class="text-muted-foreground">{{ t('ui.intake_forms.personal_info.phone') }}</Label>
                                 <p class="font-medium">{{ form.phone }}</p>
                             </div>
                         </div>
                         <div v-if="form.address">
-                            <Label class="text-muted-foreground">Adresse</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.intake_forms.personal_info.address') }}</Label>
                             <p class="font-medium">
                                 {{ form.address }}<br />
                                 {{ form.postal_code }} {{ form.city }}<br />
@@ -179,24 +174,24 @@ const formatDate = (dateString: string) => {
                     <CardHeader>
                         <CardTitle class="flex items-center gap-2">
                             <Heart class="h-5 w-5" />
-                            Informations Médicales
+                            {{ t('ui.intake_forms.medical_info.title') }}
                         </CardTitle>
                     </CardHeader>
                     <CardContent class="space-y-3">
                         <div v-if="form.blood_type">
-                            <Label class="text-muted-foreground">Groupe sanguin</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.intake_forms.medical_info.blood_type') }}</Label>
                             <p class="font-medium">{{ form.blood_type }}</p>
                         </div>
                         <div v-if="form.allergies">
-                            <Label class="text-muted-foreground">Allergies</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.intake_forms.medical_info.allergies') }}</Label>
                             <p class="whitespace-pre-wrap font-medium">{{ form.allergies }}</p>
                         </div>
                         <div v-if="form.current_medications">
-                            <Label class="text-muted-foreground">Médicaments actuels</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.intake_forms.medical_info.current_medications') }}</Label>
                             <p class="whitespace-pre-wrap font-medium">{{ form.current_medications }}</p>
                         </div>
                         <div v-if="form.chronic_conditions">
-                            <Label class="text-muted-foreground">Maladies chroniques</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.intake_forms.medical_info.chronic_conditions') }}</Label>
                             <p class="whitespace-pre-wrap font-medium">{{ form.chronic_conditions }}</p>
                         </div>
                     </CardContent>
@@ -208,37 +203,37 @@ const formatDate = (dateString: string) => {
                 <CardHeader>
                     <CardTitle class="flex items-center gap-2">
                         <FileText class="h-5 w-5" />
-                        Antécédents Détaillés
+                        {{ t('ui.intake_forms.history.title') }}
                     </CardTitle>
                 </CardHeader>
                 <CardContent>
                     <Accordion type="single" collapsible class="w-full">
                         <AccordionItem value="medical-history" v-if="form.medical_history && form.medical_history.length > 0">
-                            <AccordionTrigger>Antécédents Médicaux ({{ form.medical_history.length }})</AccordionTrigger>
+                            <AccordionTrigger>{{ t('ui.intake_forms.history.medical') }} ({{ form.medical_history.length }})</AccordionTrigger>
                             <AccordionContent>
                                 <ul class="space-y-2">
                                     <li v-for="(item, index) in form.medical_history" :key="index" class="flex justify-between border-b pb-2">
                                         <span>{{ item.condition }}</span>
-                                        <span class="text-muted-foreground">{{ item.year || 'Non spécifié' }}</span>
+                                        <span class="text-muted-foreground">{{ item.year || t('ui.intake_forms.not_specified') }}</span>
                                     </li>
                                 </ul>
                             </AccordionContent>
                         </AccordionItem>
 
                         <AccordionItem value="surgical-history" v-if="form.surgical_history && form.surgical_history.length > 0">
-                            <AccordionTrigger>Antécédents Chirurgicaux ({{ form.surgical_history.length }})</AccordionTrigger>
+                            <AccordionTrigger>{{ t('ui.intake_forms.history.surgical') }} ({{ form.surgical_history.length }})</AccordionTrigger>
                             <AccordionContent>
                                 <ul class="space-y-2">
                                     <li v-for="(item, index) in form.surgical_history" :key="index" class="flex justify-between border-b pb-2">
                                         <span>{{ item.procedure }}</span>
-                                        <span class="text-muted-foreground">{{ item.year || 'Non spécifié' }}</span>
+                                        <span class="text-muted-foreground">{{ item.year || t('ui.intake_forms.not_specified') }}</span>
                                     </li>
                                 </ul>
                             </AccordionContent>
                         </AccordionItem>
 
                         <AccordionItem value="family-history" v-if="form.family_history && form.family_history.length > 0">
-                            <AccordionTrigger>Antécédents Familiaux ({{ form.family_history.length }})</AccordionTrigger>
+                            <AccordionTrigger>{{ t('ui.intake_forms.history.family') }} ({{ form.family_history.length }})</AccordionTrigger>
                             <AccordionContent>
                                 <ul class="space-y-2">
                                     <li v-for="(item, index) in form.family_history" :key="index" class="flex justify-between border-b pb-2">
@@ -255,19 +250,19 @@ const formatDate = (dateString: string) => {
             <!-- Chief Complaint & Symptoms -->
             <Card v-if="form.chief_complaint || form.symptoms">
                 <CardHeader>
-                    <CardTitle>Motif de Consultation</CardTitle>
+                    <CardTitle>{{ t('ui.intake_forms.consultation.title') }}</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-4">
                     <div v-if="form.chief_complaint">
-                        <Label class="text-muted-foreground">Motif principal</Label>
+                        <Label class="text-muted-foreground">{{ t('ui.intake_forms.consultation.chief_complaint') }}</Label>
                         <p class="mt-1 font-medium">{{ form.chief_complaint }}</p>
                     </div>
                     <div v-if="form.symptoms">
-                        <Label class="text-muted-foreground">Symptômes</Label>
+                        <Label class="text-muted-foreground">{{ t('ui.intake_forms.consultation.symptoms') }}</Label>
                         <p class="mt-1 whitespace-pre-wrap font-medium">{{ form.symptoms }}</p>
                     </div>
                     <div v-if="form.symptoms_start_date">
-                        <Label class="text-muted-foreground">Début des symptômes</Label>
+                        <Label class="text-muted-foreground">{{ t('ui.intake_forms.consultation.symptoms_start') }}</Label>
                         <p class="mt-1 font-medium">{{ formatDate(form.symptoms_start_date) }}</p>
                     </div>
                 </CardContent>
@@ -279,37 +274,37 @@ const formatDate = (dateString: string) => {
                     <CardHeader>
                         <CardTitle class="flex items-center gap-2">
                             <Briefcase class="h-5 w-5" />
-                            Style de Vie
+                            {{ t('ui.intake_forms.lifestyle.title') }}
                         </CardTitle>
                     </CardHeader>
                     <CardContent class="space-y-3">
                         <div v-if="form.occupation">
-                            <Label class="text-muted-foreground">Profession</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.intake_forms.lifestyle.occupation') }}</Label>
                             <p class="font-medium">{{ form.occupation }}</p>
                         </div>
                         <div v-if="form.smoking_status">
-                            <Label class="text-muted-foreground">Tabagisme</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.intake_forms.lifestyle.smoking') }}</Label>
                             <p class="font-medium">
                                 {{
                                     form.smoking_status === 'never'
-                                        ? 'Jamais fumé'
+                                        ? t('ui.intake_forms.lifestyle.smoking_never')
                                         : form.smoking_status === 'former'
-                                          ? 'Ancien fumeur'
-                                          : 'Fumeur actuel'
+                                          ? t('ui.intake_forms.lifestyle.smoking_former')
+                                          : t('ui.intake_forms.lifestyle.smoking_current')
                                 }}
                             </p>
                         </div>
                         <div v-if="form.alcohol_consumption">
-                            <Label class="text-muted-foreground">Alcool</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.intake_forms.lifestyle.alcohol') }}</Label>
                             <p class="font-medium">
                                 {{
                                     form.alcohol_consumption === 'never'
-                                        ? 'Jamais'
+                                        ? t('ui.intake_forms.lifestyle.alcohol_never')
                                         : form.alcohol_consumption === 'occasional'
-                                          ? 'Occasionnel'
+                                          ? t('ui.intake_forms.lifestyle.alcohol_occasional')
                                           : form.alcohol_consumption === 'regular'
-                                            ? 'Régulier'
-                                            : 'Important'
+                                            ? t('ui.intake_forms.lifestyle.alcohol_regular')
+                                            : t('ui.intake_forms.lifestyle.alcohol_heavy')
                                 }}
                             </p>
                         </div>
@@ -320,20 +315,20 @@ const formatDate = (dateString: string) => {
                     <CardHeader>
                         <CardTitle class="flex items-center gap-2">
                             <Phone class="h-5 w-5" />
-                            Contact d'Urgence
+                            {{ t('ui.intake_forms.emergency.title') }}
                         </CardTitle>
                     </CardHeader>
                     <CardContent class="space-y-3">
                         <div v-if="form.emergency_contact_name">
-                            <Label class="text-muted-foreground">Nom</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.intake_forms.emergency.name') }}</Label>
                             <p class="font-medium">{{ form.emergency_contact_name }}</p>
                         </div>
                         <div v-if="form.emergency_contact_phone">
-                            <Label class="text-muted-foreground">Téléphone</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.intake_forms.emergency.phone') }}</Label>
                             <p class="font-medium">{{ form.emergency_contact_phone }}</p>
                         </div>
                         <div v-if="form.emergency_contact_relationship">
-                            <Label class="text-muted-foreground">Relation</Label>
+                            <Label class="text-muted-foreground">{{ t('ui.intake_forms.emergency.relationship') }}</Label>
                             <p class="font-medium">{{ form.emergency_contact_relationship }}</p>
                         </div>
                     </CardContent>
@@ -345,21 +340,21 @@ const formatDate = (dateString: string) => {
                 <CardHeader>
                     <CardTitle class="flex items-center gap-2">
                         <Shield class="h-5 w-5" />
-                        Consentements & Métadonnées
+                        {{ t('ui.intake_forms.gdpr.title') }}
                     </CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-3">
                     <div class="flex items-center gap-2">
                         <Checkbox :checked="form.gdpr_consent" disabled />
-                        <Label>Consentement RGPD</Label>
+                        <Label>{{ t('ui.intake_forms.gdpr.consent') }}</Label>
                     </div>
                     <div class="flex items-center gap-2">
                         <Checkbox :checked="form.data_sharing_consent" disabled />
-                        <Label>Consentement de partage de données</Label>
+                        <Label>{{ t('ui.intake_forms.gdpr.data_sharing') }}</Label>
                     </div>
                     <div class="border-t pt-4 text-sm text-muted-foreground">
-                        <p>IP: {{ form.ip_address || 'N/A' }}</p>
-                        <p>User Agent: {{ form.user_agent || 'N/A' }}</p>
+                        <p>IP: {{ form.ip_address || t('ui.intake_forms.na') }}</p>
+                        <p>User Agent: {{ form.user_agent || t('ui.intake_forms.na') }}</p>
                     </div>
                 </CardContent>
             </Card>
@@ -369,28 +364,33 @@ const formatDate = (dateString: string) => {
         <Dialog v-model:open="showApproveDialog">
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Approuver le Formulaire</DialogTitle>
-                    <DialogDescription> Confirmez l'approbation et la création du compte patient </DialogDescription>
+                    <DialogTitle>{{ t('ui.intake_forms.approve_dialog.title') }}</DialogTitle>
+                    <DialogDescription>{{ t('ui.intake_forms.approve_dialog.description') }}</DialogDescription>
                 </DialogHeader>
 
                 <div class="space-y-4 py-4">
                     <div class="flex items-center space-x-2">
                         <Checkbox id="create_account" v-model:checked="approveForm.create_patient_account" />
                         <Label for="create_account" class="text-sm font-normal">
-                            Créer automatiquement le compte patient et le dossier médical
+                            {{ t('ui.intake_forms.approve_dialog.create_account') }}
                         </Label>
                     </div>
 
                     <div class="space-y-2">
-                        <Label for="notes">Notes internes (optionnel)</Label>
-                        <Textarea id="notes" v-model="approveForm.notes" placeholder="Ajoutez des notes pour référence future..." rows="3" />
+                        <Label for="notes">{{ t('ui.intake_forms.approve_dialog.notes_label') }}</Label>
+                        <Textarea
+                            id="notes"
+                            v-model="approveForm.notes"
+                            :placeholder="t('ui.intake_forms.approve_dialog.notes_placeholder')"
+                            rows="3"
+                        />
                     </div>
                 </div>
 
                 <DialogFooter>
-                    <Button variant="outline" @click="showApproveDialog = false"> Annuler </Button>
+                    <Button variant="outline" @click="showApproveDialog = false">{{ t('ui.intake_forms.approve_dialog.cancel') }}</Button>
                     <Button @click="handleApprove" :disabled="approveForm.processing">
-                        {{ approveForm.processing ? 'Traitement...' : 'Approuver' }}
+                        {{ approveForm.processing ? t('ui.intake_forms.approve_dialog.processing') : t('ui.intake_forms.approve_dialog.approve') }}
                     </Button>
                 </DialogFooter>
             </DialogContent>
@@ -400,28 +400,28 @@ const formatDate = (dateString: string) => {
         <Dialog v-model:open="showRejectDialog">
             <DialogContent>
                 <DialogHeader>
-                    <DialogTitle>Rejeter le Formulaire</DialogTitle>
-                    <DialogDescription> Veuillez indiquer la raison du rejet </DialogDescription>
+                    <DialogTitle>{{ t('ui.intake_forms.reject_dialog.title') }}</DialogTitle>
+                    <DialogDescription>{{ t('ui.intake_forms.reject_dialog.description') }}</DialogDescription>
                 </DialogHeader>
 
                 <div class="space-y-4 py-4">
                     <div class="space-y-2">
-                        <Label for="reason">Raison du rejet *</Label>
+                        <Label for="reason">{{ t('ui.intake_forms.reject_dialog.reason_label') }} *</Label>
                         <Textarea
                             id="reason"
                             v-model="rejectForm.reason"
-                            placeholder="Ex: Informations incomplètes, données incorrectes..."
+                            :placeholder="t('ui.intake_forms.reject_dialog.reason_placeholder')"
                             rows="4"
                             required
                         />
-                        <p class="text-sm text-muted-foreground">Cette raison sera enregistrée dans le système</p>
+                        <p class="text-sm text-muted-foreground">{{ t('ui.intake_forms.reject_dialog.reason_note') }}</p>
                     </div>
                 </div>
 
                 <DialogFooter>
-                    <Button variant="outline" @click="showRejectDialog = false"> Annuler </Button>
+                    <Button variant="outline" @click="showRejectDialog = false">{{ t('ui.intake_forms.reject_dialog.cancel') }}</Button>
                     <Button variant="destructive" @click="handleReject" :disabled="rejectForm.processing || !rejectForm.reason">
-                        {{ rejectForm.processing ? 'Traitement...' : 'Rejeter' }}
+                        {{ rejectForm.processing ? t('ui.intake_forms.reject_dialog.processing') : t('ui.intake_forms.reject_dialog.reject') }}
                     </Button>
                 </DialogFooter>
             </DialogContent>

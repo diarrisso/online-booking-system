@@ -1,7 +1,7 @@
-import LeaveRequestController from './LeaveRequestController'
+import LeaveRequestController from './LeaveRequestController';
 
 const Staff = {
     LeaveRequestController: Object.assign(LeaveRequestController, LeaveRequestController),
-}
+};
 
-export default Staff
+export default Staff;

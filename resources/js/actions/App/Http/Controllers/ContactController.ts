@@ -1,38 +1,38 @@
-import { queryParams, type RouteQueryOptions, type RouteDefinition } from './../../../../wayfinder'
+import { queryParams, type RouteDefinition, type RouteQueryOptions } from './../../../../wayfinder';
 /**
-* @see \App\Http\Controllers\ContactController::send
-* @see app/Http/Controllers/ContactController.php:12
-* @route '/contact'
-*/
+ * @see \App\Http\Controllers\ContactController::send
+ * @see app/Http/Controllers/ContactController.php:12
+ * @route '/contact'
+ */
 export const send = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: send.url(options),
     method: 'post',
-})
+});
 
 send.definition = {
-    methods: ["post"],
+    methods: ['post'],
     url: '/contact',
-} satisfies RouteDefinition<["post"]>
+} satisfies RouteDefinition<['post']>;
 
 /**
-* @see \App\Http\Controllers\ContactController::send
-* @see app/Http/Controllers/ContactController.php:12
-* @route '/contact'
-*/
+ * @see \App\Http\Controllers\ContactController::send
+ * @see app/Http/Controllers/ContactController.php:12
+ * @route '/contact'
+ */
 send.url = (options?: RouteQueryOptions) => {
-    return send.definition.url + queryParams(options)
-}
+    return send.definition.url + queryParams(options);
+};
 
 /**
-* @see \App\Http\Controllers\ContactController::send
-* @see app/Http/Controllers/ContactController.php:12
-* @route '/contact'
-*/
+ * @see \App\Http\Controllers\ContactController::send
+ * @see app/Http/Controllers/ContactController.php:12
+ * @route '/contact'
+ */
 send.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
     url: send.url(options),
     method: 'post',
-})
+});
 
-const ContactController = { send }
+const ContactController = { send };
 
-export default ContactController
+export default ContactController;

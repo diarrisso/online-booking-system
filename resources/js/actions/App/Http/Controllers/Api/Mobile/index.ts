@@ -1,12 +1,12 @@
-import AuthController from './AuthController'
-import AppointmentController from './AppointmentController'
-import DocumentController from './DocumentController'
-import ProfileController from './ProfileController'
-import MessageController from './MessageController'
-import FamilyMemberController from './FamilyMemberController'
-import VideoConferenceController from './VideoConferenceController'
-import PrivacyController from './PrivacyController'
-import Doctor from './Doctor'
+import AppointmentController from './AppointmentController';
+import AuthController from './AuthController';
+import Doctor from './Doctor';
+import DocumentController from './DocumentController';
+import FamilyMemberController from './FamilyMemberController';
+import MessageController from './MessageController';
+import PrivacyController from './PrivacyController';
+import ProfileController from './ProfileController';
+import VideoConferenceController from './VideoConferenceController';
 
 const Mobile = {
     AuthController: Object.assign(AuthController, AuthController),
@@ -18,6 +18,6 @@ const Mobile = {
     VideoConferenceController: Object.assign(VideoConferenceController, VideoConferenceController),
     PrivacyController: Object.assign(PrivacyController, PrivacyController),
     Doctor: Object.assign(Doctor, Doctor),
-}
+};
 
-export default Mobile
+export default Mobile;

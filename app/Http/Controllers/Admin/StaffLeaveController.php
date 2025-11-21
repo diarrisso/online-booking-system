@@ -6,8 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Staff;
 use App\Models\StaffLeave;
 use App\Models\StaffLeaveBalance;
-use App\QueryFilters\SearchFilter;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -87,13 +85,99 @@ class StaffLeaveController extends Controller
     }
 
     /**
-     * Store leave request
+     * Show create leave request form
      */
-    public function store(Request $request): JsonResponse
+    public function create(): Response
+    {
+        $staff = Staff::query()->active()->get();
+
+        return Inertia::render('Admin/Staff/Leaves/Create', [
+            'staff' => $staff,
+        ]);
+    }
+
+    /**
+     * Show leave request details
+     */
+    public function show(StaffLeave $leave): Response
+    {
+        $leave->load(['staff', 'approver']);
+
+        return Inertia::render('Admin/Staff/Leaves/Show', [
+            'leave' => $leave,
+        ]);
+    }
+
+    /**
+     * Show edit leave request form
+     */
+    public function edit(StaffLeave $leave): Response
+    {
+        $leave->load(['staff', 'approver']);
+        $staff = Staff::query()->active()->get();
+
+        return Inertia::render('Admin/Staff/Leaves/Edit', [
+            'leave' => $leave,
+            'staff' => $staff,
+        ]);
+    }
+
+    /**
+     * Update leave request
+     */
+    public function update(Request $request, StaffLeave $leave)
     {
         $validated = $request->validate([
             'staff_id' => 'required|exists:staff,id',
-            'leave_type' => 'required|in:annual,sick,maternity,paternity,unpaid,compensatory',
+            'leave_type' => 'required|in:vacation,sick_leave,maternity,paternity,unpaid,compensatory,training,other',
+            'start_date' => 'required|date',
+            'end_date' => 'required|date|after_or_equal:start_date',
+            'reason' => 'required|string',
+        ]);
+
+        DB::beginTransaction();
+
+        try {
+            // Calculate total days
+            $start = new \DateTime($validated['start_date']);
+            $end = new \DateTime($validated['end_date']);
+            $validated['total_days'] = $start->diff($end)->days + 1;
+
+            $leave->update($validated);
+
+            DB::commit();
+
+            Log::info('Leave request updated', [
+                'leave_id' => $leave->id,
+                'staff_id' => $validated['staff_id'],
+                'admin_id' => auth()->id(),
+            ]);
+
+            return redirect()->route('admin.staff-leaves.index')
+                ->with('success', 'Demande de conge mise a jour avec succes');
+
+        } catch (\Exception $e) {
+            DB::rollBack();
+
+            Log::error('Failed to update leave request', [
+                'leave_id' => $leave->id,
+                'error' => $e->getMessage(),
+                'admin_id' => auth()->id(),
+            ]);
+
+            return redirect()->back()
+                ->with('error', 'Erreur lors de la mise a jour: '.$e->getMessage());
+        }
+    }
+
+    /**
+     * Store leave request
+     */
+    public function store(Request $request)
+    {
+        $validated = $request->validate([
+            'staff_id' => 'required|exists:staff,id',
+            'leave_type' => 'required|in:vacation,sick_leave,maternity,paternity,unpaid,compensatory,training,other',
             'start_date' => 'required|date',
             'end_date' => 'required|date|after_or_equal:start_date',
             'reason' => 'required|string',
@@ -126,11 +210,8 @@ class StaffLeaveController extends Controller
                 'admin_id' => auth()->id(),
             ]);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Demande de congé créée avec succès',
-                'leave' => $leave->load(['staff', 'approver']),
-            ], 201);
+            return redirect()->route('admin.staff-leaves.index')
+                ->with('success', 'Demande de congé créée avec succès');
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -140,17 +221,15 @@ class StaffLeaveController extends Controller
                 'admin_id' => auth()->id(),
             ]);
 
-            return response()->json([
-                'success' => false,
-                'message' => 'Erreur lors de la création: '.$e->getMessage(),
-            ], 500);
+            return redirect()->back()
+                ->with('error', 'Erreur lors de la création: '.$e->getMessage());
         }
     }
 
     /**
      * Approve leave request
      */
-    public function approve(Request $request, StaffLeave $leave): JsonResponse
+    public function approve(Request $request, StaffLeave $leave)
     {
         DB::beginTransaction();
 
@@ -172,11 +251,8 @@ class StaffLeaveController extends Controller
                 'approver_id' => auth()->id(),
             ]);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Congé approuvé avec succès',
-                'leave' => $leave->fresh(['staff', 'approver']),
-            ]);
+            return redirect()->back()
+                ->with('success', 'Congé approuvé avec succès');
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -186,17 +262,15 @@ class StaffLeaveController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return response()->json([
-                'success' => false,
-                'message' => 'Erreur lors de l\'approbation',
-            ], 500);
+            return redirect()->back()
+                ->with('error', 'Erreur lors de l\'approbation');
         }
     }
 
     /**
      * Reject leave request
      */
-    public function reject(Request $request, StaffLeave $leave): JsonResponse
+    public function reject(Request $request, StaffLeave $leave)
     {
         $validated = $request->validate([
             'rejection_reason' => 'required|string',
@@ -220,11 +294,8 @@ class StaffLeaveController extends Controller
                 'approver_id' => auth()->id(),
             ]);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Congé rejeté',
-                'leave' => $leave->fresh(['staff', 'approver']),
-            ]);
+            return redirect()->back()
+                ->with('success', 'Congé refusé');
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -234,17 +305,15 @@ class StaffLeaveController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return response()->json([
-                'success' => false,
-                'message' => 'Erreur lors du rejet',
-            ], 500);
+            return redirect()->back()
+                ->with('error', 'Erreur lors du rejet');
         }
     }
 
     /**
      * Delete leave request
      */
-    public function destroy(StaffLeave $leave): JsonResponse
+    public function destroy(StaffLeave $leave)
     {
         DB::beginTransaction();
 
@@ -264,10 +333,8 @@ class StaffLeaveController extends Controller
                 'admin_id' => auth()->id(),
             ]);
 
-            return response()->json([
-                'success' => true,
-                'message' => 'Demande de congé supprimée',
-            ]);
+            return redirect()->back()
+                ->with('success', 'Demande de congé supprimée');
 
         } catch (\Exception $e) {
             DB::rollBack();
@@ -277,10 +344,8 @@ class StaffLeaveController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return response()->json([
-                'success' => false,
-                'message' => 'Erreur lors de la suppression',
-            ], 500);
+            return redirect()->back()
+                ->with('error', 'Erreur lors de la suppression');
         }
     }
 
@@ -315,12 +380,14 @@ class StaffLeaveController extends Controller
     private function getDefaultLeaveDays(string $type): int
     {
         return match ($type) {
-            'annual' => 25,
-            'sick' => 15,
+            'vacation' => 25,
+            'sick_leave' => 15,
             'maternity' => 112,
             'paternity' => 28,
             'unpaid' => 0,
             'compensatory' => 10,
+            'training' => 5,
+            'other' => 0,
             default => 0,
         };
     }

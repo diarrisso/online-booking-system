@@ -3,10 +3,11 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { useI18n } from '@/composables/features/useI18n';
+import { useQueryFilters } from '@/composables/features/useQueryFilters';
+import { useDateFormatter } from '@/composables/utils/useDateFormatter';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
-import { Download, Eye, FileText, Filter, Lock, Plus, Search } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { Download, Eye, FileText, Lock, Plus, Search, X } from 'lucide-vue-next';
 
 const { t } = useI18n();
 
@@ -47,37 +48,23 @@ interface Props {
     };
 }
 
-const props = defineProps<Props>();
+defineProps<Props>();
 
-const searchQuery = ref(props.filters?.search || '');
+// Query filters with Spatie QueryBuilder integration
+const { filters, isLoading, activeFiltersCount, hasActiveFilters, resetFilters } = useQueryFilters({
+    defaultPerPage: 20,
+    defaultSort: '-visit_date',
+});
 
-const search = () => {
-    router.get(
-        route('admin.medical-records.index'),
-        {
-            search: searchQuery.value,
-        },
-        {
-            preserveState: true,
-            preserveScroll: true,
-        },
-    );
-};
+// Use centralized date formatting
+const { formatDate } = useDateFormatter();
 
 const viewRecord = (recordId: number) => {
-    router.visit(route('video-conferences.join', conferenceId));
+    router.visit(route('admin.medical-records.show', recordId));
 };
 
 const downloadRecord = (recordId: number) => {
-    window.location.href = route('video-conferences.join', conferenceId);
-};
-
-const formatDate = (date: string) => {
-    return new Date(date).toLocaleDateString('fr-FR', {
-        year: 'numeric',
-        month: 'long',
-        day: 'numeric',
-    });
+    window.location.href = route('admin.medical-records.download', recordId);
 };
 </script>
 
@@ -109,21 +96,20 @@ const formatDate = (date: string) => {
                             <div class="relative">
                                 <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
-                                    v-model="searchQuery"
+                                    v-model="filters.search"
                                     :placeholder="t('ui.admin.medical_records.search_placeholder')"
                                     class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
-                                    @keyup.enter="search"
                                 />
                             </div>
                         </div>
-                        <Button @click="search">
-                            <Search class="mr-2 h-4 w-4" />
-                            {{ t('ui.actions.search') }}
+                        <Button v-if="hasActiveFilters" @click="resetFilters" variant="outline" class="text-red-600 hover:text-red-700">
+                            <X class="mr-2 h-4 w-4" />
+                            Reset ({{ activeFiltersCount }})
                         </Button>
-                        <Button variant="outline">
-                            <Filter class="mr-2 h-4 w-4" />
-                            {{ t('ui.admin.medical_records.advanced_filters') }}
-                        </Button>
+                        <!-- Loading indicator -->
+                        <div v-if="isLoading" class="flex items-center">
+                            <div class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
+                        </div>
                     </div>
                 </CardContent>
             </Card>

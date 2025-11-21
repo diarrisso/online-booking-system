@@ -2,8 +2,11 @@
 import BarChart from '@/components/charts/BarChart.vue';
 import LineChart from '@/components/charts/LineChart.vue';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslation } from '@/composables/features/useI18n';
 import { LucideIcon } from 'lucide-vue-next';
 import { computed } from 'vue';
+
+const { t } = useTranslation();
 
 interface Props {
     title: string;
@@ -56,14 +59,14 @@ const hasData = computed(() => {
             <div v-if="!hasData" class="flex h-[300px] items-center justify-center">
                 <div class="text-center">
                     <component v-if="icon" :is="icon" class="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-                    <p class="text-muted-foreground">Aucune donnée disponible</p>
-                    <p class="mt-1 text-sm text-muted-foreground">Les données apparaîtront ici une fois enregistrées</p>
+                    <p class="text-muted-foreground">{{ t('ui.health_chart.no_data') }}</p>
+                    <p class="mt-1 text-sm text-muted-foreground">{{ t('ui.health_chart.data_will_appear') }}</p>
                 </div>
             </div>
 
             <component v-else :is="chartComponent" :labels="labels" :datasets="datasets" :height="height" />
 
-            <div v-if="unit && hasData" class="mt-4 text-center text-xs text-muted-foreground">Unité: {{ unit }}</div>
+            <div v-if="unit && hasData" class="mt-4 text-center text-xs text-muted-foreground">{{ t('ui.health_chart.unit') }}: {{ unit }}</div>
         </CardContent>
     </Card>
 </template>

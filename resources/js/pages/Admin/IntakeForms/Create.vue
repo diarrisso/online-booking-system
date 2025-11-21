@@ -6,6 +6,9 @@ import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, useForm } from '@inertiajs/vue3';
 import { QrCode } from 'lucide-vue-next';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 const form = useForm({
     note: '',
@@ -20,13 +23,13 @@ const generateForm = () => {
 
 <template>
     <AppLayout>
-        <Head title="Générer un Formulaire d'Admission" />
+        <Head :title="t('ui.intake_forms.create.title')" />
 
         <div class="space-y-6">
             <!-- Header -->
             <div>
-                <h1 class="text-3xl font-bold tracking-tight">Nouveau Formulaire d'Admission</h1>
-                <p class="mt-2 text-muted-foreground">Générez un QR code pour permettre à un nouveau patient de remplir son formulaire d'admission</p>
+                <h1 class="text-3xl font-bold tracking-tight">{{ t('ui.intake_forms.create.title') }}</h1>
+                <p class="mt-2 text-muted-foreground">{{ t('ui.intake_forms.create.subtitle') }}</p>
             </div>
 
             <!-- Main Card -->
@@ -34,34 +37,36 @@ const generateForm = () => {
                 <CardHeader>
                     <CardTitle class="flex items-center gap-2">
                         <QrCode class="h-5 w-5" />
-                        Générer un QR Code
+                        {{ t('ui.intake_forms.create.generate_title') }}
                     </CardTitle>
-                    <CardDescription> Le patient pourra scanner ce QR code avec son smartphone pour accéder au formulaire </CardDescription>
+                    <CardDescription>{{ t('ui.intake_forms.create.generate_description') }}</CardDescription>
                 </CardHeader>
 
                 <CardContent class="space-y-6">
                     <!-- Optional Note -->
                     <div class="space-y-2">
-                        <Label for="note">Note interne (optionnel)</Label>
+                        <Label for="note">{{ t('ui.intake_forms.create.note_label') }}</Label>
                         <Textarea
                             id="note"
                             v-model="form.note"
-                            placeholder="Ajoutez une note pour identifier ce formulaire (ex: Patient vu en salle d'attente, recommandation du Dr. Smith...)"
+                            :placeholder="t('ui.intake_forms.create.note_placeholder')"
                             rows="3"
                             :disabled="form.processing"
                         />
-                        <p class="text-sm text-muted-foreground">Cette note est visible uniquement par l'équipe administrative</p>
+                        <p class="text-sm text-muted-foreground">{{ t('ui.intake_forms.create.note_info') }}</p>
                     </div>
 
                     <!-- Information Box -->
                     <div class="rounded-lg border border-blue-200 bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-900/20">
-                        <h4 class="mb-2 font-semibold text-blue-900 dark:text-blue-100">Comment ça fonctionne ?</h4>
+                        <h4 class="mb-2 font-semibold text-blue-900 dark:text-blue-100">{{ t('ui.intake_forms.create.how_it_works') }}</h4>
                         <ul class="space-y-1 text-sm text-blue-800 dark:text-blue-200">
-                            <li>• Un QR code unique sera généré</li>
-                            <li>• Le patient scanne le QR code avec son smartphone</li>
-                            <li>• Il remplit le formulaire directement sur son téléphone</li>
-                            <li>• Vous recevez une notification quand le formulaire est soumis</li>
-                            <li>• Le lien est valide pendant <strong>7 jours</strong></li>
+                            <li>{{ t('ui.intake_forms.create.steps.qr_generated') }}</li>
+                            <li>{{ t('ui.intake_forms.create.steps.patient_scans') }}</li>
+                            <li>{{ t('ui.intake_forms.create.steps.fills_form') }}</li>
+                            <li>{{ t('ui.intake_forms.create.steps.notification') }}</li>
+                            <li>
+                                {{ t('ui.intake_forms.create.steps.validity') }} <strong>7 {{ t('ui.intake_forms.create.steps.days') }}</strong>
+                            </li>
                         </ul>
                     </div>
 
@@ -76,11 +81,11 @@ const generateForm = () => {
                     <div class="flex gap-3">
                         <Button @click="generateForm" :disabled="form.processing" class="flex-1">
                             <QrCode class="mr-2 h-4 w-4" />
-                            {{ form.processing ? 'Génération...' : 'Générer le QR Code' }}
+                            {{ form.processing ? t('ui.intake_forms.create.generating') : t('ui.intake_forms.create.generate_button') }}
                         </Button>
 
                         <Button variant="outline" @click="$inertia.visit(route('admin.intake-forms.index'))" :disabled="form.processing">
-                            Annuler
+                            {{ t('ui.intake_forms.create.cancel') }}
                         </Button>
                     </div>
                 </CardContent>
@@ -89,26 +94,25 @@ const generateForm = () => {
             <!-- Examples & Tips -->
             <Card class="max-w-2xl">
                 <CardHeader>
-                    <CardTitle class="text-lg">Conseils d'utilisation</CardTitle>
+                    <CardTitle class="text-lg">{{ t('ui.intake_forms.tips.title') }}</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-4 text-sm">
                     <div>
-                        <h4 class="mb-1 font-semibold">Pour un nouveau patient en salle d'attente :</h4>
+                        <h4 class="mb-1 font-semibold">{{ t('ui.intake_forms.tips.waiting_room.title') }}</h4>
                         <p class="text-muted-foreground">
-                            Générez le QR code, montrez-le sur votre écran ou imprimez-le. Le patient peut le scanner et remplir le formulaire pendant
-                            qu'il attend.
+                            {{ t('ui.intake_forms.tips.waiting_room.description') }}
                         </p>
                     </div>
                     <div>
-                        <h4 class="mb-1 font-semibold">Pour un patient à distance :</h4>
+                        <h4 class="mb-1 font-semibold">{{ t('ui.intake_forms.tips.remote.title') }}</h4>
                         <p class="text-muted-foreground">
-                            Après génération du QR code, vous pouvez copier le lien et l'envoyer par email ou SMS au patient.
+                            {{ t('ui.intake_forms.tips.remote.description') }}
                         </p>
                     </div>
                     <div>
-                        <h4 class="mb-1 font-semibold">Affichage permanent :</h4>
+                        <h4 class="mb-1 font-semibold">{{ t('ui.intake_forms.tips.permanent.title') }}</h4>
                         <p class="text-muted-foreground">
-                            Vous pouvez imprimer un QR code et l'afficher à la réception. Chaque scan créera un nouveau formulaire indépendant.
+                            {{ t('ui.intake_forms.tips.permanent.description') }}
                         </p>
                     </div>
                 </CardContent>

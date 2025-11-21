@@ -6,10 +6,22 @@
   "commands": {
     "lint": "npm run lint",
     "test": "php artisan test",
-    "dev": "php artisan serve & npm run dev"
+    "dev": "php artisan serve & npm run dev",
+    "auto-test": ".claude/scripts/auto-test-fix.sh",
+    "auto-lint": ".claude/scripts/auto-lint-fix.sh",
+    "auto-build": ".claude/scripts/auto-build.sh",
+    "daily-review": ".claude/scripts/daily-review.sh",
+    "pre-commit": ".claude/scripts/pre-commit.sh",
+    "translation-audit": ".claude/scripts/translation-audit.sh",
+    "translation-agent": ".claude/scripts/translation-agent.sh"
   },
   "preferences": {
     "autoLint": true,
     "autoTypecheck": false
+  },
+  "automation": {
+    "scripts_dir": ".claude/scripts",
+    "max_turns": 5,
+    "timeout_seconds": 300
   }
 }

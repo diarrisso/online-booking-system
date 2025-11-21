@@ -2,7 +2,6 @@
 
 namespace App\Models;
 
-use Illuminate\Database\Eloquent\Attributes\Scope;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -219,8 +218,7 @@ class Invoice extends Model
     /**
      * Filter invoices by payment status (paid, pending, partial, overdue)
      */
-    #[Scope]
-    public function status(Builder $query, string $status): Builder
+    public function scopeStatus(Builder $query, string $status): Builder
     {
         return $query->where('payment_status', $status);
     }
@@ -228,8 +226,7 @@ class Invoice extends Model
     /**
      * Filter invoices that are fully paid
      */
-    #[Scope]
-    public function paid(Builder $query): Builder
+    public function scopePaid(Builder $query): Builder
     {
         return $query->where('payment_status', 'paid');
     }
@@ -237,8 +234,7 @@ class Invoice extends Model
     /**
      * Filter invoices that are pending payment
      */
-    #[Scope]
-    public function pending(Builder $query): Builder
+    public function scopePending(Builder $query): Builder
     {
         return $query->where('payment_status', 'pending');
     }
@@ -246,8 +242,7 @@ class Invoice extends Model
     /**
      * Filter invoices that are overdue
      */
-    #[Scope]
-    public function overdue(Builder $query): Builder
+    public function scopeOverdue(Builder $query): Builder
     {
         return $query->where('payment_status', 'overdue')
             ->orWhere(function ($q) {
@@ -259,8 +254,7 @@ class Invoice extends Model
     /**
      * Filter invoices with partial payment
      */
-    #[Scope]
-    public function partial(Builder $query): Builder
+    public function scopePartial(Builder $query): Builder
     {
         return $query->where('payment_status', 'partial');
     }
@@ -268,8 +262,7 @@ class Invoice extends Model
     /**
      * Filter invoices for a specific patient
      */
-    #[Scope]
-    public function forPatient(Builder $query, int $patientId): Builder
+    public function scopeForPatient(Builder $query, int|string $patientId): Builder
     {
         return $query->where('patient_id', $patientId);
     }
@@ -277,8 +270,7 @@ class Invoice extends Model
     /**
      * Filter invoices for a specific doctor
      */
-    #[Scope]
-    public function forDoctor(Builder $query, int $doctorId): Builder
+    public function scopeForDoctor(Builder $query, int|string $doctorId): Builder
     {
         return $query->where('doctor_id', $doctorId);
     }
@@ -286,8 +278,7 @@ class Invoice extends Model
     /**
      * Filter invoices issued this month
      */
-    #[Scope]
-    public function thisMonth(Builder $query): Builder
+    public function scopeThisMonth(Builder $query): Builder
     {
         return $query->whereMonth('issue_date', now()->month)
             ->whereYear('issue_date', now()->year);
@@ -296,8 +287,7 @@ class Invoice extends Model
     /**
      * Filter invoices paid this month
      */
-    #[Scope]
-    public function paidThisMonth(Builder $query): Builder
+    public function scopePaidThisMonth(Builder $query): Builder
     {
         return $query->where('payment_status', 'paid')
             ->whereMonth('paid_date', now()->month)
@@ -307,17 +297,19 @@ class Invoice extends Model
     /**
      * Filter invoices by date range
      */
-    #[Scope]
-    public function issuedBetween(Builder $query, string $startDate, string $endDate): Builder
+    public function scopeIssuedBetween(Builder $query, string $startDate, ?string $endDate = null): Builder
     {
-        return $query->whereBetween('issue_date', [$startDate, $endDate]);
+        if ($endDate) {
+            return $query->whereBetween('issue_date', [$startDate, $endDate]);
+        }
+
+        return $query->where('issue_date', '>=', $startDate);
     }
 
     /**
      * Filter invoices due between dates
      */
-    #[Scope]
-    public function dueBetween(Builder $query, string $startDate, string $endDate): Builder
+    public function scopeDueBetween(Builder $query, string $startDate, string $endDate): Builder
     {
         return $query->whereBetween('due_date', [$startDate, $endDate]);
     }
@@ -325,8 +317,7 @@ class Invoice extends Model
     /**
      * Filter invoices with total amount between min and max
      */
-    #[Scope]
-    public function amountBetween(Builder $query, float $min, float $max): Builder
+    public function scopeAmountBetween(Builder $query, float $min, float $max): Builder
     {
         return $query->whereBetween('total', [$min, $max]);
     }
@@ -334,8 +325,7 @@ class Invoice extends Model
     /**
      * Search invoices by invoice number or patient name
      */
-    #[Scope]
-    public function search(Builder $query, string $search): Builder
+    public function scopeSearch(Builder $query, string $search): Builder
     {
         return $query->where(function ($q) use ($search) {
             $q->where('invoice_number', 'like', "%{$search}%")
@@ -348,8 +338,7 @@ class Invoice extends Model
     /**
      * Filter invoices sent to insurance
      */
-    #[Scope]
-    public function sentToInsurance(Builder $query): Builder
+    public function scopeSentToInsurance(Builder $query): Builder
     {
         return $query->where('sent_to_insurance', 1);
     }
@@ -357,8 +346,7 @@ class Invoice extends Model
     /**
      * Filter invoices not yet sent to insurance
      */
-    #[Scope]
-    public function notSentToInsurance(Builder $query): Builder
+    public function scopeNotSentToInsurance(Builder $query): Builder
     {
         return $query->where('sent_to_insurance', 0);
     }
@@ -366,8 +354,7 @@ class Invoice extends Model
     /**
      * Filter invoices with insurance coverage
      */
-    #[Scope]
-    public function withInsurance(Builder $query): Builder
+    public function scopeWithInsurance(Builder $query): Builder
     {
         return $query->whereNotNull('insurance_id');
     }
@@ -375,8 +362,7 @@ class Invoice extends Model
     /**
      * Filter invoices without insurance coverage
      */
-    #[Scope]
-    public function withoutInsurance(Builder $query): Builder
+    public function scopeWithoutInsurance(Builder $query): Builder
     {
         return $query->whereNull('insurance_id');
     }

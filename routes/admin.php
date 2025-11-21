@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\AccessLogsController;
 use App\Http\Controllers\Admin\AccountingExportController;
+use App\Http\Controllers\Admin\AdvancedSettingsController;
 use App\Http\Controllers\Admin\ApiKeyManagementController;
 use App\Http\Controllers\Admin\AppearanceSettingsController;
 use App\Http\Controllers\Admin\ApplicationSettingsController;
@@ -103,7 +104,11 @@ Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('
     // Staff Leaves
     Route::prefix('staff-leaves')->name('staff-leaves.')->group(function () {
         Route::get('/', [StaffLeaveController::class, 'index'])->name('index');
+        Route::get('/create', [StaffLeaveController::class, 'create'])->name('create');
+        Route::get('/{leave}', [StaffLeaveController::class, 'show'])->name('show');
+        Route::get('/{leave}/edit', [StaffLeaveController::class, 'edit'])->name('edit');
         Route::post('/', [StaffLeaveController::class, 'store'])->name('store');
+        Route::put('/{leave}', [StaffLeaveController::class, 'update'])->name('update');
         Route::post('/{leave}/approve', [StaffLeaveController::class, 'approve'])->name('approve');
         Route::post('/{leave}/reject', [StaffLeaveController::class, 'reject'])->name('reject');
         Route::delete('/{leave}', [StaffLeaveController::class, 'destroy'])->name('destroy');
@@ -140,6 +145,19 @@ Route::middleware(['auth', 'role:admin', 'log.access'])->prefix('admin')->name('
         Route::put('/vat-rates', [ApplicationSettingsController::class, 'updateVatRates'])->name('vat-rates.update');
         Route::put('/business-hours', [ApplicationSettingsController::class, 'updateBusinessHours'])->name('business-hours.update');
     });
+
+    // Advanced Settings (Notifications, Booking, Documents, Automation)
+    Route::get('/settings/notifications', [AdvancedSettingsController::class, 'notifications'])->name('settings.notifications');
+    Route::put('/settings/notifications', [AdvancedSettingsController::class, 'updateNotifications'])->name('settings.notifications.update');
+
+    Route::get('/settings/booking', [AdvancedSettingsController::class, 'booking'])->name('settings.booking');
+    Route::put('/settings/booking', [AdvancedSettingsController::class, 'updateBooking'])->name('settings.booking.update');
+
+    Route::get('/settings/documents', [AdvancedSettingsController::class, 'documents'])->name('settings.documents');
+    Route::put('/settings/documents', [AdvancedSettingsController::class, 'updateDocuments'])->name('settings.documents.update');
+
+    Route::get('/settings/automation', [AdvancedSettingsController::class, 'automation'])->name('settings.automation');
+    Route::put('/settings/automation', [AdvancedSettingsController::class, 'updateAutomation'])->name('settings.automation.update');
 
     // Pricing Management
     Route::prefix('pricing')->name('pricing.')->group(function () {

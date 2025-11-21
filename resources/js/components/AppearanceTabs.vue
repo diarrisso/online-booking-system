@@ -1,6 +1,8 @@
 <script setup lang="ts">
+import { useTranslation } from '@/composables/features/useI18n';
 import { useTheme } from '@/composables/features/useTheme';
 import { Monitor, Moon, Sun } from 'lucide-vue-next';
+import { computed } from 'vue';
 
 interface Props {
     class?: string;
@@ -8,13 +10,17 @@ interface Props {
 
 const { class: containerClass = '' } = defineProps<Props>();
 
+const { t } = useTranslation();
 const { appearance, updateAppearance } = useTheme();
 
-const tabs = [
-    { value: 'light', Icon: Sun, label: 'Light' },
-    { value: 'dark', Icon: Moon, label: 'Dark' },
-    { value: 'system', Icon: Monitor, label: 'System' },
-] as const;
+const tabs = computed(
+    () =>
+        [
+            { value: 'light', Icon: Sun, label: t('ui.settings.theme_light') },
+            { value: 'dark', Icon: Moon, label: t('ui.settings.theme_dark') },
+            { value: 'system', Icon: Monitor, label: t('ui.settings.theme_system') },
+        ] as const,
+);
 </script>
 
 <template>

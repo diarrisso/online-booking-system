@@ -7,7 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import AppLayout from '@/layouts/AppLayout.vue';
-import { Head, router, useForm } from '@inertiajs/vue3';
+import { Head, useForm } from '@inertiajs/vue3';
 import { AlertCircle, CheckCircle, FileImage, Loader2, Upload } from 'lucide-vue-next';
 import { ref } from 'vue';
 
@@ -290,7 +290,7 @@ const resetForm = () => {
                             <!-- Raw Analysis (if no structured data) -->
                             <div v-if="analysisResult.raw_analysis" class="space-y-2">
                                 <h4 class="font-semibold">Analyse brute:</h4>
-                                <div class="rounded-lg bg-muted p-3 text-sm whitespace-pre-wrap">
+                                <div class="whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">
                                     {{ analysisResult.raw_analysis }}
                                 </div>
                             </div>

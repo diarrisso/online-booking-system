@@ -6,49 +6,33 @@ use App\Http\Controllers\Controller;
 use App\Models\InventoryTransaction;
 use App\Models\MedicalInventoryItem;
 use App\Models\Supplier;
+use App\QueryFilters\SearchFilter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class MedicalInventoryController extends Controller
 {
     public function index(Request $request)
     {
-        $query = MedicalInventoryItem::with('supplier')
-            ->select('medical_inventory_items.*');
+        $items = QueryBuilder::for(MedicalInventoryItem::class)
+            ->with('supplier')
+            ->allowedFilters([
+                AllowedFilter::custom('search', new SearchFilter(['name', 'reference_code', 'batch_number'])),
+                AllowedFilter::exact('category'),
+                AllowedFilter::exact('status'),
+                AllowedFilter::exact('supplier_id'),
+                AllowedFilter::scope('low_stock', 'lowStock'),
+                AllowedFilter::scope('expiring_soon', 'expiringSoon'),
+                AllowedFilter::scope('expired'),
+            ])
+            ->allowedSorts(['name', 'quantity', 'unit_price', 'expiration_date', 'created_at'])
+            ->defaultSort('-created_at')
+            ->paginate($request->get('per_page', 20))
+            ->withQueryString();
 
-        // Search
-        if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', "%{$request->search}%")
-                    ->orWhere('reference_code', 'like', "%{$request->search}%")
-                    ->orWhere('batch_number', 'like', "%{$request->search}%");
-            });
-        }
-
-        // Filter by category
-        if ($request->category) {
-            $query->where('category', $request->category);
-        }
-
-        // Filter by status
-        if ($request->status) {
-            $query->where('status', $request->status);
-        }
-
-        // Filter by low stock
-        if ($request->low_stock) {
-            $query->lowStock();
-        }
-
-        // Filter by expiring soon
-        if ($request->expiring_soon) {
-            $query->expiringSoon(30);
-        }
-
-        $items = $query->latest()->paginate(20)->withQueryString();
-
-        // Stats
         $stats = [
             'total_items' => MedicalInventoryItem::count(),
             'low_stock_count' => MedicalInventoryItem::lowStock()->count(),
@@ -60,7 +44,7 @@ class MedicalInventoryController extends Controller
         return Inertia::render('Admin/Inventory/Index', [
             'items' => $items,
             'stats' => $stats,
-            'filters' => $request->only(['search', 'category', 'status', 'low_stock', 'expiring_soon']),
+            'filters' => $request->only(['filter', 'sort', 'per_page']),
         ]);
     }
 

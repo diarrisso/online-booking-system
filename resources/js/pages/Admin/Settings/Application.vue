@@ -12,6 +12,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router, useForm } from '@inertiajs/vue3';
 import { AlertCircle, Briefcase, Building, Clock, DollarSign, Globe, Hospital, Save, Shield } from 'lucide-vue-next';
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 interface Props {
     settings: {
@@ -129,40 +132,44 @@ const toggleLanguage = (langCode: string) => {
         form.enabled_languages.push(langCode);
     }
 };
+
+const getFacilityTypeLabel = (type: string) => {
+    return type === 'clinic' ? t('admin_settings.facility.clinic') : t('admin_settings.facility.private_practice');
+};
 </script>
 
 <template>
-    <Head title="Paramètres Application" />
+    <Head :title="t('admin_settings.application_title')" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Paramètres de l'Application</h1>
-                    <p class="text-muted-foreground">Configuration globale du système</p>
+                    <h1 class="text-3xl font-bold tracking-tight">{{ t('admin_settings.application_title') }}</h1>
+                    <p class="text-muted-foreground">{{ t('admin_settings.application_subtitle') }}</p>
                 </div>
             </div>
 
             <form @submit.prevent="submit" class="space-y-6">
-                <!-- Type d'Établissement -->
+                <!-- Type d'Etablissement -->
                 <Card>
                     <CardHeader>
                         <div class="flex items-center justify-between">
                             <div>
                                 <div class="flex items-center gap-2">
                                     <Building class="h-5 w-5 text-blue-500" />
-                                    <CardTitle>Type d'Établissement</CardTitle>
+                                    <CardTitle>{{ t('admin_settings.facility.title') }}</CardTitle>
                                 </div>
-                                <CardDescription>Cabinet privé ou clinique complète</CardDescription>
+                                <CardDescription>{{ t('admin_settings.facility.description') }}</CardDescription>
                             </div>
                             <Badge v-if="settings.facility_type === 'clinic'" class="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200">
                                 <Hospital class="mr-1 h-3 w-3" />
-                                Clinique
+                                {{ t('admin_settings.facility.clinic') }}
                             </Badge>
                             <Badge v-else class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
                                 <Briefcase class="mr-1 h-3 w-3" />
-                                Cabinet Privé
+                                {{ t('admin_settings.facility.private_practice') }}
                             </Badge>
                         </div>
                     </CardHeader>
@@ -171,22 +178,22 @@ const toggleLanguage = (langCode: string) => {
                             <div class="flex items-start gap-4">
                                 <AlertCircle class="h-5 w-5 text-orange-500" />
                                 <div class="flex-1">
-                                    <p class="font-medium">Type actuel: {{ settings.facility_type === 'clinic' ? 'Clinique' : 'Cabinet Privé' }}</p>
+                                    <p class="font-medium">{{ t('admin_settings.facility.current_type') }} {{ getFacilityTypeLabel(settings.facility_type) }}</p>
                                     <p class="text-sm text-muted-foreground">
                                         {{
                                             settings.facility_type === 'clinic'
-                                                ? "Fonctionnalités cliniques activées (hospitalisations, salles d'opération, etc.)"
-                                                : 'Configuration pour cabinet privé (consultations, rendez-vous)'
+                                                ? t('admin_settings.facility.clinic_features')
+                                                : t('admin_settings.facility.private_features')
                                         }}
                                     </p>
                                 </div>
-                                <Button @click="openFacilityTypeDialog" type="button" variant="outline"> Changer de Type </Button>
+                                <Button @click="openFacilityTypeDialog" type="button" variant="outline">{{ t('admin_settings.facility.change_type') }}</Button>
                             </div>
                         </div>
 
                         <div class="space-y-2">
-                            <Label for="facility_name">Nom de l'Établissement</Label>
-                            <Input id="facility_name" v-model="form.facility_name" placeholder="Cabinet Médical Dr. Smith" />
+                            <Label for="facility_name">{{ t('admin_settings.facility.name') }}</Label>
+                            <Input id="facility_name" v-model="form.facility_name" :placeholder="t('admin_settings.facility.name_placeholder')" />
                         </div>
                     </CardContent>
                 </Card>
@@ -196,14 +203,14 @@ const toggleLanguage = (langCode: string) => {
                     <CardHeader>
                         <div class="flex items-center gap-2">
                             <Globe class="h-5 w-5 text-purple-500" />
-                            <CardTitle>Localisation & Devise</CardTitle>
+                            <CardTitle>{{ t('admin_settings.localization.title') }}</CardTitle>
                         </div>
-                        <CardDescription>Paramètres régionaux et monétaires</CardDescription>
+                        <CardDescription>{{ t('admin_settings.localization.description') }}</CardDescription>
                     </CardHeader>
                     <CardContent class="space-y-4">
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div class="space-y-2">
-                                <Label for="country_code">Pays</Label>
+                                <Label for="country_code">{{ t('admin_settings.localization.country') }}</Label>
                                 <Select v-model="form.country_code" @update:model-value="onCountryChange">
                                     <SelectTrigger>
                                         <SelectValue />
@@ -217,7 +224,7 @@ const toggleLanguage = (langCode: string) => {
                             </div>
 
                             <div class="space-y-2">
-                                <Label for="currency">Devise</Label>
+                                <Label for="currency">{{ t('admin_settings.localization.currency') }}</Label>
                                 <Select v-model="form.currency">
                                     <SelectTrigger>
                                         <SelectValue />
@@ -233,7 +240,7 @@ const toggleLanguage = (langCode: string) => {
 
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div class="space-y-2">
-                                <Label for="timezone">Fuseau Horaire</Label>
+                                <Label for="timezone">{{ t('admin_settings.localization.timezone') }}</Label>
                                 <Select v-model="form.timezone">
                                     <SelectTrigger>
                                         <SelectValue />
@@ -247,7 +254,7 @@ const toggleLanguage = (langCode: string) => {
                             </div>
 
                             <div class="space-y-2">
-                                <Label for="language">Langue par Défaut</Label>
+                                <Label for="language">{{ t('admin_settings.localization.default_language') }}</Label>
                                 <Select v-model="form.language">
                                     <SelectTrigger>
                                         <SelectValue />
@@ -262,7 +269,7 @@ const toggleLanguage = (langCode: string) => {
                         </div>
 
                         <div class="space-y-2">
-                            <Label>Langues Activées</Label>
+                            <Label>{{ t('admin_settings.localization.enabled_languages') }}</Label>
                             <div class="flex gap-4">
                                 <div v-for="lang in languages" :key="lang.code" class="flex items-center space-x-2">
                                     <Checkbox
@@ -282,104 +289,103 @@ const toggleLanguage = (langCode: string) => {
                     <CardHeader>
                         <div class="flex items-center gap-2">
                             <DollarSign class="h-5 w-5 text-green-500" />
-                            <CardTitle>Configuration de la TVA</CardTitle>
+                            <CardTitle>{{ t('admin_settings.vat.title') }}</CardTitle>
                         </div>
-                        <CardDescription>Taux de taxe sur la valeur ajoutée</CardDescription>
+                        <CardDescription>{{ t('admin_settings.vat.description') }}</CardDescription>
                     </CardHeader>
                     <CardContent class="space-y-4">
                         <div class="space-y-2">
-                            <Label for="default_vat_rate">Taux de TVA par Défaut (%)</Label>
+                            <Label for="default_vat_rate">{{ t('admin_settings.vat.default_rate') }}</Label>
                             <Input id="default_vat_rate" v-model.number="form.default_vat_rate" type="number" step="0.01" min="0" max="100" />
                         </div>
 
                         <div class="rounded-lg bg-blue-50 p-4 dark:bg-blue-950">
                             <p class="text-sm text-blue-900 dark:text-blue-100">
-                                <strong>Note:</strong> Vous pouvez configurer des taux de TVA spécifiques par catégorie de service dans la section
-                                Tarification.
+                                <strong>Note:</strong> {{ t('admin_settings.vat.note') }}
                             </p>
                         </div>
                     </CardContent>
                 </Card>
 
-                <!-- Fonctionnalités Clinique -->
+                <!-- Fonctionnalites Clinique -->
                 <Card v-if="form.facility_type === 'clinic'">
                     <CardHeader>
                         <div class="flex items-center gap-2">
                             <Hospital class="h-5 w-5 text-red-500" />
-                            <CardTitle>Fonctionnalités Clinique</CardTitle>
+                            <CardTitle>{{ t('admin_settings.clinic_features.title') }}</CardTitle>
                         </div>
-                        <CardDescription>Modules spécifiques aux cliniques</CardDescription>
+                        <CardDescription>{{ t('admin_settings.clinic_features.description') }}</CardDescription>
                     </CardHeader>
                     <CardContent class="space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="space-y-0.5">
-                                <Label for="enable_hospitalizations">Hospitalisations</Label>
-                                <p class="text-sm text-muted-foreground">Gestion des entrées et sorties de patients</p>
+                                <Label for="enable_hospitalizations">{{ t('admin_settings.clinic_features.hospitalizations') }}</Label>
+                                <p class="text-sm text-muted-foreground">{{ t('admin_settings.clinic_features.hospitalizations_description') }}</p>
                             </div>
                             <Switch id="enable_hospitalizations" v-model:checked="form.enable_hospitalizations" />
                         </div>
 
                         <div class="flex items-center justify-between">
                             <div class="space-y-0.5">
-                                <Label for="enable_operating_rooms">Salles d'Opération</Label>
-                                <p class="text-sm text-muted-foreground">Bloc opératoire et chirurgie</p>
+                                <Label for="enable_operating_rooms">{{ t('admin_settings.clinic_features.operating_rooms') }}</Label>
+                                <p class="text-sm text-muted-foreground">{{ t('admin_settings.clinic_features.operating_rooms_description') }}</p>
                             </div>
                             <Switch id="enable_operating_rooms" v-model:checked="form.enable_operating_rooms" />
                         </div>
 
                         <div class="flex items-center justify-between">
                             <div class="space-y-0.5">
-                                <Label for="enable_delivery_rooms">Salles d'Accouchement</Label>
-                                <p class="text-sm text-muted-foreground">Maternité et accouchements</p>
+                                <Label for="enable_delivery_rooms">{{ t('admin_settings.clinic_features.delivery_rooms') }}</Label>
+                                <p class="text-sm text-muted-foreground">{{ t('admin_settings.clinic_features.delivery_rooms_description') }}</p>
                             </div>
                             <Switch id="enable_delivery_rooms" v-model:checked="form.enable_delivery_rooms" />
                         </div>
 
                         <div class="flex items-center justify-between">
                             <div class="space-y-0.5">
-                                <Label for="enable_emergency_rooms">Services d'Urgence</Label>
-                                <p class="text-sm text-muted-foreground">Urgences avec triage</p>
+                                <Label for="enable_emergency_rooms">{{ t('admin_settings.clinic_features.emergency_rooms') }}</Label>
+                                <p class="text-sm text-muted-foreground">{{ t('admin_settings.clinic_features.emergency_rooms_description') }}</p>
                             </div>
                             <Switch id="enable_emergency_rooms" v-model:checked="form.enable_emergency_rooms" />
                         </div>
                     </CardContent>
                 </Card>
 
-                <!-- Options Générales -->
+                <!-- Options Generales -->
                 <Card>
                     <CardHeader>
-                        <CardTitle>Options Générales</CardTitle>
-                        <CardDescription>Configuration des fonctionnalités</CardDescription>
+                        <CardTitle>{{ t('admin_settings.options.title') }}</CardTitle>
+                        <CardDescription>{{ t('admin_settings.options.description') }}</CardDescription>
                     </CardHeader>
                     <CardContent class="space-y-4">
                         <div class="flex items-center justify-between">
                             <div class="space-y-0.5">
-                                <Label for="enable_german_insurance">Assurance Allemande</Label>
-                                <p class="text-sm text-muted-foreground">Support GOÄ/EBM et assurances allemandes</p>
+                                <Label for="enable_german_insurance">{{ t('admin_settings.options.german_insurance') }}</Label>
+                                <p class="text-sm text-muted-foreground">{{ t('admin_settings.options.german_insurance_description') }}</p>
                             </div>
                             <Switch id="enable_german_insurance" v-model:checked="form.enable_german_insurance" />
                         </div>
 
                         <div class="flex items-center justify-between">
                             <div class="space-y-0.5">
-                                <Label for="enable_inventory">Gestion d'Inventaire</Label>
-                                <p class="text-sm text-muted-foreground">Stock de médicaments et fournitures</p>
+                                <Label for="enable_inventory">{{ t('admin_settings.options.inventory') }}</Label>
+                                <p class="text-sm text-muted-foreground">{{ t('admin_settings.options.inventory_description') }}</p>
                             </div>
                             <Switch id="enable_inventory" v-model:checked="form.enable_inventory" />
                         </div>
 
                         <div class="flex items-center justify-between">
                             <div class="space-y-0.5">
-                                <Label for="auto_invoice_generation">Facturation Automatique</Label>
-                                <p class="text-sm text-muted-foreground">Génération auto des factures après consultation</p>
+                                <Label for="auto_invoice_generation">{{ t('admin_settings.options.auto_invoice') }}</Label>
+                                <p class="text-sm text-muted-foreground">{{ t('admin_settings.options.auto_invoice_description') }}</p>
                             </div>
                             <Switch id="auto_invoice_generation" v-model:checked="form.auto_invoice_generation" />
                         </div>
 
                         <div class="flex items-center justify-between">
                             <div class="space-y-0.5">
-                                <Label for="require_payment_before_consultation">Paiement Avant Consultation</Label>
-                                <p class="text-sm text-muted-foreground">Requis pour pays sans assurance (Guinée)</p>
+                                <Label for="require_payment_before_consultation">{{ t('admin_settings.options.payment_before') }}</Label>
+                                <p class="text-sm text-muted-foreground">{{ t('admin_settings.options.payment_before_description') }}</p>
                             </div>
                             <Switch id="require_payment_before_consultation" v-model:checked="form.require_payment_before_consultation" />
                         </div>
@@ -391,13 +397,13 @@ const toggleLanguage = (langCode: string) => {
                     <CardHeader>
                         <div class="flex items-center gap-2">
                             <Clock class="h-5 w-5 text-orange-500" />
-                            <CardTitle>Configuration des Rendez-vous</CardTitle>
+                            <CardTitle>{{ t('admin_settings.appointments.config_title') }}</CardTitle>
                         </div>
                     </CardHeader>
                     <CardContent class="space-y-4">
                         <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
                             <div class="space-y-2">
-                                <Label for="appointment_duration_default">Durée par Défaut (minutes)</Label>
+                                <Label for="appointment_duration_default">{{ t('admin_settings.appointments.duration') }}</Label>
                                 <Input
                                     id="appointment_duration_default"
                                     v-model.number="form.appointment_duration_default"
@@ -408,13 +414,13 @@ const toggleLanguage = (langCode: string) => {
                             </div>
 
                             <div class="space-y-2">
-                                <Label for="max_appointments_per_day">Max Rendez-vous par Jour</Label>
+                                <Label for="max_appointments_per_day">{{ t('admin_settings.appointments.max_per_day') }}</Label>
                                 <Input
                                     id="max_appointments_per_day"
                                     v-model.number="form.max_appointments_per_day"
                                     type="number"
                                     min="1"
-                                    placeholder="Illimité"
+                                    :placeholder="t('admin_settings.appointments.unlimited')"
                                 />
                             </div>
                         </div>
@@ -425,7 +431,7 @@ const toggleLanguage = (langCode: string) => {
                 <div class="flex justify-end gap-2">
                     <Button type="submit" :disabled="form.processing">
                         <Save class="mr-2 h-4 w-4" />
-                        {{ form.processing ? 'Enregistrement...' : 'Enregistrer les Paramètres' }}
+                        {{ form.processing ? t('admin_settings.actions.saving') : t('admin_settings.actions.save_settings') }}
                     </Button>
                 </div>
             </form>
@@ -437,9 +443,9 @@ const toggleLanguage = (langCode: string) => {
                 <DialogHeader>
                     <DialogTitle class="flex items-center gap-2">
                         <Shield class="h-5 w-5 text-orange-500" />
-                        Changer le Type d'Établissement
+                        {{ t('admin_settings.dialog.change_type_title') }}
                     </DialogTitle>
-                    <DialogDescription>Cette action modifiera la configuration globale du système</DialogDescription>
+                    <DialogDescription>{{ t('admin_settings.dialog.change_type_description') }}</DialogDescription>
                 </DialogHeader>
 
                 <div class="space-y-4 py-4">
@@ -447,20 +453,19 @@ const toggleLanguage = (langCode: string) => {
                         <div class="flex items-start gap-3">
                             <AlertCircle class="h-5 w-5 text-orange-600" />
                             <div class="space-y-1">
-                                <p class="font-medium text-orange-900 dark:text-orange-100">Attention!</p>
+                                <p class="font-medium text-orange-900 dark:text-orange-100">{{ t('admin_settings.dialog.attention') }}</p>
                                 <p class="text-sm text-orange-800 dark:text-orange-200">
-                                    Passer de <strong>{{ settings.facility_type === 'clinic' ? 'Clinique' : 'Cabinet Privé' }}</strong> à
-                                    <strong>{{ newFacilityType === 'clinic' ? 'Clinique' : 'Cabinet Privé' }}</strong> va:
+                                    {{ t('admin_settings.dialog.switch_from_to', { from: getFacilityTypeLabel(settings.facility_type), to: getFacilityTypeLabel(newFacilityType) }) }}
                                 </p>
                                 <ul class="ml-4 list-disc space-y-1 text-sm text-orange-800 dark:text-orange-200">
                                     <li v-if="newFacilityType === 'private_practice'">
-                                        Désactiver automatiquement toutes les fonctionnalités de clinique
+                                        {{ t('admin_settings.dialog.disable_clinic_features') }}
                                     </li>
                                     <li v-if="newFacilityType === 'clinic'">
-                                        Activer les modules de gestion clinique (hospitalisations, salles d'opération, etc.)
+                                        {{ t('admin_settings.dialog.enable_clinic_modules') }}
                                     </li>
-                                    <li>Modifier l'interface utilisateur et les menus disponibles</li>
-                                    <li>Ajuster les options de tarification et de facturation</li>
+                                    <li>{{ t('admin_settings.dialog.modify_ui') }}</li>
+                                    <li>{{ t('admin_settings.dialog.adjust_pricing') }}</li>
                                 </ul>
                             </div>
                         </div>
@@ -469,14 +474,14 @@ const toggleLanguage = (langCode: string) => {
                     <div class="flex items-start space-x-2">
                         <Checkbox id="confirm-change" v-model:checked="confirmChange" />
                         <Label for="confirm-change" class="cursor-pointer text-sm">
-                            Je comprends les implications et souhaite effectuer ce changement
+                            {{ t('admin_settings.dialog.confirm_understanding') }}
                         </Label>
                     </div>
                 </div>
 
                 <DialogFooter>
-                    <Button @click="showFacilityTypeDialog = false" type="button" variant="outline"> Annuler </Button>
-                    <Button @click="switchFacilityType" type="button" :disabled="!confirmChange" variant="default"> Confirmer le Changement </Button>
+                    <Button @click="showFacilityTypeDialog = false" type="button" variant="outline">{{ t('admin_settings.actions.cancel') }}</Button>
+                    <Button @click="switchFacilityType" type="button" :disabled="!confirmChange" variant="default">{{ t('admin_settings.dialog.confirm_change') }}</Button>
                 </DialogFooter>
             </DialogContent>
         </Dialog>

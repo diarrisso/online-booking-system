@@ -1,10 +1,13 @@
 <script setup lang="ts">
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { AlertCircle, CheckCircle, Clock, UserCheck, Users } from 'lucide-vue-next';
 import { onMounted, onUnmounted, ref } from 'vue';
+
+const { t } = useI18n();
 
 interface WaitingPatient {
     id: number;
@@ -48,13 +51,7 @@ const getStatusBadge = (status: string) => {
 };
 
 const getStatusLabel = (status: string) => {
-    const labels: Record<string, string> = {
-        waiting: 'En attente',
-        in_consultation: 'En consultation',
-        completed: 'Terminé',
-        cancelled: 'Annulé',
-    };
-    return labels[status] || status;
+    return t(`ui.admin.waiting_room.status_${status}`);
 };
 
 const getPriorityBadge = (priority: string) => {
@@ -126,19 +123,19 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <Head title="Salle d'Attente" />
+    <Head :title="t('ui.admin.waiting_room.title')" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Salle d'Attente</h1>
-                    <p class="text-muted-foreground">Gestion des patients en attente</p>
+                    <h1 class="text-3xl font-bold tracking-tight">{{ t('ui.admin.waiting_room.title') }}</h1>
+                    <p class="text-muted-foreground">{{ t('ui.admin.waiting_room.subtitle') }}</p>
                 </div>
                 <div class="flex items-center gap-4">
                     <div class="text-right">
-                        <p class="text-sm text-muted-foreground">Patients en attente</p>
+                        <p class="text-sm text-muted-foreground">{{ t('ui.admin.waiting_room.patients_waiting') }}</p>
                         <p class="text-2xl font-bold">{{ waitingPatients.filter((p) => p.status === 'waiting').length }}</p>
                     </div>
                 </div>
@@ -148,7 +145,7 @@ onUnmounted(() => {
             <div class="grid grid-cols-1 gap-4 md:grid-cols-4">
                 <Card>
                     <CardHeader class="pb-2">
-                        <CardTitle class="text-sm font-medium">En Attente</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.admin.waiting_room.waiting') }}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold text-yellow-600 dark:text-yellow-400">
@@ -159,7 +156,7 @@ onUnmounted(() => {
 
                 <Card>
                     <CardHeader class="pb-2">
-                        <CardTitle class="text-sm font-medium">En Consultation</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.admin.waiting_room.in_consultation') }}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold text-blue-600 dark:text-blue-400">
@@ -170,7 +167,7 @@ onUnmounted(() => {
 
                 <Card>
                     <CardHeader class="pb-2">
-                        <CardTitle class="text-sm font-medium">Terminés Aujourd'hui</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.admin.waiting_room.completed_today') }}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold text-green-600 dark:text-green-400">
@@ -181,7 +178,7 @@ onUnmounted(() => {
 
                 <Card>
                     <CardHeader class="pb-2">
-                        <CardTitle class="text-sm font-medium">Temps d'Attente Moyen</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.admin.waiting_room.average_wait_time') }}</CardTitle>
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">~15 min</div>
@@ -194,9 +191,9 @@ onUnmounted(() => {
                 <CardHeader>
                     <div class="flex items-center gap-2">
                         <Users class="h-5 w-5 text-blue-500 dark:text-blue-400" />
-                        <CardTitle>Patients en Attente</CardTitle>
+                        <CardTitle>{{ t('ui.admin.waiting_room.patients_waiting') }}</CardTitle>
                     </div>
-                    <CardDescription> Liste des patients enregistrés </CardDescription>
+                    <CardDescription>{{ t('ui.admin.waiting_room.registered_patients_list') }}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
@@ -223,11 +220,11 @@ onUnmounted(() => {
                                     </span>
                                 </div>
                                 <p class="text-sm text-muted-foreground">
-                                    <span class="font-medium">Médecin:</span> Dr. {{ patient.doctor.user.name }}
+                                    <span class="font-medium">{{ t('ui.admin.waiting_room.doctor') }}:</span> Dr. {{ patient.doctor.user.name }}
                                 </p>
                                 <p class="text-sm text-muted-foreground">
                                     <Clock class="mr-1 inline h-4 w-4" />
-                                    <span class="font-medium">Arrivée:</span> {{ formatTime(patient.check_in_time) }}
+                                    <span class="font-medium">{{ t('ui.admin.waiting_room.arrival') }}:</span> {{ formatTime(patient.check_in_time) }}
                                     <span class="ml-2 font-medium text-orange-600 dark:text-orange-400">
                                         ({{ getWaitingTime(patient.check_in_time) }} min)
                                     </span>
@@ -236,19 +233,19 @@ onUnmounted(() => {
                             <div class="flex gap-2">
                                 <Button variant="outline" size="sm" @click="callPatient(patient.id)">
                                     <AlertCircle class="mr-2 h-4 w-4" />
-                                    Appeler
+                                    {{ t('ui.admin.waiting_room.call') }}
                                 </Button>
                                 <Button variant="default" size="sm" @click="markAsInConsultation(patient.id)">
                                     <CheckCircle class="mr-2 h-4 w-4" />
-                                    Commencer
+                                    {{ t('ui.admin.waiting_room.start') }}
                                 </Button>
                             </div>
                         </div>
 
                         <div v-if="waitingPatients.filter((p) => p.status === 'waiting').length === 0" class="py-12 text-center">
                             <Users class="mx-auto h-12 w-12 text-muted-foreground" />
-                            <h3 class="mt-4 text-lg font-semibold">Aucun patient en attente</h3>
-                            <p class="mt-2 text-sm text-muted-foreground">La salle d'attente est vide pour le moment</p>
+                            <h3 class="mt-4 text-lg font-semibold">{{ t('ui.admin.waiting_room.no_patients_waiting') }}</h3>
+                            <p class="mt-2 text-sm text-muted-foreground">{{ t('ui.admin.waiting_room.queue_empty') }}</p>
                         </div>
                     </div>
                 </CardContent>
@@ -257,7 +254,7 @@ onUnmounted(() => {
             <!-- Patients in Consultation -->
             <Card>
                 <CardHeader>
-                    <CardTitle>En Consultation</CardTitle>
+                    <CardTitle>{{ t('ui.admin.waiting_room.in_consultation') }}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
@@ -271,7 +268,7 @@ onUnmounted(() => {
                                     <UserCheck class="h-5 w-5 text-blue-500 dark:text-blue-400" />
                                     <p class="text-sm font-medium">{{ patient.patient.user.name }}</p>
                                     <span class="rounded-full bg-blue-100 px-2 py-1 text-xs text-blue-800 dark:bg-blue-900 dark:text-blue-200">
-                                        En consultation
+                                        {{ t('ui.admin.waiting_room.in_consultation') }}
                                     </span>
                                 </div>
                                 <p class="text-sm text-muted-foreground">Dr. {{ patient.doctor.user.name }}</p>
@@ -279,7 +276,7 @@ onUnmounted(() => {
                         </div>
 
                         <div v-if="waitingPatients.filter((p) => p.status === 'in_consultation').length === 0" class="py-6 text-center">
-                            <p class="text-sm text-muted-foreground">Aucune consultation en cours</p>
+                            <p class="text-sm text-muted-foreground">{{ t('ui.admin.waiting_room.no_consultation_in_progress') }}</p>
                         </div>
                     </div>
                 </CardContent>

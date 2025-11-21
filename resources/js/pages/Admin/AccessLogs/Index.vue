@@ -72,7 +72,7 @@ const props = defineProps<{
 
 const filterForm = ref({
     search: props.filters?.search || '',
-    action: props.filters?.action || '',
+    action: props.filters?.action || 'all',
     from_date: props.filters?.from_date || '',
     to_date: props.filters?.to_date || '',
 });
@@ -85,7 +85,7 @@ const applyFilters = () => {
         route('admin.access-logs.index'),
         {
             search: filterForm.value.search || undefined,
-            action: filterForm.value.action || undefined,
+            action: filterForm.value.action === 'all' ? undefined : filterForm.value.action,
             from_date: filterForm.value.from_date || undefined,
             to_date: filterForm.value.to_date || undefined,
         },
@@ -100,7 +100,7 @@ const applyFilters = () => {
 const resetFilters = () => {
     filterForm.value = {
         search: '',
-        action: '',
+        action: 'all',
         from_date: '',
         to_date: '',
     };
@@ -118,7 +118,7 @@ const exportLogs = () => {
         route('admin.access-logs.export'),
         {
             search: filterForm.value.search || undefined,
-            action: filterForm.value.action || undefined,
+            action: filterForm.value.action === 'all' ? undefined : filterForm.value.action,
             from_date: filterForm.value.from_date || undefined,
             to_date: filterForm.value.to_date || undefined,
         },
@@ -338,7 +338,7 @@ const someSelected = computed(() => {
                                     <SelectValue placeholder="Toutes les actions" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="">Toutes</SelectItem>
+                                    <SelectItem value="all">Toutes</SelectItem>
                                     <SelectItem value="view">Consultation</SelectItem>
                                     <SelectItem value="create">Création</SelectItem>
                                     <SelectItem value="update">Modification</SelectItem>

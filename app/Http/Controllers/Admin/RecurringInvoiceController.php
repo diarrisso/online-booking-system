@@ -9,32 +9,30 @@ use App\Models\Patient;
 use App\Models\RecurringInvoice;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class RecurringInvoiceController extends Controller
 {
     public function index(Request $request)
     {
-        $query = RecurringInvoice::with(['patient.user', 'doctor.user', 'insurance'])
-            ->orderBy('next_generation_date', 'asc');
-
-        // Filtres
-        if ($request->has('status')) {
-            $query->where('status', $request->status);
-        }
-
-        if ($request->has('patient_id')) {
-            $query->where('patient_id', $request->patient_id);
-        }
-
-        if ($request->has('frequency')) {
-            $query->where('frequency', $request->frequency);
-        }
-
-        $recurringInvoices = $query->paginate(15);
+        $recurringInvoices = QueryBuilder::for(RecurringInvoice::class)
+            ->with(['patient.user', 'doctor.user', 'insurance'])
+            ->allowedFilters([
+                AllowedFilter::exact('status'),
+                AllowedFilter::exact('patient_id'),
+                AllowedFilter::exact('doctor_id'),
+                AllowedFilter::exact('frequency'),
+                AllowedFilter::exact('insurance_id'),
+            ])
+            ->allowedSorts(['next_generation_date', 'total_amount', 'status', 'frequency', 'created_at'])
+            ->defaultSort('next_generation_date')
+            ->paginate($request->get('per_page', 15))
+            ->withQueryString();
 
         return Inertia::render('Admin/RecurringInvoices/Index', [
             'recurringInvoices' => $recurringInvoices,
-            'filters' => $request->only(['status', 'patient_id', 'frequency']),
+            'filters' => $request->only(['filter', 'sort', 'per_page']),
         ]);
     }
 

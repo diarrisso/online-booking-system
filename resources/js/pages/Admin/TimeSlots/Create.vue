@@ -71,7 +71,10 @@ const goBack = () => {
                 <CardContent>
                     <form @submit.prevent="submit" class="space-y-6">
                         <!-- Error Messages -->
-                        <div v-if="form.errors && Object.keys(form.errors).length > 0" class="rounded-lg border border-destructive/50 bg-destructive/10 p-4">
+                        <div
+                            v-if="form.errors && Object.keys(form.errors).length > 0"
+                            class="rounded-lg border border-destructive/50 bg-destructive/10 p-4"
+                        >
                             <h4 class="mb-2 text-sm font-semibold text-destructive">Erreurs de validation :</h4>
                             <ul class="list-inside list-disc space-y-1 text-sm text-destructive">
                                 <li v-for="(error, key) in form.errors" :key="key">{{ error }}</li>

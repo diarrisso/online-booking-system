@@ -6,6 +6,7 @@ use App\Http\Middleware\AutoLoginDevelopment;
 use App\Http\Middleware\CheckDataAccess;
 use App\Http\Middleware\CheckFacilityFeature;
 use App\Http\Middleware\CheckPartnerAuth;
+use App\Http\Middleware\CheckPatientConsents;
 use App\Http\Middleware\CheckPermission;
 use App\Http\Middleware\CheckRole;
 use App\Http\Middleware\HandleAppearance;
@@ -57,6 +58,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'partner.web' => CheckPartnerAuth::class,
             'facility.feature' => CheckFacilityFeature::class,
             'dev.autologin' => AutoLoginDevelopment::class,
+            'consent.check' => CheckPatientConsents::class,
         ]);
 
         // Trust proxies for correct IP detection behind reverse proxy

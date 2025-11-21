@@ -3,44 +3,36 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\PrescriptionTemplate;
 use App\Models\Doctor;
+use App\Models\PrescriptionTemplate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class PrescriptionTemplateController extends Controller
 {
     public function index(Request $request)
     {
-        $query = PrescriptionTemplate::with(['doctor.user', 'createdBy'])
-            ->latest();
-
-        // Filter by category
-        if ($request->category) {
-            $query->where('category', $request->category);
-        }
-
-        // Filter by doctor
-        if ($request->doctor_id) {
-            $query->where('doctor_id', $request->doctor_id);
-        }
-
-        // Show only active templates
-        if ($request->active_only) {
-            $query->where('is_active', true);
-        }
-
-        // Search
-        if ($request->search) {
-            $query->where('name', 'like', "%{$request->search}%");
-        }
-
-        $templates = $query->paginate(15);
+        $templates = QueryBuilder::for(PrescriptionTemplate::class)
+            ->with(['doctor.user', 'createdBy'])
+            ->allowedFilters([
+                AllowedFilter::partial('search', 'name'),
+                AllowedFilter::exact('category'),
+                AllowedFilter::exact('doctor_id'),
+                AllowedFilter::exact('prescription_type'),
+                AllowedFilter::exact('is_active'),
+                AllowedFilter::exact('is_public'),
+            ])
+            ->allowedSorts(['name', 'category', 'usage_count', 'created_at'])
+            ->defaultSort('-created_at')
+            ->paginate($request->get('per_page', 15))
+            ->withQueryString();
 
         return Inertia::render('Admin/PrescriptionTemplates/Index', [
             'templates' => $templates,
-            'filters' => $request->only(['category', 'doctor_id', 'active_only', 'search']),
+            'filters' => $request->only(['filter', 'sort', 'per_page']),
             'doctors' => Doctor::with('user')->get(),
         ]);
     }
@@ -86,7 +78,8 @@ class PrescriptionTemplateController extends Controller
                 ->with('success', 'Modèle d\'ordonnance créé avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de la création: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de la création: '.$e->getMessage()]);
         }
     }
 
@@ -142,7 +135,8 @@ class PrescriptionTemplateController extends Controller
                 ->with('success', 'Modèle d\'ordonnance mis à jour avec succès');
         } catch (\Exception $e) {
             DB::rollBack();
-            return back()->withErrors(['error' => 'Erreur lors de la mise à jour: ' . $e->getMessage()]);
+
+            return back()->withErrors(['error' => 'Erreur lors de la mise à jour: '.$e->getMessage()]);
         }
     }
 
@@ -150,10 +144,11 @@ class PrescriptionTemplateController extends Controller
     {
         try {
             $prescriptionTemplate->delete();
+
             return redirect()->route('admin.prescription-templates.index')
                 ->with('success', 'Modèle d\'ordonnance supprimé avec succès');
         } catch (\Exception $e) {
-            return back()->withErrors(['error' => 'Erreur lors de la suppression: ' . $e->getMessage()]);
+            return back()->withErrors(['error' => 'Erreur lors de la suppression: '.$e->getMessage()]);
         }
     }
 

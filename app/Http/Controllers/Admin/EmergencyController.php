@@ -11,6 +11,8 @@ use App\Services\AutoInvoiceService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class EmergencyController extends Controller
 {
@@ -94,29 +96,32 @@ class EmergencyController extends Controller
      */
     public function triageBoard(Request $request): Response
     {
-        $query = EmergencyAdmission::with([
-            'patient.user',
-            'emergencyRoom',
-            'triageNurse.user',
-            'attendingDoctor.user',
-        ]);
-
-        // Filter by status
-        if ($request->status) {
-            $query->where('status', $request->status);
-        } else {
-            // Default: show only active cases
-            $query->whereIn('status', ['waiting', 'in_treatment']);
-        }
-
-        // Filter by triage level
-        if ($request->triage_level) {
-            $query->where('triage_level', $request->triage_level);
-        }
-
-        $admissions = $query->orderByRaw("
-            FIELD(triage_level, 'immediate', 'very_urgent', 'urgent', 'semi_urgent', 'non_urgent')
-        ")->orderBy('arrival_datetime')->get();
+        $admissions = QueryBuilder::for(EmergencyAdmission::class)
+            ->with([
+                'patient.user',
+                'emergencyRoom',
+                'triageNurse.user',
+                'attendingDoctor.user',
+            ])
+            ->allowedFilters([
+                AllowedFilter::exact('status'),
+                AllowedFilter::exact('triage_level'),
+                AllowedFilter::exact('emergency_room_id'),
+                AllowedFilter::exact('attending_doctor_id'),
+                AllowedFilter::exact('arrival_mode'),
+                AllowedFilter::exact('outcome'),
+                AllowedFilter::callback('active', fn ($query) => $query->whereIn('status', ['waiting', 'in_treatment'])),
+            ])
+            ->allowedSorts([
+                'arrival_datetime',
+                'triage_level',
+                'status',
+                'treatment_start_time',
+            ])
+            ->when(! $request->has('filter.status'), fn ($query) => $query->whereIn('status', ['waiting', 'in_treatment']))
+            ->orderByRaw("FIELD(triage_level, 'immediate', 'very_urgent', 'urgent', 'semi_urgent', 'non_urgent')")
+            ->orderBy('arrival_datetime')
+            ->get();
 
         $rooms = EmergencyRoom::where('status', '!=', 'out_of_service')->get();
         $patients = Patient::with('user')->get();
@@ -146,6 +151,7 @@ class EmergencyController extends Controller
             'patients' => $patients,
             'doctors' => $doctors,
             'triageStats' => $triageStats,
+            'filters' => $request->only(['filter', 'sort']),
         ]);
     }
 

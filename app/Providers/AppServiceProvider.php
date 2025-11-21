@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Models\ApplicationSettings;
 use App\Models\AppointmentRequest;
 use App\Models\User;
 use App\Observers\AppointmentRequestObserver;
@@ -10,6 +11,7 @@ use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password;
@@ -62,6 +64,28 @@ class AppServiceProvider extends ServiceProvider
 
         // Configure rate limiters for API protection
         $this->configureRateLimiting();
+
+        // Apply timezone from ApplicationSettings
+        $this->applyApplicationTimezone();
+    }
+
+    /**
+     * Apply timezone from ApplicationSettings to PHP and config
+     */
+    protected function applyApplicationTimezone(): void
+    {
+        try {
+            // Check if table exists (for migrations)
+            if (Schema::hasTable('application_settings')) {
+                $settings = ApplicationSettings::current();
+                if ($settings && $settings->timezone) {
+                    config(['app.timezone' => $settings->timezone]);
+                    date_default_timezone_set($settings->timezone);
+                }
+            }
+        } catch (\Exception $e) {
+            // Silently fail during migrations or if DB is not available
+        }
     }
 
     /**

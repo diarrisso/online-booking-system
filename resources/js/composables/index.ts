@@ -18,6 +18,7 @@ export { useAuth } from './features/useAuth';
 export { getAvatarUrl, useAvatar } from './features/useAvatar';
 export { useI18n, useTranslation } from './features/useI18n';
 export { usePermissions } from './features/usePermissions';
+export { useQueryFilters } from './features/useQueryFilters';
 export { initializeTheme, updateTheme, useAppearance, useTheme } from './features/useTheme';
 export { useUser } from './features/useUser';
 
@@ -36,6 +37,7 @@ export { useAvailabilityCalendar } from './features/useAvailabilityCalendar';
 export type { CookieOptions } from './core/useCookie';
 export type { AvailabilityCalendarOptions, DayAvailability, TimeSlot } from './features/useAvailabilityCalendar';
 export type { AvatarOptions } from './features/useAvatar';
+export type { FilterConfig, SortDirection, SortState, UseQueryFiltersOptions } from './features/useQueryFilters';
 export type { FormMessage, UseFormMessagesReturn } from './forms/useFormMessages';
 export type { PatientFormData } from './forms/usePatientForm';
 export type { ValidationErrors, ValidationRule, ValidationSchema } from './forms/useValidation';

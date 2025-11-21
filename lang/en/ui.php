@@ -24,6 +24,9 @@ return [
         'select' => 'Select',
         'refresh' => 'Refresh',
         'print' => 'Print',
+        'view_all' => 'View all',
+        'view_details' => 'View details',
+        'reset' => 'Reset',
     ],
 
     // Encrypted field component
@@ -146,6 +149,15 @@ return [
         'low_stock_items' => 'Low Stock Items',
         'needs_restock' => 'Items requiring restocking',
         'no_data_available' => 'No data available',
+        'this_month' => 'this month',
+        'appointments_this_month' => 'Appointments this month',
+        'attendance_rate' => 'Attendance rate',
+        'pending' => 'Pending',
+        'overdue_invoices' => 'Overdue invoices',
+        'unpaid_invoices' => 'Unpaid invoices',
+        'top_appointment_types' => 'Top Appointment Types',
+        'most_booked_this_month' => 'Most booked this month',
+        'unknown_type' => 'Unknown type',
     ],
 
     // Appointment statuses
@@ -227,6 +239,7 @@ return [
         'of' => 'of',
         'results' => 'results',
         'per_page' => 'Per page',
+        'page_of' => 'Page {current} of {total}',
     ],
 
     // Forms
@@ -423,6 +436,8 @@ return [
         'upload_error' => 'Error uploading document',
         'download_error' => 'Error downloading document',
         'delete_error' => 'Error deleting document',
+        'encrypted' => 'Encrypted',
+        'shared' => 'Shared',
     ],
 
     // Messaging
@@ -587,6 +602,82 @@ return [
         'accessed_at' => 'Accessed At',
         'no_consents' => 'No consents',
         'no_access_logs' => 'No access logs',
+
+        // Consent types
+        'consent_types' => [
+            'medical_treatment' => 'Medical Treatment',
+            'data_sharing' => 'Data Sharing',
+            'research' => 'Medical Research',
+            'marketing' => 'Marketing',
+            'photography' => 'Photos/Videos',
+            'emergency_contact' => 'Emergency Contact',
+            'third_party_sharing' => 'Third Party Sharing',
+            'electronic_records' => 'Electronic Records',
+            'telehealth' => 'Telehealth',
+            'genetic_testing' => 'Genetic Testing',
+            'billing_contact' => 'Billing Contact',
+            'custom' => 'Custom',
+        ],
+
+        // Consent statuses
+        'consent_statuses' => [
+            'pending' => 'Pending',
+            'granted' => 'Granted',
+            'denied' => 'Denied',
+            'revoked' => 'Revoked',
+            'expired' => 'Expired',
+            'pending_signature' => 'Awaiting Signature',
+            'signed' => 'Signed',
+        ],
+
+        // Consent management UI
+        'manage_consents' => 'GDPR Consent Management',
+        'my_consents' => 'My Consents',
+        'new_consent' => 'New Consent',
+        'create_consent' => 'Create Consent',
+        'edit_consent' => 'Edit Consent',
+        'view_consent' => 'View Consent',
+        'grant_consent' => 'Grant',
+        'deny_consent' => 'Deny',
+        'revoke_consent' => 'Revoke',
+        'revoke_this_consent' => 'Revoke this consent',
+        'confirm_revoke' => 'Confirm Revocation',
+        'revocation_reason' => 'Reason for Revocation',
+        'revoked_on' => 'Revoked',
+        'action_required' => 'Action Required',
+        'pending_consents_alert' => 'You have :count consent(s) awaiting signature. You must sign them before your first appointment.',
+        'read_and_sign' => 'Read and Sign',
+        'view_details' => 'View Details',
+        'sign_and_accept' => 'Sign and Accept',
+        'signing' => 'Signing...',
+        'revoking' => 'Revoking...',
+        'creating' => 'Creating...',
+        'consent_content' => 'Consent Content',
+        'your_signature' => 'Your Signature',
+        'signature_instruction' => 'Draw your signature below to accept this consent',
+        'scroll_to_read' => 'Please scroll down and read all content before signing',
+        'signed_on' => 'Signed on',
+        'created_on' => 'Created on',
+        'expires_on' => 'Expires on',
+        'consent_title' => 'Title',
+        'consent_description' => 'Description',
+        'consent_full_text' => 'Full Consent Text',
+        'select_patient' => 'Select a patient',
+        'select_type' => 'Select a type',
+        'all_patients' => 'All patients',
+        'all_types' => 'All types',
+        'all_statuses' => 'All',
+        'no_detailed_text' => 'No detailed text provided for this consent.',
+        'required_before_appointment' => 'This consent is required before your first appointment.',
+        'revoke_warning' => 'You are about to revoke this consent. This action may affect the services we can provide to you.',
+        'reason_optional' => 'Reason (optional)',
+        'indicate_revoke_reason' => 'Indicate why you wish to revoke this consent...',
+        'export_consents' => 'Export',
+        'title_description' => 'Title / Description',
+        'granted_on' => 'Granted on',
+        'no_consent_found' => 'No consent found',
+        'consent_count' => ':count consent(s)',
+        'back_to_consents' => 'Back to consents',
     ],
 
     // Recurring Invoices
@@ -657,6 +748,13 @@ return [
         'appearance_settings_description' => 'Manage language, colors and appearance settings of the application',
         'delete_account' => 'Delete Account',
         'delete_account_description' => 'Permanently delete your account',
+        'delete_account_warning' => 'Warning',
+        'delete_account_proceed_caution' => 'Please proceed with caution, this cannot be undone.',
+        'delete_account_confirm_title' => 'Are you sure you want to delete your account?',
+        'delete_account_confirm_description' => 'Once your account is deleted, all of its resources and data will also be permanently deleted. Please enter your password to confirm you would like to permanently delete your account.',
+        'delete_account_button' => 'Delete account',
+        'delete_account_cancel' => 'Cancel',
+        'description' => 'Manage your profile and account settings',
 
         // Color & Theme Settings
         'color_scheme' => 'Color Scheme',
@@ -1140,6 +1238,13 @@ return [
             'no_data' => 'No data available',
             'adequate' => 'Adequate',
             'inadequate' => 'Inadequate',
+            'showing_from_to' => 'Showing :from to :to of :total',
+            'filters' => 'Filters',
+            'actions' => 'Actions',
+            'day' => 'day',
+            'creating' => 'Creating...',
+            'processing' => 'Processing...',
+            'confirm_delete' => 'Confirm Deletion',
 
             // Import/Export functionality
             'import_export' => [
@@ -1347,6 +1452,44 @@ return [
             'message_content_required' => 'Message is required',
             'message_max_length' => 'Message must not exceed 1000 characters',
         ],
+    ],
+
+    // Patient Dashboard
+    'patient_dashboard' => [
+        'title' => 'Health Dashboard',
+        'subtitle' => 'Overview of your health and appointments',
+        'last_checkup' => 'Last Checkup',
+        'last_consultation' => 'Last Consultation',
+        'upcoming_appointments' => 'Upcoming Appointments',
+        'next_consultations' => 'Next Consultations',
+        'primary_doctor' => 'Primary Doctor',
+        'unread_messages' => 'Unread Messages',
+        'from_doctor' => 'From your doctor',
+        'weight_evolution' => 'Weight Evolution',
+        'weight_tracking' => 'Tracking your weight over the last 6 months',
+        'blood_pressure' => 'Blood Pressure',
+        'blood_pressure_tracking' => 'Tracking your blood pressure over the last 6 months',
+        'current_weight' => 'Current Weight',
+        'last_measurement' => 'Last Measurement',
+        'vs_previous' => 'vs previous',
+        'medication_adherence' => 'Medication Adherence',
+        'medications_taken_on_time' => 'Medications taken on time',
+        'upcoming_appointments_card' => 'Upcoming Appointments',
+        'your_next_appointments' => 'Your next :count appointments',
+        'no_appointments_scheduled' => 'No appointments scheduled',
+        'book_appointment' => 'Book Appointment',
+        'view_all_appointments' => 'View All Appointments',
+        'quick_actions' => 'Quick Actions',
+        'make_appointment' => 'Make an Appointment',
+        'contact_doctor' => 'Contact My Doctor',
+        'my_documents' => 'My Documents',
+        'my_full_profile' => 'My Full Profile',
+        'health_tip_title' => 'Health Tip of the Day',
+        'health_tip_content' => 'Remember to drink at least 1.5L of water daily and exercise for 30 minutes.',
+        'never' => 'Never',
+        'weight_label' => 'Weight (kg)',
+        'systolic_label' => 'Systolic (mmHg)',
+        'diastolic_label' => 'Diastolic (mmHg)',
     ],
 
     // Marketing Pages
@@ -1955,6 +2098,111 @@ return [
         'total_appointments' => 'Total Appointments',
         'completed_consultations' => 'Completed Consultations',
         'pending_invoices' => 'Pending Invoices',
+
+        // Intake Form
+        'intake_form' => [
+            'title' => 'Medical Intake Form',
+            'subtitle' => 'Please complete this form with your medical information',
+            'step' => 'Step :current of :total',
+            'previous' => 'Previous',
+            'next' => 'Next',
+            'submit' => 'Submit Form',
+            'submitting' => 'Submitting...',
+            'steps' => [
+                'personal' => 'Personal Information',
+                'medical' => 'Medical History',
+                'reason' => 'Reason for Visit',
+                'emergency' => 'Emergency Contact',
+                'consent' => 'Insurance & Consent',
+            ],
+            'personal_info' => [
+                'title' => 'Personal Information',
+                'first_name' => 'First Name',
+                'last_name' => 'Last Name',
+                'email' => 'Email',
+                'phone' => 'Phone',
+                'date_of_birth' => 'Date of Birth',
+                'gender' => 'Gender',
+                'address' => 'Address',
+                'city' => 'City',
+                'postal_code' => 'Postal Code',
+                'select_gender' => 'Select gender',
+                'male' => 'Male',
+                'female' => 'Female',
+                'other' => 'Other',
+            ],
+            'medical_history' => [
+                'title' => 'Medical History',
+                'blood_type' => 'Blood Type',
+                'select_blood_type' => 'Select blood type',
+                'allergies' => 'Allergies',
+                'allergies_placeholder' => 'List your known allergies (medications, foods, etc.)',
+                'current_medications' => 'Current Medications',
+                'current_medications_placeholder' => 'List your current medications with dosages',
+                'chronic_conditions' => 'Chronic Conditions',
+                'chronic_conditions_placeholder' => 'List your chronic conditions (diabetes, hypertension, etc.)',
+                'past_surgeries' => 'Past Surgeries',
+                'past_surgeries_placeholder' => 'List your past surgeries with approximate dates',
+                'family_history' => 'Family History',
+                'family_history_placeholder' => 'Hereditary diseases in your family',
+            ],
+            'reason_visit' => [
+                'title' => 'Reason for Visit',
+                'chief_complaint' => 'Chief Complaint',
+                'chief_complaint_placeholder' => 'Describe the main reason for your visit',
+                'symptoms' => 'Symptoms',
+                'symptoms_placeholder' => 'Describe your current symptoms',
+                'symptoms_start' => 'Symptoms Start Date',
+                'pain_level' => 'Pain Level',
+                'pain_level_help' => '0 = No pain, 10 = Maximum pain',
+            ],
+            'emergency_contact' => [
+                'title' => 'Emergency Contact',
+                'name' => 'Contact Name',
+                'name_placeholder' => 'Full name of emergency contact',
+                'phone' => 'Phone',
+                'phone_placeholder' => 'Phone number',
+                'relationship' => 'Relationship',
+                'relationship_placeholder' => 'Ex: Spouse, Parent, Child...',
+            ],
+            'insurance_consent' => [
+                'title' => 'Insurance & Consent',
+                'insurance_provider' => 'Insurance Provider',
+                'insurance_provider_placeholder' => 'Name of your health insurance',
+                'insurance_number' => 'Insurance Number',
+                'insurance_number_placeholder' => 'Your insurance number',
+                'gdpr_consent' => 'GDPR Consent',
+                'gdpr_consent_label' => 'I consent to the processing of my personal data in accordance with GDPR',
+                'data_sharing_consent' => 'Data Sharing',
+                'data_sharing_consent_label' => 'I authorize sharing my medical data with relevant healthcare professionals',
+                'additional_notes' => 'Additional Notes',
+                'additional_notes_placeholder' => 'Any additional information you would like to share',
+            ],
+            'success' => 'Form submitted successfully',
+            'success_message' => 'Your intake form has been received. We will contact you soon.',
+        ],
+
+        // Invoices
+        'invoices' => [
+            'title' => 'My Invoices',
+            'subtitle' => 'View and download your medical invoices.',
+            'invoice_number' => 'Invoice Number',
+            'date' => 'Date',
+            'due_date' => 'Due Date',
+            'total' => 'Total',
+            'download' => 'Download',
+            'payments_received' => ':count payment(s) received',
+            'no_invoices' => 'No invoices',
+            'no_invoices_message' => 'You don\'t have any invoices yet.',
+            'status' => [
+                'draft' => 'Draft',
+                'pending' => 'Pending',
+                'paid' => 'Paid',
+                'overdue' => 'Overdue',
+                'cancelled' => 'Cancelled',
+                'partial' => 'Partial',
+            ],
+        ],
     ],
 
     // Application Settings (Extended)
@@ -2152,6 +2400,32 @@ return [
         'slot_deleted' => 'Time slot deleted successfully',
         'slot_created' => 'Time slot created successfully',
         'slot_updated' => 'Time slot updated successfully',
+        'bulk_create' => 'Bulk Create',
+        'doctor' => 'Doctor',
+        'occupied' => 'Occupied',
+        'create_slot_description' => 'Add a new time slot for a doctor',
+        'select_doctor' => 'Select a doctor',
+        'mark_as_available' => 'Mark as available',
+        'edit_slot_description' => 'Edit the time slot details',
+        'bulk_create_description' => 'Configure and create multiple time slots automatically',
+        'step_doctor_period' => 'Doctor & Period',
+        'step_working_days' => 'Working Days',
+        'step_confirmation' => 'Confirmation',
+        'select_doctor_hint' => 'Choose the doctor for whom to create time slots',
+        'start_date' => 'Start Date',
+        'end_date' => 'End Date',
+        'first_date_period' => 'First date of the period',
+        'last_date_period' => 'Last date of the period',
+        'working_days' => 'Working Days',
+        'select_working_days_hint' => 'Select the days of the week to create time slots',
+        'days_selected' => 'day(s) selected',
+        'creation_summary' => 'Creation Summary',
+        'period' => 'Period',
+        'days_label' => 'day(s)',
+        'slots_per_day' => 'Slots per day',
+        'slots_label' => 'slots',
+        'approximately' => 'Approximately',
+        'slots_will_be_created' => 'slots will be created',
     ],
 
     // Medical AI
@@ -2224,49 +2498,35 @@ return [
         'attendance' => 'Attendance',
         'performance' => 'Performance',
         'documents' => 'Documents',
-
-        // Leave Management
-        'leaves' => [
-            'title' => 'Leave Management',
-            'subtitle' => 'Manage staff leave requests and approvals',
-            'request_leave' => 'Request Leave',
-            'approve_leave' => 'Approve Leave',
-            'reject_leave' => 'Reject Leave',
-            'leave_type' => 'Leave Type',
-            'leave_balance' => 'Leave Balance',
-            'days_available' => 'Days Available',
-            'days_used' => 'Days Used',
-            'start_date' => 'Start Date',
-            'end_date' => 'End Date',
-            'duration' => 'Duration',
-            'reason' => 'Reason',
-            'status' => 'Status',
-            'status_pending' => 'Pending',
-            'status_approved' => 'Approved',
-            'status_rejected' => 'Rejected',
-            'status_cancelled' => 'Cancelled',
-            'annual_leave' => 'Annual Leave',
-            'sick_leave' => 'Sick Leave',
-            'maternity_leave' => 'Maternity Leave',
-            'paternity_leave' => 'Paternity Leave',
-            'unpaid_leave' => 'Unpaid Leave',
-            'compensatory_leave' => 'Compensatory Leave',
-            'emergency_leave' => 'Emergency Leave',
-            'no_leave_requests' => 'No leave requests',
-            'pending_approvals' => 'Pending Approvals',
-            'approved_leaves' => 'Approved Leaves',
-            'leave_calendar' => 'Leave Calendar',
-            'who_is_off' => 'Who is off?',
-            'staff_on_leave_today' => 'Staff on leave today',
-            'upcoming_leaves' => 'Upcoming Leaves',
-            'leave_history' => 'Leave History',
-            'approve_confirm' => 'Approve this leave request?',
-            'reject_confirm' => 'Reject this leave request?',
-            'rejection_reason' => 'Rejection Reason',
-            'leave_approved' => 'Leave request approved',
-            'leave_rejected' => 'Leave request rejected',
-            'leave_requested' => 'Leave request submitted',
-            'leave_cancelled' => 'Leave request cancelled',
+        'search_placeholder' => 'Search employees...',
+        'all_positions' => 'All Positions',
+        'all_statuses' => 'All Statuses',
+        'all_types' => 'All Types',
+        'employee_number' => 'Employee Number',
+        'name' => 'Name',
+        'position' => 'Position',
+        'type' => 'Type',
+        'positions' => [
+            'receptionist' => 'Receptionist',
+            'nurse' => 'Nurse',
+            'other' => 'Other',
+        ],
+        'employment_types' => [
+            'full_time' => 'Full-time',
+            'part_time' => 'Part-time',
+            'contract' => 'Contract',
+            'intern' => 'Intern',
+        ],
+        'statuses' => [
+            'active' => 'Active',
+            'inactive' => 'Inactive',
+            'on_leave' => 'On Leave',
+        ],
+        'stats' => [
+            'total' => 'Total Staff',
+            'active' => 'Active',
+            'on_leave' => 'On Leave',
+            'full_time' => 'Full-time',
         ],
 
         // Schedule Management
@@ -2348,6 +2608,129 @@ return [
         'now' => 'Just now',
         'refresh_queue' => 'Refresh Queue',
         'auto_refresh' => 'Auto-refresh',
+        'completed_today' => 'Completed Today',
+        'registered_patients_list' => 'List of registered patients',
+        'doctor' => 'Doctor',
+        'arrival' => 'Arrival',
+        'call' => 'Call',
+        'start' => 'Start',
+        'no_consultation_in_progress' => 'No consultation in progress',
+        'status_waiting' => 'Waiting',
+        'status_in_consultation' => 'In consultation',
+        'status_completed' => 'Completed',
+        'status_cancelled' => 'Cancelled',
+    ],
+
+    // Leave Management
+    'leaves' => [
+        'title' => 'Leave Management',
+        'subtitle' => 'Leave requests and available balances',
+        'new_request' => 'New Request',
+        'list_title' => 'Leave Requests',
+        'requests' => 'requests',
+        'empty' => 'No leave requests',
+
+        // Stats
+        'stats' => [
+            'total' => 'Total',
+            'pending' => 'Pending',
+            'approved' => 'Approved',
+            'rejected' => 'Rejected',
+        ],
+
+        // Status
+        'status' => [
+            'pending' => 'Pending',
+            'approved' => 'Approved',
+            'rejected' => 'Rejected',
+            'cancelled' => 'Cancelled',
+        ],
+
+        // Leave Types
+        'types' => [
+            'annual' => 'Annual Leave',
+            'sick' => 'Sick Leave',
+            'maternity' => 'Maternity Leave',
+            'paternity' => 'Paternity Leave',
+            'unpaid' => 'Unpaid Leave',
+            'compensatory' => 'Compensatory Leave',
+            'emergency' => 'Emergency Leave',
+        ],
+
+        // Filters
+        'filters' => [
+            'all_statuses' => 'All statuses',
+            'all_types' => 'All types',
+            'all_staff' => 'All employees',
+            'from_date' => 'Start date',
+            'to_date' => 'End date',
+        ],
+
+        // Table Columns
+        'columns' => [
+            'employee' => 'Employee',
+            'type' => 'Type',
+            'period' => 'Period',
+            'days' => 'Days',
+            'reason' => 'Reason',
+            'status' => 'Status',
+        ],
+
+        // Actions
+        'actions' => [
+            'approve' => 'Approve',
+            'reject' => 'Reject',
+        ],
+
+        // Dialog
+        'dialog' => [
+            'create_title' => 'New Leave Request',
+            'create_description' => 'Create a leave request for a staff member',
+            'reject_title' => 'Reject Leave Request',
+            'reject_description' => 'Provide the reason for rejecting this request',
+            'delete_description' => 'Are you sure you want to delete this leave request? This action cannot be undone.',
+        ],
+
+        // Form
+        'form' => [
+            'employee' => 'Employee',
+            'select_employee' => 'Select an employee',
+            'type' => 'Leave Type',
+            'select_type' => 'Select type',
+            'start_date' => 'Start Date',
+            'end_date' => 'End Date',
+            'duration' => 'Duration',
+            'reason' => 'Reason',
+            'reason_placeholder' => 'Reason for the leave request',
+            'rejection_reason' => 'Rejection Reason',
+            'rejection_placeholder' => 'Explain why this request is being rejected',
+            'submit' => 'Create Request',
+            'reject_submit' => 'Reject Request',
+        ],
+
+        // Legacy keys (keep for backward compatibility)
+        'request_leave' => 'Request Leave',
+        'approve_leave' => 'Approve Leave',
+        'reject_leave' => 'Reject Leave',
+        'leave_type' => 'Leave Type',
+        'leave_balance' => 'Leave Balance',
+        'days_available' => 'Days Available',
+        'days_used' => 'Days Used',
+        'rejection_reason' => 'Rejection Reason',
+        'no_leave_requests' => 'No leave requests',
+        'pending_approvals' => 'Pending Approvals',
+        'approved_leaves' => 'Approved Leaves',
+        'leave_calendar' => 'Leave Calendar',
+        'who_is_off' => 'Who is off?',
+        'staff_on_leave_today' => 'Staff on leave today',
+        'upcoming_leaves' => 'Upcoming Leaves',
+        'leave_history' => 'Leave History',
+        'approve_confirm' => 'Approve this leave request?',
+        'reject_confirm' => 'Reject this leave request?',
+        'leave_approved' => 'Leave request approved',
+        'leave_rejected' => 'Leave request rejected',
+        'leave_requested' => 'Leave request submitted',
+        'leave_cancelled' => 'Leave request cancelled',
     ],
 
     // Emergency Department
@@ -2615,4 +2998,378 @@ return [
             'no_image' => 'No image selected.',
         ],
     ],
+
+    // Intake Forms Management
+    'intake_forms' => [
+        // Page titles and headers
+        'title' => 'Intake Forms',
+        'subtitle' => 'Manage intake forms for new patients',
+        'new_form' => 'New Form',
+        'form_list' => 'Form List',
+        'form_details' => 'Form Details',
+        'generate_qr' => 'Generate QR Code',
+        'qr_code_title' => 'Form QR Code',
+
+        // Statistics
+        'stats' => [
+            'pending_review' => 'Pending Review',
+            'need_attention' => 'Require your attention',
+            'received_today' => 'Received Today',
+            'new_forms' => 'New forms',
+            'approved_week' => 'Approved This Week',
+            'patients_created' => 'Patients created',
+        ],
+
+        // Filters
+        'filters' => [
+            'title' => 'Filters',
+            'status' => 'Status',
+            'search' => 'Search',
+            'all_statuses' => 'All statuses',
+            'search_placeholder' => 'Name, email, phone...',
+        ],
+
+        // Table headers
+        'table' => [
+            'patient' => 'Patient',
+            'contact' => 'Contact',
+            'status' => 'Status',
+            'completed' => 'Completed',
+            'date' => 'Date',
+            'actions' => 'Actions',
+            'no_forms' => 'No forms found',
+            'total_forms' => ':count form(s) total',
+            'patient_created' => 'Patient created #:id',
+        ],
+
+        // Status labels
+        'status' => [
+            'pending' => 'Pending',
+            'reviewed' => 'Reviewed',
+            'approved' => 'Approved',
+            'rejected' => 'Rejected',
+        ],
+
+        // Common labels
+        'yes' => 'Yes',
+        'no' => 'No',
+        'not_specified' => 'Not specified',
+        'not_provided' => 'Not provided',
+        'na' => 'N/A',
+
+        // Show page
+        'show' => [
+            'form_number' => 'Form #:id',
+            'received_on' => 'Received on :date',
+            'action_required' => 'Action Required',
+            'action_description' => 'This form is awaiting your review. Please approve or reject it.',
+            'approve_create' => 'Approve and Create Patient',
+            'reject_form' => 'Reject Form',
+            'completed' => 'Completed',
+            'not_completed' => 'Not completed',
+        ],
+
+        // Personal information
+        'personal_info' => [
+            'title' => 'Personal Information',
+            'first_name' => 'First Name',
+            'last_name' => 'Last Name',
+            'date_of_birth' => 'Date of Birth',
+            'gender' => 'Gender',
+            'email' => 'Email',
+            'phone' => 'Phone',
+            'address' => 'Address',
+        ],
+
+        // Medical information
+        'medical_info' => [
+            'title' => 'Medical Information',
+            'blood_type' => 'Blood Type',
+            'allergies' => 'Allergies',
+            'current_medications' => 'Current Medications',
+            'chronic_conditions' => 'Chronic Conditions',
+        ],
+
+        // Medical history
+        'history' => [
+            'title' => 'Detailed History',
+            'medical' => 'Medical History',
+            'surgical' => 'Surgical History',
+            'family' => 'Family History',
+        ],
+
+        // Consultation reason
+        'consultation' => [
+            'title' => 'Consultation Reason',
+            'chief_complaint' => 'Chief Complaint',
+            'symptoms' => 'Symptoms',
+            'symptoms_start' => 'Symptoms Start Date',
+        ],
+
+        // Lifestyle
+        'lifestyle' => [
+            'title' => 'Lifestyle',
+            'occupation' => 'Occupation',
+            'smoking' => 'Smoking',
+            'smoking_never' => 'Never smoked',
+            'smoking_former' => 'Former smoker',
+            'smoking_current' => 'Current smoker',
+            'alcohol' => 'Alcohol',
+            'alcohol_never' => 'Never',
+            'alcohol_occasional' => 'Occasional',
+            'alcohol_regular' => 'Regular',
+            'alcohol_heavy' => 'Heavy',
+        ],
+
+        // Emergency contact
+        'emergency' => [
+            'title' => 'Emergency Contact',
+            'name' => 'Name',
+            'phone' => 'Phone',
+            'relationship' => 'Relationship',
+        ],
+
+        // GDPR and metadata
+        'gdpr' => [
+            'title' => 'Consents & Metadata',
+            'consent' => 'GDPR Consent',
+            'data_sharing' => 'Data Sharing Consent',
+        ],
+
+        // Dialogs
+        'approve_dialog' => [
+            'title' => 'Approve Form',
+            'description' => 'Confirm approval and patient account creation',
+            'create_account' => 'Automatically create patient account and medical record',
+            'notes_label' => 'Internal notes (optional)',
+            'notes_placeholder' => 'Add notes for future reference...',
+            'cancel' => 'Cancel',
+            'approve' => 'Approve',
+            'processing' => 'Processing...',
+        ],
+
+        'reject_dialog' => [
+            'title' => 'Reject Form',
+            'description' => 'Please provide a rejection reason',
+            'reason_label' => 'Rejection Reason',
+            'reason_placeholder' => 'e.g.: Incomplete information, incorrect data...',
+            'reason_note' => 'This reason will be recorded in the system',
+            'cancel' => 'Cancel',
+            'reject' => 'Reject',
+            'processing' => 'Processing...',
+        ],
+
+        // Create page
+        'create' => [
+            'title' => 'New Intake Form',
+            'subtitle' => 'Generate a QR code to allow a new patient to fill out their intake form',
+            'generate_title' => 'Generate QR Code',
+            'generate_description' => 'The patient will be able to scan this QR code with their smartphone to access the form',
+            'note_label' => 'Internal note (optional)',
+            'note_placeholder' => 'Add a note to identify this form (e.g.: Patient seen in waiting room, referred by Dr. Smith...)',
+            'note_info' => 'This note is only visible to the administrative team',
+            'how_it_works' => 'How does it work?',
+            'steps' => [
+                'qr_generated' => 'A unique QR code will be generated',
+                'patient_scans' => 'The patient scans the QR code with their smartphone',
+                'fills_form' => 'They fill out the form directly on their phone',
+                'notification' => 'You receive a notification when the form is submitted',
+                'validity' => 'The link is valid for',
+                'days' => 'days',
+            ],
+            'generate_button' => 'Generate QR Code',
+            'generating' => 'Generating...',
+            'cancel' => 'Cancel',
+        ],
+
+        // Tips
+        'tips' => [
+            'title' => 'Usage Tips',
+            'waiting_room' => [
+                'title' => 'For a new patient in the waiting room:',
+                'description' => 'Generate the QR code, show it on your screen or print it. The patient can scan it and fill out the form while they wait.',
+            ],
+            'remote' => [
+                'title' => 'For a remote patient:',
+                'description' => 'After generating the QR code, you can copy the link and send it by email or SMS to the patient.',
+            ],
+            'permanent' => [
+                'title' => 'Permanent display:',
+                'description' => 'You can print a QR code and display it at reception. Each scan will create a new independent form.',
+            ],
+        ],
+
+        // QR Code page
+        'qr_code' => [
+            'title' => 'Form QR Code',
+            'subtitle' => 'Share this QR code with your patients so they can fill out the form',
+            'print' => 'Print',
+            'access_code' => 'Access QR Code',
+            'form_number' => 'Form #:id',
+            'expires_in' => 'Expires in :time',
+            'active' => 'Active',
+            'link_label' => 'Form link',
+            'copied' => 'Link copied to clipboard!',
+            'instructions' => 'Instructions:',
+            'instruction_steps' => [
+                'display' => 'Display this QR code in your waiting room',
+                'scan' => 'Patients can scan the code with their smartphone',
+                'redirect' => 'They will be directed to the online intake form',
+                'expires' => 'This link expires automatically for security',
+            ],
+            'temporary' => 'Temporary QR Code',
+            'expiration_message' => 'This code expires on :date. You can generate a new code after it expires.',
+        ],
+    ],
+
+    // Weekdays
+    'weekdays' => [
+        'sunday' => 'Sunday',
+        'monday' => 'Monday',
+        'tuesday' => 'Tuesday',
+        'wednesday' => 'Wednesday',
+        'thursday' => 'Thursday',
+        'friday' => 'Friday',
+        'saturday' => 'Saturday',
+    ],
+
+    // Appointment Sidebar
+    'appointment_sidebar' => [
+        'guest' => 'Guest',
+        'at' => 'at',
+        'your_appointment_info' => 'Your Appointment Information:',
+        'appointment_type' => 'Appointment Type:',
+        'doctor' => 'Doctor:',
+        'date' => 'Date:',
+        'insurance' => 'Insurance:',
+        'cancel_appointment' => 'Cancel Appointment',
+        'cancel_confirmation' => 'Are you sure you want to cancel this appointment? This action cannot be undone.',
+        'processing' => 'Processing...',
+        'yes_cancel' => 'Yes, Cancel Appointment',
+        'footer_text' => 'Online appointment management is an offer from the Masinga Practice.',
+    ],
+
+    // Patient Search
+    'patient_search' => [
+        'search_patient' => 'Search patient...',
+        'placeholder' => 'Search by name, phone, SSN...',
+        'searching' => 'Searching...',
+        'no_patient_found' => 'No patient found',
+        'patients' => 'Patients',
+        'years_old' => ':age years',
+    ],
+
+    // Consultation Timeline
+    'consultation_timeline' => [
+        'title' => 'Consultation History',
+        'description' => 'Your :count last consultations',
+        'no_consultations' => 'No consultations recorded',
+        'empty_message' => 'Your past consultations will appear here',
+        'type_routine' => 'Routine Consultation',
+        'type_emergency' => 'Emergency',
+        'type_followup' => 'Follow-up',
+        'type_consultation' => 'Consultation',
+    ],
+
+    // Health Chart
+    'health_chart' => [
+        'no_data' => 'No data available',
+        'data_will_appear' => 'Data will appear here once recorded',
+        'unit' => 'Unit',
+    ],
+
+    // Medication Alerts
+    'medication_alerts' => [
+        'title' => 'Medical Reminders',
+        'reminders_count' => ':count reminders need your attention',
+        'all_up_to_date' => 'All up to date!',
+        'no_reminders' => 'No medical reminders in progress',
+        'overdue' => 'Overdue',
+        'today' => 'Today',
+        'upcoming' => 'Upcoming',
+        'priority_urgent' => 'Urgent',
+        'priority_important' => 'Important',
+        'priority_normal' => 'Normal',
+        'type_medication' => 'Medication',
+        'type_prescription_refill' => 'Prescription Refill',
+        'type_vaccination' => 'Vaccination',
+        'type_lab_result' => 'Results Available',
+        'type_reminder' => 'Reminder',
+        'scheduled_for' => 'Scheduled for',
+        'take_at' => 'Take at',
+        'take_today' => 'Take today',
+        'mark_as_taken' => 'Mark as Taken',
+        'postpone' => 'Postpone',
+    ],
+
+    // Inventory Management
+    'inventory' => [
+        'title' => 'Stock Management',
+        'description' => 'Manage medical inventory and supplies',
+        'add_item' => 'Add Item',
+        'items_list' => 'Items List',
+        'items_count' => '{count} item(s) in stock',
+        'search_filters' => 'Search and Filters',
+        'search_placeholder' => 'Search for an item...',
+        'all_categories' => 'All categories',
+        'no_items_found' => 'No items found',
+        'add_first_item' => 'Add your first item to get started',
+        'stats' => [
+            'total_items' => 'Total Items',
+            'items_in_stock' => 'Items in stock',
+            'low_stock' => 'Low Stock',
+            'to_reorder' => 'To reorder',
+            'expired_items' => 'Expired Items',
+            'to_remove' => 'To remove immediately',
+            'total_value' => 'Total Value',
+            'inventory_value' => 'Inventory value',
+        ],
+        'categories' => [
+            'medication' => 'Medication',
+            'consumable' => 'Consumable',
+            'equipment' => 'Equipment',
+            'vaccine' => 'Vaccine',
+            'dressing' => 'Dressing',
+            'surgical' => 'Surgical',
+            'diagnostic' => 'Diagnostic',
+            'sterilization' => 'Sterilization',
+            'lab_supplies' => 'Lab Supplies',
+            'ppe' => 'PPE',
+            'office_supplies' => 'Office Supplies',
+        ],
+        'stock_levels' => [
+            'critical' => 'Critical',
+            'low' => 'Low',
+            'medium' => 'Medium',
+            'good' => 'Good',
+        ],
+        'fields' => [
+            'quantity' => 'Quantity',
+            'min' => 'Min',
+            'threshold' => 'Threshold',
+            'unit_price' => 'Unit price',
+            'expiration' => 'Expiration',
+        ],
+    ],
+
+    // Common UI elements
+    'common' => [
+        'search' => 'Search',
+        'previous' => 'Previous',
+        'next' => 'Next',
+        'page_of' => 'Page {current} of {total}',
+        'cancel' => 'Cancel',
+        'save' => 'Save',
+        'delete' => 'Delete',
+        'create' => 'Create',
+        'confirm' => 'Confirm',
+        'details' => 'Details',
+        'new' => 'New',
+        'filters' => 'Filters',
+        'email' => 'Email',
+        'phone' => 'Phone',
+        'status' => 'Status',
+        'actions' => 'Actions',
+    ],
 ];
+

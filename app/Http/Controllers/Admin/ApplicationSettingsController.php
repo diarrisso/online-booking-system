@@ -194,12 +194,31 @@ class ApplicationSettingsController extends Controller
     private function getTimezones(): array
     {
         return [
-            ['value' => 'Europe/Berlin', 'label' => 'Europe/Berlin (CET)'],
-            ['value' => 'Europe/Paris', 'label' => 'Europe/Paris (CET)'],
-            ['value' => 'Africa/Conakry', 'label' => 'Africa/Conakry (GMT)'],
-            ['value' => 'Europe/Zurich', 'label' => 'Europe/Zurich (CET)'],
-            ['value' => 'Europe/Brussels', 'label' => 'Europe/Brussels (CET)'],
-            ['value' => 'Europe/Luxembourg', 'label' => 'Europe/Luxembourg (CET)'],
+            // Guinée
+            ['value' => 'Africa/Conakry', 'label' => 'Guinée - Conakry (GMT)'],
+
+            // Afrique
+            ['value' => 'Africa/Dakar', 'label' => 'Sénégal - Dakar (GMT)'],
+            ['value' => 'Africa/Abidjan', 'label' => "Côte d'Ivoire - Abidjan (GMT)"],
+            ['value' => 'Africa/Bamako', 'label' => 'Mali - Bamako (GMT)'],
+            ['value' => 'Africa/Ouagadougou', 'label' => 'Burkina Faso - Ouagadougou (GMT)'],
+            ['value' => 'Africa/Lagos', 'label' => 'Nigeria - Lagos (WAT)'],
+            ['value' => 'Africa/Douala', 'label' => 'Cameroun - Douala (WAT)'],
+            ['value' => 'Africa/Casablanca', 'label' => 'Maroc - Casablanca (WET)'],
+            ['value' => 'Africa/Tunis', 'label' => 'Tunisie - Tunis (CET)'],
+            ['value' => 'Africa/Algiers', 'label' => 'Algérie - Alger (CET)'],
+
+            // Europe
+            ['value' => 'Europe/Paris', 'label' => 'France - Paris (CET)'],
+            ['value' => 'Europe/Berlin', 'label' => 'Allemagne - Berlin (CET)'],
+            ['value' => 'Europe/Brussels', 'label' => 'Belgique - Bruxelles (CET)'],
+            ['value' => 'Europe/Luxembourg', 'label' => 'Luxembourg (CET)'],
+            ['value' => 'Europe/Zurich', 'label' => 'Suisse - Zurich (CET)'],
+            ['value' => 'Europe/London', 'label' => 'Royaume-Uni - Londres (GMT)'],
+            ['value' => 'Europe/Madrid', 'label' => 'Espagne - Madrid (CET)'],
+            ['value' => 'Europe/Rome', 'label' => 'Italie - Rome (CET)'],
+            ['value' => 'Europe/Amsterdam', 'label' => 'Pays-Bas - Amsterdam (CET)'],
+            ['value' => 'Europe/Vienna', 'label' => 'Autriche - Vienne (CET)'],
         ];
     }
 

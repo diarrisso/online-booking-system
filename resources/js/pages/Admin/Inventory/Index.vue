@@ -6,6 +6,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { AlertTriangle, Archive, Edit, Eye, Package, Plus, Search, TrendingDown } from 'lucide-vue-next';
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 interface InventoryItem {
     id: number;
@@ -62,28 +65,15 @@ const formatDate = (date: string) => {
 };
 
 const getCategoryLabel = (category: string) => {
-    const labels: Record<string, string> = {
-        medication: 'Médicament',
-        consumable: 'Consommable',
-        equipment: 'Équipement',
-        vaccine: 'Vaccin',
-        dressing: 'Pansement',
-        surgical: 'Chirurgical',
-        diagnostic: 'Diagnostic',
-        sterilization: 'Stérilisation',
-        lab_supplies: 'Fournitures de labo',
-        ppe: 'EPI',
-        office_supplies: 'Fournitures de bureau',
-    };
-    return labels[category] || category;
+    return t(`ui.inventory.categories.${category}`);
 };
 
 const getStockLevel = (item: InventoryItem) => {
     const percentage = (item.quantity / item.max_quantity) * 100;
-    if (percentage <= 20) return { label: 'Critique', color: 'bg-red-500 dark:bg-red-600' };
-    if (percentage <= 40) return { label: 'Faible', color: 'bg-amber-500 dark:bg-amber-600' };
-    if (percentage <= 70) return { label: 'Moyen', color: 'bg-yellow-500 dark:bg-yellow-600' };
-    return { label: 'Bon', color: 'bg-green-500 dark:bg-green-600' };
+    if (percentage <= 20) return { label: t('ui.inventory.stock_levels.critical'), color: 'bg-red-500 dark:bg-red-600' };
+    if (percentage <= 40) return { label: t('ui.inventory.stock_levels.low'), color: 'bg-amber-500 dark:bg-amber-600' };
+    if (percentage <= 70) return { label: t('ui.inventory.stock_levels.medium'), color: 'bg-yellow-500 dark:bg-yellow-600' };
+    return { label: t('ui.inventory.stock_levels.good'), color: 'bg-green-500 dark:bg-green-600' };
 };
 
 const search = () => {
@@ -110,19 +100,19 @@ const editItem = (itemId: number) => {
 </script>
 
 <template>
-    <Head title="Gestion des Stocks" />
+    <Head :title="t('ui.inventory.title')" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Gestion des Stocks</h1>
-                    <p class="text-muted-foreground">Gestion de l'inventaire médical et des fournitures</p>
+                    <h1 class="text-3xl font-bold tracking-tight">{{ t('ui.inventory.title') }}</h1>
+                    <p class="text-muted-foreground">{{ t('ui.inventory.description') }}</p>
                 </div>
                 <Button @click="router.visit(route('admin.inventory.create'))">
                     <Plus class="mr-2 h-4 w-4" />
-                    Ajouter un Article
+                    {{ t('ui.inventory.add_item') }}
                 </Button>
             </div>
 
@@ -130,45 +120,45 @@ const editItem = (itemId: number) => {
             <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Total Articles</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.inventory.stats.total_items') }}</CardTitle>
                         <Package class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.total_items }}</div>
-                        <p class="text-xs text-muted-foreground">Articles en stock</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.inventory.stats.items_in_stock') }}</p>
                     </CardContent>
                 </Card>
 
                 <Card class="border-amber-500 dark:border-amber-600">
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Stock Faible</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.inventory.stats.low_stock') }}</CardTitle>
                         <TrendingDown class="h-4 w-4 text-amber-500 dark:text-amber-400" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold text-amber-600 dark:text-amber-400">{{ stats.low_stock_count }}</div>
-                        <p class="text-xs text-muted-foreground">À réapprovisionner</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.inventory.stats.to_reorder') }}</p>
                     </CardContent>
                 </Card>
 
                 <Card class="border-red-500 dark:border-red-600">
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Articles Expirés</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.inventory.stats.expired_items') }}</CardTitle>
                         <AlertTriangle class="h-4 w-4 text-red-500 dark:text-red-400" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold text-red-600 dark:text-red-400">{{ stats.expired_count }}</div>
-                        <p class="text-xs text-muted-foreground">À retirer immédiatement</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.inventory.stats.to_remove') }}</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Valeur Totale</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.inventory.stats.total_value') }}</CardTitle>
                         <Archive class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ formatCurrency(stats.total_value) }}</div>
-                        <p class="text-xs text-muted-foreground">Valeur de l'inventaire</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.inventory.stats.inventory_value') }}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -176,7 +166,7 @@ const editItem = (itemId: number) => {
             <!-- Search and Filters -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Recherche et Filtres</CardTitle>
+                    <CardTitle>{{ t('ui.inventory.search_filters') }}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div class="flex gap-4">
@@ -185,22 +175,22 @@ const editItem = (itemId: number) => {
                                 <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
                                     v-model="searchQuery"
-                                    placeholder="Rechercher un article..."
+                                    :placeholder="t('ui.inventory.search_placeholder')"
                                     class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                     @keyup.enter="search"
                                 />
                             </div>
                         </div>
                         <select v-model="selectedCategory" class="rounded-md border px-3 py-2" @change="search">
-                            <option value="all">Toutes catégories</option>
-                            <option value="medication">Médicaments</option>
-                            <option value="consumable">Consommables</option>
-                            <option value="equipment">Équipements</option>
-                            <option value="vaccine">Vaccins</option>
+                            <option value="all">{{ t('ui.inventory.all_categories') }}</option>
+                            <option value="medication">{{ t('ui.inventory.categories.medication') }}</option>
+                            <option value="consumable">{{ t('ui.inventory.categories.consumable') }}</option>
+                            <option value="equipment">{{ t('ui.inventory.categories.equipment') }}</option>
+                            <option value="vaccine">{{ t('ui.inventory.categories.vaccine') }}</option>
                         </select>
                         <Button @click="search">
                             <Search class="mr-2 h-4 w-4" />
-                            Rechercher
+                            {{ t('ui.common.search') }}
                         </Button>
                     </div>
                 </CardContent>
@@ -209,8 +199,8 @@ const editItem = (itemId: number) => {
             <!-- Inventory List -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Liste des Articles</CardTitle>
-                    <CardDescription> {{ items.total }} article(s) en stock </CardDescription>
+                    <CardTitle>{{ t('ui.inventory.items_list') }}</CardTitle>
+                    <CardDescription> {{ t('ui.inventory.items_count', { count: items.total }) }} </CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="space-y-4">
@@ -240,17 +230,24 @@ const editItem = (itemId: number) => {
                                 </div>
                                 <div class="flex gap-4 text-sm text-muted-foreground">
                                     <span>
-                                        <span class="font-medium">Quantité:</span>
+                                        <span class="font-medium">{{ t('ui.inventory.fields.quantity') }}:</span>
                                         <span :class="item.is_low_stock ? 'font-bold text-amber-600 dark:text-amber-400' : ''">
                                             {{ item.quantity }}
                                         </span>
                                         / {{ item.max_quantity }}
                                     </span>
-                                    <span><span class="font-medium">Min:</span> {{ item.min_quantity }}</span>
-                                    <span><span class="font-medium">Seuil:</span> {{ item.reorder_point }}</span>
-                                    <span><span class="font-medium">Prix unitaire:</span> {{ formatCurrency(item.unit_cost) }}</span>
+                                    <span
+                                        ><span class="font-medium">{{ t('ui.inventory.fields.min') }}:</span> {{ item.min_quantity }}</span
+                                    >
+                                    <span
+                                        ><span class="font-medium">{{ t('ui.inventory.fields.threshold') }}:</span> {{ item.reorder_point }}</span
+                                    >
+                                    <span
+                                        ><span class="font-medium">{{ t('ui.inventory.fields.unit_price') }}:</span>
+                                        {{ formatCurrency(item.unit_cost) }}</span
+                                    >
                                     <span :class="item.is_expired ? 'font-bold text-red-600 dark:text-red-400' : ''">
-                                        <span class="font-medium">Expiration:</span> {{ formatDate(item.expiry_date) }}
+                                        <span class="font-medium">{{ t('ui.inventory.fields.expiration') }}:</span> {{ formatDate(item.expiry_date) }}
                                     </span>
                                 </div>
                                 <div class="mt-2 flex items-center gap-2">
@@ -277,18 +274,20 @@ const editItem = (itemId: number) => {
 
                         <div v-if="items.data.length === 0" class="py-12 text-center">
                             <Package class="mx-auto h-12 w-12 text-muted-foreground" />
-                            <h3 class="mt-4 text-lg font-semibold">Aucun article trouvé</h3>
-                            <p class="mt-2 text-sm text-muted-foreground">Ajoutez votre premier article pour commencer</p>
+                            <h3 class="mt-4 text-lg font-semibold">{{ t('ui.inventory.no_items_found') }}</h3>
+                            <p class="mt-2 text-sm text-muted-foreground">{{ t('ui.inventory.add_first_item') }}</p>
                             <Button class="mt-4" @click="router.visit(route('admin.inventory.create'))">
                                 <Plus class="mr-2 h-4 w-4" />
-                                Ajouter un Article
+                                {{ t('ui.inventory.add_item') }}
                             </Button>
                         </div>
                     </div>
 
                     <!-- Pagination -->
                     <div v-if="items.last_page > 1" class="mt-6 flex items-center justify-between">
-                        <div class="text-sm text-muted-foreground">Page {{ items.current_page }} sur {{ items.last_page }}</div>
+                        <div class="text-sm text-muted-foreground">
+                            {{ t('ui.common.page_of', { current: items.current_page, total: items.last_page }) }}
+                        </div>
                         <div class="flex gap-2">
                             <Button
                                 variant="outline"
@@ -296,7 +295,7 @@ const editItem = (itemId: number) => {
                                 :disabled="items.current_page === 1"
                                 @click="router.visit(route('admin.inventory.index', { page: items.current_page - 1 }))"
                             >
-                                Précédent
+                                {{ t('ui.common.previous') }}
                             </Button>
                             <Button
                                 variant="outline"
@@ -304,7 +303,7 @@ const editItem = (itemId: number) => {
                                 :disabled="items.current_page === items.last_page"
                                 @click="router.visit(route('admin.inventory.index', { page: items.current_page + 1 }))"
                             >
-                                Suivant
+                                {{ t('ui.common.next') }}
                             </Button>
                         </div>
                     </div>

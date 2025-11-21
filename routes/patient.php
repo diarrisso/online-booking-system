@@ -89,4 +89,12 @@ Route::middleware(['auth', 'verified', 'role:patient'])->prefix('patient')->name
         Route::post('/', [\App\Http\Controllers\Patient\PatientIntakeFormController::class, 'store'])->name('store');
         Route::get('/status', [\App\Http\Controllers\Patient\PatientIntakeFormController::class, 'checkStatus'])->name('status');
     });
+
+    // Patient Consents - GDPR compliance
+    Route::prefix('consents')->name('consents.')->group(function () {
+        Route::get('/', [\App\Http\Controllers\Patient\PatientConsentController::class, 'index'])->name('index');
+        Route::get('/{consent}', [\App\Http\Controllers\Patient\PatientConsentController::class, 'show'])->name('show');
+        Route::post('/{consent}/sign', [\App\Http\Controllers\Patient\PatientConsentController::class, 'sign'])->name('sign');
+        Route::post('/{consent}/revoke', [\App\Http\Controllers\Patient\PatientConsentController::class, 'revoke'])->name('revoke');
+    });
 });

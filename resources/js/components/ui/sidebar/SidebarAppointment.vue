@@ -1,6 +1,9 @@
 <script setup>
 import { computed, ref } from 'vue';
 import { Button } from '@/components/ui/button';
+import { useTranslation } from '@/composables/features/useI18n';
+
+const { t } = useTranslation();
 
 const props = defineProps({
     user: {
@@ -33,12 +36,12 @@ const formatDateTime = (dateString, timeString) => {
     if (!dateString) return '';
     const date = new Date(dateString);
     if (isNaN(date.getTime())) return '';
-    const weekdays = ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'];
-    const weekday = weekdays[date.getDay()];
+    const weekdayKeys = ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday'];
+    const weekday = t(`ui.weekdays.${weekdayKeys[date.getDay()]}`);
     const day = String(date.getDate()).padStart(2, '0');
     const month = String(date.getMonth() + 1).padStart(2, '0');
     const year = date.getFullYear();
-    const timePart = timeString ? ` um ${timeString} ` : '';
+    const timePart = timeString ? ` ${t('ui.appointment_sidebar.at')} ${timeString} ` : '';
     return `${weekday}, ${day}-${month}-${year}${timePart}`;
 };
 
@@ -63,7 +66,7 @@ const userName = computed(() => {
             return props.user.lastName;
         }
     }
-    return 'Gast';
+    return t('ui.appointment_sidebar.guest');
 });
 
 
@@ -115,30 +118,30 @@ const closeConfirmation = () => {
         <div class="space-y-4">
             <div v-if="hasAppointment" class="border dark:border-gray-700 rounded-lg overflow-hidden">
                 <div class="bg-primary dark:bg-primary text-white p-3">
-                    <h3 class="font-semibold">Ihre Termininformationen:</h3>
+                    <h3 class="font-semibold">{{ t('ui.appointment_sidebar.your_appointment_info') }}</h3>
                 </div>
 
 
                 <div class="p-4 space-y-3 text-xs text-gray-600 dark:text-gray-400 font-medium">
                     <div v-if="appointmentType" class="flex flex-col sm:flex-row sm:justify-between">
-                        <span class="font-bold text-black dark:text-white">Terminart:</span>
+                        <span class="font-bold text-black dark:text-white">{{ t('ui.appointment_sidebar.appointment_type') }}</span>
                         <span>{{ appointmentType }}</span>
                     </div>
 
 
                     <div v-if="doctor" class="flex flex-col sm:flex-row sm:justify-between">
-                        <span class="font-bold text-black dark:text-white" >Arzt:</span>
+                        <span class="font-bold text-black dark:text-white" >{{ t('ui.appointment_sidebar.doctor') }}</span>
                         <span>{{ doctor }}</span>
                     </div>
 
 
                     <div v-if="date && time" class="flex flex-col sm:flex-row sm:justify-between">
-                        <span class="font-bold text-black dark:text-white">Datum:</span>
+                        <span class="font-bold text-black dark:text-white">{{ t('ui.appointment_sidebar.date') }}</span>
                         <span>{{ formatDateTime(date, time) }}</span>
                     </div>
 
                     <div v-if="insurance" class="flex flex-col sm:flex-row sm:justify-between">
-                        <span class="font-bold text-black dark:text-white">Versicherung:</span>
+                        <span class="font-bold text-black dark:text-white">{{ t('ui.appointment_sidebar.insurance') }}</span>
                         <span>{{ insurance }}</span>
                     </div>
                 </div>
@@ -150,7 +153,7 @@ const closeConfirmation = () => {
                         class="bg-white border border-red-500 text-red-500 hover:bg-red-50 dark:bg-gray-800 dark:border-red-400 dark:text-red-400 dark:hover:bg-red-950"
                         :disabled="loading"
                     >
-                        Termin absagen
+                        {{ t('ui.appointment_sidebar.cancel_appointment') }}
                     </Button>
                 </div>
             </div>
@@ -160,24 +163,24 @@ const closeConfirmation = () => {
 
         <div v-if="showConfirmation" class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
             <div class="bg-white dark:bg-gray-800 rounded-lg p-6 max-w-md w-full">
-                <h3 class="text-lg font-semibold mb-3 text-foreground dark:text-foreground">Termin absagen</h3>
+                <h3 class="text-lg font-semibold mb-3 text-foreground dark:text-foreground">{{ t('ui.appointment_sidebar.cancel_appointment') }}</h3>
                 <p class="text-gray-700 dark:text-gray-300 mb-6">
-                    Sind Sie sicher, dass Sie diesen Termin absagen möchten? Diese Aktion kann nicht rückgängig gemacht werden.
+                    {{ t('ui.appointment_sidebar.cancel_confirmation') }}
                 </p>
                 <div class="flex flex-col sm:flex-row justify-end gap-3">
                     <Button
                         @click="closeConfirmation"
                         class="bg-gray-200 text-gray-800 hover:bg-gray-300"
                     >
-                        Abbrechen
+                        {{ t('ui.actions.cancel') }}
                     </Button>
                     <Button
                         @click="cancelAppointment"
                         class="bg-red-500 text-white hover:bg-red-600"
                         :disabled="loading"
                     >
-                        <span v-if="loading">Wird bearbeitet...</span>
-                        <span v-else>Ja, Termin absagen</span>
+                        <span v-if="loading">{{ t('ui.appointment_sidebar.processing') }}</span>
+                        <span v-else>{{ t('ui.appointment_sidebar.yes_cancel') }}</span>
                     </Button>
                 </div>
             </div>
@@ -198,7 +201,7 @@ const closeConfirmation = () => {
             />
             <text x="40" y="115" font-family="Arial, sans-serif" font-size="18" fill="#666666" class="dark-medical-text">Medical Practice</text>
         </svg>
-        <p class="text-gray-700 dark:text-gray-300">Online appointment management is an offer from the Masinga Practice.</p>
+        <p class="text-gray-700 dark:text-gray-300">{{ t('ui.appointment_sidebar.footer_text') }}</p>
     </div>
     <style scoped>
     .dark .dark-singa-text {

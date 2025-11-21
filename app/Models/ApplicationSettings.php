@@ -10,6 +10,7 @@ class ApplicationSettings extends Model
     use HasFactory;
 
     protected $fillable = [
+        // Basic facility info
         'facility_type',
         'facility_name',
         'country_code',
@@ -19,6 +20,8 @@ class ApplicationSettings extends Model
         'enabled_languages',
         'default_vat_rate',
         'vat_rates',
+
+        // Feature flags
         'enable_hospitalizations',
         'enable_operating_rooms',
         'enable_delivery_rooms',
@@ -27,16 +30,109 @@ class ApplicationSettings extends Model
         'enable_inventory',
         'auto_invoice_generation',
         'require_payment_before_consultation',
+
+        // Appointment settings
         'appointment_duration_default',
         'max_appointments_per_day',
+        'payment_terms_days',
         'business_hours',
+
+        // Notifications & Communication
+        'sms_reminders_enabled',
+        'sms_reminder_hours_before',
+        'email_reminders_enabled',
+        'email_reminder_hours_before',
+        'whatsapp_notifications_enabled',
+        'default_email_signature',
+        'sms_provider',
+        'notification_templates',
+
+        // Online Booking
+        'allow_online_booking',
+        'min_booking_notice_hours',
+        'max_booking_advance_days',
+        'cancellation_notice_hours',
+        'overbooking_limit',
+        'buffer_between_appointments',
+        'require_phone_verification',
+        'allow_guest_booking',
+        'booking_form_fields',
+
+        // Documents
+        'logo_url',
+        'prescription_header_text',
+        'prescription_footer_text',
+        'invoice_header_text',
+        'invoice_footer_text',
+        'certificate_header_text',
+        'default_print_copies',
+        'paper_size',
+        'letterhead_settings',
+
+        // Automation
+        'auto_send_appointment_confirmation',
+        'auto_send_appointment_reminder',
+        'auto_create_patient_record',
+        'auto_archive_old_records',
+        'auto_archive_after_days',
+        'require_consent_before_appointment',
+        'auto_generate_invoice_number',
+        'invoice_number_prefix',
+        'invoice_number_format',
+
+        // Financial
+        'late_payment_fee_percent',
+        'payment_reminder_days',
+        'accepted_payment_methods',
+        'default_discount_percent',
+        'bank_account_iban',
+        'bank_account_bic',
+        'bank_account_name',
+
+        // Security
+        'session_timeout_minutes',
+        'require_2fa_for_staff',
+        'data_retention_years',
+        'audit_log_enabled',
+        'gdpr_consent_required',
+
         'metadata',
     ];
 
     protected $casts = [
+        // Arrays/JSON
         'enabled_languages' => 'array',
-        'default_vat_rate' => 'decimal:2',
         'vat_rates' => 'array',
+        'business_hours' => 'array',
+        'notification_templates' => 'array',
+        'booking_form_fields' => 'array',
+        'letterhead_settings' => 'array',
+        'accepted_payment_methods' => 'array',
+        'metadata' => 'array',
+
+        // Decimals
+        'default_vat_rate' => 'decimal:2',
+        'late_payment_fee_percent' => 'decimal:2',
+        'default_discount_percent' => 'decimal:2',
+
+        // Integers
+        'appointment_duration_default' => 'integer',
+        'max_appointments_per_day' => 'integer',
+        'payment_terms_days' => 'integer',
+        'sms_reminder_hours_before' => 'integer',
+        'email_reminder_hours_before' => 'integer',
+        'min_booking_notice_hours' => 'integer',
+        'max_booking_advance_days' => 'integer',
+        'cancellation_notice_hours' => 'integer',
+        'overbooking_limit' => 'integer',
+        'buffer_between_appointments' => 'integer',
+        'default_print_copies' => 'integer',
+        'auto_archive_after_days' => 'integer',
+        'payment_reminder_days' => 'integer',
+        'session_timeout_minutes' => 'integer',
+        'data_retention_years' => 'integer',
+
+        // Booleans
         'enable_hospitalizations' => 'boolean',
         'enable_operating_rooms' => 'boolean',
         'enable_delivery_rooms' => 'boolean',
@@ -45,10 +141,21 @@ class ApplicationSettings extends Model
         'enable_inventory' => 'boolean',
         'auto_invoice_generation' => 'boolean',
         'require_payment_before_consultation' => 'boolean',
-        'appointment_duration_default' => 'integer',
-        'max_appointments_per_day' => 'integer',
-        'business_hours' => 'array',
-        'metadata' => 'array',
+        'sms_reminders_enabled' => 'boolean',
+        'email_reminders_enabled' => 'boolean',
+        'whatsapp_notifications_enabled' => 'boolean',
+        'allow_online_booking' => 'boolean',
+        'require_phone_verification' => 'boolean',
+        'allow_guest_booking' => 'boolean',
+        'auto_send_appointment_confirmation' => 'boolean',
+        'auto_send_appointment_reminder' => 'boolean',
+        'auto_create_patient_record' => 'boolean',
+        'auto_archive_old_records' => 'boolean',
+        'require_consent_before_appointment' => 'boolean',
+        'auto_generate_invoice_number' => 'boolean',
+        'require_2fa_for_staff' => 'boolean',
+        'audit_log_enabled' => 'boolean',
+        'gdpr_consent_required' => 'boolean',
     ];
 
     /**

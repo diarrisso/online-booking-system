@@ -4,59 +4,34 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\AccessLog;
+use App\QueryFilters\SearchFilter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class AccessLogsController extends Controller
 {
     public function index(Request $request)
     {
-        $query = AccessLog::query()
+        $logs = QueryBuilder::for(AccessLog::class)
             ->with(['user', 'patient'])
-            ->latest();
-
-        // Search
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('user', function ($userQuery) use ($search) {
-                    $userQuery->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                })
-                    ->orWhere('ip_address', 'like', "%{$search}%")
-                    ->orWhere('action', 'like', "%{$search}%");
-            });
-        }
-
-        // Filter by user
-        if ($request->has('user_id')) {
-            $query->where('user_id', $request->user_id);
-        }
-
-        // Filter by patient
-        if ($request->has('patient_id')) {
-            $query->where('patient_id', $request->patient_id);
-        }
-
-        // Filter by action
-        if ($request->has('action')) {
-            $query->where('action', $request->action);
-        }
-
-        // Filter by date range
-        if ($request->has('from_date')) {
-            $query->whereDate('created_at', '>=', $request->from_date);
-        }
-
-        if ($request->has('to_date')) {
-            $query->whereDate('created_at', '<=', $request->to_date);
-        }
-
-        $logs = $query->paginate(15)->withQueryString();
+            ->allowedFilters([
+                AllowedFilter::custom('search', new SearchFilter(['ip_address', 'action'])),
+                AllowedFilter::exact('user_id'),
+                AllowedFilter::exact('patient_id'),
+                AllowedFilter::exact('action'),
+                AllowedFilter::callback('from_date', fn ($query, $value) => $query->whereDate('created_at', '>=', $value)),
+                AllowedFilter::callback('to_date', fn ($query, $value) => $query->whereDate('created_at', '<=', $value)),
+            ])
+            ->allowedSorts(['created_at', 'action', 'ip_address'])
+            ->defaultSort('-created_at')
+            ->paginate($request->get('per_page', 15))
+            ->withQueryString();
 
         return Inertia::render('Admin/AccessLogs/Index', [
             'logs' => $logs,
-            'filters' => $request->only(['search', 'user_id', 'patient_id', 'action', 'from_date', 'to_date']),
+            'filters' => $request->only(['filter', 'sort', 'per_page']),
         ]);
     }
 

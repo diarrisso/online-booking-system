@@ -39,7 +39,7 @@ class MedicalCertificateFactory extends Factory
             'work_accident' => fake()->boolean(5),
             'allows_outings' => fake()->boolean(60),
             'workplace_restrictions' => fake()->optional()->sentence(),
-            'sports_level' => fake()->optional()->randomElement(['none', 'light', 'moderate', 'full']),
+            'sports_level' => fake()->optional()->randomElement(['recreational', 'competitive', 'professional']),
             'sports_restrictions' => fake()->optional()->sentence(),
             'status' => fake()->randomElement(['active', 'expired', 'cancelled']),
             'amended_by_certificate_id' => null,

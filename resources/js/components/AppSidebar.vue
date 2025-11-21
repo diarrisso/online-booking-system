@@ -7,7 +7,7 @@ import { Sidebar, SidebarContent, SidebarFooter, SidebarHeader, SidebarMenu, Sid
 import { useTranslation } from '@/composables/features/useI18n';
 import { usePermissions } from '@/composables/features/usePermissions';
 import { type NavItem } from '@/types';
-import { Link } from '@inertiajs/vue3';
+import { Link, usePage } from '@inertiajs/vue3';
 import {
     Activity,
     Ambulance,
@@ -60,15 +60,25 @@ import { indexAll as documentsIndexAll } from '@/actions/App/Http/Controllers/Ad
 import { show as patientRegistrationQR } from '@/actions/App/Http/Controllers/Admin/PatientRegistrationQRController';
 import { index as prescriptionsIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionController';
 import { index as prescriptionTemplatesIndex } from '@/actions/App/Http/Controllers/Admin/PrescriptionTemplateController';
+import { index as staffAttendanceIndex } from '@/actions/App/Http/Controllers/Admin/StaffAttendanceController';
 import { index as staffIndex } from '@/actions/App/Http/Controllers/Admin/StaffController';
 import { index as staffLeavesIndex } from '@/actions/App/Http/Controllers/Admin/StaffLeaveController';
-import { index as staffAttendanceIndex } from '@/actions/App/Http/Controllers/Admin/StaffAttendanceController';
 import { index as staffSchedulesIndex } from '@/actions/App/Http/Controllers/Admin/StaffScheduleController';
 import { index as timeSlotsIndex } from '@/actions/App/Http/Controllers/Admin/TimeSlotController';
 import { index as waitingRoomIndex } from '@/actions/App/Http/Controllers/Admin/WaitingRoomController';
 
 const { hasPermission, hasAnyPermission, isAdmin, hasRole } = usePermissions();
 const { t } = useTranslation();
+const page = usePage();
+
+// Get application settings for feature flags
+const applicationSettings = computed(() => page.props.applicationSettings as any);
+const isClinic = computed(() => applicationSettings.value?.facility_type === 'clinic');
+const enableHospitalizations = computed(() => applicationSettings.value?.enable_hospitalizations && isClinic.value);
+const enableOperatingRooms = computed(() => applicationSettings.value?.enable_operating_rooms && isClinic.value);
+const enableDeliveryRooms = computed(() => applicationSettings.value?.enable_delivery_rooms && isClinic.value);
+const enableEmergencyRooms = computed(() => applicationSettings.value?.enable_emergency_rooms && isClinic.value);
+const enableInventory = computed(() => applicationSettings.value?.enable_inventory);
 
 const mainNavItems = computed<NavItem[]>(() => {
     const items: NavItem[] = [];
@@ -262,8 +272,8 @@ const mainNavItems = computed<NavItem[]>(() => {
         // Inventory & Operations
         const operationsItems: NavItem[] = [];
 
-        // Inventaire Médical
-        if (hasAnyPermission(['view_inventory', 'manage_inventory'])) {
+        // Inventaire Médical (only if enabled)
+        if (enableInventory.value && hasAnyPermission(['view_inventory', 'manage_inventory'])) {
             operationsItems.push({
                 title: t('ui.sidebar.medical_inventory'),
                 href: inventoryIndex.url(), // ✨ Wayfinder
@@ -289,10 +299,11 @@ const mainNavItems = computed<NavItem[]>(() => {
         }
 
         // Clinic Features Section (Hospitalizations, Operating Rooms, Deliveries, Emergency)
+        // Only show if at least one clinic feature is enabled
         const clinicItems: NavItem[] = [];
 
-        // Hospitalisations
-        if (isAdmin.value) {
+        // Hospitalisations (only if enabled in settings)
+        if (isAdmin.value && enableHospitalizations.value) {
             clinicItems.push({
                 title: 'Hospitalisations',
                 href: route('admin.hospitalizations.index'),
@@ -300,8 +311,8 @@ const mainNavItems = computed<NavItem[]>(() => {
             });
         }
 
-        // Salles d'Opération
-        if (isAdmin.value) {
+        // Salles d'Opération (only if enabled in settings)
+        if (isAdmin.value && enableOperatingRooms.value) {
             clinicItems.push({
                 title: 'Bloc Opératoire',
                 href: route('admin.operating-rooms.schedule'),
@@ -309,8 +320,8 @@ const mainNavItems = computed<NavItem[]>(() => {
             });
         }
 
-        // Salles d'Accouchement
-        if (isAdmin.value) {
+        // Salles d'Accouchement (only if enabled in settings)
+        if (isAdmin.value && enableDeliveryRooms.value) {
             clinicItems.push({
                 title: 'Maternité',
                 href: route('admin.delivery-rooms.deliveries'),
@@ -318,8 +329,8 @@ const mainNavItems = computed<NavItem[]>(() => {
             });
         }
 
-        // Service des Urgences
-        if (isAdmin.value) {
+        // Service des Urgences (only if enabled in settings)
+        if (isAdmin.value && enableEmergencyRooms.value) {
             clinicItems.push({
                 title: 'Urgences',
                 href: route('admin.emergency.triage'),
@@ -327,7 +338,7 @@ const mainNavItems = computed<NavItem[]>(() => {
             });
         }
 
-        // Gestion des Tarifs
+        // Gestion des Tarifs (always shown for admins)
         if (isAdmin.value) {
             clinicItems.push({
                 title: 'Tarification',
@@ -593,6 +604,20 @@ const mainNavItems = computed<NavItem[]>(() => {
             title: 'Ma Famille',
             href: route('patient.family'),
             icon: Users,
+        });
+
+        // Patient Intake Form
+        items.push({
+            title: "Formulaire d'admission",
+            href: route('patient.intake-form.index'),
+            icon: ClipboardCheck,
+        });
+
+        // Patient Consents (GDPR)
+        items.push({
+            title: 'Mes Consentements',
+            href: route('patient.consents.index'),
+            icon: Shield,
         });
 
         // Early return for patients - they don't see admin menus

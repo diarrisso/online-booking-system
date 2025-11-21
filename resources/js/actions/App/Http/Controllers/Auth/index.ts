@@ -1,7 +1,7 @@
-import PhoneAuthController from './PhoneAuthController'
+import PhoneAuthController from './PhoneAuthController';
 
 const Auth = {
     PhoneAuthController: Object.assign(PhoneAuthController, PhoneAuthController),
-}
+};
 
-export default Auth
+export default Auth;

@@ -4,39 +4,31 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\DataRetentionPolicy;
+use App\QueryFilters\SearchFilter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class DataRetentionController extends Controller
 {
     public function index(Request $request)
     {
-        $query = DataRetentionPolicy::query()->latest();
-
-        // Search
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->where('data_type', 'like', "%{$search}%")
-                    ->orWhere('description', 'like', "%{$search}%");
-            });
-        }
-
-        // Filter by data type
-        if ($request->has('data_type')) {
-            $query->where('data_type', $request->data_type);
-        }
-
-        // Filter by status
-        if ($request->has('is_active')) {
-            $query->where('is_active', $request->is_active);
-        }
-
-        $policies = $query->paginate(15)->withQueryString();
+        $policies = QueryBuilder::for(DataRetentionPolicy::class)
+            ->allowedFilters([
+                AllowedFilter::custom('search', new SearchFilter(['data_type', 'description'])),
+                AllowedFilter::exact('data_type'),
+                AllowedFilter::exact('is_active'),
+                AllowedFilter::exact('deletion_method'),
+            ])
+            ->allowedSorts(['data_type', 'retention_period_days', 'is_active', 'created_at'])
+            ->defaultSort('-created_at')
+            ->paginate($request->get('per_page', 15))
+            ->withQueryString();
 
         return Inertia::render('Admin/DataRetention/Index', [
             'policies' => $policies,
-            'filters' => $request->only(['search', 'data_type', 'is_active']),
+            'filters' => $request->only(['filter', 'sort', 'per_page']),
         ]);
     }
 

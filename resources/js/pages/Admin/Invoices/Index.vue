@@ -7,12 +7,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDataExportImport } from '@/composables/features/useDataExportImport';
 import { useI18n } from '@/composables/features/useI18n';
+import { useQueryFilters } from '@/composables/features/useQueryFilters';
 import { getStatusColor } from '@/composables/ui/useStatusBadge';
 import { useDateFormatter } from '@/composables/utils/useDateFormatter';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
-import { AlertCircle, DollarSign, Download, Eye, FileDown, FileUp, Plus, Receipt, Search, TrendingUp, Upload } from 'lucide-vue-next';
-import { ref } from 'vue';
+import { AlertCircle, DollarSign, Download, Eye, FileDown, FileUp, Plus, Receipt, Search, TrendingUp, Upload, X } from 'lucide-vue-next';
 
 const { t } = useI18n();
 
@@ -52,9 +52,13 @@ interface Props {
 
 const props = defineProps<Props>();
 
-const searchQuery = ref('');
-
 const { exportData, handleFileChange, importData, downloadTemplate, importFile, isImporting, showImportDialog } = useDataExportImport('invoices');
+
+// Query filters with Spatie QueryBuilder integration
+const { filters, isLoading, activeFiltersCount, hasActiveFilters, applyFilters, resetFilters } = useQueryFilters({
+    defaultPerPage: 20,
+    defaultSort: '-issue_date',
+});
 
 // Use centralized date/currency formatting and status colors
 const { formatCurrency, formatDate } = useDateFormatter();
@@ -70,19 +74,6 @@ const getStatusLabel = (status: string) => {
         cancelled: t('ui.admin.invoices.status_cancelled'),
     };
     return labels[status] || status;
-};
-
-const search = () => {
-    router.get(
-        route('admin.invoices.index'),
-        {
-            search: searchQuery.value,
-        },
-        {
-            preserveState: true,
-            preserveScroll: true,
-        },
-    );
 };
 
 const viewInvoice = (invoiceId: number) => {
@@ -198,17 +189,20 @@ const downloadInvoice = (invoiceId: number) => {
                             <div class="relative">
                                 <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                                 <Input
-                                    v-model="searchQuery"
+                                    v-model="filters.search"
                                     :placeholder="t('ui.admin.invoices.search_placeholder')"
                                     class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
-                                    @keyup.enter="search"
                                 />
                             </div>
                         </div>
-                        <Button @click="search">
-                            <Search class="mr-2 h-4 w-4" />
-                            {{ t('ui.actions.search') }}
+                        <Button v-if="hasActiveFilters" @click="resetFilters" variant="outline" class="text-red-600 hover:text-red-700">
+                            <X class="mr-2 h-4 w-4" />
+                            Reset ({{ activeFiltersCount }})
                         </Button>
+                        <!-- Loading indicator -->
+                        <div v-if="isLoading" class="flex items-center">
+                            <div class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
+                        </div>
                     </div>
                 </CardContent>
             </Card>

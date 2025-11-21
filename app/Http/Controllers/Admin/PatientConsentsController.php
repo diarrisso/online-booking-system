@@ -5,53 +5,35 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Patient;
 use App\Models\PatientConsent;
+use App\QueryFilters\SearchFilter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class PatientConsentsController extends Controller
 {
     public function index(Request $request)
     {
-        $query = PatientConsent::query()
+        $consents = QueryBuilder::for(PatientConsent::class)
             ->with(['patient.user'])
-            ->latest();
-
-        // Search
-        if ($request->has('search')) {
-            $search = $request->search;
-            $query->where(function ($q) use ($search) {
-                $q->whereHas('patient.user', function ($userQuery) use ($search) {
-                    $userQuery->where('name', 'like', "%{$search}%")
-                        ->orWhere('email', 'like', "%{$search}%");
-                })
-                    ->orWhere('consent_type', 'like', "%{$search}%")
-                    ->orWhere('purpose', 'like', "%{$search}%");
-            });
-        }
-
-        // Filter by patient
-        if ($request->has('patient_id')) {
-            $query->where('patient_id', $request->patient_id);
-        }
-
-        // Filter by consent type
-        if ($request->has('consent_type')) {
-            $query->where('consent_type', $request->consent_type);
-        }
-
-        // Filter by status
-        if ($request->has('status')) {
-            $query->where('status', $request->status);
-        }
-
-        $consents = $query->paginate(15)->withQueryString();
+            ->allowedFilters([
+                AllowedFilter::custom('search', new SearchFilter(['consent_type', 'purpose'])),
+                AllowedFilter::exact('patient_id'),
+                AllowedFilter::exact('consent_type'),
+                AllowedFilter::exact('status'),
+            ])
+            ->allowedSorts(['consent_type', 'status', 'granted_at', 'expires_at', 'created_at'])
+            ->defaultSort('-created_at')
+            ->paginate($request->get('per_page', 15))
+            ->withQueryString();
 
         $patients = Patient::with('user')->get();
 
         return Inertia::render('Admin/PatientConsents/Index', [
             'consents' => $consents,
             'patients' => $patients,
-            'filters' => $request->only(['search', 'patient_id', 'consent_type', 'status']),
+            'filters' => $request->only(['filter', 'sort', 'per_page']),
         ]);
     }
 
@@ -68,17 +50,16 @@ class PatientConsentsController extends Controller
     {
         $validated = $request->validate([
             'patient_id' => 'required|exists:patients,id',
-            'consent_type' => 'required|in:treatment,data_processing,communication,research,marketing,third_party_sharing',
-            'purpose' => 'required|string|max:500',
-            'consent_text' => 'required|string',
-            'status' => 'required|in:pending,granted,denied,withdrawn,expired',
+            'consent_type' => 'required|in:medical_treatment,data_sharing,research,marketing,photography,emergency_contact,third_party_sharing,electronic_records,telehealth,organ_donation,autopsy,genetic_testing,billing_contact,custom',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string|max:500',
+            'full_text' => 'nullable|string',
+            'status' => 'required|in:pending,granted,denied,revoked,expired',
             'granted_at' => 'nullable|date',
             'expires_at' => 'nullable|date|after:granted_at',
-            'withdrawn_at' => 'nullable|date',
-            'withdrawal_reason' => 'nullable|string|max:500',
         ]);
 
-        $validated['granted_by'] = auth()->id();
+        $validated['created_by'] = auth()->id();
 
         PatientConsent::create($validated);
 
@@ -111,14 +92,13 @@ class PatientConsentsController extends Controller
     {
         $validated = $request->validate([
             'patient_id' => 'required|exists:patients,id',
-            'consent_type' => 'required|in:treatment,data_processing,communication,research,marketing,third_party_sharing',
-            'purpose' => 'required|string|max:500',
-            'consent_text' => 'required|string',
-            'status' => 'required|in:pending,granted,denied,withdrawn,expired',
+            'consent_type' => 'required|in:medical_treatment,data_sharing,research,marketing,photography,emergency_contact,third_party_sharing,electronic_records,telehealth,organ_donation,autopsy,genetic_testing,billing_contact,custom',
+            'title' => 'required|string|max:255',
+            'description' => 'required|string|max:500',
+            'full_text' => 'nullable|string',
+            'status' => 'required|in:pending,granted,denied,revoked,expired',
             'granted_at' => 'nullable|date',
             'expires_at' => 'nullable|date|after:granted_at',
-            'withdrawn_at' => 'nullable|date',
-            'withdrawal_reason' => 'nullable|string|max:500',
         ]);
 
         $patientConsent->update($validated);

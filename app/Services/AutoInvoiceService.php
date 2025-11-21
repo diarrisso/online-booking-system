@@ -26,8 +26,13 @@ class AutoInvoiceService
     /**
      * Generate invoice from appointment automatically
      */
-    public function generateFromAppointment(Appointment $appointment, ?string $discountCode = null): Invoice
+    public function generateFromAppointment(Appointment $appointment, ?string $discountCode = null): ?Invoice
     {
+        // Check if auto invoice generation is enabled
+        if (! $this->settings->auto_invoice_generation) {
+            return null;
+        }
+
         return DB::transaction(function () use ($appointment, $discountCode) {
             // Get pricing from appointment type
             $pricing = $this->getPricingForAppointment($appointment);

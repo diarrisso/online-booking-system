@@ -16,6 +16,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { useDataExportImport } from '@/composables/features/useDataExportImport';
 import { useI18n } from '@/composables/features/useI18n';
+import { useQueryFilters } from '@/composables/features/useQueryFilters';
 import { useDateFormatter } from '@/composables/utils/useDateFormatter';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router } from '@inertiajs/vue3';
@@ -57,11 +58,10 @@ const { t } = useI18n();
 // Export/Import functionality
 const { exportData, handleFileChange, importData, downloadTemplate, importFile, isImporting, showImportDialog } = useDataExportImport('appointments');
 
-const filterForm = ref({
-    search: props.filters?.search || '',
-    status: props.filters?.status || '',
-    from_date: props.filters?.from_date || '',
-    to_date: props.filters?.to_date || '',
+// Query filters with Spatie QueryBuilder integration
+const { filters, isLoading, activeFiltersCount, hasActiveFilters, applyFilters, resetFilters, setDateRange } = useQueryFilters({
+    defaultPerPage: 20,
+    defaultSort: '-appointment_date',
 });
 
 const getStatusOptions = () => [
@@ -129,23 +129,6 @@ const deleteAppointment = async (id) => {
     } catch (error) {
         console.error('Error deleting appointment:', error);
     }
-};
-
-// Apply filters
-const applyFilters = () => {
-    router.get(route('admin.appointments.index'), filterForm.value, {
-        preserveState: true,
-    });
-};
-
-const resetFilters = () => {
-    filterForm.value = {
-        search: '',
-        status: '',
-        from_date: '',
-        to_date: '',
-    };
-    router.get(route('admin.appointments.index'));
 };
 
 const getStatusConfig = (status) => {
@@ -224,7 +207,7 @@ const formatTime = (time) => {
                             <div class="relative">
                                 <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
-                                    v-model="filterForm.search"
+                                    v-model="filters.search"
                                     :placeholder="t('ui.admin.appointments.search_placeholder')"
                                     class="border-gray-300 bg-white pl-10 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                 />
@@ -232,7 +215,7 @@ const formatTime = (time) => {
                         </div>
                         <div>
                             <Label>{{ t('ui.admin.appointments.status') }}</Label>
-                            <select v-model="filterForm.status" class="w-full rounded-md border px-3 py-2">
+                            <select v-model="filters.status" class="w-full rounded-md border px-3 py-2">
                                 <option value="">{{ t('ui.admin.appointments.all_statuses') }}</option>
                                 <option v-for="status in statusOptions" :key="status.value" :value="status.value">
                                     {{ status.label }}
@@ -241,11 +224,11 @@ const formatTime = (time) => {
                         </div>
                         <div>
                             <Label>{{ t('ui.admin.appointments.filter_by_date_from') }}</Label>
-                            <Input v-model="filterForm.from_date" type="date" />
+                            <Input v-model="filters.from_date" type="date" />
                         </div>
                         <div>
                             <Label>{{ t('ui.admin.appointments.filter_by_date_to') }}</Label>
-                            <Input v-model="filterForm.to_date" type="date" />
+                            <Input v-model="filters.to_date" type="date" />
                         </div>
                     </div>
                     <div class="mt-4 flex gap-2">

@@ -6,10 +6,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { Download, Eye, FileText, Filter, Lock, Search, Share2, Trash2 } from 'lucide-vue-next';
 import { ref } from 'vue';
+
+const { t } = useI18n();
 
 interface Document {
     id: number;
@@ -71,8 +74,8 @@ const applyFilters = () => {
         route('admin.documents.index'),
         {
             search: searchQuery.value,
-            patient_id: selectedPatient.value,
-            file_type: selectedFileType.value,
+            patient_id: selectedPatient.value === 'all' ? '' : selectedPatient.value,
+            file_type: selectedFileType.value === 'all' ? '' : selectedFileType.value,
         },
         {
             preserveState: true,
@@ -97,7 +100,7 @@ const viewDocument = (id: number) => {
 };
 
 const deleteDocument = (id: number) => {
-    if (confirm('Êtes-vous sûr de vouloir supprimer ce document ?')) {
+    if (confirm(t('ui.documents.confirm_delete'))) {
         router.delete(route('video-conferences.join', conferenceId), {
             preserveScroll: true,
         });
@@ -144,7 +147,7 @@ const getFileTypeColor = (type: string) => {
 </script>
 
 <template>
-    <Head title="Tous les Documents Patients" />
+    <Head :title="t('ui.documents.patient_documents')" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
@@ -153,9 +156,9 @@ const getFileTypeColor = (type: string) => {
                 <div>
                     <h1 class="flex items-center gap-3 text-3xl font-bold">
                         <FileText class="h-8 w-8 text-primary" />
-                        Documents Patients
+                        {{ t('ui.documents.patient_documents') }}
                     </h1>
-                    <p class="mt-1 text-muted-foreground">Gestion de tous les documents patients du cabinet médical</p>
+                    <p class="mt-1 text-muted-foreground">{{ t('ui.documents.manage_documents') }}</p>
                 </div>
             </div>
 
@@ -164,18 +167,18 @@ const getFileTypeColor = (type: string) => {
                 <CardHeader>
                     <CardTitle class="flex items-center gap-2">
                         <Filter class="h-5 w-5" />
-                        Filtres de Recherche
+                        {{ t('ui.documents.filters') }}
                     </CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-4">
                     <div class="grid grid-cols-1 gap-4 md:grid-cols-3">
                         <div class="space-y-2">
-                            <Label>Recherche</Label>
+                            <Label>{{ t('ui.actions.search') }}</Label>
                             <div class="relative">
                                 <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
                                     v-model="searchQuery"
-                                    placeholder="Titre, description, nom de fichier..."
+                                    :placeholder="t('ui.documents.search_placeholder')"
                                     class="pl-10"
                                     @keyup.enter="applyFilters"
                                 />
@@ -183,13 +186,13 @@ const getFileTypeColor = (type: string) => {
                         </div>
 
                         <div class="space-y-2">
-                            <Label>Patient</Label>
+                            <Label>{{ t('ui.labels.patient') }}</Label>
                             <Select v-model:modelValue="selectedPatient">
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Tous les patients" />
+                                    <SelectValue :placeholder="t('ui.documents.all_patients')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="">Tous les patients</SelectItem>
+                                    <SelectItem value="all">{{ t('ui.documents.all_patients') }}</SelectItem>
                                     <SelectItem v-for="patient in patients" :key="patient.id" :value="patient.id.toString()">
                                         {{ patient.first_name }} {{ patient.last_name }}
                                     </SelectItem>
@@ -198,13 +201,13 @@ const getFileTypeColor = (type: string) => {
                         </div>
 
                         <div class="space-y-2">
-                            <Label>Type de Document</Label>
+                            <Label>{{ t('ui.documents.document_type') }}</Label>
                             <Select v-model:modelValue="selectedFileType">
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Tous les types" />
+                                    <SelectValue :placeholder="t('ui.documents.all_types')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="">Tous les types</SelectItem>
+                                    <SelectItem value="all">{{ t('ui.documents.all_types') }}</SelectItem>
                                     <SelectItem v-for="(label, value) in fileTypes" :key="value" :value="value">
                                         {{ label }}
                                     </SelectItem>
@@ -216,9 +219,9 @@ const getFileTypeColor = (type: string) => {
                     <div class="flex justify-end gap-2">
                         <Button @click="applyFilters">
                             <Search class="mr-2 h-4 w-4" />
-                            Rechercher
+                            {{ t('ui.actions.search') }}
                         </Button>
-                        <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
+                        <Button @click="resetFilters" variant="outline">{{ t('ui.actions.reset') }}</Button>
                     </div>
                 </CardContent>
             </Card>
@@ -226,26 +229,26 @@ const getFileTypeColor = (type: string) => {
             <!-- Documents Table -->
             <Card>
                 <CardHeader>
-                    <CardTitle> Documents ({{ documents.total }}) </CardTitle>
+                    <CardTitle>{{ t('ui.documents.title') }} ({{ documents.total }})</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div v-if="documents.data.length === 0" class="py-12 text-center">
                         <FileText class="mx-auto h-16 w-16 text-muted-foreground" />
-                        <h3 class="mt-4 text-lg font-semibold">Aucun document trouvé</h3>
-                        <p class="mt-1 text-muted-foreground">Aucun document ne correspond à vos critères de recherche</p>
+                        <h3 class="mt-4 text-lg font-semibold">{{ t('ui.documents.no_documents') }}</h3>
+                        <p class="mt-1 text-muted-foreground">{{ t('ui.documents.no_documents_message') }}</p>
                     </div>
 
                     <div v-else class="overflow-x-auto">
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Patient</TableHead>
-                                    <TableHead>Titre</TableHead>
-                                    <TableHead>Type</TableHead>
-                                    <TableHead>Taille</TableHead>
-                                    <TableHead>Date</TableHead>
-                                    <TableHead>Statut</TableHead>
-                                    <TableHead class="text-right">Actions</TableHead>
+                                    <TableHead>{{ t('ui.labels.patient') }}</TableHead>
+                                    <TableHead>{{ t('ui.labels.title') }}</TableHead>
+                                    <TableHead>{{ t('ui.labels.type') }}</TableHead>
+                                    <TableHead>{{ t('ui.documents.size') }}</TableHead>
+                                    <TableHead>{{ t('ui.labels.date') }}</TableHead>
+                                    <TableHead>{{ t('ui.labels.status') }}</TableHead>
+                                    <TableHead class="text-right">{{ t('ui.labels.actions') }}</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
@@ -276,7 +279,7 @@ const getFileTypeColor = (type: string) => {
                                                 class="border-green-300 text-green-700 dark:border-green-700 dark:text-green-300"
                                             >
                                                 <Lock class="mr-1 h-3 w-3" />
-                                                Chiffré
+                                                {{ t('ui.documents.encrypted') }}
                                             </Badge>
                                             <Badge
                                                 v-if="doc.is_shared_with_patient"
@@ -284,7 +287,7 @@ const getFileTypeColor = (type: string) => {
                                                 class="border-blue-300 text-blue-700 dark:border-blue-700 dark:text-blue-300"
                                             >
                                                 <Share2 class="mr-1 h-3 w-3" />
-                                                Partagé
+                                                {{ t('ui.documents.shared') }}
                                             </Badge>
                                         </div>
                                     </TableCell>
@@ -323,7 +326,7 @@ const getFileTypeColor = (type: string) => {
                     <!-- Pagination -->
                     <div v-if="documents.data.length > 0" class="mt-6 flex items-center justify-between">
                         <div class="text-sm text-muted-foreground">
-                            Affichage de {{ documents.from }} à {{ documents.to }} sur {{ documents.total }} documents
+                            {{ t('ui.admin.common.showing_from_to', { from: documents.from, to: documents.to, total: documents.total }) }}
                         </div>
                         <div class="flex gap-2">
                             <Button

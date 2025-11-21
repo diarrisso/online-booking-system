@@ -1,45 +1,45 @@
-import MedicalCertificateController from './MedicalCertificateController'
-import PrescriptionController from './PrescriptionController'
-import DashboardController from './DashboardController'
-import AppointmentController from './AppointmentController'
-import PatientController from './PatientController'
-import PatientDocumentController from './PatientDocumentController'
-import DoctorController from './DoctorController'
-import StaffController from './StaffController'
-import StaffScheduleController from './StaffScheduleController'
-import StaffLeaveController from './StaffLeaveController'
-import StaffAttendanceController from './StaffAttendanceController'
-import TimeSlotController from './TimeSlotController'
-import SettingsController from './SettingsController'
-import AppearanceSettingsController from './AppearanceSettingsController'
-import ApplicationSettingsController from './ApplicationSettingsController'
-import PricingController from './PricingController'
-import DataExportImportController from './DataExportImportController'
-import MedicalRecordController from './MedicalRecordController'
-import InvoiceController from './InvoiceController'
-import RecurringInvoiceController from './RecurringInvoiceController'
-import PatientHistoryController from './PatientHistoryController'
-import PrescriptionTemplateController from './PrescriptionTemplateController'
-import AccessLogsController from './AccessLogsController'
-import PatientConsentsController from './PatientConsentsController'
-import DataRetentionController from './DataRetentionController'
-import WaitingRoomController from './WaitingRoomController'
-import MedicalInventoryController from './MedicalInventoryController'
-import SupplierController from './SupplierController'
-import ExternalPartnerManagementController from './ExternalPartnerManagementController'
-import PaymentController from './PaymentController'
-import NotificationPreferenceController from './NotificationPreferenceController'
-import GdprController from './GdprController'
-import AccountingExportController from './AccountingExportController'
-import IntakeFormManagementController from './IntakeFormManagementController'
-import HospitalizationController from './HospitalizationController'
-import OperatingRoomController from './OperatingRoomController'
-import DeliveryRoomController from './DeliveryRoomController'
-import EmergencyController from './EmergencyController'
-import PatientRegistrationQRController from './PatientRegistrationQRController'
-import MedicalAIController from './MedicalAIController'
-import MedicalImageAnalysisController from './MedicalImageAnalysisController'
-import ApiKeyManagementController from './ApiKeyManagementController'
+import AccessLogsController from './AccessLogsController';
+import AccountingExportController from './AccountingExportController';
+import ApiKeyManagementController from './ApiKeyManagementController';
+import AppearanceSettingsController from './AppearanceSettingsController';
+import ApplicationSettingsController from './ApplicationSettingsController';
+import AppointmentController from './AppointmentController';
+import DashboardController from './DashboardController';
+import DataExportImportController from './DataExportImportController';
+import DataRetentionController from './DataRetentionController';
+import DeliveryRoomController from './DeliveryRoomController';
+import DoctorController from './DoctorController';
+import EmergencyController from './EmergencyController';
+import ExternalPartnerManagementController from './ExternalPartnerManagementController';
+import GdprController from './GdprController';
+import HospitalizationController from './HospitalizationController';
+import IntakeFormManagementController from './IntakeFormManagementController';
+import InvoiceController from './InvoiceController';
+import MedicalAIController from './MedicalAIController';
+import MedicalCertificateController from './MedicalCertificateController';
+import MedicalImageAnalysisController from './MedicalImageAnalysisController';
+import MedicalInventoryController from './MedicalInventoryController';
+import MedicalRecordController from './MedicalRecordController';
+import NotificationPreferenceController from './NotificationPreferenceController';
+import OperatingRoomController from './OperatingRoomController';
+import PatientConsentsController from './PatientConsentsController';
+import PatientController from './PatientController';
+import PatientDocumentController from './PatientDocumentController';
+import PatientHistoryController from './PatientHistoryController';
+import PatientRegistrationQRController from './PatientRegistrationQRController';
+import PaymentController from './PaymentController';
+import PrescriptionController from './PrescriptionController';
+import PrescriptionTemplateController from './PrescriptionTemplateController';
+import PricingController from './PricingController';
+import RecurringInvoiceController from './RecurringInvoiceController';
+import SettingsController from './SettingsController';
+import StaffAttendanceController from './StaffAttendanceController';
+import StaffController from './StaffController';
+import StaffLeaveController from './StaffLeaveController';
+import StaffScheduleController from './StaffScheduleController';
+import SupplierController from './SupplierController';
+import TimeSlotController from './TimeSlotController';
+import WaitingRoomController from './WaitingRoomController';
 
 const Admin = {
     MedicalCertificateController: Object.assign(MedicalCertificateController, MedicalCertificateController),
@@ -84,6 +84,6 @@ const Admin = {
     MedicalAIController: Object.assign(MedicalAIController, MedicalAIController),
     MedicalImageAnalysisController: Object.assign(MedicalImageAnalysisController, MedicalImageAnalysisController),
     ApiKeyManagementController: Object.assign(ApiKeyManagementController, ApiKeyManagementController),
-}
+};
 
-export default Admin
+export default Admin;

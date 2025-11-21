@@ -8,6 +8,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { DollarSign, Edit, History, Package, Percent, Plus, Search, TrendingUp, Users } from 'lucide-vue-next';
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 interface ServicePricing {
     id: number;
@@ -58,18 +61,7 @@ const formatCurrency = (amount: number) => {
 };
 
 const getCategoryLabel = (category: string) => {
-    const labels: Record<string, string> = {
-        consultation: 'Consultation',
-        procedure: 'Procédure/Acte',
-        surgery: 'Chirurgie',
-        delivery: 'Accouchement',
-        emergency: 'Urgence',
-        hospitalization: 'Hospitalisation',
-        imaging: 'Imagerie',
-        laboratory: 'Laboratoire',
-        other: 'Autre',
-    };
-    return labels[category] || category;
+    return t(`pricing.categories.${category}`);
 };
 
 const getCategoryColor = (category: string) => {
@@ -105,7 +97,7 @@ const createService = () => {
 };
 
 const editService = (serviceId: number) => {
-    router.visit(route('video-conferences.join', conferenceId));
+    router.visit(route('admin.pricing.edit', serviceId));
 };
 
 const viewHistory = () => {
@@ -126,28 +118,30 @@ const managePackages = () => {
 </script>
 
 <template>
-    <Head title="Gestion des Tarifs" />
+    <Head :title="t('pricing.title')" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Gestion des Tarifs</h1>
+                    <h1 class="text-3xl font-bold tracking-tight">{{ t('pricing.title') }}</h1>
                     <p class="text-muted-foreground">
-                        Configuration des prix et tarification
-                        <span v-if="settings.facility_type === 'clinic'" class="ml-2 text-sm font-medium text-blue-600"> (Clinique) </span>
-                        <span v-else class="ml-2 text-sm font-medium text-green-600">(Cabinet Privé)</span>
+                        {{ t('pricing.subtitle') }}
+                        <span v-if="settings.facility_type === 'clinic'" class="ml-2 text-sm font-medium text-blue-600">
+                            ({{ t('pricing.clinic') }})
+                        </span>
+                        <span v-else class="ml-2 text-sm font-medium text-green-600">({{ t('pricing.private_practice') }})</span>
                     </p>
                 </div>
                 <div class="flex gap-2">
                     <Button @click="viewHistory" variant="outline">
                         <History class="mr-2 h-4 w-4" />
-                        Historique
+                        {{ t('pricing.history') }}
                     </Button>
                     <Button @click="createService">
                         <Plus class="mr-2 h-4 w-4" />
-                        Nouveau Service
+                        {{ t('pricing.new_service') }}
                     </Button>
                 </div>
             </div>
@@ -156,57 +150,57 @@ const managePackages = () => {
             <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-5">
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Total Services</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('pricing.total_services') }}</CardTitle>
                         <DollarSign class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.total_services }}</div>
-                        <p class="text-xs text-muted-foreground">{{ stats.active_services }} actifs</p>
+                        <p class="text-xs text-muted-foreground">{{ stats.active_services }} {{ t('pricing.active') }}</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Packages</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('pricing.packages') }}</CardTitle>
                         <Package class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.total_packages }}</div>
                         <p class="text-xs text-muted-foreground">
-                            <button @click="managePackages" class="text-blue-600 hover:underline">Gérer</button>
+                            <button @click="managePackages" class="text-blue-600 hover:underline">{{ t('pricing.manage') }}</button>
                         </p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Remises</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('pricing.discounts') }}</CardTitle>
                         <Percent class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.active_discounts }}</div>
                         <p class="text-xs text-muted-foreground">
-                            <button @click="manageDiscounts" class="text-blue-600 hover:underline">Gérer</button>
+                            <button @click="manageDiscounts" class="text-blue-600 hover:underline">{{ t('pricing.manage') }}</button>
                         </p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Tarifs Médecins</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('pricing.doctor_rates') }}</CardTitle>
                         <Users class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.doctor_overrides }}</div>
                         <p class="text-xs text-muted-foreground">
-                            <button @click="manageDoctorOverrides" class="text-blue-600 hover:underline">Gérer</button>
+                            <button @click="manageDoctorOverrides" class="text-blue-600 hover:underline">{{ t('pricing.manage') }}</button>
                         </p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">TVA par défaut</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('pricing.default_vat') }}</CardTitle>
                         <TrendingUp class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -221,13 +215,13 @@ const managePackages = () => {
                 <CardHeader>
                     <div class="flex items-center justify-between">
                         <div>
-                            <CardTitle>Services et Tarifs</CardTitle>
-                            <CardDescription>Liste de tous les services avec leurs prix et TVA</CardDescription>
+                            <CardTitle>{{ t('pricing.services_and_rates') }}</CardTitle>
+                            <CardDescription>{{ t('pricing.services_list_description') }}</CardDescription>
                         </div>
                         <div class="flex items-center gap-2">
                             <div class="relative">
                                 <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
-                                <Input v-model="searchQuery" placeholder="Rechercher..." class="pl-8" @keyup.enter="search" />
+                                <Input v-model="searchQuery" :placeholder="t('pricing.search')" class="pl-8" @keyup.enter="search" />
                             </div>
                         </div>
                     </div>
@@ -236,14 +230,14 @@ const managePackages = () => {
                     <Table>
                         <TableHeader>
                             <TableRow>
-                                <TableHead>Code</TableHead>
-                                <TableHead>Service</TableHead>
-                                <TableHead>Catégorie</TableHead>
-                                <TableHead class="text-right">Prix HT</TableHead>
-                                <TableHead class="text-right">TVA</TableHead>
-                                <TableHead class="text-right">Prix TTC</TableHead>
-                                <TableHead>Statut</TableHead>
-                                <TableHead class="text-right">Actions</TableHead>
+                                <TableHead>{{ t('pricing.code') }}</TableHead>
+                                <TableHead>{{ t('pricing.service') }}</TableHead>
+                                <TableHead>{{ t('pricing.category') }}</TableHead>
+                                <TableHead class="text-right">{{ t('pricing.price_excl_vat') }}</TableHead>
+                                <TableHead class="text-right">{{ t('pricing.vat') }}</TableHead>
+                                <TableHead class="text-right">{{ t('pricing.price_incl_vat') }}</TableHead>
+                                <TableHead>{{ t('pricing.status') }}</TableHead>
+                                <TableHead class="text-right">{{ t('pricing.actions') }}</TableHead>
                             </TableRow>
                         </TableHeader>
                         <TableBody>
@@ -252,7 +246,7 @@ const managePackages = () => {
                                 <TableCell>
                                     <div class="font-medium">{{ service.service_name }}</div>
                                     <div v-if="service.doctor_overrides_count > 0" class="text-xs text-muted-foreground">
-                                        {{ service.doctor_overrides_count }} tarif(s) personnalisé(s)
+                                        {{ t('pricing.custom_rates_count', { count: service.doctor_overrides_count }) }}
                                     </div>
                                 </TableCell>
                                 <TableCell>
@@ -269,9 +263,11 @@ const managePackages = () => {
                                 </TableCell>
                                 <TableCell>
                                     <Badge v-if="service.is_active" class="bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200">
-                                        Actif
+                                        {{ t('pricing.active_status') }}
                                     </Badge>
-                                    <Badge v-else class="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200"> Inactif </Badge>
+                                    <Badge v-else class="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200">
+                                        {{ t('pricing.inactive_status') }}
+                                    </Badge>
                                 </TableCell>
                                 <TableCell class="text-right">
                                     <Button @click="editService(service.id)" variant="ghost" size="sm">
@@ -280,7 +276,9 @@ const managePackages = () => {
                                 </TableCell>
                             </TableRow>
                             <TableRow v-if="services.data.length === 0">
-                                <TableCell colspan="8" class="text-center text-muted-foreground"> Aucun service trouvé </TableCell>
+                                <TableCell colspan="8" class="text-center text-muted-foreground">
+                                    {{ t('pricing.no_service_found') }}
+                                </TableCell>
                             </TableRow>
                         </TableBody>
                     </Table>
@@ -288,7 +286,7 @@ const managePackages = () => {
                     <!-- Pagination -->
                     <div v-if="services.last_page > 1" class="mt-4 flex items-center justify-between">
                         <div class="text-sm text-muted-foreground">
-                            Page {{ services.current_page }} sur {{ services.last_page }} ({{ services.total }} services)
+                            {{ t('pricing.page_info', { current: services.current_page, last: services.last_page, total: services.total }) }}
                         </div>
                         <div class="flex gap-2">
                             <Button
@@ -297,7 +295,7 @@ const managePackages = () => {
                                 variant="outline"
                                 size="sm"
                             >
-                                Précédent
+                                {{ t('pricing.previous') }}
                             </Button>
                             <Button
                                 v-if="services.current_page < services.last_page"
@@ -305,7 +303,7 @@ const managePackages = () => {
                                 variant="outline"
                                 size="sm"
                             >
-                                Suivant
+                                {{ t('pricing.next') }}
                             </Button>
                         </div>
                     </div>

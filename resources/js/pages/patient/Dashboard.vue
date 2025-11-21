@@ -10,6 +10,9 @@ import PatientLayout from '@/layouts/patient/PatientLayout.vue';
 import { Head, Link } from '@inertiajs/vue3';
 import { Activity, Calendar, ChevronRight, FileText, Heart, MessageSquare, Pill, User, Weight } from 'lucide-vue-next';
 import { computed } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 interface HealthMetrics {
     weight: Array<{ date: string; value: number }>;
@@ -71,7 +74,7 @@ const weightChartData = computed(() => {
         labels,
         datasets: [
             {
-                label: 'Poids (kg)',
+                label: t('ui.patient_dashboard.weight_label'),
                 data: props.healthMetrics.weight.map((w) => w.value),
                 borderColor: 'rgb(59, 130, 246)',
                 backgroundColor: 'rgba(59, 130, 246, 0.1)',
@@ -92,14 +95,14 @@ const bloodPressureChartData = computed(() => {
         labels,
         datasets: [
             {
-                label: 'Systolique (mmHg)',
+                label: t('ui.patient_dashboard.systolic_label'),
                 data: props.healthMetrics.bloodPressure.map((bp) => bp.systolic),
                 borderColor: 'rgb(239, 68, 68)',
                 backgroundColor: 'rgba(239, 68, 68, 0.1)',
                 fill: false,
             },
             {
-                label: 'Diastolique (mmHg)',
+                label: t('ui.patient_dashboard.diastolic_label'),
                 data: props.healthMetrics.bloodPressure.map((bp) => bp.diastolic),
                 borderColor: 'rgb(16, 185, 129)',
                 backgroundColor: 'rgba(16, 185, 129, 0.1)',
@@ -156,7 +159,7 @@ const medicationAdherence = computed(() => {
 });
 
 const formatDate = (dateString?: string): string => {
-    if (!dateString) return 'Jamais';
+    if (!dateString) return t('ui.patient_dashboard.never');
     const date = new Date(dateString);
     return date.toLocaleDateString('fr-FR', {
         year: 'numeric',
@@ -177,37 +180,37 @@ const handleDismissReminder = (id: number) => {
 </script>
 
 <template>
-    <Head title="Mon Tableau de Bord Santé" />
+    <Head :title="t('ui.patient_dashboard.title')" />
 
     <PatientLayout>
         <div class="mx-auto max-w-7xl p-4 sm:p-6">
             <!-- Header -->
             <div class="mb-6">
-                <h1 class="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">Tableau de Bord Santé</h1>
-                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 sm:text-base">Vue d'ensemble de votre santé et de vos rendez-vous</p>
+                <h1 class="text-2xl font-bold text-gray-900 dark:text-white sm:text-3xl">{{ t('ui.patient_dashboard.title') }}</h1>
+                <p class="mt-2 text-sm text-gray-600 dark:text-gray-400 sm:text-base">{{ t('ui.patient_dashboard.subtitle') }}</p>
             </div>
 
             <!-- Key Health Metrics -->
             <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
                 <HealthMetricsCard
-                    title="Dernier contrôle"
+                    :title="t('ui.patient_dashboard.last_checkup')"
                     :value="formatDate(lastCheckup)"
-                    description="Dernière consultation"
+                    :description="t('ui.patient_dashboard.last_consultation')"
                     :icon="Calendar"
                     icon-color="text-blue-600 dark:text-blue-400"
                 />
 
                 <HealthMetricsCard
-                    title="Rendez-vous à venir"
+                    :title="t('ui.patient_dashboard.upcoming_appointments')"
                     :value="upcomingAppointments.length"
-                    description="Prochaines consultations"
+                    :description="t('ui.patient_dashboard.next_consultations')"
                     :icon="Calendar"
                     icon-color="text-green-600 dark:text-green-400"
                 />
 
                 <HealthMetricsCard
                     v-if="primaryDoctor"
-                    title="Médecin référent"
+                    :title="t('ui.patient_dashboard.primary_doctor')"
                     :value="primaryDoctor.name"
                     :description="primaryDoctor.specialization"
                     :icon="User"
@@ -215,9 +218,9 @@ const handleDismissReminder = (id: number) => {
                 />
 
                 <HealthMetricsCard
-                    title="Messages non lus"
+                    :title="t('ui.patient_dashboard.unread_messages')"
                     :value="unreadMessages"
-                    description="De votre médecin"
+                    :description="t('ui.patient_dashboard.from_doctor')"
                     :icon="MessageSquare"
                     icon-color="text-orange-600 dark:text-orange-400"
                     :variant="unreadMessages > 0 ? 'warning' : 'default'"
@@ -238,8 +241,8 @@ const handleDismissReminder = (id: number) => {
             <div class="mb-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
                 <!-- Weight Chart -->
                 <HealthChart
-                    title="Évolution du poids"
-                    description="Suivi de votre poids sur les 6 derniers mois"
+                    :title="t('ui.patient_dashboard.weight_evolution')"
+                    :description="t('ui.patient_dashboard.weight_tracking')"
                     chart-type="line"
                     :icon="Weight"
                     :labels="weightChartData.labels"
@@ -250,8 +253,8 @@ const handleDismissReminder = (id: number) => {
 
                 <!-- Blood Pressure Chart -->
                 <HealthChart
-                    title="Tension artérielle"
-                    description="Suivi de votre tension sur les 6 derniers mois"
+                    :title="t('ui.patient_dashboard.blood_pressure')"
+                    :description="t('ui.patient_dashboard.blood_pressure_tracking')"
                     chart-type="line"
                     :icon="Heart"
                     :labels="bloodPressureChartData.labels"
@@ -265,29 +268,29 @@ const handleDismissReminder = (id: number) => {
             <div class="mb-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <HealthMetricsCard
                     v-if="latestWeight"
-                    title="Poids actuel"
+                    :title="t('ui.patient_dashboard.current_weight')"
                     :value="`${latestWeight} kg`"
-                    description="Dernière mesure"
+                    :description="t('ui.patient_dashboard.last_measurement')"
                     :icon="Weight"
                     icon-color="text-blue-600 dark:text-blue-400"
                     :trend="weightTrend"
-                    trend-label="vs précédent"
+                    :trend-label="t('ui.patient_dashboard.vs_previous')"
                 />
 
                 <HealthMetricsCard
                     v-if="latestBloodPressure"
-                    title="Tension artérielle"
+                    :title="t('ui.patient_dashboard.blood_pressure')"
                     :value="`${latestBloodPressure.systolic}/${latestBloodPressure.diastolic}`"
-                    description="mmHg - Dernière mesure"
+                    :description="`mmHg - ${t('ui.patient_dashboard.last_measurement')}`"
                     :icon="Heart"
                     icon-color="text-red-600 dark:text-red-400"
                     :variant="bloodPressureStatus"
                 />
 
                 <HealthMetricsCard
-                    title="Observance médicamenteuse"
+                    :title="t('ui.patient_dashboard.medication_adherence')"
                     :value="`${medicationAdherence}%`"
-                    description="Médicaments pris à temps"
+                    :description="t('ui.patient_dashboard.medications_taken_on_time')"
                     :icon="Pill"
                     icon-color="text-green-600 dark:text-green-400"
                     :variant="medicationAdherence >= 80 ? 'success' : medicationAdherence >= 60 ? 'warning' : 'danger'"
@@ -308,16 +311,18 @@ const handleDismissReminder = (id: number) => {
                         <CardHeader>
                             <CardTitle class="flex items-center gap-2">
                                 <Calendar class="h-5 w-5" />
-                                Rendez-vous à venir
+                                {{ t('ui.patient_dashboard.upcoming_appointments_card') }}
                             </CardTitle>
-                            <CardDescription> Vos {{ upcomingAppointments.length }} prochains rendez-vous </CardDescription>
+                            <CardDescription>
+                                {{ t('ui.patient_dashboard.your_next_appointments', { count: upcomingAppointments.length }) }}
+                            </CardDescription>
                         </CardHeader>
                         <CardContent>
                             <div v-if="upcomingAppointments.length === 0" class="py-8 text-center">
                                 <Calendar class="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-                                <p class="text-muted-foreground">Aucun rendez-vous prévu</p>
+                                <p class="text-muted-foreground">{{ t('ui.patient_dashboard.no_appointments_scheduled') }}</p>
                                 <Link href="/appointments">
-                                    <Button class="mt-4" size="sm"> Prendre rendez-vous </Button>
+                                    <Button class="mt-4" size="sm"> {{ t('ui.patient_dashboard.book_appointment') }} </Button>
                                 </Link>
                             </div>
 
@@ -346,7 +351,7 @@ const handleDismissReminder = (id: number) => {
 
                                 <Link href="/patient/profile#appointments">
                                     <Button variant="ghost" size="sm" class="mt-2 w-full">
-                                        Voir tous les rendez-vous
+                                        {{ t('ui.patient_dashboard.view_all_appointments') }}
                                         <ChevronRight class="ml-1 h-4 w-4" />
                                     </Button>
                                 </Link>
@@ -357,34 +362,34 @@ const handleDismissReminder = (id: number) => {
                     <!-- Quick Actions -->
                     <Card>
                         <CardHeader>
-                            <CardTitle class="text-base">Actions rapides</CardTitle>
+                            <CardTitle class="text-base">{{ t('ui.patient_dashboard.quick_actions') }}</CardTitle>
                         </CardHeader>
                         <CardContent class="space-y-2">
                             <Link href="/appointments">
                                 <Button variant="outline" class="w-full justify-start" size="sm">
                                     <Calendar class="mr-2 h-4 w-4" />
-                                    Prendre un rendez-vous
+                                    {{ t('ui.patient_dashboard.make_appointment') }}
                                 </Button>
                             </Link>
 
                             <Link href="/patient/profile#messages">
                                 <Button variant="outline" class="w-full justify-start" size="sm">
                                     <MessageSquare class="mr-2 h-4 w-4" />
-                                    Contacter mon médecin
+                                    {{ t('ui.patient_dashboard.contact_doctor') }}
                                 </Button>
                             </Link>
 
                             <Link href="/patient/profile#documents">
                                 <Button variant="outline" class="w-full justify-start" size="sm">
                                     <FileText class="mr-2 h-4 w-4" />
-                                    Mes documents
+                                    {{ t('ui.patient_dashboard.my_documents') }}
                                 </Button>
                             </Link>
 
                             <Link href="/patient/profile">
                                 <Button variant="outline" class="w-full justify-start" size="sm">
                                     <User class="mr-2 h-4 w-4" />
-                                    Mon profil complet
+                                    {{ t('ui.patient_dashboard.my_full_profile') }}
                                 </Button>
                             </Link>
                         </CardContent>
@@ -395,12 +400,12 @@ const handleDismissReminder = (id: number) => {
                         <CardHeader>
                             <CardTitle class="flex items-center gap-2 text-base">
                                 <Activity class="h-5 w-5 text-blue-600 dark:text-blue-400" />
-                                Conseil santé du jour
+                                {{ t('ui.patient_dashboard.health_tip_title') }}
                             </CardTitle>
                         </CardHeader>
                         <CardContent>
                             <p class="text-sm text-gray-700 dark:text-gray-300">
-                                N'oubliez pas de boire au moins 1.5L d'eau par jour et de pratiquer 30 minutes d'activité physique.
+                                {{ t('ui.patient_dashboard.health_tip_content') }}
                             </p>
                         </CardContent>
                     </Card>

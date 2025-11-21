@@ -6,6 +6,7 @@ use App\Models\Appointment;
 use App\Models\Patient;
 use App\Models\User;
 use App\Models\VideoConference;
+use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 class VideoConferenceSeeder extends Seeder
@@ -96,19 +97,27 @@ class VideoConferenceSeeder extends Seeder
         $appointments = Appointment::with(['doctor.user', 'patient'])->limit(10)->get();
         if ($appointments->isNotEmpty()) {
             foreach ($appointments as $appointment) {
-                // Skip if doctor or patient is missing
+                // Skip if doctor, patient, or appointment data is missing
                 if (! $appointment->doctor || ! $appointment->doctor->user || ! $appointment->patient) {
+                    continue;
+                }
+
+                if (! $appointment->appointment_date || ! $appointment->appointment_time) {
                     continue;
                 }
 
                 $doctor = $appointment->doctor->user;
                 $patient = $appointment->patient;
 
+                // Combine appointment_date and appointment_time for scheduled_at
+                $scheduledAt = Carbon::parse($appointment->appointment_date)
+                    ->setTimeFromTimeString($appointment->appointment_time);
+
                 VideoConference::factory()->scheduled()->create([
                     'appointment_id' => $appointment->id,
                     'host_id' => $doctor->id,
                     'patient_id' => $patient->id,
-                    'scheduled_at' => $appointment->appointment_time,
+                    'scheduled_at' => $scheduledAt,
                     'notes' => 'Conférence liée au rendez-vous #'.$appointment->id,
                 ]);
             }

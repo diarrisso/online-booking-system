@@ -71,12 +71,18 @@ class SettingsMenuService
             ];
         }
 
-        // Application Settings (Unified) - for admin only
+        // Admin Settings - for admin only
         if ($user->hasRole('admin')) {
             $items[] = [
-                'title' => "Paramètres de l'Application",
-                'href' => '/admin/settings',
+                'title' => __('ui.settings.application'),
+                'href' => '/admin/settings/application',
                 'icon' => 'Settings',
+                'roles' => ['admin'],
+            ];
+            $items[] = [
+                'title' => __('ui.settings.appearance'),
+                'href' => '/admin/settings/appearance',
+                'icon' => 'Palette',
                 'roles' => ['admin'],
             ];
         }

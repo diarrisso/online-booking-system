@@ -9,6 +9,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, Link, router, useForm } from '@inertiajs/vue3';
 import { ArrowLeft, Save, Search } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 interface Appointment {
     id: number;
@@ -80,20 +83,20 @@ const formatDate = (date: string) => {
 </script>
 
 <template>
-    <Head title="Nouveau Paiement" />
+    <Head :title="t('payments.create.title')" />
 
     <AppLayout>
         <div class="flex h-full flex-1 flex-col gap-6 p-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Nouveau Paiement</h1>
-                    <p class="text-muted-foreground">Enregistrer un nouveau paiement</p>
+                    <h1 class="text-3xl font-bold tracking-tight">{{ t('payments.create.title') }}</h1>
+                    <p class="text-muted-foreground">{{ t('payments.create.subtitle') }}</p>
                 </div>
                 <Link href="/admin/payments">
                     <Button variant="outline">
                         <ArrowLeft class="mr-2 h-4 w-4" />
-                        Retour
+                        {{ t('payments.back') }}
                     </Button>
                 </Link>
             </div>
@@ -103,29 +106,31 @@ const formatDate = (date: string) => {
                     <!-- Appointment Selection -->
                     <Card>
                         <CardHeader>
-                            <CardTitle>Sélection du rendez-vous</CardTitle>
-                            <CardDescription>Choisissez le rendez-vous pour ce paiement</CardDescription>
+                            <CardTitle>{{ t('payments.create.appointment_selection') }}</CardTitle>
+                            <CardDescription>{{ t('payments.create.appointment_selection_desc') }}</CardDescription>
                         </CardHeader>
                         <CardContent class="grid gap-4">
                             <div class="space-y-2">
-                                <Label for="search">Rechercher un rendez-vous</Label>
+                                <Label for="search">{{ t('payments.create.search_appointment') }}</Label>
                                 <div class="relative">
                                     <Search class="absolute left-2 top-2.5 h-4 w-4 text-muted-foreground" />
                                     <Input
                                         id="search"
                                         v-model="searchQuery"
-                                        placeholder="Rechercher par patient ou type de rendez-vous..."
+                                        :placeholder="t('payments.create.search_appointment_placeholder')"
                                         class="border-gray-300 bg-white pl-8 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                     />
                                 </div>
                             </div>
 
                             <div v-if="selectedAppointment" class="rounded-lg border bg-blue-50 p-4 dark:border-blue-800 dark:bg-blue-950">
-                                <p class="text-sm font-semibold">Rendez-vous sélectionné:</p>
-                                <p class="text-sm">Patient: {{ selectedAppointment.patient.user.name }}</p>
-                                <p class="text-sm">Type: {{ selectedAppointment.appointmentType.name }}</p>
-                                <p class="text-sm">Date: {{ formatDate(selectedAppointment.appointment_date) }}</p>
-                                <p class="text-sm font-semibold">Montant: {{ formatCurrency(selectedAppointment.appointmentType.price) }}</p>
+                                <p class="text-sm font-semibold">{{ t('payments.create.selected_appointment') }}:</p>
+                                <p class="text-sm">{{ t('payments.show.patient') }}: {{ selectedAppointment.patient.user.name }}</p>
+                                <p class="text-sm">{{ t('payments.show.type') }}: {{ selectedAppointment.appointmentType.name }}</p>
+                                <p class="text-sm">{{ t('payments.show.date') }}: {{ formatDate(selectedAppointment.appointment_date) }}</p>
+                                <p class="text-sm font-semibold">
+                                    {{ t('payments.table.amount') }}: {{ formatCurrency(selectedAppointment.appointmentType.price) }}
+                                </p>
                             </div>
 
                             <div class="max-h-64 overflow-y-auto rounded-lg border">
@@ -143,7 +148,7 @@ const formatDate = (date: string) => {
                                     </p>
                                 </div>
                                 <div v-if="filteredAppointments.length === 0" class="p-8 text-center text-muted-foreground">
-                                    Aucun rendez-vous trouvé
+                                    {{ t('payments.create.no_appointments') }}
                                 </div>
                             </div>
 
@@ -154,13 +159,13 @@ const formatDate = (date: string) => {
                     <!-- Payment Details -->
                     <Card>
                         <CardHeader>
-                            <CardTitle>Détails du paiement</CardTitle>
-                            <CardDescription>Informations de paiement</CardDescription>
+                            <CardTitle>{{ t('payments.show.payment_details') }}</CardTitle>
+                            <CardDescription>{{ t('payments.show.transaction_info') }}</CardDescription>
                         </CardHeader>
                         <CardContent class="grid gap-4">
                             <div class="grid grid-cols-2 gap-4">
                                 <div class="space-y-2">
-                                    <Label for="amount">Montant (EUR) *</Label>
+                                    <Label for="amount">{{ t('payments.create.amount_eur') }} *</Label>
                                     <Input
                                         id="amount"
                                         v-model.number="form.amount"
@@ -173,7 +178,7 @@ const formatDate = (date: string) => {
                                 </div>
 
                                 <div class="space-y-2">
-                                    <Label for="payment_date">Date de paiement *</Label>
+                                    <Label for="payment_date">{{ t('payments.create.payment_date') }} *</Label>
                                     <Input
                                         id="payment_date"
                                         v-model="form.payment_date"
@@ -188,18 +193,18 @@ const formatDate = (date: string) => {
 
                             <div class="grid grid-cols-2 gap-4">
                                 <div class="space-y-2">
-                                    <Label for="payment_method">Méthode de paiement *</Label>
+                                    <Label for="payment_method">{{ t('payments.create.payment_method') }} *</Label>
                                     <Select v-model="form.payment_method">
                                         <SelectTrigger :class="{ 'border-red-500': form.errors.payment_method }">
-                                            <SelectValue placeholder="Sélectionner une méthode" />
+                                            <SelectValue :placeholder="t('payments.create.select_method')" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="cash">Espèces</SelectItem>
-                                            <SelectItem value="credit_card">Carte de crédit</SelectItem>
-                                            <SelectItem value="debit_card">Carte de débit</SelectItem>
-                                            <SelectItem value="bank_transfer">Virement bancaire</SelectItem>
-                                            <SelectItem value="check">Chèque</SelectItem>
-                                            <SelectItem value="other">Autre</SelectItem>
+                                            <SelectItem value="cash">{{ t('payments.methods.cash') }}</SelectItem>
+                                            <SelectItem value="credit_card">{{ t('payments.methods.credit_card') }}</SelectItem>
+                                            <SelectItem value="debit_card">{{ t('payments.methods.debit_card') }}</SelectItem>
+                                            <SelectItem value="bank_transfer">{{ t('payments.methods.bank_transfer') }}</SelectItem>
+                                            <SelectItem value="check">{{ t('payments.methods.check') }}</SelectItem>
+                                            <SelectItem value="other">{{ t('payments.methods.other') }}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                     <p v-if="form.errors.payment_method" class="text-sm text-red-500 dark:text-red-400">
@@ -208,16 +213,16 @@ const formatDate = (date: string) => {
                                 </div>
 
                                 <div class="space-y-2">
-                                    <Label for="payment_status">Statut *</Label>
+                                    <Label for="payment_status">{{ t('payments.table.status') }} *</Label>
                                     <Select v-model="form.payment_status">
                                         <SelectTrigger :class="{ 'border-red-500': form.errors.payment_status }">
-                                            <SelectValue placeholder="Sélectionner un statut" />
+                                            <SelectValue :placeholder="t('payments.create.select_status')" />
                                         </SelectTrigger>
                                         <SelectContent>
-                                            <SelectItem value="pending">En attente</SelectItem>
-                                            <SelectItem value="completed">Complété</SelectItem>
-                                            <SelectItem value="failed">Échoué</SelectItem>
-                                            <SelectItem value="refunded">Remboursé</SelectItem>
+                                            <SelectItem value="pending">{{ t('payments.status.pending') }}</SelectItem>
+                                            <SelectItem value="completed">{{ t('payments.status.completed') }}</SelectItem>
+                                            <SelectItem value="failed">{{ t('payments.status.failed') }}</SelectItem>
+                                            <SelectItem value="refunded">{{ t('payments.status.refunded') }}</SelectItem>
                                         </SelectContent>
                                     </Select>
                                     <p v-if="form.errors.payment_status" class="text-sm text-red-500 dark:text-red-400">
@@ -227,14 +232,14 @@ const formatDate = (date: string) => {
                             </div>
 
                             <div class="space-y-2">
-                                <Label for="transaction_id">ID de transaction</Label>
+                                <Label for="transaction_id">{{ t('payments.show.transaction_id') }}</Label>
                                 <Input id="transaction_id" v-model="form.transaction_id" placeholder="Ex: TXN-123456" />
-                                <p class="text-xs text-muted-foreground">Optionnel - ID de transaction externe</p>
+                                <p class="text-xs text-muted-foreground">{{ t('payments.create.transaction_id_hint') }}</p>
                             </div>
 
                             <div class="space-y-2">
-                                <Label for="notes">Notes</Label>
-                                <Textarea id="notes" v-model="form.notes" placeholder="Notes supplémentaires..." rows="3" />
+                                <Label for="notes">{{ t('payments.show.notes') }}</Label>
+                                <Textarea id="notes" v-model="form.notes" :placeholder="t('payments.create.notes_placeholder')" rows="3" />
                             </div>
                         </CardContent>
                     </Card>
@@ -242,11 +247,11 @@ const formatDate = (date: string) => {
                     <!-- Actions -->
                     <div class="flex justify-end gap-2">
                         <Link href="/admin/payments">
-                            <Button type="button" variant="outline">Annuler</Button>
+                            <Button type="button" variant="outline">{{ t('payments.cancel') }}</Button>
                         </Link>
                         <Button type="submit" :disabled="form.processing || !form.appointment_id">
                             <Save class="mr-2 h-4 w-4" />
-                            {{ form.processing ? 'Enregistrement...' : 'Enregistrer' }}
+                            {{ form.processing ? t('payments.saving') : t('payments.save') }}
                         </Button>
                     </div>
                 </div>

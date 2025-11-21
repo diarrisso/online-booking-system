@@ -11,6 +11,8 @@ use App\Services\AutoInvoiceService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class DeliveryRoomController extends Controller
 {
@@ -94,24 +96,31 @@ class DeliveryRoomController extends Controller
      */
     public function deliveries(Request $request): Response
     {
-        $query = Delivery::with([
-            'patient.user',
-            'deliveryRoom',
-            'doctor.user',
-            'pediatrician.user',
-        ]);
-
-        // Filter by date
-        if ($request->date) {
-            $query->whereDate('delivery_datetime', $request->date);
-        }
-
-        // Filter by type
-        if ($request->delivery_type) {
-            $query->where('delivery_type', $request->delivery_type);
-        }
-
-        $deliveries = $query->latest('delivery_datetime')->paginate(20);
+        $deliveries = QueryBuilder::for(Delivery::class)
+            ->with([
+                'patient.user',
+                'deliveryRoom',
+                'doctor.user',
+                'pediatrician.user',
+            ])
+            ->allowedFilters([
+                AllowedFilter::exact('status'),
+                AllowedFilter::exact('delivery_type'),
+                AllowedFilter::exact('delivery_room_id'),
+                AllowedFilter::exact('doctor_id'),
+                AllowedFilter::exact('pregnancy_type'),
+                AllowedFilter::callback('date', fn ($query, $value) => $query->whereDate('delivery_datetime', $value)),
+            ])
+            ->allowedSorts([
+                'delivery_datetime',
+                'admission_datetime',
+                'delivery_type',
+                'status',
+                'gestational_weeks',
+            ])
+            ->defaultSort('-delivery_datetime')
+            ->paginate($request->get('per_page', 20))
+            ->withQueryString();
 
         $rooms = DeliveryRoom::where('status', '!=', 'out_of_service')->get();
         $patients = Patient::with('user')->get();
@@ -122,6 +131,7 @@ class DeliveryRoomController extends Controller
             'rooms' => $rooms,
             'patients' => $patients,
             'doctors' => $doctors,
+            'filters' => $request->only(['filter', 'sort', 'per_page']),
         ]);
     }
 

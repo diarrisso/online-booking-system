@@ -9,6 +9,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { Head, router } from '@inertiajs/vue3';
 import { CheckCircle, Clock, Eye, FileText, Plus, Search, XCircle } from 'lucide-vue-next';
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 interface IntakeForm {
     id: number;
@@ -53,10 +56,10 @@ const statusFilter = ref(props.filters.status || 'all');
 
 const getStatusBadge = (status: string) => {
     const variants = {
-        pending: { variant: 'warning', label: 'En attente', icon: Clock },
-        reviewed: { variant: 'secondary', label: 'Révisé', icon: Eye },
-        approved: { variant: 'success', label: 'Approuvé', icon: CheckCircle },
-        rejected: { variant: 'destructive', label: 'Rejeté', icon: XCircle },
+        pending: { variant: 'warning', label: t('ui.intake_forms.status.pending'), icon: Clock },
+        reviewed: { variant: 'secondary', label: t('ui.intake_forms.status.reviewed'), icon: Eye },
+        approved: { variant: 'success', label: t('ui.intake_forms.status.approved'), icon: CheckCircle },
+        rejected: { variant: 'destructive', label: t('ui.intake_forms.status.rejected'), icon: XCircle },
     };
     return variants[status as keyof typeof variants] || variants.pending;
 };
@@ -92,19 +95,19 @@ const formatDate = (dateString: string) => {
 
 <template>
     <AppLayout>
-        <Head title="Formulaires d'Admission" />
+        <Head :title="t('ui.intake_forms.title')" />
 
         <div class="space-y-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Formulaires d'Admission</h1>
-                    <p class="mt-2 text-muted-foreground">Gérez les formulaires d'admission des nouveaux patients</p>
+                    <h1 class="text-3xl font-bold tracking-tight">{{ t('ui.intake_forms.title') }}</h1>
+                    <p class="mt-2 text-muted-foreground">{{ t('ui.intake_forms.subtitle') }}</p>
                 </div>
 
                 <Button @click="router.visit(route('admin.intake-forms.create'))">
                     <Plus class="mr-2 h-4 w-4" />
-                    Nouveau Formulaire
+                    {{ t('ui.intake_forms.new_form') }}
                 </Button>
             </div>
 
@@ -112,34 +115,34 @@ const formatDate = (dateString: string) => {
             <div class="grid gap-4 md:grid-cols-3">
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium"> En Attente de Révision </CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.intake_forms.stats.pending_review') }}</CardTitle>
                         <Clock class="h-4 w-4 text-orange-500" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.pending }}</div>
-                        <p class="text-xs text-muted-foreground">Nécessitent votre attention</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.intake_forms.stats.need_attention') }}</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium"> Reçus Aujourd'hui </CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.intake_forms.stats.received_today') }}</CardTitle>
                         <FileText class="h-4 w-4 text-blue-500" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.total_today }}</div>
-                        <p class="text-xs text-muted-foreground">Nouveaux formulaires</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.intake_forms.stats.new_forms') }}</p>
                     </CardContent>
                 </Card>
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium"> Approuvés cette Semaine </CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.intake_forms.stats.approved_week') }}</CardTitle>
                         <CheckCircle class="h-4 w-4 text-green-500" />
                     </CardHeader>
                     <CardContent>
                         <div class="text-2xl font-bold">{{ stats.approved_this_week }}</div>
-                        <p class="text-xs text-muted-foreground">Patients créés</p>
+                        <p class="text-xs text-muted-foreground">{{ t('ui.intake_forms.stats.patients_created') }}</p>
                     </CardContent>
                 </Card>
             </div>
@@ -147,31 +150,31 @@ const formatDate = (dateString: string) => {
             <!-- Filters -->
             <Card>
                 <CardHeader>
-                    <CardTitle class="text-lg">Filtres</CardTitle>
+                    <CardTitle class="text-lg">{{ t('ui.intake_forms.filters.title') }}</CardTitle>
                 </CardHeader>
                 <CardContent class="space-y-4">
                     <div class="flex flex-wrap gap-4">
                         <div class="min-w-[200px] flex-1">
-                            <label class="mb-2 block text-sm font-medium">Statut</label>
+                            <label class="mb-2 block text-sm font-medium">{{ t('ui.intake_forms.filters.status') }}</label>
                             <Select v-model="statusFilter" @update:model-value="applyFilters">
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Tous les statuts" />
+                                    <SelectValue :placeholder="t('ui.intake_forms.filters.all_statuses')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">Tous les statuts</SelectItem>
-                                    <SelectItem value="pending">En attente</SelectItem>
-                                    <SelectItem value="reviewed">Révisés</SelectItem>
-                                    <SelectItem value="approved">Approuvés</SelectItem>
-                                    <SelectItem value="rejected">Rejetés</SelectItem>
+                                    <SelectItem value="all">{{ t('ui.intake_forms.filters.all_statuses') }}</SelectItem>
+                                    <SelectItem value="pending">{{ t('ui.intake_forms.status.pending') }}</SelectItem>
+                                    <SelectItem value="reviewed">{{ t('ui.intake_forms.status.reviewed') }}</SelectItem>
+                                    <SelectItem value="approved">{{ t('ui.intake_forms.status.approved') }}</SelectItem>
+                                    <SelectItem value="rejected">{{ t('ui.intake_forms.status.rejected') }}</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
 
                         <div class="min-w-[200px] flex-1">
-                            <label class="mb-2 block text-sm font-medium">Recherche</label>
+                            <label class="mb-2 block text-sm font-medium">{{ t('ui.intake_forms.filters.search') }}</label>
                             <div class="relative">
                                 <Search class="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                                <Input v-model="searchQuery" placeholder="Nom, email, téléphone..." class="pl-9" />
+                                <Input v-model="searchQuery" :placeholder="t('ui.intake_forms.filters.search_placeholder')" class="pl-9" />
                             </div>
                         </div>
                     </div>
@@ -181,25 +184,27 @@ const formatDate = (dateString: string) => {
             <!-- Forms Table -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Liste des Formulaires</CardTitle>
-                    <CardDescription> {{ forms.total }} formulaire(s) au total </CardDescription>
+                    <CardTitle>{{ t('ui.intake_forms.form_list') }}</CardTitle>
+                    <CardDescription>{{ t('ui.intake_forms.table.total_forms', { count: forms.total }) }}</CardDescription>
                 </CardHeader>
                 <CardContent>
                     <div class="rounded-md border">
                         <Table>
                             <TableHeader>
                                 <TableRow>
-                                    <TableHead>Patient</TableHead>
-                                    <TableHead>Contact</TableHead>
-                                    <TableHead>Statut</TableHead>
-                                    <TableHead>Complété</TableHead>
-                                    <TableHead>Date</TableHead>
-                                    <TableHead class="text-right">Actions</TableHead>
+                                    <TableHead>{{ t('ui.intake_forms.table.patient') }}</TableHead>
+                                    <TableHead>{{ t('ui.intake_forms.table.contact') }}</TableHead>
+                                    <TableHead>{{ t('ui.intake_forms.table.status') }}</TableHead>
+                                    <TableHead>{{ t('ui.intake_forms.table.completed') }}</TableHead>
+                                    <TableHead>{{ t('ui.intake_forms.table.date') }}</TableHead>
+                                    <TableHead class="text-right">{{ t('ui.intake_forms.table.actions') }}</TableHead>
                                 </TableRow>
                             </TableHeader>
                             <TableBody>
                                 <TableRow v-if="forms.data.length === 0">
-                                    <TableCell colspan="6" class="py-8 text-center text-muted-foreground"> Aucun formulaire trouvé </TableCell>
+                                    <TableCell colspan="6" class="py-8 text-center text-muted-foreground">{{
+                                        t('ui.intake_forms.table.no_forms')
+                                    }}</TableCell>
                                 </TableRow>
                                 <TableRow
                                     v-for="form in forms.data"
@@ -209,7 +214,9 @@ const formatDate = (dateString: string) => {
                                 >
                                     <TableCell class="font-medium">
                                         <div>{{ form.first_name }} {{ form.last_name }}</div>
-                                        <div v-if="form.patient" class="text-xs text-muted-foreground">Patient créé #{{ form.patient.id }}</div>
+                                        <div v-if="form.patient" class="text-xs text-muted-foreground">
+                                            {{ t('ui.intake_forms.table.patient_created', { id: form.patient.id }) }}
+                                        </div>
                                     </TableCell>
                                     <TableCell>
                                         <div class="text-sm">
@@ -231,7 +238,7 @@ const formatDate = (dateString: string) => {
                                     </TableCell>
                                     <TableCell>
                                         <Badge :variant="form.is_completed ? 'success' : 'secondary'">
-                                            {{ form.is_completed ? 'Oui' : 'Non' }}
+                                            {{ form.is_completed ? t('ui.intake_forms.yes') : t('ui.intake_forms.no') }}
                                         </Badge>
                                     </TableCell>
                                     <TableCell class="text-sm text-muted-foreground">

@@ -1,13 +1,13 @@
-import Auth from './Auth'
-import LanguageController from './LanguageController'
-import PatientDocumentController from './PatientDocumentController'
-import UserAppointmentController from './UserAppointmentController'
-import PatientProfileController from './PatientProfileController'
-import SearchController from './SearchController'
-import DoctorController from './DoctorController'
-import Settings from './Settings'
-import Mobile from './Mobile'
-import External from './External'
+import Auth from './Auth';
+import DoctorController from './DoctorController';
+import External from './External';
+import LanguageController from './LanguageController';
+import Mobile from './Mobile';
+import PatientDocumentController from './PatientDocumentController';
+import PatientProfileController from './PatientProfileController';
+import SearchController from './SearchController';
+import Settings from './Settings';
+import UserAppointmentController from './UserAppointmentController';
 
 const Api = {
     Auth: Object.assign(Auth, Auth),
@@ -20,6 +20,6 @@ const Api = {
     Settings: Object.assign(Settings, Settings),
     Mobile: Object.assign(Mobile, Mobile),
     External: Object.assign(External, External),
-}
+};
 
-export default Api
+export default Api;

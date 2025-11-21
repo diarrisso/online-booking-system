@@ -4,38 +4,31 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Supplier;
+use App\QueryFilters\SearchFilter;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class SupplierController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Supplier::query();
-
-        // Search
-        if ($request->search) {
-            $query->where(function ($q) use ($request) {
-                $q->where('name', 'like', "%{$request->search}%")
-                    ->orWhere('company_name', 'like', "%{$request->search}%")
-                    ->orWhere('email', 'like', "%{$request->search}%")
-                    ->orWhere('phone', 'like', "%{$request->search}%");
-            });
-        }
-
-        // Filter by status
-        if ($request->status) {
-            $query->where('status', $request->status);
-        }
-
-        $suppliers = $query->withCount('inventoryItems')
-            ->latest()
-            ->paginate(20)
+        $suppliers = QueryBuilder::for(Supplier::class)
+            ->withCount('inventoryItems')
+            ->allowedFilters([
+                AllowedFilter::custom('search', new SearchFilter(['name', 'company_name', 'email', 'phone'])),
+                AllowedFilter::exact('status'),
+                AllowedFilter::partial('city'),
+            ])
+            ->allowedSorts(['name', 'company_name', 'created_at', 'status'])
+            ->defaultSort('-created_at')
+            ->paginate($request->get('per_page', 20))
             ->withQueryString();
 
         return Inertia::render('Admin/Suppliers/Index', [
             'suppliers' => $suppliers,
-            'filters' => $request->only(['search', 'status']),
+            'filters' => $request->only(['filter', 'sort', 'per_page']),
         ]);
     }
 

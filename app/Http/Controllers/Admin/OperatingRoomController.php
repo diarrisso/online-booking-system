@@ -11,6 +11,8 @@ use App\Services\AutoInvoiceService;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class OperatingRoomController extends Controller
 {
@@ -99,15 +101,30 @@ class OperatingRoomController extends Controller
     {
         $date = $request->date ? \Carbon\Carbon::parse($request->date) : today();
 
-        $schedules = OperatingRoomSchedule::with([
-            'operatingRoom',
-            'patient.user',
-            'surgeon.user',
-            'anesthesiologist.user',
-            'assistantSurgeons.user',
-        ])
+        $schedules = QueryBuilder::for(OperatingRoomSchedule::class)
+            ->with([
+                'operatingRoom',
+                'patient.user',
+                'surgeon.user',
+                'anesthesiologist.user',
+                'assistantSurgeons.user',
+            ])
+            ->allowedFilters([
+                AllowedFilter::exact('status'),
+                AllowedFilter::exact('operating_room_id'),
+                AllowedFilter::exact('surgeon_id'),
+                AllowedFilter::exact('operation_category'),
+                AllowedFilter::exact('anesthesia_type'),
+                AllowedFilter::callback('date', fn ($query, $value) => $query->whereDate('scheduled_start', $value)),
+            ])
+            ->allowedSorts([
+                'scheduled_start',
+                'estimated_duration_minutes',
+                'status',
+                'operation_category',
+            ])
+            ->defaultSort('scheduled_start')
             ->whereDate('scheduled_start', $date)
-            ->orderBy('scheduled_start')
             ->get();
 
         $rooms = OperatingRoom::where('status', '!=', 'out_of_service')->get();
@@ -120,6 +137,7 @@ class OperatingRoomController extends Controller
             'rooms' => $rooms,
             'patients' => $patients,
             'doctors' => $doctors,
+            'filters' => $request->only(['filter', 'sort']),
         ]);
     }
 

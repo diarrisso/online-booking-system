@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { Badge } from '@/components/ui/badge';
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from '@/components/ui/command';
+import { useTranslation } from '@/composables/features/useI18n';
 import { router } from '@inertiajs/vue3';
 import { Calendar, Phone, Search, User } from 'lucide-vue-next';
 import { ref, watch } from 'vue';
+
+const { t } = useTranslation();
 
 interface Patient {
     id: number;
@@ -87,7 +90,7 @@ const formatAge = (dateOfBirth: string | undefined) => {
     if (monthDiff < 0 || (monthDiff === 0 && today.getDate() < birth.getDate())) {
         age--;
     }
-    return `${age} ans`;
+    return t('ui.patient_search.years_old', { age });
 };
 </script>
 
@@ -99,7 +102,7 @@ const formatAge = (dateOfBirth: string | undefined) => {
             class="inline-flex items-center gap-2 rounded-lg border border-input px-4 py-2 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground"
         >
             <Search class="h-4 w-4" />
-            <span class="hidden sm:inline">Rechercher un patient...</span>
+            <span class="hidden sm:inline">{{ t('ui.patient_search.search_patient') }}</span>
             <kbd
                 class="pointer-events-none hidden h-5 select-none items-center gap-1 rounded border bg-muted px-1.5 font-mono text-[10px] font-medium opacity-100 sm:inline"
             >
@@ -109,13 +112,13 @@ const formatAge = (dateOfBirth: string | undefined) => {
 
         <!-- Search Dialog -->
         <CommandDialog v-model:open="open">
-            <CommandInput v-model="searchQuery" placeholder="Rechercher par nom, téléphone, N° sécu..." />
+            <CommandInput v-model="searchQuery" :placeholder="t('ui.patient_search.placeholder')" />
             <CommandList>
                 <CommandEmpty>
-                    {{ isSearching ? 'Recherche en cours...' : 'Aucun patient trouvé' }}
+                    {{ isSearching ? t('ui.patient_search.searching') : t('ui.patient_search.no_patient_found') }}
                 </CommandEmpty>
 
-                <CommandGroup v-if="patients.length > 0" heading="Patients">
+                <CommandGroup v-if="patients.length > 0" :heading="t('ui.patient_search.patients')">
                     <CommandItem
                         v-for="patient in patients"
                         :key="patient.id"

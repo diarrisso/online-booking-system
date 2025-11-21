@@ -24,6 +24,9 @@ return [
         'select' => 'Sélectionner',
         'refresh' => 'Actualiser',
         'print' => 'Imprimer',
+        'view_all' => 'Voir tout',
+        'view_details' => 'Voir les détails',
+        'reset' => 'Réinitialiser',
     ],
 
     // Encrypted field component
@@ -236,6 +239,7 @@ return [
         'of' => 'sur',
         'results' => 'résultats',
         'per_page' => 'Par page',
+        'page_of' => 'Page {current} sur {total}',
     ],
 
     // Forms
@@ -432,6 +436,8 @@ return [
         'upload_error' => 'Erreur lors du téléchargement du document',
         'download_error' => 'Erreur lors du téléchargement du document',
         'delete_error' => 'Erreur lors de la suppression du document',
+        'encrypted' => 'Chiffré',
+        'shared' => 'Partagé',
     ],
 
     // Messaging
@@ -596,6 +602,85 @@ return [
         'accessed_at' => 'Consulté le',
         'no_consents' => 'Aucun consentement',
         'no_access_logs' => 'Aucun journal d\'accès',
+
+        // Consent types
+        'consent_types' => [
+            'medical_treatment' => 'Soins médicaux',
+            'data_sharing' => 'Partage de données',
+            'research' => 'Recherche médicale',
+            'marketing' => 'Marketing',
+            'photography' => 'Photos/Vidéos',
+            'emergency_contact' => 'Contact d\'urgence',
+            'third_party_sharing' => 'Partage tiers',
+            'electronic_records' => 'Dossier électronique',
+            'telehealth' => 'Téléconsultation',
+            'genetic_testing' => 'Tests génétiques',
+            'billing_contact' => 'Contact facturation',
+            'custom' => 'Personnalisé',
+        ],
+
+        // Consent statuses
+        'consent_statuses' => [
+            'pending' => 'En attente',
+            'granted' => 'Accordé',
+            'denied' => 'Refusé',
+            'revoked' => 'Révoqué',
+            'expired' => 'Expiré',
+            'pending_signature' => 'En attente de signature',
+            'signed' => 'Signé',
+        ],
+
+        // Consent management UI
+        'patient_consents' => 'Consentements patients',
+        'consent_management' => 'Gestion des consentements RGPD',
+        'new_consent' => 'Nouveau consentement',
+        'consent_type' => 'Type de consentement',
+        'consent_title' => 'Titre',
+        'consent_description' => 'Description',
+        'consent_content' => 'Contenu du consentement',
+        'consent_full_text' => 'Texte complet',
+        'consent_status' => 'Statut',
+        'consent_patient' => 'Patient',
+        'consent_created' => 'Créé le',
+        'consent_expires' => 'Expire le',
+        'consent_granted_at' => 'Accordé le',
+        'consent_revoked_at' => 'Révoqué le',
+        'consent_signature' => 'Signature',
+        'consent_actions' => 'Actions',
+        'create_consent' => 'Créer un consentement',
+        'edit_consent' => 'Modifier le consentement',
+        'view_consent' => 'Voir le consentement',
+        'revoke_consent' => 'Révoquer le consentement',
+        'delete_consent' => 'Supprimer le consentement',
+        'sign_consent' => 'Signer le consentement',
+        'grant_consent' => 'Accepter',
+        'deny_consent' => 'Refuser',
+        'confirm_revoke' => 'Confirmer la révocation',
+        'revoke_reason' => 'Raison (optionnel)',
+        'revoke_warning' => 'Cette action peut affecter les services que nous pouvons vous fournir.',
+        'select_patient' => 'Sélectionner un patient',
+        'select_consent_type' => 'Sélectionner un type',
+        'all_statuses' => 'Tous les statuts',
+        'all_types' => 'Tous les types',
+        'search_consents' => 'Rechercher...',
+        'no_consents_found' => 'Aucun consentement trouvé',
+        'total_consents' => 'Total',
+        'pending_consents' => 'En attente',
+        'granted_consents' => 'Accordés',
+        'revoked_consents' => 'Révoqués',
+        'back_to_consents' => 'Retour aux consentements',
+        'read_before_sign' => 'Veuillez lire attentivement le contenu ci-dessous avant de signer.',
+        'required_before_appointment' => 'Ce consentement est requis avant votre premier rendez-vous.',
+        'scroll_to_read' => 'Veuillez faire défiler et lire tout le contenu avant de signer',
+        'your_signature' => 'Votre signature',
+        'draw_signature' => 'Dessinez votre signature ci-dessous pour accepter ce consentement',
+        'sign_and_accept' => 'Signer et accepter',
+        'signing' => 'Signature...',
+        'revoking' => 'Révocation...',
+        'no_detailed_text' => 'Aucun texte détaillé fourni pour ce consentement.',
+        'my_consents' => 'Mes consentements',
+        'consent_required_alert' => 'Vous avez des consentements en attente qui doivent être signés avant de prendre rendez-vous.',
+        'view_pending_consents' => 'Voir les consentements en attente',
     ],
 
     // Recurring Invoices
@@ -666,6 +751,13 @@ return [
         'appearance_settings_description' => 'Gérer les paramètres de langue, couleurs et apparence de l\'application',
         'delete_account' => 'Supprimer le compte',
         'delete_account_description' => 'Supprimer définitivement votre compte',
+        'delete_account_warning' => 'Attention',
+        'delete_account_proceed_caution' => 'Veuillez procéder avec prudence, cette action est irréversible.',
+        'delete_account_confirm_title' => 'Êtes-vous sûr de vouloir supprimer votre compte ?',
+        'delete_account_confirm_description' => 'Une fois votre compte supprimé, toutes ses ressources et données seront également supprimées définitivement. Veuillez entrer votre mot de passe pour confirmer la suppression de votre compte.',
+        'delete_account_button' => 'Supprimer le compte',
+        'delete_account_cancel' => 'Annuler',
+        'description' => 'Gérer votre profil et les paramètres de votre compte',
 
         // Color & Theme Settings
         'color_scheme' => 'Couleurs du thème',
@@ -1149,6 +1241,13 @@ return [
             'no_data' => 'Aucune donnée disponible',
             'adequate' => 'Adéquat',
             'inadequate' => 'Inadéquat',
+            'showing_from_to' => 'Affichage de :from à :to sur :total',
+            'filters' => 'Filtres',
+            'actions' => 'Actions',
+            'day' => 'jour',
+            'creating' => 'Création...',
+            'processing' => 'Traitement...',
+            'confirm_delete' => 'Confirmer la suppression',
 
             // Import/Export functionality
             'import_export' => [
@@ -1356,6 +1455,44 @@ return [
             'message_content_required' => 'Le message est obligatoire',
             'message_max_length' => 'Le message ne doit pas dépasser 1000 caractères',
         ],
+    ],
+
+    // Patient Dashboard
+    'patient_dashboard' => [
+        'title' => 'Tableau de Bord Santé',
+        'subtitle' => 'Vue d\'ensemble de votre santé et de vos rendez-vous',
+        'last_checkup' => 'Dernier contrôle',
+        'last_consultation' => 'Dernière consultation',
+        'upcoming_appointments' => 'Rendez-vous à venir',
+        'next_consultations' => 'Prochaines consultations',
+        'primary_doctor' => 'Médecin référent',
+        'unread_messages' => 'Messages non lus',
+        'from_doctor' => 'De votre médecin',
+        'weight_evolution' => 'Évolution du poids',
+        'weight_tracking' => 'Suivi de votre poids sur les 6 derniers mois',
+        'blood_pressure' => 'Tension artérielle',
+        'blood_pressure_tracking' => 'Suivi de votre tension sur les 6 derniers mois',
+        'current_weight' => 'Poids actuel',
+        'last_measurement' => 'Dernière mesure',
+        'vs_previous' => 'vs précédent',
+        'medication_adherence' => 'Observance médicamenteuse',
+        'medications_taken_on_time' => 'Médicaments pris à temps',
+        'upcoming_appointments_card' => 'Rendez-vous à venir',
+        'your_next_appointments' => 'Vos :count prochains rendez-vous',
+        'no_appointments_scheduled' => 'Aucun rendez-vous prévu',
+        'book_appointment' => 'Prendre rendez-vous',
+        'view_all_appointments' => 'Voir tous les rendez-vous',
+        'quick_actions' => 'Actions rapides',
+        'make_appointment' => 'Prendre un rendez-vous',
+        'contact_doctor' => 'Contacter mon médecin',
+        'my_documents' => 'Mes documents',
+        'my_full_profile' => 'Mon profil complet',
+        'health_tip_title' => 'Conseil santé du jour',
+        'health_tip_content' => 'N\'oubliez pas de boire au moins 1.5L d\'eau par jour et de pratiquer 30 minutes d\'activité physique.',
+        'never' => 'Jamais',
+        'weight_label' => 'Poids (kg)',
+        'systolic_label' => 'Systolique (mmHg)',
+        'diastolic_label' => 'Diastolique (mmHg)',
     ],
 
     // Marketing Pages
@@ -2241,6 +2378,125 @@ return [
         'total_appointments' => 'Total Rendez-vous',
         'completed_consultations' => 'Consultations Terminées',
         'pending_invoices' => 'Factures en Attente',
+
+        // Intake Form
+        'intake_form' => [
+            'title' => 'Formulaire d\'Admission Médical',
+            'subtitle' => 'Veuillez compléter ce formulaire avec vos informations médicales',
+            'step' => 'Étape :current sur :total',
+            'previous' => 'Précédent',
+            'next' => 'Suivant',
+            'submit' => 'Soumettre le formulaire',
+            'submitting' => 'Envoi en cours...',
+
+            // Steps
+            'steps' => [
+                'personal' => 'Informations Personnelles',
+                'medical' => 'Antécédents Médicaux',
+                'reason' => 'Motif de Consultation',
+                'emergency' => 'Contact d\'Urgence',
+                'consent' => 'Assurance & Consentement',
+            ],
+
+            // Personal Information
+            'personal_info' => [
+                'title' => 'Informations Personnelles',
+                'first_name' => 'Prénom',
+                'last_name' => 'Nom',
+                'email' => 'Email',
+                'phone' => 'Téléphone',
+                'date_of_birth' => 'Date de Naissance',
+                'gender' => 'Genre',
+                'address' => 'Adresse',
+                'city' => 'Ville',
+                'postal_code' => 'Code Postal',
+                'select_gender' => 'Sélectionner le genre',
+                'male' => 'Homme',
+                'female' => 'Femme',
+                'other' => 'Autre',
+            ],
+
+            // Medical History
+            'medical_history' => [
+                'title' => 'Antécédents Médicaux',
+                'blood_type' => 'Groupe Sanguin',
+                'select_blood_type' => 'Sélectionner le groupe sanguin',
+                'allergies' => 'Allergies',
+                'allergies_placeholder' => 'Listez vos allergies connues (médicaments, aliments, etc.)',
+                'current_medications' => 'Médicaments Actuels',
+                'current_medications_placeholder' => 'Listez vos médicaments actuels avec dosages',
+                'chronic_conditions' => 'Maladies Chroniques',
+                'chronic_conditions_placeholder' => 'Listez vos maladies chroniques (diabète, hypertension, etc.)',
+                'past_surgeries' => 'Antécédents Chirurgicaux',
+                'past_surgeries_placeholder' => 'Listez vos opérations passées avec dates approximatives',
+                'family_history' => 'Antécédents Familiaux',
+                'family_history_placeholder' => 'Maladies héréditaires dans votre famille',
+            ],
+
+            // Reason for Visit
+            'reason_visit' => [
+                'title' => 'Motif de Consultation',
+                'chief_complaint' => 'Motif Principal',
+                'chief_complaint_placeholder' => 'Décrivez la raison principale de votre visite',
+                'symptoms' => 'Symptômes',
+                'symptoms_placeholder' => 'Décrivez vos symptômes actuels',
+                'symptoms_start' => 'Début des Symptômes',
+                'pain_level' => 'Niveau de Douleur',
+                'pain_level_help' => '0 = Aucune douleur, 10 = Douleur maximale',
+            ],
+
+            // Emergency Contact
+            'emergency_contact' => [
+                'title' => 'Contact d\'Urgence',
+                'name' => 'Nom du Contact',
+                'name_placeholder' => 'Nom complet du contact d\'urgence',
+                'phone' => 'Téléphone',
+                'phone_placeholder' => 'Numéro de téléphone',
+                'relationship' => 'Relation',
+                'relationship_placeholder' => 'Ex: Conjoint, Parent, Enfant...',
+            ],
+
+            // Insurance & Consent
+            'insurance_consent' => [
+                'title' => 'Assurance & Consentement',
+                'insurance_provider' => 'Assurance',
+                'insurance_provider_placeholder' => 'Nom de votre assurance maladie',
+                'insurance_number' => 'Numéro d\'Assuré',
+                'insurance_number_placeholder' => 'Votre numéro d\'assuré social',
+                'gdpr_consent' => 'Consentement RGPD',
+                'gdpr_consent_label' => 'J\'accepte le traitement de mes données personnelles conformément au RGPD',
+                'data_sharing_consent' => 'Partage de Données',
+                'data_sharing_consent_label' => 'J\'autorise le partage de mes données médicales avec les professionnels de santé concernés',
+                'additional_notes' => 'Notes Supplémentaires',
+                'additional_notes_placeholder' => 'Informations complémentaires que vous souhaitez nous communiquer',
+            ],
+
+            // Success message
+            'success' => 'Formulaire soumis avec succès',
+            'success_message' => 'Votre formulaire d\'admission a été reçu. Nous vous contacterons bientôt.',
+        ],
+
+        // Invoices
+        'invoices' => [
+            'title' => 'Mes Factures',
+            'subtitle' => 'Consultez et téléchargez vos factures médicales.',
+            'invoice_number' => 'Numéro de Facture',
+            'date' => 'Date',
+            'due_date' => 'Échéance',
+            'total' => 'Total',
+            'download' => 'Télécharger',
+            'payments_received' => ':count paiement(s) reçu(s)',
+            'no_invoices' => 'Aucune facture',
+            'no_invoices_message' => 'Vous n\'avez pas encore de factures.',
+            'status' => [
+                'draft' => 'Brouillon',
+                'pending' => 'En attente',
+                'paid' => 'Payée',
+                'overdue' => 'En retard',
+                'cancelled' => 'Annulée',
+                'partial' => 'Partielle',
+            ],
+        ],
     ],
 
     // Paramètres Application (Étendu)
@@ -2438,6 +2694,32 @@ return [
         'slot_deleted' => 'Créneau horaire supprimé avec succès',
         'slot_created' => 'Créneau horaire créé avec succès',
         'slot_updated' => 'Créneau horaire mis à jour avec succès',
+        'bulk_create' => 'Création en masse',
+        'doctor' => 'Médecin',
+        'occupied' => 'Occupé',
+        'create_slot_description' => 'Ajoutez un nouveau créneau horaire pour un médecin',
+        'select_doctor' => 'Sélectionner un médecin',
+        'mark_as_available' => 'Marquer comme disponible',
+        'edit_slot_description' => 'Modifiez les détails du créneau horaire',
+        'bulk_create_description' => 'Configurez et créez plusieurs créneaux automatiquement',
+        'step_doctor_period' => 'Médecin & Période',
+        'step_working_days' => 'Jours de travail',
+        'step_confirmation' => 'Confirmation',
+        'select_doctor_hint' => 'Choisissez le médecin pour lequel créer les créneaux',
+        'start_date' => 'Date de début',
+        'end_date' => 'Date de fin',
+        'first_date_period' => 'Première date de la période',
+        'last_date_period' => 'Dernière date de la période',
+        'working_days' => 'Jours de travail',
+        'select_working_days_hint' => 'Sélectionnez les jours de la semaine où créer les créneaux',
+        'days_selected' => 'jour(s) sélectionné(s)',
+        'creation_summary' => 'Résumé de la création',
+        'period' => 'Période',
+        'days_label' => 'jour(s)',
+        'slots_per_day' => 'Créneaux par jour',
+        'slots_label' => 'créneaux',
+        'approximately' => 'Environ',
+        'slots_will_be_created' => 'créneaux seront créés',
     ],
 
     // IA Médicale
@@ -2510,49 +2792,35 @@ return [
         'attendance' => 'Présence',
         'performance' => 'Performance',
         'documents' => 'Documents',
-
-        // Gestion des Congés
-        'leaves' => [
-            'title' => 'Gestion des Congés',
-            'subtitle' => 'Gérer les demandes de congés et approbations du personnel',
-            'request_leave' => 'Demander un Congé',
-            'approve_leave' => 'Approuver le Congé',
-            'reject_leave' => 'Rejeter le Congé',
-            'leave_type' => 'Type de Congé',
-            'leave_balance' => 'Solde de Congés',
-            'days_available' => 'Jours Disponibles',
-            'days_used' => 'Jours Utilisés',
-            'start_date' => 'Date de Début',
-            'end_date' => 'Date de Fin',
-            'duration' => 'Durée',
-            'reason' => 'Raison',
-            'status' => 'Statut',
-            'status_pending' => 'En Attente',
-            'status_approved' => 'Approuvé',
-            'status_rejected' => 'Rejeté',
-            'status_cancelled' => 'Annulé',
-            'annual_leave' => 'Congé Annuel',
-            'sick_leave' => 'Congé Maladie',
-            'maternity_leave' => 'Congé Maternité',
-            'paternity_leave' => 'Congé Paternité',
-            'unpaid_leave' => 'Congé Sans Solde',
-            'compensatory_leave' => 'Congé Compensatoire',
-            'emergency_leave' => 'Congé d\'Urgence',
-            'no_leave_requests' => 'Aucune demande de congé',
-            'pending_approvals' => 'Approbations en Attente',
-            'approved_leaves' => 'Congés Approuvés',
-            'leave_calendar' => 'Calendrier des Congés',
-            'who_is_off' => 'Qui est en congé?',
-            'staff_on_leave_today' => 'Personnel en congé aujourd\'hui',
-            'upcoming_leaves' => 'Congés à Venir',
-            'leave_history' => 'Historique des Congés',
-            'approve_confirm' => 'Approuver cette demande de congé?',
-            'reject_confirm' => 'Rejeter cette demande de congé?',
-            'rejection_reason' => 'Raison du Rejet',
-            'leave_approved' => 'Demande de congé approuvée',
-            'leave_rejected' => 'Demande de congé rejetée',
-            'leave_requested' => 'Demande de congé soumise',
-            'leave_cancelled' => 'Demande de congé annulée',
+        'search_placeholder' => 'Rechercher des employés...',
+        'all_positions' => 'Tous les Postes',
+        'all_statuses' => 'Tous les Statuts',
+        'all_types' => 'Tous les Types',
+        'employee_number' => 'Numéro d\'Employé',
+        'name' => 'Nom',
+        'position' => 'Poste',
+        'type' => 'Type',
+        'positions' => [
+            'receptionist' => 'Réceptionniste',
+            'nurse' => 'Infirmier(ère)',
+            'other' => 'Autre',
+        ],
+        'employment_types' => [
+            'full_time' => 'Temps plein',
+            'part_time' => 'Temps partiel',
+            'contract' => 'Contrat',
+            'intern' => 'Stagiaire',
+        ],
+        'statuses' => [
+            'active' => 'Actif',
+            'inactive' => 'Inactif',
+            'on_leave' => 'En Congé',
+        ],
+        'stats' => [
+            'total' => 'Total Personnel',
+            'active' => 'Actifs',
+            'on_leave' => 'En Congé',
+            'full_time' => 'Temps Plein',
         ],
 
         // Gestion des Plannings
@@ -2634,6 +2902,129 @@ return [
         'now' => 'À l\'instant',
         'refresh_queue' => 'Actualiser File',
         'auto_refresh' => 'Actualisation automatique',
+        'completed_today' => 'Terminés Aujourd\'hui',
+        'registered_patients_list' => 'Liste des patients enregistrés',
+        'doctor' => 'Médecin',
+        'arrival' => 'Arrivée',
+        'call' => 'Appeler',
+        'start' => 'Commencer',
+        'no_consultation_in_progress' => 'Aucune consultation en cours',
+        'status_waiting' => 'En attente',
+        'status_in_consultation' => 'En consultation',
+        'status_completed' => 'Terminé',
+        'status_cancelled' => 'Annulé',
+    ],
+
+    // Gestion des Congés
+    'leaves' => [
+        'title' => 'Gestion des Congés',
+        'subtitle' => 'Demandes de congés et soldes disponibles',
+        'new_request' => 'Nouvelle demande',
+        'list_title' => 'Demandes de congés',
+        'requests' => 'demandes',
+        'empty' => 'Aucune demande de congé',
+
+        // Stats
+        'stats' => [
+            'total' => 'Total',
+            'pending' => 'En attente',
+            'approved' => 'Approuvés',
+            'rejected' => 'Refusés',
+        ],
+
+        // Status
+        'status' => [
+            'pending' => 'En attente',
+            'approved' => 'Approuvé',
+            'rejected' => 'Refusé',
+            'cancelled' => 'Annulé',
+        ],
+
+        // Leave Types
+        'types' => [
+            'annual' => 'Congé annuel',
+            'sick' => 'Congé maladie',
+            'maternity' => 'Congé maternité',
+            'paternity' => 'Congé paternité',
+            'unpaid' => 'Congé sans solde',
+            'compensatory' => 'Congé compensatoire',
+            'emergency' => 'Congé d\'urgence',
+        ],
+
+        // Filters
+        'filters' => [
+            'all_statuses' => 'Tous les statuts',
+            'all_types' => 'Tous les types',
+            'all_staff' => 'Tous les employés',
+            'from_date' => 'Date début',
+            'to_date' => 'Date fin',
+        ],
+
+        // Table Columns
+        'columns' => [
+            'employee' => 'Employé',
+            'type' => 'Type',
+            'period' => 'Période',
+            'days' => 'Jours',
+            'reason' => 'Motif',
+            'status' => 'Statut',
+        ],
+
+        // Actions
+        'actions' => [
+            'approve' => 'Approuver',
+            'reject' => 'Refuser',
+        ],
+
+        // Dialog
+        'dialog' => [
+            'create_title' => 'Nouvelle demande de congé',
+            'create_description' => 'Créer une demande de congé pour un membre du personnel',
+            'reject_title' => 'Refuser la demande de congé',
+            'reject_description' => 'Indiquez la raison du refus de cette demande',
+            'delete_description' => 'Êtes-vous sûr de vouloir supprimer cette demande de congé ? Cette action ne peut pas être annulée.',
+        ],
+
+        // Form
+        'form' => [
+            'employee' => 'Employé',
+            'select_employee' => 'Sélectionner un employé',
+            'type' => 'Type de congé',
+            'select_type' => 'Sélectionner le type',
+            'start_date' => 'Date de début',
+            'end_date' => 'Date de fin',
+            'duration' => 'Durée',
+            'reason' => 'Motif',
+            'reason_placeholder' => 'Raison de la demande de congé',
+            'rejection_reason' => 'Raison du refus',
+            'rejection_placeholder' => 'Expliquez pourquoi cette demande est refusée',
+            'submit' => 'Créer la demande',
+            'reject_submit' => 'Refuser la demande',
+        ],
+
+        // Legacy keys (keep for backward compatibility)
+        'request_leave' => 'Demander un Congé',
+        'approve_leave' => 'Approuver le Congé',
+        'reject_leave' => 'Rejeter le Congé',
+        'leave_type' => 'Type de Congé',
+        'leave_balance' => 'Solde de Congés',
+        'days_available' => 'Jours Disponibles',
+        'days_used' => 'Jours Utilisés',
+        'rejection_reason' => 'Raison du Rejet',
+        'no_leave_requests' => 'Aucune demande de congé',
+        'pending_approvals' => 'Approbations en Attente',
+        'approved_leaves' => 'Congés Approuvés',
+        'leave_calendar' => 'Calendrier des Congés',
+        'who_is_off' => 'Qui est en congé?',
+        'staff_on_leave_today' => 'Personnel en congé aujourd\'hui',
+        'upcoming_leaves' => 'Congés à Venir',
+        'leave_history' => 'Historique des Congés',
+        'approve_confirm' => 'Approuver cette demande de congé?',
+        'reject_confirm' => 'Rejeter cette demande de congé?',
+        'leave_approved' => 'Demande de congé approuvée',
+        'leave_rejected' => 'Demande de congé rejetée',
+        'leave_requested' => 'Demande de congé soumise',
+        'leave_cancelled' => 'Demande de congé annulée',
     ],
 
     // Service des Urgences
@@ -2830,6 +3221,86 @@ return [
         'cache_cleared' => 'Cache vidé avec succès',
     ],
 
+    // Weekdays
+    'weekdays' => [
+        'sunday' => 'Dimanche',
+        'monday' => 'Lundi',
+        'tuesday' => 'Mardi',
+        'wednesday' => 'Mercredi',
+        'thursday' => 'Jeudi',
+        'friday' => 'Vendredi',
+        'saturday' => 'Samedi',
+    ],
+
+    // Appointment Sidebar
+    'appointment_sidebar' => [
+        'guest' => 'Invité',
+        'at' => 'à',
+        'your_appointment_info' => 'Vos informations de rendez-vous :',
+        'appointment_type' => 'Type de rendez-vous :',
+        'doctor' => 'Médecin :',
+        'date' => 'Date :',
+        'insurance' => 'Assurance :',
+        'cancel_appointment' => 'Annuler le rendez-vous',
+        'cancel_confirmation' => 'Êtes-vous sûr de vouloir annuler ce rendez-vous ? Cette action est irréversible.',
+        'processing' => 'Traitement en cours...',
+        'yes_cancel' => 'Oui, annuler le rendez-vous',
+        'footer_text' => 'La gestion des rendez-vous en ligne est une offre du Cabinet Masinga.',
+    ],
+
+    // Patient Search
+    'patient_search' => [
+        'search_patient' => 'Rechercher un patient...',
+        'placeholder' => 'Rechercher par nom, téléphone, N° sécu...',
+        'searching' => 'Recherche en cours...',
+        'no_patient_found' => 'Aucun patient trouvé',
+        'patients' => 'Patients',
+        'years_old' => ':age ans',
+    ],
+
+    // Consultation Timeline
+    'consultation_timeline' => [
+        'title' => 'Historique des consultations',
+        'description' => 'Vos :count dernières consultations',
+        'no_consultations' => 'Aucune consultation enregistrée',
+        'empty_message' => 'Vos consultations passées apparaîtront ici',
+        'type_routine' => 'Consultation de routine',
+        'type_emergency' => 'Urgence',
+        'type_followup' => 'Suivi',
+        'type_consultation' => 'Consultation',
+    ],
+
+    // Health Chart
+    'health_chart' => [
+        'no_data' => 'Aucune donnée disponible',
+        'data_will_appear' => 'Les données apparaîtront ici une fois enregistrées',
+        'unit' => 'Unité',
+    ],
+
+    // Medication Alerts
+    'medication_alerts' => [
+        'title' => 'Rappels médicaux',
+        'reminders_count' => ':count rappels nécessitent votre attention',
+        'all_up_to_date' => 'Tout est à jour !',
+        'no_reminders' => 'Aucun rappel médical en cours',
+        'overdue' => 'En retard',
+        'today' => 'Aujourd\'hui',
+        'upcoming' => 'Prochainement',
+        'priority_urgent' => 'Urgent',
+        'priority_important' => 'Important',
+        'priority_normal' => 'Normal',
+        'type_medication' => 'Médicament',
+        'type_prescription_refill' => 'Renouvellement ordonnance',
+        'type_vaccination' => 'Vaccination',
+        'type_lab_result' => 'Résultats disponibles',
+        'type_reminder' => 'Rappel',
+        'scheduled_for' => 'Prévu le',
+        'take_at' => 'À prendre à',
+        'take_today' => 'À prendre aujourd\'hui',
+        'mark_as_taken' => 'Marquer comme pris',
+        'postpone' => 'Reporter',
+    ],
+
     // Medical Image Analysis (AI-powered)
     'medical_images' => [
         // Upload interface
@@ -2900,5 +3371,555 @@ return [
             'upload_failed' => 'Échec du téléversement. Veuillez réessayer.',
             'no_image' => 'Aucune image sélectionnée.',
         ],
+    ],
+
+    // Intake Forms Management
+    'intake_forms' => [
+        // Page titles and headers
+        'title' => 'Formulaires d\'Admission',
+        'subtitle' => 'Gérez les formulaires d\'admission des nouveaux patients',
+        'new_form' => 'Nouveau Formulaire',
+        'form_list' => 'Liste des Formulaires',
+        'form_details' => 'Détails du Formulaire',
+        'generate_qr' => 'Générer un QR Code',
+        'qr_code_title' => 'QR Code du Formulaire',
+
+        // Statistics
+        'stats' => [
+            'pending_review' => 'En Attente de Révision',
+            'need_attention' => 'Nécessitent votre attention',
+            'received_today' => 'Reçus Aujourd\'hui',
+            'new_forms' => 'Nouveaux formulaires',
+            'approved_week' => 'Approuvés cette Semaine',
+            'patients_created' => 'Patients créés',
+        ],
+
+        // Filters
+        'filters' => [
+            'title' => 'Filtres',
+            'status' => 'Statut',
+            'search' => 'Recherche',
+            'all_statuses' => 'Tous les statuts',
+            'search_placeholder' => 'Nom, email, téléphone...',
+        ],
+
+        // Table headers
+        'table' => [
+            'patient' => 'Patient',
+            'contact' => 'Contact',
+            'status' => 'Statut',
+            'completed' => 'Complété',
+            'date' => 'Date',
+            'actions' => 'Actions',
+            'no_forms' => 'Aucun formulaire trouvé',
+            'total_forms' => ':count formulaire(s) au total',
+            'patient_created' => 'Patient créé #:id',
+        ],
+
+        // Status labels
+        'status' => [
+            'pending' => 'En attente',
+            'reviewed' => 'Révisé',
+            'approved' => 'Approuvé',
+            'rejected' => 'Rejeté',
+        ],
+
+        // Common labels
+        'yes' => 'Oui',
+        'no' => 'Non',
+        'not_specified' => 'Non spécifié',
+        'not_provided' => 'Non fourni',
+        'na' => 'N/A',
+
+        // Show page
+        'show' => [
+            'form_number' => 'Formulaire #:id',
+            'received_on' => 'Reçu le :date',
+            'action_required' => 'Action Requise',
+            'action_description' => 'Ce formulaire attend votre révision. Veuillez l\'approuver ou le rejeter.',
+            'approve_create' => 'Approuver et Créer le Patient',
+            'reject_form' => 'Rejeter le Formulaire',
+            'completed' => 'Complété',
+            'not_completed' => 'Non complété',
+        ],
+
+        // Personal information
+        'personal_info' => [
+            'title' => 'Informations Personnelles',
+            'first_name' => 'Prénom',
+            'last_name' => 'Nom',
+            'date_of_birth' => 'Date de naissance',
+            'gender' => 'Genre',
+            'email' => 'Email',
+            'phone' => 'Téléphone',
+            'address' => 'Adresse',
+        ],
+
+        // Medical information
+        'medical_info' => [
+            'title' => 'Informations Médicales',
+            'blood_type' => 'Groupe sanguin',
+            'allergies' => 'Allergies',
+            'current_medications' => 'Médicaments actuels',
+            'chronic_conditions' => 'Maladies chroniques',
+        ],
+
+        // Medical history
+        'history' => [
+            'title' => 'Antécédents Détaillés',
+            'medical' => 'Antécédents Médicaux',
+            'surgical' => 'Antécédents Chirurgicaux',
+            'family' => 'Antécédents Familiaux',
+        ],
+
+        // Consultation reason
+        'consultation' => [
+            'title' => 'Motif de Consultation',
+            'chief_complaint' => 'Motif principal',
+            'symptoms' => 'Symptômes',
+            'symptoms_start' => 'Début des symptômes',
+        ],
+
+        // Lifestyle
+        'lifestyle' => [
+            'title' => 'Style de Vie',
+            'occupation' => 'Profession',
+            'smoking' => 'Tabagisme',
+            'smoking_never' => 'Jamais fumé',
+            'smoking_former' => 'Ancien fumeur',
+            'smoking_current' => 'Fumeur actuel',
+            'alcohol' => 'Alcool',
+            'alcohol_never' => 'Jamais',
+            'alcohol_occasional' => 'Occasionnel',
+            'alcohol_regular' => 'Régulier',
+            'alcohol_heavy' => 'Important',
+        ],
+
+        // Emergency contact
+        'emergency' => [
+            'title' => 'Contact d\'Urgence',
+            'name' => 'Nom',
+            'phone' => 'Téléphone',
+            'relationship' => 'Relation',
+        ],
+
+        // GDPR and metadata
+        'gdpr' => [
+            'title' => 'Consentements & Métadonnées',
+            'consent' => 'Consentement RGPD',
+            'data_sharing' => 'Consentement de partage de données',
+        ],
+
+        // Dialogs
+        'approve_dialog' => [
+            'title' => 'Approuver le Formulaire',
+            'description' => 'Confirmez l\'approbation et la création du compte patient',
+            'create_account' => 'Créer automatiquement le compte patient et le dossier médical',
+            'notes_label' => 'Notes internes (optionnel)',
+            'notes_placeholder' => 'Ajoutez des notes pour référence future...',
+            'cancel' => 'Annuler',
+            'approve' => 'Approuver',
+            'processing' => 'Traitement...',
+        ],
+
+        'reject_dialog' => [
+            'title' => 'Rejeter le Formulaire',
+            'description' => 'Veuillez indiquer la raison du rejet',
+            'reason_label' => 'Raison du rejet',
+            'reason_placeholder' => 'Ex: Informations incomplètes, données incorrectes...',
+            'reason_note' => 'Cette raison sera enregistrée dans le système',
+            'cancel' => 'Annuler',
+            'reject' => 'Rejeter',
+            'processing' => 'Traitement...',
+        ],
+
+        // Create page
+        'create' => [
+            'title' => 'Nouveau Formulaire d\'Admission',
+            'subtitle' => 'Générez un QR code pour permettre à un nouveau patient de remplir son formulaire d\'admission',
+            'generate_title' => 'Générer un QR Code',
+            'generate_description' => 'Le patient pourra scanner ce QR code avec son smartphone pour accéder au formulaire',
+            'note_label' => 'Note interne (optionnel)',
+            'note_placeholder' => 'Ajoutez une note pour identifier ce formulaire (ex: Patient vu en salle d\'attente, recommandation du Dr. Smith...)',
+            'note_info' => 'Cette note est visible uniquement par l\'équipe administrative',
+            'how_it_works' => 'Comment ça fonctionne ?',
+            'steps' => [
+                'qr_generated' => 'Un QR code unique sera généré',
+                'patient_scans' => 'Le patient scanne le QR code avec son smartphone',
+                'fills_form' => 'Il remplit le formulaire directement sur son téléphone',
+                'notification' => 'Vous recevez une notification quand le formulaire est soumis',
+                'validity' => 'Le lien est valide pendant',
+                'days' => 'jours',
+            ],
+            'generate_button' => 'Générer le QR Code',
+            'generating' => 'Génération...',
+            'cancel' => 'Annuler',
+        ],
+
+        // Tips
+        'tips' => [
+            'title' => 'Conseils d\'utilisation',
+            'waiting_room' => [
+                'title' => 'Pour un nouveau patient en salle d\'attente :',
+                'description' => 'Générez le QR code, montrez-le sur votre écran ou imprimez-le. Le patient peut le scanner et remplir le formulaire pendant qu\'il attend.',
+            ],
+            'remote' => [
+                'title' => 'Pour un patient à distance :',
+                'description' => 'Après génération du QR code, vous pouvez copier le lien et l\'envoyer par email ou SMS au patient.',
+            ],
+            'permanent' => [
+                'title' => 'Affichage permanent :',
+                'description' => 'Vous pouvez imprimer un QR code et l\'afficher à la réception. Chaque scan créera un nouveau formulaire indépendant.',
+            ],
+        ],
+
+        // QR Code page
+        'qr_code' => [
+            'title' => 'QR Code du Formulaire',
+            'subtitle' => 'Partagez ce code QR avec vos patients pour qu\'ils puissent remplir le formulaire',
+            'print' => 'Imprimer',
+            'access_code' => 'Code QR d\'Accès',
+            'form_number' => 'Formulaire #:id',
+            'expires_in' => 'Expire dans :time',
+            'active' => 'Actif',
+            'link_label' => 'Lien du formulaire',
+            'copied' => 'Lien copié dans le presse-papiers!',
+            'instructions' => 'Instructions:',
+            'instruction_steps' => [
+                'display' => 'Affichez ce code QR dans votre salle d\'attente',
+                'scan' => 'Les patients peuvent scanner le code avec leur smartphone',
+                'redirect' => 'Ils seront dirigés vers le formulaire d\'admission en ligne',
+                'expires' => 'Ce lien expire automatiquement pour la sécurité',
+            ],
+            'temporary' => 'Code QR temporaire',
+            'expiration_message' => 'Ce code expire le :date. Vous pourrez générer un nouveau code après son expiration.',
+        ],
+    ],
+
+    // Inventory Management
+    'inventory' => [
+        'title' => 'Gestion des Stocks',
+        'description' => 'Gestion de l\'inventaire médical et des fournitures',
+        'add_item' => 'Ajouter un Article',
+        'items_list' => 'Liste des Articles',
+        'items_count' => '{count} article(s) en stock',
+        'search_filters' => 'Recherche et Filtres',
+        'search_placeholder' => 'Rechercher un article...',
+        'all_categories' => 'Toutes catégories',
+        'no_items_found' => 'Aucun article trouvé',
+        'add_first_item' => 'Ajoutez votre premier article pour commencer',
+        'stats' => [
+            'total_items' => 'Total Articles',
+            'items_in_stock' => 'Articles en stock',
+            'low_stock' => 'Stock Faible',
+            'to_reorder' => 'À réapprovisionner',
+            'expired_items' => 'Articles Expirés',
+            'to_remove' => 'À retirer immédiatement',
+            'total_value' => 'Valeur Totale',
+            'inventory_value' => 'Valeur de l\'inventaire',
+        ],
+        'categories' => [
+            'medication' => 'Médicament',
+            'consumable' => 'Consommable',
+            'equipment' => 'Équipement',
+            'vaccine' => 'Vaccin',
+            'dressing' => 'Pansement',
+            'surgical' => 'Chirurgical',
+            'diagnostic' => 'Diagnostic',
+            'sterilization' => 'Stérilisation',
+            'lab_supplies' => 'Fournitures de labo',
+            'ppe' => 'EPI',
+            'office_supplies' => 'Fournitures de bureau',
+        ],
+        'stock_levels' => [
+            'critical' => 'Critique',
+            'low' => 'Faible',
+            'medium' => 'Moyen',
+            'good' => 'Bon',
+        ],
+        'fields' => [
+            'quantity' => 'Quantité',
+            'min' => 'Min',
+            'threshold' => 'Seuil',
+            'unit_price' => 'Prix unitaire',
+            'expiration' => 'Expiration',
+        ],
+    ],
+
+    // Common UI elements
+    'common' => [
+        'search' => 'Rechercher',
+        'previous' => 'Précédent',
+        'next' => 'Suivant',
+        'page_of' => 'Page {current} sur {total}',
+        'cancel' => 'Annuler',
+        'save' => 'Enregistrer',
+        'delete' => 'Supprimer',
+        'create' => 'Créer',
+        'confirm' => 'Confirmer',
+        'details' => 'Détails',
+        'new' => 'Nouveau',
+        'filters' => 'Filtres',
+        'email' => 'Email',
+        'phone' => 'Téléphone',
+        'status' => 'Statut',
+        'actions' => 'Actions',
+    ],
+
+    // Staff Management Extended (New keys)
+    'staff_extended' => [
+        // Page titles
+        'title' => 'Gestion du Personnel',
+        'subtitle' => 'Gerez les employes, leurs horaires, conges et presences',
+        'new_member' => 'Nouveau membre',
+        'create_title' => 'Nouveau membre du personnel',
+        'create_subtitle' => 'Creer un compte pour un nouveau membre de l\'equipe',
+        'edit_title' => 'Modifier :name',
+        'employee_number_label' => 'N',
+
+        // Stats
+        'stats' => [
+            'total' => 'Total Personnel',
+            'active' => 'Actifs',
+            'on_leave' => 'En conge',
+            'full_time' => 'Temps plein',
+        ],
+
+        // Positions
+        'positions' => [
+            'nurse' => 'Infirmier(ere)',
+            'receptionist' => 'Receptionniste',
+            'technician' => 'Technicien(ne)',
+            'administrator' => 'Administrateur/trice',
+            'cleaner' => 'Agent d\'entretien',
+            'security' => 'Agent de securite',
+            'other' => 'Autre',
+        ],
+
+        // Employment types
+        'employment_types' => [
+            'full_time' => 'Temps plein',
+            'part_time' => 'Temps partiel',
+            'contract' => 'Contractuel',
+            'intern' => 'Stagiaire',
+        ],
+
+        // Statuses
+        'statuses' => [
+            'active' => 'Actif',
+            'on_leave' => 'En conge',
+            'suspended' => 'Suspendu',
+            'terminated' => 'Licencie',
+        ],
+
+        // Filters
+        'all_positions' => 'Tous les postes',
+        'all_statuses' => 'Tous les statuts',
+        'all_types' => 'Tous les types',
+        'search_placeholder' => 'Rechercher par nom, email, numero...',
+
+        // Table headers
+        'employee_number' => 'N Employe',
+        'name' => 'Nom',
+        'position' => 'Poste',
+        'type' => 'Type',
+
+        // Form sections
+        'personal_info' => 'Informations personnelles',
+        'personal_info_desc' => 'Informations de base du membre du personnel',
+        'employment_info' => 'Informations d\'emploi',
+        'employment_info_desc' => 'Details du poste et de l\'emploi',
+        'professional_details' => 'Details professionnels',
+        'professional_details_desc' => 'Qualifications et licences',
+        'emergency_contact' => 'Contact d\'urgence',
+        'emergency_contact_desc' => 'Personne a contacter en cas d\'urgence',
+        'account_security' => 'Securite du compte',
+        'account_security_desc' => 'Mot de passe pour l\'acces au systeme',
+        'contact_info' => 'Informations de contact',
+        'employment_details' => 'Details d\'emploi',
+        'hours_and_rate' => 'Horaires et remuneration',
+
+        // Form fields
+        'employment_type' => 'Type d\'emploi',
+        'hire_date' => 'Date d\'embauche',
+        'contract_end_date' => 'Fin de contrat',
+        'hourly_rate' => 'Taux horaire (EUR)',
+        'weekly_hours' => 'Heures/semaine',
+        'hours_per_week' => 'Heures par semaine',
+        'specialization' => 'Specialisation',
+        'specialization_placeholder' => 'Ex: Soins intensifs, Pediatrie...',
+        'license_number' => 'Numero de licence',
+        'license_number_placeholder' => 'Pour les professionnels de sante',
+        'relationship' => 'Relation',
+        'relationship_placeholder' => 'Ex: Conjoint, Parent...',
+        'select_position' => 'Selectionner un poste',
+        'select_type' => 'Selectionner le type',
+        'select_status' => 'Selectionner le statut',
+
+        // Actions and messages
+        'confirm_delete' => 'Etes-vous sur de vouloir supprimer :name ?',
+        'no_staff_found' => 'Aucun membre du personnel trouve',
+        'creating' => 'Creation...',
+        'create_member' => 'Creer le membre',
+        'saving' => 'Enregistrement...',
+        'save_changes' => 'Enregistrer les modifications',
+
+        // Tabs
+        'tabs' => [
+            'info' => 'Informations',
+            'schedule' => 'Horaires',
+            'attendance' => 'Presences',
+            'leaves' => 'Conges',
+            'evaluations' => 'Evaluations',
+        ],
+
+        // Show page
+        'work_schedules' => 'Horaires de travail',
+        'work_schedules_desc' => 'Plannings et horaires assignes',
+        'attendance_history' => 'Historique de presence',
+        'attendance_history_desc' => 'Pointages et absences',
+        'leave_requests' => 'Demandes de conges',
+        'leave_requests_desc' => 'Historique des conges et demandes',
+        'performance_evaluations' => 'Evaluations de performance',
+        'performance_evaluations_desc' => 'Historique des evaluations',
+        'no_schedules' => 'Aucun horaire planifie',
+        'no_attendance' => 'Aucune presence enregistree',
+        'no_leaves' => 'Aucune demande de conge',
+        'no_evaluations' => 'Aucune evaluation disponible',
+        'in_progress' => 'En cours',
+        'score' => 'Score',
+    ],
+
+    // Partners Management
+    'partners' => [
+        // Page titles
+        'title' => 'Partenaires Externes',
+        'subtitle' => 'Gestion des laboratoires et centres d\'imagerie',
+        'new_partner' => 'Nouveau Partenaire',
+        'create_title' => 'Nouveau Partenaire Externe',
+        'create_subtitle' => 'Creer un compte pour un laboratoire ou centre d\'imagerie',
+        'edit_title' => 'Modifier :name',
+        'edit_partner' => 'Modifier le Partenaire',
+        'list_title' => 'Liste des Partenaires',
+
+        // Stats
+        'stats' => [
+            'total' => 'Total Partenaires',
+            'active' => 'Actifs',
+            'laboratories' => 'Laboratoires',
+            'imaging_centers' => 'Centres Imagerie',
+            'total_results' => 'Total Resultats',
+            'pending' => 'En Attente',
+            'this_month' => 'Ce Mois',
+            'this_week' => 'Cette Semaine',
+        ],
+
+        // Types
+        'types' => [
+            'laboratory' => 'Laboratoire d\'Analyses',
+            'pharmacy' => 'Pharmacie',
+            'imaging_center' => 'Centre d\'Imagerie Medicale',
+            'supplier' => 'Fournisseur',
+            'other' => 'Autre',
+        ],
+
+        // Statuses
+        'statuses' => [
+            'active' => 'Actif',
+            'inactive' => 'Inactif',
+        ],
+
+        // Filters
+        'all_types' => 'Tous les types',
+        'all_statuses' => 'Tous les statuts',
+        'search_placeholder' => 'Nom, email, SIRET...',
+        'type' => 'Type',
+
+        // Table headers
+        'name_company' => 'Nom / Entreprise',
+        'contact' => 'Contact',
+        'login_email' => 'Email Connexion',
+        'last_login' => 'Derniere Connexion',
+
+        // Showing results
+        'showing' => ':from-:to sur :total partenaires',
+        'no_partners_found' => 'Aucun partenaire trouve',
+        'never_connected' => 'Jamais connecte',
+
+        // Actions
+        'activate' => 'Activer',
+        'deactivate' => 'Desactiver',
+        'reset_password' => 'Reinitialiser MDP',
+        'delete_partner' => 'Supprimer le Partenaire',
+        'delete_permanently' => 'Supprimer Definitivement',
+        'generate_new_password' => 'Generer un Nouveau Mot de Passe',
+
+        // Form sections
+        'type_identity' => 'Type & Identite',
+        'type_identity_desc' => 'Informations principales du partenaire',
+        'contact_person' => 'Personne de Contact',
+        'contact_person_desc' => 'Responsable de la relation avec le cabinet',
+        'headquarters_address' => 'Adresse du Siege',
+        'headquarters_address_desc' => 'Localisation physique du partenaire',
+        'login_credentials' => 'Identifiants de Connexion',
+        'login_credentials_desc' => 'Acces au portail partenaire',
+        'internal_notes' => 'Notes Internes',
+        'internal_notes_desc' => 'Informations supplementaires (optionnel)',
+        'company_info' => 'Informations de l\'Entreprise',
+        'location' => 'Localisation',
+        'system_info' => 'Informations Systeme',
+
+        // Form fields
+        'partner_type' => 'Type de Partenaire',
+        'select_type' => 'Selectionner un type',
+        'partner_name' => 'Nom du Partenaire',
+        'partner_name_placeholder' => 'ex: Laboratoire Biotest',
+        'company_name' => 'Raison Sociale',
+        'company_name_placeholder' => 'ex: Biotest SAS',
+        'siret' => 'Numero SIRET',
+        'siret_placeholder' => '14 chiffres',
+        'contact_full_name' => 'Nom Complet',
+        'contact_name_placeholder' => 'ex: Marie Dupont',
+        'contact_email' => 'Email de Contact',
+        'contact_email_placeholder' => 'contact@laboratoire.fr',
+        'address_placeholder' => 'ex: 12 rue des Laboratoires',
+        'website' => 'Site Web',
+        'login_email_placeholder' => 'login@laboratoire.fr',
+        'login_email_desc' => 'Identifiant pour le portail partenaire',
+        'password_optional' => 'Mot de Passe (optionnel)',
+        'password_placeholder' => 'Laisser vide pour generation automatique',
+        'password_hint' => 'Si laisse vide, un mot de passe securise sera genere automatiquement',
+        'password_reset_hint' => 'Pour changer le mot de passe, utilisez le bouton "Reinitialiser le mot de passe".',
+        'notes_placeholder' => 'Ajoutez des notes internes...',
+
+        // Button labels
+        'create_partner' => 'Creer le Partenaire',
+        'creating' => 'Creation...',
+        'save_changes' => 'Enregistrer les Modifications',
+        'saving' => 'Enregistrement...',
+
+        // GDPR notices
+        'gdpr_notice_title' => 'Important RGPD',
+        'gdpr_notice_desc' => 'Le partenaire ne verra QUE les ID des patients, jamais leurs noms ou adresses.',
+        'gdpr_protection' => 'Protection RGPD',
+        'gdpr_notice_show' => 'Ce partenaire ne peut voir que les ID des patients, jamais leurs noms ni adresses.',
+
+        // Confirm dialogs
+        'confirm_reset_password' => 'Etes-vous sur de vouloir reinitialiser le mot de passe de ce partenaire ?',
+        'confirm_delete_title' => 'Confirmer la suppression',
+        'confirm_delete_desc' => 'Etes-vous sur de vouloir supprimer le partenaire ":name" ? Cette action ne peut pas etre annulee.',
+        'confirm_delete_show_desc' => 'Etes-vous sur de vouloir supprimer le partenaire ":name" ? Cette action ne peut pas etre annulee. Tous les resultats associes seront egalement supprimes.',
+        'reset_password_title' => 'Reinitialiser le Mot de Passe',
+        'reset_password_desc' => 'Un nouveau mot de passe temporaire sera genere et affiche. Assurez-vous de le transmettre au partenaire de maniere securisee.',
+
+        // Stats descriptions
+        'all_results_sent' => 'Tous les resultats envoyes',
+        'unread_results' => 'Resultats non lus',
+        'results_this_month' => 'Resultats ce mois-ci',
+        'results_this_week' => 'Resultats cette semaine',
+
+        // Danger zone
+        'danger_zone' => 'Zone Dangereuse',
+        'danger_zone_desc' => 'Actions irreversibles',
     ],
 ];

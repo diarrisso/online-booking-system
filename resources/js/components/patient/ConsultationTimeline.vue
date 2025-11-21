@@ -2,9 +2,12 @@
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useTranslation } from '@/composables/features/useI18n';
 import { Link } from '@inertiajs/vue3';
 import { Calendar, ChevronRight, FileText, User } from 'lucide-vue-next';
 import { computed } from 'vue';
+
+const { t } = useTranslation();
 
 interface Consultation {
     id: number;
@@ -48,13 +51,13 @@ const getTypeVariant = (type: string): 'default' | 'secondary' | 'destructive' |
 const getTypeLabel = (type: string): string => {
     switch (type) {
         case 'routine':
-            return 'Consultation de routine';
+            return t('ui.consultation_timeline.type_routine');
         case 'emergency':
-            return 'Urgence';
+            return t('ui.consultation_timeline.type_emergency');
         case 'follow-up':
-            return 'Suivi';
+            return t('ui.consultation_timeline.type_followup');
         default:
-            return 'Consultation';
+            return t('ui.consultation_timeline.type_consultation');
     }
 };
 
@@ -96,13 +99,13 @@ const formatTime = (dateString: string): string => {
                 <div>
                     <CardTitle class="flex items-center gap-2">
                         <Calendar class="h-5 w-5" />
-                        Historique des consultations
+                        {{ t('ui.consultation_timeline.title') }}
                     </CardTitle>
-                    <CardDescription class="mt-1"> Vos {{ consultations.length }} dernières consultations </CardDescription>
+                    <CardDescription class="mt-1"> {{ t('ui.consultation_timeline.description', { count: consultations.length }) }} </CardDescription>
                 </div>
                 <Link v-if="showViewAll && consultations.length > maxItems" href="/patient/profile#appointments">
                     <Button variant="ghost" size="sm">
-                        Voir tout
+                        {{ t('ui.actions.view_all') }}
                         <ChevronRight class="ml-1 h-4 w-4" />
                     </Button>
                 </Link>
@@ -111,8 +114,8 @@ const formatTime = (dateString: string): string => {
         <CardContent>
             <div v-if="displayedConsultations.length === 0" class="py-12 text-center">
                 <Calendar class="mx-auto mb-4 h-12 w-12 text-muted-foreground" />
-                <p class="text-muted-foreground">Aucune consultation enregistrée</p>
-                <p class="mt-1 text-sm text-muted-foreground">Vos consultations passées apparaîtront ici</p>
+                <p class="text-muted-foreground">{{ t('ui.consultation_timeline.no_consultations') }}</p>
+                <p class="mt-1 text-sm text-muted-foreground">{{ t('ui.consultation_timeline.empty_message') }}</p>
             </div>
 
             <div v-else class="relative space-y-4">
@@ -162,7 +165,7 @@ const formatTime = (dateString: string): string => {
                             <div v-if="consultation.appointmentId" class="mt-3 border-t pt-3">
                                 <Link :href="`/patient/profile#appointments`">
                                     <Button variant="ghost" size="sm" class="h-8 text-xs">
-                                        Voir les détails
+                                        {{ t('ui.actions.view_details') }}
                                         <ChevronRight class="ml-1 h-3 w-3" />
                                     </Button>
                                 </Link>

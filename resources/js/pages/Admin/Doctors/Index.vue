@@ -19,6 +19,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { useDataExportImport } from '@/composables/features/useDataExportImport';
 import { useI18n } from '@/composables/features/useI18n';
+import { useQueryFilters } from '@/composables/features/useQueryFilters';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router } from '@inertiajs/vue3';
 import axios from 'axios';
@@ -29,7 +30,6 @@ import {
     Eye,
     FileDown,
     FileUp,
-    Filter,
     Mail,
     Phone,
     Plus,
@@ -88,10 +88,17 @@ const editForm = ref({
     is_active: true,
 });
 
-const filterForm = ref({
-    search: props.filters?.search || '',
-    specialization_id: props.filters?.specialization_id || '',
-    is_active: props.filters?.is_active || '',
+// Query filters with Spatie QueryBuilder integration
+const {
+    filters: filterForm,
+    isLoading,
+    activeFiltersCount,
+    hasActiveFilters,
+    applyFilters,
+    resetFilters,
+} = useQueryFilters({
+    defaultPerPage: 20,
+    defaultSort: '-created_at',
 });
 
 // Create doctor
@@ -195,22 +202,6 @@ const removePhoto = () => {
     photoPreview.value = null;
     createForm.value.profile_photo = null;
     editForm.value.profile_photo = null;
-};
-
-// Apply filters
-const applyFilters = () => {
-    router.get(route('admin.doctors.index'), filterForm.value, {
-        preserveState: true,
-    });
-};
-
-const resetFilters = () => {
-    filterForm.value = {
-        search: '',
-        specialization_id: '',
-        is_active: '',
-    };
-    router.get(route('admin.doctors.index'));
 };
 
 const resetCreateForm = () => {
@@ -327,12 +318,15 @@ const getInitials = (doctor) => {
                                 <option value="0">Inactif</option>
                             </select>
                         </div>
-                        <div class="flex gap-2">
-                            <Button @click="applyFilters">
-                                <Filter class="mr-2 h-4 w-4" />
-                                Filtrer
+                        <div class="flex items-center gap-2">
+                            <Button v-if="hasActiveFilters" @click="resetFilters" variant="outline" class="text-red-600 hover:text-red-700">
+                                <X class="mr-2 h-4 w-4" />
+                                Reset ({{ activeFiltersCount }})
                             </Button>
-                            <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
+                            <!-- Loading indicator -->
+                            <div v-if="isLoading" class="flex items-center">
+                                <div class="h-4 w-4 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
+                            </div>
                         </div>
                     </div>
                 </CardContent>

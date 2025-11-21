@@ -13,20 +13,32 @@ use App\Models\ServicePricing;
 use Illuminate\Http\Request;
 use Inertia\Inertia;
 use Inertia\Response;
+use Spatie\QueryBuilder\AllowedFilter;
+use Spatie\QueryBuilder\QueryBuilder;
 
 class PricingController extends Controller
 {
     /**
      * Display pricing management dashboard
      */
-    public function index(): Response
+    public function index(Request $request): Response
     {
         $settings = ApplicationSettings::current();
 
-        $services = ServicePricing::with(['doctorOverrides', 'appointmentTypes'])
+        $services = QueryBuilder::for(ServicePricing::class)
+            ->with(['doctorOverrides', 'appointmentTypes'])
             ->withCount('pricingHistory')
-            ->latest()
-            ->paginate(20);
+            ->allowedFilters([
+                AllowedFilter::partial('search', 'service_name'),
+                AllowedFilter::exact('service_category'),
+                AllowedFilter::exact('is_active'),
+                AllowedFilter::exact('requires_room'),
+                AllowedFilter::exact('requires_anesthesia'),
+            ])
+            ->allowedSorts(['service_name', 'base_price', 'service_category', 'created_at'])
+            ->defaultSort('-created_at')
+            ->paginate($request->get('per_page', 20))
+            ->withQueryString();
 
         $packages = ServicePackage::active()->get();
         $discounts = PricingDiscount::active()->get();
@@ -45,6 +57,7 @@ class PricingController extends Controller
             'discounts' => $discounts,
             'stats' => $stats,
             'settings' => $settings,
+            'filters' => $request->only(['filter', 'sort', 'per_page']),
         ]);
     }
 

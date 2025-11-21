@@ -297,21 +297,49 @@ class MedicalAIAgent
 
         $systemPrompt = 'Tu es un assistant médical expert. Tu analyses des dossiers médicaux et fournis des insights cliniques. Réponds toujours en français, de manière structurée et professionnelle. IMPORTANT: Tes analyses sont des aides à la décision, pas des diagnostics médicaux.';
 
-        $response = Http::timeout($timeout)->post("{$ollamaUrl}/api/generate", [
-            'model' => $this->model,
-            'prompt' => $systemPrompt."\n\n".$prompt,
-            'stream' => false,
-            'options' => [
-                'temperature' => $temperature,
-                'num_predict' => $maxTokens,
-            ],
-        ]);
+        try {
+            $response = Http::timeout($timeout)->post("{$ollamaUrl}/api/generate", [
+                'model' => $this->model,
+                'prompt' => $systemPrompt."\n\n".$prompt,
+                'stream' => false,
+                'options' => [
+                    'temperature' => $temperature,
+                    'num_predict' => $maxTokens,
+                ],
+            ]);
+        } catch (\Illuminate\Http\Client\ConnectionException $e) {
+            throw new \Exception('Impossible de se connecter à Ollama. Vérifiez que le service est démarré: ollama serve');
+        }
 
         if (! $response->successful()) {
-            throw new \Exception('Ollama API error: '.$response->body());
+            $body = $response->body();
+
+            // Check if response is JSON
+            $jsonData = json_decode($body, true);
+            if (json_last_error() === JSON_ERROR_NONE && isset($jsonData['error'])) {
+                $errorMessage = $jsonData['error'];
+
+                // Handle memory error specifically
+                if (str_contains($errorMessage, 'system memory')) {
+                    throw new \Exception('Mémoire insuffisante pour le modèle AI. Essayez un modèle plus léger ou libérez de la RAM.');
+                }
+
+                throw new \Exception('Erreur Ollama: '.$errorMessage);
+            }
+
+            // Response is HTML or other format
+            if (str_contains($body, '<!DOCTYPE') || str_contains($body, '<html')) {
+                throw new \Exception('Ollama a retourné une erreur. Vérifiez les logs du service Ollama.');
+            }
+
+            throw new \Exception('Erreur Ollama (HTTP '.$response->status().'): '.substr($body, 0, 200));
         }
 
         $data = $response->json();
+
+        if ($data === null) {
+            throw new \Exception('Réponse invalide de Ollama. Le service pourrait être surchargé.');
+        }
 
         return [
             'content' => $data['response'] ?? '',

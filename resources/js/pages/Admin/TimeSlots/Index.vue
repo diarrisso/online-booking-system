@@ -5,11 +5,14 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogScrollContentFullWidth, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { useI18n } from '@/composables/features/useI18n';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, usePage } from '@inertiajs/vue3';
 import axios from 'axios';
 import { Calendar, Check, Clock, Download, Edit, Filter, Plus, Trash2 } from 'lucide-vue-next';
 import { computed, ref } from 'vue';
+
+const { t } = useI18n();
 
 const props = defineProps({
     timeSlots: Object,
@@ -89,7 +92,7 @@ const bulkCreate = async () => {
 
 // Delete time slot
 const deleteSlot = async (id) => {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer ce créneau ?')) return;
+    if (!confirm(t('ui.time_slots.delete_slot_confirm'))) return;
 
     try {
         await axios.delete(route('admin.time-slots.destroy', id));
@@ -145,15 +148,15 @@ const resetCreateForm = () => {
     };
 };
 
-const weekDays = [
-    { value: 0, label: 'Dimanche' },
-    { value: 1, label: 'Lundi' },
-    { value: 2, label: 'Mardi' },
-    { value: 3, label: 'Mercredi' },
-    { value: 4, label: 'Jeudi' },
-    { value: 5, label: 'Vendredi' },
-    { value: 6, label: 'Samedi' },
-];
+const weekDays = computed(() => [
+    { value: 0, label: t('ui.time_slots.sunday') },
+    { value: 1, label: t('ui.time_slots.monday') },
+    { value: 2, label: t('ui.time_slots.tuesday') },
+    { value: 3, label: t('ui.time_slots.wednesday') },
+    { value: 4, label: t('ui.time_slots.thursday') },
+    { value: 5, label: t('ui.time_slots.friday') },
+    { value: 6, label: t('ui.time_slots.saturday') },
+]);
 
 const toggleWorkingDay = (day) => {
     const index = bulkForm.value.working_days.indexOf(day);
@@ -222,18 +225,18 @@ const resetBulkModal = () => {
                 <div>
                     <h1 class="flex items-center gap-3 text-3xl font-bold">
                         <Clock class="h-8 w-8 text-primary" />
-                        Gestion des Créneaux Horaires
+                        {{ t('ui.time_slots.title') }}
                     </h1>
-                    <p class="mt-1 text-muted-foreground">Gérez les disponibilités des médecins</p>
+                    <p class="mt-1 text-muted-foreground">{{ t('ui.time_slots.subtitle') }}</p>
                 </div>
                 <div class="flex gap-2">
                     <Button @click="showBulkModal = true" variant="outline" size="lg">
                         <Download class="mr-2 h-5 w-5" />
-                        Création en masse
+                        {{ t('ui.time_slots.bulk_create') }}
                     </Button>
                     <Button @click="router.visit(route('admin.time-slots.create'))" size="lg">
                         <Plus class="mr-2 h-5 w-5" />
-                        Nouveau Créneau
+                        {{ t('ui.time_slots.create_slot') }}
                     </Button>
                 </div>
             </div>
@@ -243,32 +246,32 @@ const resetBulkModal = () => {
                 <CardContent class="pt-6">
                     <div class="flex items-end gap-4">
                         <div class="flex-1">
-                            <Label>Médecin</Label>
+                            <Label>{{ t('ui.time_slots.doctor') }}</Label>
                             <select v-model="filterForm.doctor_id" class="w-full rounded-md border px-3 py-2">
-                                <option value="">Tous les médecins</option>
+                                <option value="">{{ t('ui.time_slots.all_doctors') }}</option>
                                 <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
                                     {{ doctor.user?.name || (doctor.first_name ? 'Dr. ' + doctor.first_name : doctor.full_name || 'N/A') }}
                                 </option>
                             </select>
                         </div>
                         <div class="flex-1">
-                            <Label>Date</Label>
+                            <Label>{{ t('ui.labels.date') }}</Label>
                             <Input v-model="filterForm.date" type="date" />
                         </div>
                         <div class="flex-1">
-                            <Label>Disponibilité</Label>
+                            <Label>{{ t('ui.time_slots.availability') }}</Label>
                             <select v-model="filterForm.is_available" class="w-full rounded-md border px-3 py-2">
-                                <option value="">Tous</option>
-                                <option value="1">Disponible</option>
-                                <option value="0">Occupé</option>
+                                <option value="">{{ t('ui.labels.all') }}</option>
+                                <option value="1">{{ t('ui.time_slots.available') }}</option>
+                                <option value="0">{{ t('ui.time_slots.occupied') }}</option>
                             </select>
                         </div>
                         <div class="flex gap-2">
                             <Button @click="applyFilters">
                                 <Filter class="mr-2 h-4 w-4" />
-                                Filtrer
+                                {{ t('ui.actions.filter') }}
                             </Button>
-                            <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
+                            <Button @click="resetFilters" variant="outline">{{ t('ui.actions.reset') }}</Button>
                         </div>
                     </div>
                 </CardContent>
@@ -281,12 +284,12 @@ const resetBulkModal = () => {
                         <table class="w-full">
                             <thead class="bg-muted">
                                 <tr>
-                                    <th class="px-4 py-3 text-left">Médecin</th>
-                                    <th class="px-4 py-3 text-left">Date</th>
-                                    <th class="px-4 py-3 text-left">Heure Début</th>
-                                    <th class="px-4 py-3 text-left">Heure Fin</th>
-                                    <th class="px-4 py-3 text-left">Statut</th>
-                                    <th class="px-4 py-3 text-right">Actions</th>
+                                    <th class="px-4 py-3 text-left">{{ t('ui.time_slots.doctor') }}</th>
+                                    <th class="px-4 py-3 text-left">{{ t('ui.labels.date') }}</th>
+                                    <th class="px-4 py-3 text-left">{{ t('ui.time_slots.start_time') }}</th>
+                                    <th class="px-4 py-3 text-left">{{ t('ui.time_slots.end_time') }}</th>
+                                    <th class="px-4 py-3 text-left">{{ t('ui.labels.status') }}</th>
+                                    <th class="px-4 py-3 text-right">{{ t('ui.labels.actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -312,7 +315,7 @@ const resetBulkModal = () => {
                                     <td class="px-4 py-3">{{ slot.end_time }}</td>
                                     <td class="px-4 py-3">
                                         <Badge :variant="slot.is_available ? 'default' : 'secondary'">
-                                            {{ slot.is_available ? 'Disponible' : 'Occupé' }}
+                                            {{ slot.is_available ? t('ui.time_slots.available') : t('ui.time_slots.occupied') }}
                                         </Badge>
                                     </td>
                                     <td class="px-4 py-3 text-right">
@@ -335,7 +338,7 @@ const resetBulkModal = () => {
             <!-- Pagination -->
             <div v-if="timeSlots.data.length > 0" class="flex items-center justify-between">
                 <div class="text-sm text-muted-foreground">
-                    Affichage de {{ timeSlots.from }} à {{ timeSlots.to }} sur {{ timeSlots.total }} créneaux
+                    {{ t('ui.admin.common.showing_from_to', { from: timeSlots.from, to: timeSlots.to, total: timeSlots.total }) }}
                 </div>
                 <div class="flex gap-2">
                     <Button
@@ -354,11 +357,11 @@ const resetBulkModal = () => {
             <Card v-if="timeSlots.data.length === 0">
                 <CardContent class="py-12 text-center">
                     <Clock class="mx-auto mb-4 h-16 w-16 text-muted-foreground" />
-                    <h3 class="mb-2 text-lg font-semibold">Aucun créneau trouvé</h3>
-                    <p class="mb-4 text-muted-foreground">Commencez par créer des créneaux horaires pour vos médecins</p>
+                    <h3 class="mb-2 text-lg font-semibold">{{ t('ui.time_slots.no_slots_configured') }}</h3>
+                    <p class="mb-4 text-muted-foreground">{{ t('ui.time_slots.configure_slots_message') }}</p>
                     <Button @click="router.visit(route('admin.time-slots.create'))">
                         <Plus class="mr-2 h-4 w-4" />
-                        Créer un Créneau
+                        {{ t('ui.time_slots.create_slot') }}
                     </Button>
                 </CardContent>
             </Card>
@@ -367,45 +370,45 @@ const resetBulkModal = () => {
             <Dialog v-model:open="showCreateModal">
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Créer un Créneau Horaire</DialogTitle>
-                        <DialogDescription>Ajoutez un nouveau créneau horaire pour un médecin</DialogDescription>
+                        <DialogTitle>{{ t('ui.time_slots.create_slot') }}</DialogTitle>
+                        <DialogDescription>{{ t('ui.time_slots.create_slot_description') }}</DialogDescription>
                     </DialogHeader>
                     <div class="space-y-5 py-4">
                         <div>
-                            <Label class="mb-2 block text-sm font-medium">Médecin *</Label>
+                            <Label class="mb-2 block text-sm font-medium">{{ t('ui.time_slots.doctor') }} *</Label>
                             <select
                                 v-model="createForm.doctor_id"
                                 required
                                 class="w-full rounded-md border px-4 py-2.5 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                             >
-                                <option value="">Sélectionner un médecin</option>
+                                <option value="">{{ t('ui.time_slots.select_doctor') }}</option>
                                 <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
                                     {{ doctor.user?.name || (doctor.first_name ? 'Dr. ' + doctor.first_name : doctor.full_name || 'N/A') }}
                                 </option>
                             </select>
                         </div>
                         <div>
-                            <Label class="mb-2 block text-sm font-medium">Date *</Label>
+                            <Label class="mb-2 block text-sm font-medium">{{ t('ui.labels.date') }} *</Label>
                             <Input v-model="createForm.date" type="date" required class="py-2.5" />
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <Label class="mb-2 block text-sm font-medium">Heure Début *</Label>
+                                <Label class="mb-2 block text-sm font-medium">{{ t('ui.time_slots.start_time') }} *</Label>
                                 <Input v-model="createForm.start_time" type="time" required class="py-2.5" />
                             </div>
                             <div>
-                                <Label class="mb-2 block text-sm font-medium">Heure Fin *</Label>
+                                <Label class="mb-2 block text-sm font-medium">{{ t('ui.time_slots.end_time') }} *</Label>
                                 <Input v-model="createForm.end_time" type="time" required class="py-2.5" />
                             </div>
                         </div>
                         <div class="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
                             <input v-model="createForm.is_available" type="checkbox" id="available" class="h-4 w-4 rounded border-gray-300" />
-                            <Label for="available" class="cursor-pointer text-sm font-medium">Marquer comme disponible</Label>
+                            <Label for="available" class="cursor-pointer text-sm font-medium">{{ t('ui.time_slots.mark_as_available') }}</Label>
                         </div>
                     </div>
                     <div class="flex justify-end gap-3 border-t pt-4">
-                        <Button @click="showCreateModal = false" variant="outline" size="lg">Annuler</Button>
-                        <Button @click="createTimeSlot" size="lg">Créer le créneau</Button>
+                        <Button @click="showCreateModal = false" variant="outline" size="lg">{{ t('ui.actions.cancel') }}</Button>
+                        <Button @click="createTimeSlot" size="lg">{{ t('ui.time_slots.create_slot') }}</Button>
                     </div>
                 </DialogContent>
             </Dialog>
@@ -414,8 +417,8 @@ const resetBulkModal = () => {
             <Dialog v-model:open="showBulkModal" @update:open="(open) => !open && resetBulkModal()">
                 <DialogScrollContentFullWidth class="max-w-3xl">
                     <DialogHeader>
-                        <DialogTitle>Création en Masse de Créneaux</DialogTitle>
-                        <DialogDescription>Configurez et créez plusieurs créneaux automatiquement</DialogDescription>
+                        <DialogTitle>{{ t('ui.time_slots.bulk_create') }}</DialogTitle>
+                        <DialogDescription>{{ t('ui.time_slots.bulk_create_description') }}</DialogDescription>
                     </DialogHeader>
 
                     <!-- Step Indicator -->
@@ -441,7 +444,13 @@ const resetBulkModal = () => {
                                                 'text-muted-foreground': bulkModalStep < step,
                                             }"
                                         >
-                                            {{ step === 1 ? 'Médecin & Période' : step === 2 ? 'Jours de travail' : 'Confirmation' }}
+                                            {{
+                                                step === 1
+                                                    ? t('ui.time_slots.step_doctor_period')
+                                                    : step === 2
+                                                      ? t('ui.time_slots.step_working_days')
+                                                      : t('ui.time_slots.step_confirmation')
+                                            }}
                                         </p>
                                     </div>
                                 </div>
@@ -457,14 +466,14 @@ const resetBulkModal = () => {
                     <!-- Step 1: Doctor & Period Selection -->
                     <div v-show="bulkModalStep === 1" class="space-y-6 py-4">
                         <div>
-                            <Label class="text-base">Sélectionner le médecin *</Label>
-                            <p class="mb-3 text-sm text-muted-foreground">Choisissez le médecin pour lequel créer les créneaux</p>
+                            <Label class="text-base">{{ t('ui.time_slots.select_doctor') }} *</Label>
+                            <p class="mb-3 text-sm text-muted-foreground">{{ t('ui.time_slots.select_doctor_hint') }}</p>
                             <select
                                 v-model="bulkForm.doctor_id"
                                 required
                                 class="w-full rounded-md border px-4 py-2.5 transition-colors focus:border-primary focus:outline-none focus:ring-2 focus:ring-primary/20"
                             >
-                                <option value="">Sélectionner un médecin</option>
+                                <option value="">{{ t('ui.time_slots.select_doctor') }}</option>
                                 <option v-for="doctor in doctors" :key="doctor.id" :value="doctor.id">
                                     {{ doctor.user?.name || (doctor.first_name ? 'Dr. ' + doctor.first_name : doctor.full_name || 'N/A') }}
                                 </option>
@@ -472,13 +481,13 @@ const resetBulkModal = () => {
                         </div>
                         <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
                             <div>
-                                <Label class="text-base">Date de début *</Label>
-                                <p class="mb-3 text-sm text-muted-foreground">Première date de la période</p>
+                                <Label class="text-base">{{ t('ui.time_slots.start_date') }} *</Label>
+                                <p class="mb-3 text-sm text-muted-foreground">{{ t('ui.time_slots.first_date_period') }}</p>
                                 <Input v-model="bulkForm.start_date" type="date" required class="py-2.5" />
                             </div>
                             <div>
-                                <Label class="text-base">Date de fin *</Label>
-                                <p class="mb-3 text-sm text-muted-foreground">Dernière date de la période</p>
+                                <Label class="text-base">{{ t('ui.time_slots.end_date') }} *</Label>
+                                <p class="mb-3 text-sm text-muted-foreground">{{ t('ui.time_slots.last_date_period') }}</p>
                                 <Input v-model="bulkForm.end_date" type="date" required class="py-2.5" />
                             </div>
                         </div>
@@ -487,8 +496,8 @@ const resetBulkModal = () => {
                     <!-- Step 2: Working Days Selection -->
                     <div v-show="bulkModalStep === 2" class="space-y-6 py-4">
                         <div>
-                            <Label class="text-base">Jours de travail</Label>
-                            <p class="mb-4 text-sm text-muted-foreground">Sélectionnez les jours de la semaine où créer les créneaux</p>
+                            <Label class="text-base">{{ t('ui.time_slots.working_days') }}</Label>
+                            <p class="mb-4 text-sm text-muted-foreground">{{ t('ui.time_slots.select_working_days_hint') }}</p>
                             <div class="grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-7">
                                 <Button
                                     v-for="day in weekDays"
@@ -505,7 +514,7 @@ const resetBulkModal = () => {
                         </div>
                         <div class="rounded-lg border bg-muted/50 p-4">
                             <p class="text-sm font-medium">
-                                <span class="font-semibold">{{ bulkForm.working_days.length }}</span> jour(s) sélectionné(s)
+                                <span class="font-semibold">{{ bulkForm.working_days.length }}</span> {{ t('ui.time_slots.days_selected') }}
                             </p>
                         </div>
                     </div>
@@ -513,10 +522,10 @@ const resetBulkModal = () => {
                     <!-- Step 3: Review & Confirm -->
                     <div v-show="bulkModalStep === 3" class="space-y-6 py-4">
                         <div class="rounded-lg border p-6">
-                            <h3 class="mb-4 text-lg font-semibold">Résumé de la création</h3>
+                            <h3 class="mb-4 text-lg font-semibold">{{ t('ui.time_slots.creation_summary') }}</h3>
                             <div class="space-y-4">
                                 <div class="flex items-start justify-between border-b pb-3">
-                                    <span class="text-sm text-muted-foreground">Médecin</span>
+                                    <span class="text-sm text-muted-foreground">{{ t('ui.time_slots.doctor') }}</span>
                                     <span class="text-sm font-medium">
                                         {{
                                             doctors.find((d) => d.id === bulkForm.doctor_id)?.user?.name ||
@@ -527,25 +536,25 @@ const resetBulkModal = () => {
                                     </span>
                                 </div>
                                 <div class="flex items-start justify-between border-b pb-3">
-                                    <span class="text-sm text-muted-foreground">Période</span>
+                                    <span class="text-sm text-muted-foreground">{{ t('ui.time_slots.period') }}</span>
                                     <span class="text-sm font-medium">
-                                        {{ new Date(bulkForm.start_date).toLocaleDateString('fr-FR') }} -
-                                        {{ new Date(bulkForm.end_date).toLocaleDateString('fr-FR') }}
+                                        {{ new Date(bulkForm.start_date).toLocaleDateString() }} -
+                                        {{ new Date(bulkForm.end_date).toLocaleDateString() }}
                                     </span>
                                 </div>
                                 <div class="flex items-start justify-between border-b pb-3">
-                                    <span class="text-sm text-muted-foreground">Jours de travail</span>
-                                    <span class="text-sm font-medium">{{ bulkForm.working_days.length }} jour(s)</span>
+                                    <span class="text-sm text-muted-foreground">{{ t('ui.time_slots.working_days') }}</span>
+                                    <span class="text-sm font-medium">{{ bulkForm.working_days.length }} {{ t('ui.time_slots.days_label') }}</span>
                                 </div>
                                 <div class="flex items-start justify-between">
-                                    <span class="text-sm text-muted-foreground">Créneaux par jour</span>
-                                    <span class="text-sm font-medium">{{ bulkForm.time_slots.length }} créneaux</span>
+                                    <span class="text-sm text-muted-foreground">{{ t('ui.time_slots.slots_per_day') }}</span>
+                                    <span class="text-sm font-medium">{{ bulkForm.time_slots.length }} {{ t('ui.time_slots.slots_label') }}</span>
                                 </div>
                             </div>
                         </div>
                         <div class="rounded-lg border border-primary/20 bg-primary/5 p-4">
                             <p class="text-sm">
-                                Environ
+                                {{ t('ui.time_slots.approximately') }}
                                 <span class="font-bold">{{
                                     Math.floor(
                                         ((new Date(bulkForm.end_date) - new Date(bulkForm.start_date)) / (1000 * 60 * 60 * 24) + 1) *
@@ -553,7 +562,7 @@ const resetBulkModal = () => {
                                             bulkForm.time_slots.length,
                                     )
                                 }}</span>
-                                créneaux seront créés
+                                {{ t('ui.time_slots.slots_will_be_created') }}
                             </p>
                         </div>
                     </div>
@@ -561,22 +570,22 @@ const resetBulkModal = () => {
                     <!-- Navigation Buttons -->
                     <div class="flex items-center justify-between border-t pt-4">
                         <Button v-if="bulkModalStep > 1" @click="prevBulkStep" variant="outline" size="lg">
-                            <span>Précédent</span>
+                            <span>{{ t('ui.actions.previous') }}</span>
                         </Button>
                         <div v-else />
                         <div class="flex gap-2">
-                            <Button @click="showBulkModal = false" variant="ghost">Annuler</Button>
+                            <Button @click="showBulkModal = false" variant="ghost">{{ t('ui.actions.cancel') }}</Button>
                             <Button
                                 v-if="bulkModalStep < 3"
                                 @click="nextBulkStep"
                                 :disabled="bulkModalStep === 1 ? !canProceedToStep2 : !canProceedToStep3"
                                 size="lg"
                             >
-                                Suivant
+                                {{ t('ui.actions.next') }}
                             </Button>
                             <Button v-else @click="bulkCreate" size="lg" class="min-w-[120px]">
                                 <Download class="mr-2 h-4 w-4" />
-                                Créer
+                                {{ t('ui.actions.create') }}
                             </Button>
                         </div>
                     </div>
@@ -587,28 +596,28 @@ const resetBulkModal = () => {
             <Dialog v-model:open="showEditModal">
                 <DialogContent>
                     <DialogHeader>
-                        <DialogTitle>Modifier le Créneau</DialogTitle>
-                        <DialogDescription>Modifiez les détails du créneau horaire</DialogDescription>
+                        <DialogTitle>{{ t('ui.time_slots.edit_slot') }}</DialogTitle>
+                        <DialogDescription>{{ t('ui.time_slots.edit_slot_description') }}</DialogDescription>
                     </DialogHeader>
                     <div v-if="selectedSlot" class="space-y-5 py-4">
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <Label class="mb-2 block text-sm font-medium">Heure Début</Label>
+                                <Label class="mb-2 block text-sm font-medium">{{ t('ui.time_slots.start_time') }}</Label>
                                 <Input v-model="selectedSlot.start_time" type="time" class="py-2.5" />
                             </div>
                             <div>
-                                <Label class="mb-2 block text-sm font-medium">Heure Fin</Label>
+                                <Label class="mb-2 block text-sm font-medium">{{ t('ui.time_slots.end_time') }}</Label>
                                 <Input v-model="selectedSlot.end_time" type="time" class="py-2.5" />
                             </div>
                         </div>
                         <div class="flex items-center gap-3 rounded-lg border bg-muted/30 p-3">
                             <input v-model="selectedSlot.is_available" type="checkbox" id="edit-available" class="h-4 w-4 rounded border-gray-300" />
-                            <Label for="edit-available" class="cursor-pointer text-sm font-medium">Marquer comme disponible</Label>
+                            <Label for="edit-available" class="cursor-pointer text-sm font-medium">{{ t('ui.time_slots.mark_as_available') }}</Label>
                         </div>
                     </div>
                     <div class="flex justify-end gap-3 border-t pt-4">
-                        <Button @click="showEditModal = false" variant="outline" size="lg">Annuler</Button>
-                        <Button @click="updateTimeSlot" size="lg">Enregistrer les modifications</Button>
+                        <Button @click="showEditModal = false" variant="outline" size="lg">{{ t('ui.actions.cancel') }}</Button>
+                        <Button @click="updateTimeSlot" size="lg">{{ t('ui.actions.save') }}</Button>
                     </div>
                 </DialogContent>
             </Dialog>

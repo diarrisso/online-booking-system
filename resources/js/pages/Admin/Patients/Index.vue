@@ -20,6 +20,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Textarea } from '@/components/ui/textarea';
 import { useDataExportImport } from '@/composables/features/useDataExportImport';
 import { useI18n } from '@/composables/features/useI18n';
+import { useQueryFilters } from '@/composables/features/useQueryFilters';
 import { useFormSteps } from '@/composables/utils/useFormSteps';
 import AppLayout from '@/layouts/AppLayout.vue';
 import { router, useForm } from '@inertiajs/vue3';
@@ -33,7 +34,6 @@ import {
     Edit,
     Eye,
     FileDown,
-    Filter,
     Heart,
     Mail,
     MapPin,
@@ -43,6 +43,7 @@ import {
     Upload,
     UserPlus,
     Users,
+    X,
 } from 'lucide-vue-next';
 import { ref } from 'vue';
 
@@ -109,10 +110,10 @@ const editForm = useForm({
     primary_doctor_id: '',
 });
 
-const filterForm = ref({
-    search: props.filters?.search || '',
-    gender: props.filters?.gender || '',
-    blood_type: props.filters?.blood_type || '',
+// Query filters with Spatie QueryBuilder integration
+const { filters, isLoading, activeFiltersCount, hasActiveFilters, applyFilters, resetFilters, setPerPage, perPage } = useQueryFilters({
+    defaultPerPage: 20,
+    defaultSort: '-created_at',
 });
 
 const bloodTypes = ['A+', 'A-', 'B+', 'B-', 'AB+', 'AB-', 'O+', 'O-'];
@@ -173,22 +174,6 @@ const deletePatient = (id) => {
 const viewPatient = (patient) => {
     selectedPatient.value = patient;
     showViewModal.value = true;
-};
-
-// Apply filters
-const applyFilters = () => {
-    router.get(route('admin.patients.index'), filterForm.value, {
-        preserveState: true,
-    });
-};
-
-const resetFilters = () => {
-    filterForm.value = {
-        search: '',
-        gender: '',
-        blood_type: '',
-    };
-    router.get(route('admin.patients.index'));
 };
 
 const getInitials = (patient) => {
@@ -277,34 +262,34 @@ const calculateAge = (dob) => {
                 <CardContent class="pt-6">
                     <div class="flex items-end gap-4">
                         <div class="flex-1">
-                            <Label>Rechercher</Label>
+                            <Label>{{ t('ui.actions.search') }}</Label>
                             <div class="relative">
                                 <Search class="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
                                 <Input
-                                    v-model="filterForm.search"
-                                    placeholder="Nom, email, téléphone, ID national..."
+                                    v-model="filters.search"
+                                    :placeholder="t('ui.admin.patients.search_placeholder')"
                                     class="border-gray-300 bg-white pl-10 text-gray-900 placeholder:text-gray-500 dark:border-gray-600 dark:bg-gray-800 dark:text-white dark:placeholder:text-gray-400"
                                 />
                             </div>
                         </div>
                         <div class="flex-1">
-                            <Label>Genre</Label>
-                            <Select v-model:modelValue="filterForm.gender">
+                            <Label>{{ t('ui.admin.patients.filter_by_gender') }}</Label>
+                            <Select v-model:modelValue="filters.gender" @update:modelValue="applyFilters()">
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Tous" />
+                                    <SelectValue :placeholder="t('ui.admin.patients.all_genders')" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="male">Homme</SelectItem>
-                                    <SelectItem value="female">Femme</SelectItem>
-                                    <SelectItem value="other">Autre</SelectItem>
+                                    <SelectItem value="male">{{ t('ui.admin.patients.gender_male') }}</SelectItem>
+                                    <SelectItem value="female">{{ t('ui.admin.patients.gender_female') }}</SelectItem>
+                                    <SelectItem value="other">{{ t('ui.admin.patients.gender_other') }}</SelectItem>
                                 </SelectContent>
                             </Select>
                         </div>
                         <div class="flex-1">
-                            <Label>Groupe Sanguin</Label>
-                            <Select v-model:modelValue="filterForm.blood_type">
+                            <Label>{{ t('ui.admin.patients.filter_by_blood_type') }}</Label>
+                            <Select v-model:modelValue="filters.blood_type" @update:modelValue="applyFilters()">
                                 <SelectTrigger>
-                                    <SelectValue placeholder="Tous" />
+                                    <SelectValue :placeholder="t('ui.admin.patients.all_blood_types')" />
                                 </SelectTrigger>
                                 <SelectContent>
                                     <SelectItem v-for="type in bloodTypes" :key="type" :value="type">
@@ -314,12 +299,17 @@ const calculateAge = (dob) => {
                             </Select>
                         </div>
                         <div class="flex gap-2">
-                            <Button @click="applyFilters">
-                                <Filter class="mr-2 h-4 w-4" />
-                                Filtrer
+                            <Button v-if="hasActiveFilters" @click="resetFilters" variant="outline" class="text-red-600 hover:text-red-700">
+                                <X class="mr-2 h-4 w-4" />
+                                {{ t('ui.admin.patients.reset_filters') }} ({{ activeFiltersCount }})
                             </Button>
-                            <Button @click="resetFilters" variant="outline"> Réinitialiser </Button>
                         </div>
+                    </div>
+
+                    <!-- Loading indicator -->
+                    <div v-if="isLoading" class="mt-4 flex items-center justify-center">
+                        <div class="h-5 w-5 animate-spin rounded-full border-2 border-primary border-t-transparent"></div>
+                        <span class="ml-2 text-sm text-muted-foreground">Chargement...</span>
                     </div>
                 </CardContent>
             </Card>
@@ -339,7 +329,7 @@ const calculateAge = (dob) => {
                                     <CardTitle class="text-lg"> {{ patient.first_name }} {{ patient.last_name }} </CardTitle>
                                     <CardDescription class="mt-1 flex items-center gap-2">
                                         <Calendar class="h-3 w-3" />
-                                        {{ calculateAge(patient.date_of_birth) }} ans
+                                        {{ calculateAge(patient.date_of_birth) }} {{ t('ui.admin.patients.years_old') }}
                                     </CardDescription>
                                 </div>
                             </div>
@@ -365,7 +355,7 @@ const calculateAge = (dob) => {
                         </div>
                         <div v-if="patient.allergies || patient.chronic_diseases" class="flex items-center gap-2">
                             <AlertCircle class="h-4 w-4 text-orange-500 dark:text-orange-400" />
-                            <span class="text-xs text-orange-600 dark:text-orange-400">Informations médicales</span>
+                            <span class="text-xs text-orange-600 dark:text-orange-400">{{ t('ui.admin.patients.medical_alerts') }}</span>
                         </div>
 
                         <div class="flex gap-2 pt-3">

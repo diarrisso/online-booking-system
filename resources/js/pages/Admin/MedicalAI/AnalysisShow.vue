@@ -237,7 +237,7 @@ const getUrgencyBadgeClass = (color: string) => {
                         <!-- Raw Analysis -->
                         <div v-if="analysis.analysis_result.raw_analysis" class="space-y-2">
                             <h4 class="font-semibold">Analyse brute:</h4>
-                            <div class="rounded-lg bg-muted p-3 text-sm whitespace-pre-wrap">
+                            <div class="whitespace-pre-wrap rounded-lg bg-muted p-3 text-sm">
                                 {{ analysis.analysis_result.raw_analysis }}
                             </div>
                         </div>

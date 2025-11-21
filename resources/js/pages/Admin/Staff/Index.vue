@@ -9,6 +9,9 @@ import AppLayout from '@/layouts/AppLayout.vue';
 import { router } from '@inertiajs/vue3';
 import { Calendar, Clock, Edit, Eye, Search, Trash2, UserPlus, Users } from 'lucide-vue-next';
 import { ref } from 'vue';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 interface Staff {
     id: number;
@@ -59,29 +62,29 @@ const employmentTypeFilter = ref(props.filters.employment_type || 'all');
 
 // Position translations
 const positionLabels: Record<string, string> = {
-    nurse: 'Infirmier(ère)',
-    receptionist: 'Réceptionniste',
-    technician: 'Technicien(ne)',
-    administrator: 'Administrateur/trice',
-    cleaner: "Agent d'entretien",
-    security: 'Agent de sécurité',
-    other: 'Autre',
+    nurse: t('ui.staff.positions.nurse'),
+    receptionist: t('ui.staff.positions.receptionist'),
+    technician: t('ui.staff.positions.technician'),
+    administrator: t('ui.staff.positions.administrator'),
+    cleaner: t('ui.staff.positions.cleaner'),
+    security: t('ui.staff.positions.security'),
+    other: t('ui.staff.positions.other'),
 };
 
 // Employment type translations
 const employmentTypeLabels: Record<string, string> = {
-    full_time: 'Temps plein',
-    part_time: 'Temps partiel',
-    contract: 'Contractuel',
-    intern: 'Stagiaire',
+    full_time: t('ui.staff.employment_types.full_time'),
+    part_time: t('ui.staff.employment_types.part_time'),
+    contract: t('ui.staff.employment_types.contract'),
+    intern: t('ui.staff.employment_types.intern'),
 };
 
 // Status translations
 const statusLabels: Record<string, string> = {
-    active: 'Actif',
-    on_leave: 'En congé',
-    suspended: 'Suspendu',
-    terminated: 'Licencié',
+    active: t('ui.staff.statuses.active'),
+    on_leave: t('ui.staff.statuses.on_leave'),
+    suspended: t('ui.staff.statuses.suspended'),
+    terminated: t('ui.staff.statuses.terminated'),
 };
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
@@ -130,7 +133,7 @@ const handleEdit = (staffId: number) => {
 };
 
 const handleDelete = (staffId: number, staffName: string) => {
-    if (confirm(`Êtes-vous sûr de vouloir supprimer ${staffName} ?`)) {
+    if (confirm(t('ui.staff.confirm_delete', { name: staffName }))) {
         router.delete(destroy.url({ staff: staffId }), {
             preserveScroll: true,
         });
@@ -162,12 +165,12 @@ const changePage = (page: number) => {
             <!-- Header -->
             <div class="flex items-center justify-between">
                 <div>
-                    <h1 class="text-3xl font-bold tracking-tight">Gestion du Personnel</h1>
-                    <p class="mt-2 text-muted-foreground">Gérez les employés, leurs horaires, congés et présences</p>
+                    <h1 class="text-3xl font-bold tracking-tight">{{ t('ui.staff.title') }}</h1>
+                    <p class="mt-2 text-muted-foreground">{{ t('ui.staff.subtitle') }}</p>
                 </div>
                 <Button @click="handleCreate">
                     <UserPlus class="mr-2 h-4 w-4" />
-                    Nouveau membre
+                    {{ t('ui.staff.new_member') }}
                 </Button>
             </div>
 
@@ -175,7 +178,7 @@ const changePage = (page: number) => {
             <div class="grid gap-4 md:grid-cols-4">
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Total Personnel</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.staff.stats.total') }}</CardTitle>
                         <Users class="h-4 w-4 text-muted-foreground" />
                     </CardHeader>
                     <CardContent>
@@ -185,7 +188,7 @@ const changePage = (page: number) => {
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Actifs</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.staff.stats.active') }}</CardTitle>
                         <Users class="h-4 w-4 text-green-600" />
                     </CardHeader>
                     <CardContent>
@@ -195,7 +198,7 @@ const changePage = (page: number) => {
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">En congé</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.staff.stats.on_leave') }}</CardTitle>
                         <Calendar class="h-4 w-4 text-orange-600" />
                     </CardHeader>
                     <CardContent>
@@ -205,7 +208,7 @@ const changePage = (page: number) => {
 
                 <Card>
                     <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-                        <CardTitle class="text-sm font-medium">Temps plein</CardTitle>
+                        <CardTitle class="text-sm font-medium">{{ t('ui.staff.stats.full_time') }}</CardTitle>
                         <Clock class="h-4 w-4 text-blue-600" />
                     </CardHeader>
                     <CardContent>
@@ -217,64 +220,64 @@ const changePage = (page: number) => {
             <!-- Filters -->
             <Card>
                 <CardHeader>
-                    <CardTitle>Filtres</CardTitle>
+                    <CardTitle>{{ t('ui.common.filters') }}</CardTitle>
                 </CardHeader>
                 <CardContent>
                     <div class="grid gap-4 md:grid-cols-5">
                         <!-- Search -->
                         <div class="relative md:col-span-2">
                             <Search class="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-                            <Input v-model="searchQuery" placeholder="Rechercher par nom, email, numéro..." class="pl-9" @keyup.enter="search" />
+                            <Input v-model="searchQuery" :placeholder="t('ui.staff.search_placeholder')" class="pl-9" @keyup.enter="search" />
                         </div>
 
                         <!-- Position Filter -->
                         <Select v-model="positionFilter" @update:model-value="search">
                             <SelectTrigger>
-                                <SelectValue placeholder="Tous les postes" />
+                                <SelectValue :placeholder="t('ui.staff.all_positions')" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="all">Tous les postes</SelectItem>
-                                <SelectItem value="nurse">Infirmier(ère)</SelectItem>
-                                <SelectItem value="receptionist">Réceptionniste</SelectItem>
-                                <SelectItem value="technician">Technicien(ne)</SelectItem>
-                                <SelectItem value="administrator">Administrateur/trice</SelectItem>
-                                <SelectItem value="cleaner">Agent d'entretien</SelectItem>
-                                <SelectItem value="security">Agent de sécurité</SelectItem>
-                                <SelectItem value="other">Autre</SelectItem>
+                                <SelectItem value="all">{{ t('ui.staff.all_positions') }}</SelectItem>
+                                <SelectItem value="nurse">{{ t('ui.staff.positions.nurse') }}</SelectItem>
+                                <SelectItem value="receptionist">{{ t('ui.staff.positions.receptionist') }}</SelectItem>
+                                <SelectItem value="technician">{{ t('ui.staff.positions.technician') }}</SelectItem>
+                                <SelectItem value="administrator">{{ t('ui.staff.positions.administrator') }}</SelectItem>
+                                <SelectItem value="cleaner">{{ t('ui.staff.positions.cleaner') }}</SelectItem>
+                                <SelectItem value="security">{{ t('ui.staff.positions.security') }}</SelectItem>
+                                <SelectItem value="other">{{ t('ui.staff.positions.other') }}</SelectItem>
                             </SelectContent>
                         </Select>
 
                         <!-- Status Filter -->
                         <Select v-model="statusFilter" @update:model-value="search">
                             <SelectTrigger>
-                                <SelectValue placeholder="Tous les statuts" />
+                                <SelectValue :placeholder="t('ui.staff.all_statuses')" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="all">Tous les statuts</SelectItem>
-                                <SelectItem value="active">Actif</SelectItem>
-                                <SelectItem value="on_leave">En congé</SelectItem>
-                                <SelectItem value="suspended">Suspendu</SelectItem>
-                                <SelectItem value="terminated">Licencié</SelectItem>
+                                <SelectItem value="all">{{ t('ui.staff.all_statuses') }}</SelectItem>
+                                <SelectItem value="active">{{ t('ui.staff.statuses.active') }}</SelectItem>
+                                <SelectItem value="on_leave">{{ t('ui.staff.statuses.on_leave') }}</SelectItem>
+                                <SelectItem value="suspended">{{ t('ui.staff.statuses.suspended') }}</SelectItem>
+                                <SelectItem value="terminated">{{ t('ui.staff.statuses.terminated') }}</SelectItem>
                             </SelectContent>
                         </Select>
 
                         <!-- Employment Type Filter -->
                         <Select v-model="employmentTypeFilter" @update:model-value="search">
                             <SelectTrigger>
-                                <SelectValue placeholder="Tous les types" />
+                                <SelectValue :placeholder="t('ui.staff.all_types')" />
                             </SelectTrigger>
                             <SelectContent>
-                                <SelectItem value="all">Tous les types</SelectItem>
-                                <SelectItem value="full_time">Temps plein</SelectItem>
-                                <SelectItem value="part_time">Temps partiel</SelectItem>
-                                <SelectItem value="contract">Contractuel</SelectItem>
-                                <SelectItem value="intern">Stagiaire</SelectItem>
+                                <SelectItem value="all">{{ t('ui.staff.all_types') }}</SelectItem>
+                                <SelectItem value="full_time">{{ t('ui.staff.employment_types.full_time') }}</SelectItem>
+                                <SelectItem value="part_time">{{ t('ui.staff.employment_types.part_time') }}</SelectItem>
+                                <SelectItem value="contract">{{ t('ui.staff.employment_types.contract') }}</SelectItem>
+                                <SelectItem value="intern">{{ t('ui.staff.employment_types.intern') }}</SelectItem>
                             </SelectContent>
                         </Select>
                     </div>
 
                     <div class="mt-4 flex justify-end">
-                        <Button variant="outline" @click="resetFilters">Réinitialiser</Button>
+                        <Button variant="outline" @click="resetFilters">{{ t('ui.actions.reset') }}</Button>
                     </div>
                 </CardContent>
             </Card>
@@ -286,14 +289,14 @@ const changePage = (page: number) => {
                         <table class="w-full">
                             <thead>
                                 <tr class="border-b">
-                                    <th class="pb-3 text-left text-sm font-medium">N° Employé</th>
-                                    <th class="pb-3 text-left text-sm font-medium">Nom</th>
-                                    <th class="pb-3 text-left text-sm font-medium">Email</th>
-                                    <th class="pb-3 text-left text-sm font-medium">Téléphone</th>
-                                    <th class="pb-3 text-left text-sm font-medium">Poste</th>
-                                    <th class="pb-3 text-left text-sm font-medium">Type</th>
-                                    <th class="pb-3 text-left text-sm font-medium">Statut</th>
-                                    <th class="pb-3 text-right text-sm font-medium">Actions</th>
+                                    <th class="pb-3 text-left text-sm font-medium">{{ t('ui.staff.employee_number') }}</th>
+                                    <th class="pb-3 text-left text-sm font-medium">{{ t('ui.staff.name') }}</th>
+                                    <th class="pb-3 text-left text-sm font-medium">{{ t('ui.common.email') }}</th>
+                                    <th class="pb-3 text-left text-sm font-medium">{{ t('ui.common.phone') }}</th>
+                                    <th class="pb-3 text-left text-sm font-medium">{{ t('ui.staff.position') }}</th>
+                                    <th class="pb-3 text-left text-sm font-medium">{{ t('ui.staff.type') }}</th>
+                                    <th class="pb-3 text-left text-sm font-medium">{{ t('ui.common.status') }}</th>
+                                    <th class="pb-3 text-right text-sm font-medium">{{ t('ui.common.actions') }}</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -333,14 +336,20 @@ const changePage = (page: number) => {
                         <!-- Empty State -->
                         <div v-if="props.staff.data.length === 0" class="flex flex-col items-center justify-center py-12">
                             <Users class="h-12 w-12 text-muted-foreground" />
-                            <p class="mt-4 text-sm text-muted-foreground">Aucun membre du personnel trouvé</p>
+                            <p class="mt-4 text-sm text-muted-foreground">{{ t('ui.staff.no_staff_found') }}</p>
                         </div>
                     </div>
 
                     <!-- Pagination -->
                     <div v-if="props.staff.last_page > 1" class="mt-4 flex items-center justify-between">
                         <div class="text-sm text-muted-foreground">
-                            Page {{ props.staff.current_page }} sur {{ props.staff.last_page }} ({{ props.staff.total }} résultats)
+                            {{
+                                t('ui.pagination.page_of', {
+                                    current: props.staff.current_page,
+                                    last: props.staff.last_page,
+                                    total: props.staff.total,
+                                })
+                            }}
                         </div>
                         <div class="flex gap-2">
                             <Button
@@ -349,7 +358,7 @@ const changePage = (page: number) => {
                                 :disabled="props.staff.current_page === 1"
                                 @click="changePage(props.staff.current_page - 1)"
                             >
-                                Précédent
+                                {{ t('ui.pagination.previous') }}
                             </Button>
                             <Button
                                 variant="outline"
@@ -357,7 +366,7 @@ const changePage = (page: number) => {
                                 :disabled="props.staff.current_page === props.staff.last_page"
                                 @click="changePage(props.staff.current_page + 1)"
                             >
-                                Suivant
+                                {{ t('ui.pagination.next') }}
                             </Button>
                         </div>
                     </div>

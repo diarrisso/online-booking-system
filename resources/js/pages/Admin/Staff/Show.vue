@@ -4,8 +4,12 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import AppLayout from '@/layouts/AppLayout.vue';
 import { router } from '@inertiajs/vue3';
 import { AlertCircle, ArrowLeft, Award, Calendar, Clock, Edit, Mail, Phone } from 'lucide-vue-next';
+import { useI18n } from 'vue-i18n';
+
+const { t } = useI18n();
 
 interface Staff {
     id: number;
@@ -47,29 +51,29 @@ const props = defineProps<Props>();
 
 // Position translations
 const positionLabels: Record<string, string> = {
-    nurse: 'Infirmier(ère)',
-    receptionist: 'Réceptionniste',
-    technician: 'Technicien(ne)',
-    administrator: 'Administrateur/trice',
-    cleaner: "Agent d'entretien",
-    security: 'Agent de sécurité',
-    other: 'Autre',
+    nurse: t('ui.staff.positions.nurse'),
+    receptionist: t('ui.staff.positions.receptionist'),
+    technician: t('ui.staff.positions.technician'),
+    administrator: t('ui.staff.positions.administrator'),
+    cleaner: t('ui.staff.positions.cleaner'),
+    security: t('ui.staff.positions.security'),
+    other: t('ui.staff.positions.other'),
 };
 
 // Employment type translations
 const employmentTypeLabels: Record<string, string> = {
-    full_time: 'Temps plein',
-    part_time: 'Temps partiel',
-    contract: 'Contractuel',
-    intern: 'Stagiaire',
+    full_time: t('ui.staff.employment_types.full_time'),
+    part_time: t('ui.staff.employment_types.part_time'),
+    contract: t('ui.staff.employment_types.contract'),
+    intern: t('ui.staff.employment_types.intern'),
 };
 
 // Status translations
 const statusLabels: Record<string, string> = {
-    active: 'Actif',
-    on_leave: 'En congé',
-    suspended: 'Suspendu',
-    terminated: 'Licencié',
+    active: t('ui.staff.statuses.active'),
+    on_leave: t('ui.staff.statuses.on_leave'),
+    suspended: t('ui.staff.statuses.suspended'),
+    terminated: t('ui.staff.statuses.terminated'),
 };
 
 const statusVariants: Record<string, 'default' | 'secondary' | 'destructive' | 'outline'> = {
@@ -98,7 +102,7 @@ const formatDate = (date: string) => {
 </script>
 
 <template>
-    <AdminLayout>
+    <AppLayout>
         <div class="space-y-6">
             <!-- Header -->
             <div class="flex items-center justify-between">
@@ -108,7 +112,9 @@ const formatDate = (date: string) => {
                     </Button>
                     <div>
                         <h1 class="text-3xl font-bold tracking-tight">{{ props.staff.first_name }} {{ props.staff.last_name }}</h1>
-                        <p class="mt-2 text-muted-foreground">{{ positionLabels[props.staff.position] }} - N° {{ props.staff.employee_number }}</p>
+                        <p class="mt-2 text-muted-foreground">
+                            {{ positionLabels[props.staff.position] }} - {{ t('ui.staff.employee_number_label') }} {{ props.staff.employee_number }}
+                        </p>
                     </div>
                 </div>
                 <div class="flex items-center gap-4">
@@ -117,18 +123,18 @@ const formatDate = (date: string) => {
                     </Badge>
                     <Button @click="handleEdit">
                         <Edit class="mr-2 h-4 w-4" />
-                        Modifier
+                        {{ t('ui.actions.edit') }}
                     </Button>
                 </div>
             </div>
 
             <Tabs default-value="info" class="space-y-6">
                 <TabsList>
-                    <TabsTrigger value="info">Informations</TabsTrigger>
-                    <TabsTrigger value="schedule">Horaires</TabsTrigger>
-                    <TabsTrigger value="attendance">Présences</TabsTrigger>
-                    <TabsTrigger value="leaves">Congés</TabsTrigger>
-                    <TabsTrigger value="evaluations">Évaluations</TabsTrigger>
+                    <TabsTrigger value="info">{{ t('ui.staff.tabs.info') }}</TabsTrigger>
+                    <TabsTrigger value="schedule">{{ t('ui.staff.tabs.schedule') }}</TabsTrigger>
+                    <TabsTrigger value="attendance">{{ t('ui.staff.tabs.attendance') }}</TabsTrigger>
+                    <TabsTrigger value="leaves">{{ t('ui.staff.tabs.leaves') }}</TabsTrigger>
+                    <TabsTrigger value="evaluations">{{ t('ui.staff.tabs.evaluations') }}</TabsTrigger>
                 </TabsList>
 
                 <!-- General Information Tab -->
@@ -137,13 +143,13 @@ const formatDate = (date: string) => {
                         <!-- Contact Information -->
                         <Card>
                             <CardHeader>
-                                <CardTitle>Informations de contact</CardTitle>
+                                <CardTitle>{{ t('ui.staff.contact_info') }}</CardTitle>
                             </CardHeader>
                             <CardContent class="space-y-4">
                                 <div class="flex items-center gap-3">
                                     <Mail class="h-4 w-4 text-muted-foreground" />
                                     <div>
-                                        <p class="text-sm text-muted-foreground">Email</p>
+                                        <p class="text-sm text-muted-foreground">{{ t('ui.common.email') }}</p>
                                         <p class="font-medium">{{ props.staff.email }}</p>
                                     </div>
                                 </div>
@@ -151,7 +157,7 @@ const formatDate = (date: string) => {
                                 <div class="flex items-center gap-3">
                                     <Phone class="h-4 w-4 text-muted-foreground" />
                                     <div>
-                                        <p class="text-sm text-muted-foreground">Téléphone</p>
+                                        <p class="text-sm text-muted-foreground">{{ t('ui.common.phone') }}</p>
                                         <p class="font-medium">{{ props.staff.phone }}</p>
                                     </div>
                                 </div>
@@ -161,18 +167,18 @@ const formatDate = (date: string) => {
                         <!-- Employment Details -->
                         <Card>
                             <CardHeader>
-                                <CardTitle>Détails d'emploi</CardTitle>
+                                <CardTitle>{{ t('ui.staff.employment_details') }}</CardTitle>
                             </CardHeader>
                             <CardContent class="space-y-4">
                                 <div>
-                                    <p class="text-sm text-muted-foreground">Type d'emploi</p>
+                                    <p class="text-sm text-muted-foreground">{{ t('ui.staff.employment_type') }}</p>
                                     <p class="font-medium">{{ employmentTypeLabels[props.staff.employment_type] }}</p>
                                 </div>
 
                                 <div class="flex items-center gap-3">
                                     <Calendar class="h-4 w-4 text-muted-foreground" />
                                     <div>
-                                        <p class="text-sm text-muted-foreground">Date d'embauche</p>
+                                        <p class="text-sm text-muted-foreground">{{ t('ui.staff.hire_date') }}</p>
                                         <p class="font-medium">{{ formatDate(props.staff.hire_date) }}</p>
                                     </div>
                                 </div>
@@ -180,7 +186,7 @@ const formatDate = (date: string) => {
                                 <div v-if="props.staff.contract_end_date" class="flex items-center gap-3">
                                     <Calendar class="h-4 w-4 text-muted-foreground" />
                                     <div>
-                                        <p class="text-sm text-muted-foreground">Fin de contrat</p>
+                                        <p class="text-sm text-muted-foreground">{{ t('ui.staff.contract_end_date') }}</p>
                                         <p class="font-medium">{{ formatDate(props.staff.contract_end_date) }}</p>
                                     </div>
                                 </div>
@@ -190,19 +196,19 @@ const formatDate = (date: string) => {
                         <!-- Professional Details -->
                         <Card v-if="props.staff.specialization || props.staff.license_number">
                             <CardHeader>
-                                <CardTitle>Détails professionnels</CardTitle>
+                                <CardTitle>{{ t('ui.staff.professional_details') }}</CardTitle>
                             </CardHeader>
                             <CardContent class="space-y-4">
                                 <div v-if="props.staff.specialization" class="flex items-center gap-3">
                                     <Award class="h-4 w-4 text-muted-foreground" />
                                     <div>
-                                        <p class="text-sm text-muted-foreground">Spécialisation</p>
+                                        <p class="text-sm text-muted-foreground">{{ t('ui.staff.specialization') }}</p>
                                         <p class="font-medium">{{ props.staff.specialization }}</p>
                                     </div>
                                 </div>
 
                                 <div v-if="props.staff.license_number">
-                                    <p class="text-sm text-muted-foreground">Numéro de licence</p>
+                                    <p class="text-sm text-muted-foreground">{{ t('ui.staff.license_number') }}</p>
                                     <p class="font-medium">{{ props.staff.license_number }}</p>
                                 </div>
                             </CardContent>
@@ -211,20 +217,20 @@ const formatDate = (date: string) => {
                         <!-- Work Hours & Rate -->
                         <Card v-if="props.staff.weekly_hours || props.staff.hourly_rate">
                             <CardHeader>
-                                <CardTitle>Horaires et rémunération</CardTitle>
+                                <CardTitle>{{ t('ui.staff.hours_and_rate') }}</CardTitle>
                             </CardHeader>
                             <CardContent class="space-y-4">
                                 <div v-if="props.staff.weekly_hours" class="flex items-center gap-3">
                                     <Clock class="h-4 w-4 text-muted-foreground" />
                                     <div>
-                                        <p class="text-sm text-muted-foreground">Heures par semaine</p>
+                                        <p class="text-sm text-muted-foreground">{{ t('ui.staff.hours_per_week') }}</p>
                                         <p class="font-medium">{{ props.staff.weekly_hours }}h</p>
                                     </div>
                                 </div>
 
                                 <div v-if="props.staff.hourly_rate">
-                                    <p class="text-sm text-muted-foreground">Taux horaire</p>
-                                    <p class="font-medium">{{ props.staff.hourly_rate }}€</p>
+                                    <p class="text-sm text-muted-foreground">{{ t('ui.staff.hourly_rate') }}</p>
+                                    <p class="font-medium">{{ props.staff.hourly_rate }}EUR</p>
                                 </div>
                             </CardContent>
                         </Card>
@@ -232,22 +238,22 @@ const formatDate = (date: string) => {
                         <!-- Emergency Contact -->
                         <Card v-if="props.staff.emergency_contact?.name" class="md:col-span-2">
                             <CardHeader>
-                                <CardTitle>Contact d'urgence</CardTitle>
+                                <CardTitle>{{ t('ui.staff.emergency_contact') }}</CardTitle>
                             </CardHeader>
                             <CardContent>
                                 <div class="flex items-start gap-3">
                                     <AlertCircle class="h-4 w-4 text-muted-foreground" />
                                     <div class="space-y-2">
                                         <div>
-                                            <p class="text-sm text-muted-foreground">Nom</p>
+                                            <p class="text-sm text-muted-foreground">{{ t('ui.common.name') }}</p>
                                             <p class="font-medium">{{ props.staff.emergency_contact.name }}</p>
                                         </div>
                                         <div v-if="props.staff.emergency_contact.phone">
-                                            <p class="text-sm text-muted-foreground">Téléphone</p>
+                                            <p class="text-sm text-muted-foreground">{{ t('ui.common.phone') }}</p>
                                             <p class="font-medium">{{ props.staff.emergency_contact.phone }}</p>
                                         </div>
                                         <div v-if="props.staff.emergency_contact.relationship">
-                                            <p class="text-sm text-muted-foreground">Relation</p>
+                                            <p class="text-sm text-muted-foreground">{{ t('ui.staff.relationship') }}</p>
                                             <p class="font-medium">{{ props.staff.emergency_contact.relationship }}</p>
                                         </div>
                                     </div>
@@ -261,8 +267,8 @@ const formatDate = (date: string) => {
                 <TabsContent value="schedule">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Horaires de travail</CardTitle>
-                            <CardDescription>Plannings et horaires assignés</CardDescription>
+                            <CardTitle>{{ t('ui.staff.work_schedules') }}</CardTitle>
+                            <CardDescription>{{ t('ui.staff.work_schedules_desc') }}</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <div v-if="props.staff.schedules && props.staff.schedules.length > 0">
@@ -282,7 +288,7 @@ const formatDate = (date: string) => {
                             </div>
                             <div v-else class="flex flex-col items-center justify-center py-12">
                                 <Calendar class="h-12 w-12 text-muted-foreground" />
-                                <p class="mt-4 text-sm text-muted-foreground">Aucun horaire planifié</p>
+                                <p class="mt-4 text-sm text-muted-foreground">{{ t('ui.staff.no_schedules') }}</p>
                             </div>
                         </CardContent>
                     </Card>
@@ -292,8 +298,8 @@ const formatDate = (date: string) => {
                 <TabsContent value="attendance">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Historique de présence</CardTitle>
-                            <CardDescription>Pointages et absences</CardDescription>
+                            <CardTitle>{{ t('ui.staff.attendance_history') }}</CardTitle>
+                            <CardDescription>{{ t('ui.staff.attendance_history_desc') }}</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <div v-if="props.staff.attendance && props.staff.attendance.length > 0">
@@ -305,7 +311,9 @@ const formatDate = (date: string) => {
                                     >
                                         <div>
                                             <p class="font-medium">{{ formatDate(record.date) }}</p>
-                                            <p class="text-sm text-muted-foreground">{{ record.clock_in }} - {{ record.clock_out || 'En cours' }}</p>
+                                            <p class="text-sm text-muted-foreground">
+                                                {{ record.clock_in }} - {{ record.clock_out || t('ui.staff.in_progress') }}
+                                            </p>
                                         </div>
                                         <Badge>{{ record.status }}</Badge>
                                     </div>
@@ -313,7 +321,7 @@ const formatDate = (date: string) => {
                             </div>
                             <div v-else class="flex flex-col items-center justify-center py-12">
                                 <Clock class="h-12 w-12 text-muted-foreground" />
-                                <p class="mt-4 text-sm text-muted-foreground">Aucune présence enregistrée</p>
+                                <p class="mt-4 text-sm text-muted-foreground">{{ t('ui.staff.no_attendance') }}</p>
                             </div>
                         </CardContent>
                     </Card>
@@ -323,8 +331,8 @@ const formatDate = (date: string) => {
                 <TabsContent value="leaves">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Demandes de congés</CardTitle>
-                            <CardDescription>Historique des congés et demandes</CardDescription>
+                            <CardTitle>{{ t('ui.staff.leave_requests') }}</CardTitle>
+                            <CardDescription>{{ t('ui.staff.leave_requests_desc') }}</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <div v-if="props.staff.leaves && props.staff.leaves.length > 0">
@@ -346,7 +354,7 @@ const formatDate = (date: string) => {
                             </div>
                             <div v-else class="flex flex-col items-center justify-center py-12">
                                 <Calendar class="h-12 w-12 text-muted-foreground" />
-                                <p class="mt-4 text-sm text-muted-foreground">Aucune demande de congé</p>
+                                <p class="mt-4 text-sm text-muted-foreground">{{ t('ui.staff.no_leaves') }}</p>
                             </div>
                         </CardContent>
                     </Card>
@@ -356,8 +364,8 @@ const formatDate = (date: string) => {
                 <TabsContent value="evaluations">
                     <Card>
                         <CardHeader>
-                            <CardTitle>Évaluations de performance</CardTitle>
-                            <CardDescription>Historique des évaluations</CardDescription>
+                            <CardTitle>{{ t('ui.staff.performance_evaluations') }}</CardTitle>
+                            <CardDescription>{{ t('ui.staff.performance_evaluations_desc') }}</CardDescription>
                         </CardHeader>
                         <CardContent>
                             <div v-if="props.staff.evaluations && props.staff.evaluations.length > 0">
@@ -365,7 +373,7 @@ const formatDate = (date: string) => {
                                     <div v-for="evaluation in props.staff.evaluations" :key="evaluation.id" class="rounded-lg border p-4">
                                         <div class="flex items-center justify-between">
                                             <p class="font-medium">{{ formatDate(evaluation.date) }}</p>
-                                            <Badge>Score: {{ evaluation.score }}/100</Badge>
+                                            <Badge>{{ t('ui.staff.score') }}: {{ evaluation.score }}/100</Badge>
                                         </div>
                                         <p class="mt-2 text-sm text-muted-foreground">
                                             {{ evaluation.comments }}
@@ -375,12 +383,12 @@ const formatDate = (date: string) => {
                             </div>
                             <div v-else class="flex flex-col items-center justify-center py-12">
                                 <Award class="h-12 w-12 text-muted-foreground" />
-                                <p class="mt-4 text-sm text-muted-foreground">Aucune évaluation disponible</p>
+                                <p class="mt-4 text-sm text-muted-foreground">{{ t('ui.staff.no_evaluations') }}</p>
                             </div>
                         </CardContent>
                     </Card>
                 </TabsContent>
             </Tabs>
         </div>
-    </AdminLayout>
+    </AppLayout>
 </template>
